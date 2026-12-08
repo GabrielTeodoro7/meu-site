@@ -21,6 +21,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -41,6 +43,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
