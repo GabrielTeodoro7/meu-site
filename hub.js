@@ -11,6 +11,4 @@ const dialog=document.getElementById("command-dialog"), search=document.getEleme
 function render(){items.replaceChildren();Object.entries(sections).filter(([k,v])=>v.toLowerCase().includes(search.value.toLowerCase())).forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=v;b.onclick=()=>{dialog.close();navigate(k);};items.append(b);});}
 function open(){if(!dialog.open){search.value="";render();dialog.showModal();search.focus();}}
 document.getElementById("command-open").onclick=open;search.oninput=render;document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();open();}});
-const stats=document.getElementById("github-stats");
-fetch("https://api.github.com/users/GabrielTeodoro7").then(r=>{if(!r.ok)throw Error();return r.json();}).then(p=>{[["Repositórios públicos",p.public_repos],["Seguidores",p.followers],["Seguindo",p.following]].forEach(([label,value])=>{const card=document.createElement("article");card.className="card";const title=document.createElement("h3");title.textContent=String(value);const desc=document.createElement("p");desc.textContent=label;card.append(title,desc);stats.append(card);});}).catch(()=>{stats.textContent="Estatísticas temporariamente indisponíveis.";});
 })();
