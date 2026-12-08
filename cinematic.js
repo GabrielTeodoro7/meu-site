@@ -7,7 +7,14 @@ motion.checked=read("gt-motion-pref","on")!=="off";autoplay.checked=read("gt-aut
 function prefs(){document.documentElement.dataset.accent=accent.value;document.documentElement.dataset.gtMotion=motion.checked?"on":"off";save("gt-accent",accent.value);save("gt-motion-pref",motion.checked?"on":"off");save("gt-auto-intro",autoplay.checked?"on":"off");const toggle=document.getElementById("motion-toggle");if(toggle&&toggle.getAttribute("aria-pressed")===String(motion.checked))toggle.click();}
 [accent,motion,autoplay].forEach(e=>e.addEventListener("change",prefs));document.getElementById("gt-customize").addEventListener("click",()=>pref.showModal());prefs();
 let active=false,raf=0,timeout=0,start=0,scene=-1,previousFocus=null,W=0,H=0,ctx=null,oldOverflow="";
-const scenes=[
+const isCreator=document.body.dataset.experience==="creator";
+const scenes=isCreator?[
+["01 / ORIGEM","Bem-vindo ao Universo GT.","Gameplay. Resenha. Vida real.","#aaf55a","core"],
+["02 / PLAY","É sobre viver momentos.","Games, amigos e desafios.","#aaf55a","controller"],
+["03 / PROPÓSITO","Fé que se vive.","Minha caminhada católica.","#e3cc92","cross"],
+["04 / DISCIPLINA","Evolua todos os dias.","Academia · Muay Thai · Jiu-jitsu","#ffab69","bar"],
+["05 / RESENHA","O melhor é estar junto.","Histórias, experiências e criatividade.","#c5a6ff","grid"],
+["06 / IDENTIDADE","Gabriel Teodoro.","PLAY. LIVE. EVOLVE.","#aaf55a","core"]]:[
 ["01 / ORIGEM","GT. Inicializando.","Tecnologia. Identidade. Propósito.","#78caff","core"],
 ["02 / ENGENHARIA","Ideias ganham código.","Java · Software · Desenvolvimento","#5be0da","cube"],
 ["03 / CYBERSECURITY","Construir. Proteger.","Segurança e conhecimento em evolução.","#9eb8ff","shield"],
@@ -18,6 +25,8 @@ function shape(kind){const vertices=[],edges=[];function box(x,y,z,dx,dy,dz){con
 function ring(axis,r){const n=vertices.length;for(let i=0;i<64;i++){let t=i*Math.PI/32;vertices.push(axis===0?[r*Math.cos(t),r*Math.sin(t),0]:axis===1?[r*Math.cos(t),0,r*Math.sin(t)]:[0,r*Math.cos(t),r*Math.sin(t)]);edges.push([n+i,n+(i+1)%64]);}}
 if(kind==="core"){ring(0,1);ring(1,.92);ring(2,.79);box(0,0,0,.3,.3,.3);}else if(kind==="cube"){box(0,0,0,.85,.85,.85);box(0,0,0,.4,.4,.4);for(let i=0;i<8;i++)edges.push([i,i+8]);}
 else if(kind==="shield"){const poly=[[-.8,-.65], [0,-.92],[.8,-.65],[.68,.35],[0,.98],[-.68,.35]];for(let z of [-.18,.18])for(let p of poly)vertices.push([p[0],p[1],z]);for(let i=0;i<6;i++){edges.push([i,(i+1)%6],[i+6,(i+1)%6+6],[i,i+6]);}box(0,0,0,.25,.25,.25);}
+else if(kind==="cross"){box(0,0,0,.12,.95,.12);box(0,-.28,0,.62,.12,.12);}
+else if(kind==="controller"){box(0,0,0,.95,.43,.16);box(-.64,.36,0,.27,.4,.16);box(.64,.36,0,.27,.4,.16);box(-.42,-.02,-.2,.19,.055,.035);box(-.42,-.02,-.2,.055,.19,.035);for(let p of [[.42,-.18],[.58,-.02],[.42,.14],[.26,-.02]])box(p[0],p[1],-.2,.045,.045,.035);}
 else if(kind==="bar"){box(0,0,0,1,.07,.07);for(let x of [-.9,-.68,.68,.9])box(x,0,0,.09,.38,.38);}
 else{for(let i=0;i<4;i++)box((i%2-.5)*.95,(Math.floor(i/2)-.5)*.95,0,.36,.36,.3);}
 return {vertices,edges};}
@@ -36,5 +45,5 @@ function finish(){if(!active)return;active=false;cancelAnimationFrame(raf);clear
 function play(){if(active||reduced.matches||!motion.checked)return;if(!dlg.showModal)return;ctx=canvas.getContext("2d");if(!ctx)return;previousFocus=document.activeElement;oldOverflow=document.body.style.overflow;active=true;scene=-1;dlg.showModal();document.body.style.overflow="hidden";skip.focus();resize();start=performance.now();timeout=setTimeout(finish,11500);raf=requestAnimationFrame(render);}
 skip.addEventListener("click",finish);dlg.addEventListener("cancel",e=>{e.preventDefault();finish();});addEventListener("resize",()=>{if(active)resize()});addEventListener("pagehide",finish);reduced.addEventListener?.("change",e=>{if(e.matches)finish()});
 document.getElementById("gt-replay").addEventListener("click",()=>{if(reduced.matches||!motion.checked){document.getElementById("gt-intro-status").textContent="A animação está desativada pelas preferências de movimento.";return;}play();});
-let seen=false;try{seen=sessionStorage.getItem("gt-intro-seen")==="1"}catch{}if(!seen&&autoplay.checked&&motion.checked&&!reduced.matches&&!location.hash){requestAnimationFrame(play);}
+let seen=false;try{seen=sessionStorage.getItem("gt-intro-seen")==="1"}catch{}if(isCreator&&!seen&&autoplay.checked&&motion.checked&&!reduced.matches&&!location.hash){requestAnimationFrame(play);}
 })();
