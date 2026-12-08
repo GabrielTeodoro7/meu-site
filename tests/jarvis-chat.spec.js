@@ -30,36 +30,45 @@ test('mascot answers questions on mobile without sending them anywhere', async (
   expect(external).toEqual([]);
 });
 
-test('speech uses only an explicitly requested local Portuguese voice and stops on close', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.calls = [];
-    Object.defineProperty(window, 'speechSynthesis', { value: {
-      getVoices: () => [{ lang: 'pt-BR', localService: false }, { lang: 'pt-BR', localService: true }],
-      speak: u => window.calls.push([u.text, u.voice.localService]),
-      cancel: () => window.calls.push('stop'),
-    } });
-    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
-  });
+test('painel consults public site data and labels the announced time', async ({ page }) => {
+  await page.route('**/creator.json', r => r.fulfill({ json: {
+    channels: {}, videos: [], nextLive: { date: '2099-01-15T21:00:00-03:00' },
+  } }));
+  await page.route('**/posts.json', r => r.fulfill({ json: [{ title:'Bem-vindo à Resenha', text:'Publicado.' }] }));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Conversar com J.A.R.V.I.S.' }).click();
-  await page.getByLabel('Sua pergunta').fill('Tem minigame?');
-  await page.getByRole('button', { name: 'Enviar' }).click();
-  expect(await page.evaluate(() => window.calls)).toEqual([]);
-  await page.getByRole('button', { name: 'Ouvir resposta' }).click();
-  expect(await page.evaluate(() => window.calls)).toEqual([['No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', true]]);
-  await page.getByRole('button', { name: 'Fechar chat' }).click();
-  await expect.poll(() => page.evaluate(() => window.calls.at(-1))).toBe('stop');
+  await page.getByRole('button', { name:'Conversar com J.A.R.V.I.S.' }).click();
+  await page.getByText('Painel GT', { exact:true }).click();
+  await expect(page.getByText('Próximo horário previsto:', { exact:false })).toContainText('21:00 (Brasília)');
+  await expect(page.getByText('No feed: Bem-vindo à Resenha', { exact:false })).toBeVisible();
+  await expect(page.getByRole('button', { name:'Ouvir resposta' })).toBeHidden();
+  await page.getByRole('link', { name:'Modo Pro', exact:true }).click();
+  await expect(page).toHaveURL(/pro\.html$/);
 });
 
-test('remote-only voices leave the conversation readable', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'speechSynthesis', { value: {
-      getVoices: () => [{ lang: 'pt-BR', localService: false }],
-      speak: () => { throw new Error('A remote voice must not be requested'); },
-    } });
+test('connected preview never sends audio without a click and only offers known site links', async ({ page }) => {
+  await page.route('**/', async route => {
+    const res = await route.fetch();
+    await route.fulfill({ response:res, body:(await res.text()).replace('<dialog id="gt-chat"', '<dialog data-connected="true" id="gt-chat"') });
+  });
+  const calls = [];
+  await page.route('**/api/jarvis/chat', r => {
+    calls.push(['chat',r.request().postDataJSON()]);
+    return r.fulfill({ json: { text:'<b>Resposta teste</b>', replyId:'test-reply', action:'https://unverified.invalid' } });
+  });
+  await page.route('**/api/jarvis/voice', r => {
+    calls.push(['voice',r.request().postDataJSON()]);
+    return r.fulfill({status:503});
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Conversar com J.A.R.V.I.S.' }).click();
-  await page.getByRole('button', { name: 'Ouvir resposta' }).click();
-  await expect(page.getByText('Sem voz local em português neste aparelho.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name:'Conversar com J.A.R.V.I.S.' }).click();
+  await expect(page.getByText('suas perguntas serão enviadas à OpenAI', {exact:false})).toBeVisible();
+  await page.getByRole('button', {name:'Ativar IA da OpenAI'}).click();
+  await page.getByLabel('Sua pergunta').fill('Me conta mais');
+  await page.getByRole('button', { name:'Enviar' }).click();
+  await expect(page.getByText('<b>Resposta teste</b>', {exact:false})).toBeVisible();
+  await expect(page.getByRole('log').getByRole('link')).toHaveCount(0);
+  expect(calls).toEqual([['chat',{question:'Me conta mais'}]]);
+  await page.getByRole('button', { name:'Ouvir resposta' }).click();
+  await expect(page.getByText('Não consegui tocar a voz da OpenAI.', {exact:false})).toBeVisible();
+  expect(calls).toEqual([['chat',{question:'Me conta mais'}],['voice',{replyId:'test-reply'}]]);
 });

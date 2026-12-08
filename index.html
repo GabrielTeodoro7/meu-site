@@ -42,9 +42,9 @@
 <footer class="creator-footer"><span>© Gabriel Teodoro · Universo GT</span><a href="pro.html">Portfólio profissional</a><a href="admin.html">GT Studio</a></footer>
 <dialog class="gt-prefs creator-watch" id="creator-watch" aria-label="Assistir vídeo"><div class="watch-head"><h2 id="watch-title">Assistir vídeo</h2><button type="button" class="btn ghost" id="watch-close">Fechar</button></div><div id="watch-player"></div><p class="muted">Player externo carregado apenas quando você escolhe assistir.</p></dialog><script src="creator.js?v=11" defer></script><script src="cinematic.js?v=8" defer></script><script src="arcade.js" defer></script><script src="arcade-memory.js" defer></script><button id="gt-bot" type="button" aria-label="Conversar com J.A.R.V.I.S." aria-haspopup="dialog" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 9V5m-4 0h8M9 16V12h22v4M7 18h4m18 0h4M11 14h18v18H11z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 21h3m4 0h3m-8 6h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
 <dialog id="gt-chat" aria-labelledby="gt-chat-name">
-<header><div><strong id="gt-chat-name">J.A.R.V.I.S.</strong><small>Assistente do Universo GT</small></div><button class="btn ghost" type="button" data-close aria-label="Fechar chat" autofocus>×</button></header>
-<div id="gt-chat-log" role="log" aria-label="Conversa" tabindex="0"><p>Fala! Quer achar uma live, jogar no Arcade ou conhecer o portfólio?</p></div>
+<header><div><strong id="gt-chat-name">J.A.R.V.I.S.</strong><small>Assistente oficial do Universo GT</small></div><button class="btn ghost" type="button" data-close aria-label="Fechar chat" autofocus>×</button></header>
+<details id="gt-brief"><summary>Painel GT</summary><ul></ul></details><div id="gt-chat-log" role="log" aria-label="Conversa" tabindex="0"><p>Fala! Quer achar uma live, jogar no Arcade ou conhecer o portfólio?</p></div>
 <form id="gt-chat-form"><label for="gt-chat-q">Sua pergunta</label><div><input id="gt-chat-q" maxlength="160" required autocomplete="off" placeholder="Ex.: onde vejo as lives?"><button class="btn primary" type="submit">Enviar</button></div></form>
-<footer><button class="btn ghost" type="button" data-voice hidden>Ouvir resposta</button><small role="status" data-status></small></footer>
+<footer><button class="btn ghost" type="button" data-voice hidden>Ouvir resposta</button><button class="btn ghost" type="button" data-connect hidden>Ativar IA da OpenAI</button><small role="status" data-status>Modo local · voz da OpenAI ainda não conectada.</small></footer>
 </dialog>
-<script src="jarvis-chat.js" defer></script></body></html>
+<script src="jarvis-launch.js" defer></script></body></html>
