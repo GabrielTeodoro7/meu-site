@@ -68,3 +68,21 @@ html, body { overflow-x: hidden; }
   .live-status::before, .creator-dot, .stage-logo, .stage-orbit,
   .creator-hero h1 em, .hero-actions .btn.primary { animation: none !important; }
 }
+
+/* ===== RODADA 2 (2026-12-08) — mais movimento, sem pesar =====
+   O Universo GT ganha vida em cada canto: fé, arcade, memória e mapa. */
+.faith-halo { animation: jarvisFloat 5s ease-in-out infinite; }
+.faith-cross { animation: jarvisBlink 2.4s steps(1) infinite; }
+.life-symbol { display: inline-block; animation: jarvisFloat 3.5s ease-in-out infinite; }
+.arcade-target { transition: transform .2s ease, box-shadow .2s ease; }
+.arcade-target:not([disabled]):hover { transform: scale(1.06); box-shadow: 0 0 24px rgba(0, 212, 255, .5); }
+.memory-grid button, .memory-grid [role="button"] { transition: transform .2s ease; }
+.memory-grid button:hover { transform: translateY(-3px) scale(1.03); }
+.creator-map li a { transition: transform .25s ease, border-color .25s ease; }
+.creator-map li a:hover { transform: translateX(4px); border-color: rgba(0, 212, 255, .5); }
+.creator-section h2 { animation: jarvisHue 8s linear infinite; background: linear-gradient(90deg, #f2f5fa, #00d4ff, #f2f5fa); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (max-width: 768px) {
+  .creator-stage { min-height: 320px; }
+  .lifestyle-grid { grid-template-columns: 1fr 1fr; }
+  .arcade-layout { grid-template-columns: 1fr; }
+}
