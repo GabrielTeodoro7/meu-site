@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /meu-site/admin.html
+Sitemap: https://gabrielteodoro7.github.io/meu-site/sitemap.xml
