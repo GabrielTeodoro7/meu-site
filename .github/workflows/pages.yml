@@ -15,6 +15,7 @@ jobs:
     needs: quality
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -40,10 +41,16 @@ jobs:
             if [ -d "$dir" ]; then cp -r "$dir" _site/; fi
           done
       - name: Upload artifact
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
           path: "_site"
           name: ${{ env.PAGES_ARTIFACT_NAME }}
+      - name: Wait for the exact Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: python3 .github/scripts/wait_pages_artifact.py
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
