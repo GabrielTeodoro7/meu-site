@@ -1,7 +1,6 @@
 /* Camada J.A.R.V.I.S. sobre o tema Creator. */
 html, body { overflow-x: hidden; }
 
-/* Agenda: espera ou horário previsto, não um sinal de transmissão ao vivo. */
 .live-status { position: relative; padding-left: 18px; }
 .live-status::before {
   content: ""; position: absolute; left: 0; top: 50%; width: 9px; height: 9px;
@@ -9,25 +8,21 @@ html, body { overflow-x: hidden; }
 }
 .live-status[data-live-phase="scheduled"]::before { opacity: 1; }
 
-/* Ponto do kicker piscando como terminal */
 .creator-dot { animation: jarvisBlink 1.2s steps(1) infinite; }
 @keyframes jarvisBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .25; } }
 
-/* Logo GT flutuando e brilhando — nunca parado */
 .stage-logo {
   animation: jarvisFloat 4s ease-in-out infinite;
   text-shadow: 0 0 24px rgba(0, 212, 255, .55), 0 0 60px rgba(47, 155, 255, .25);
 }
 @keyframes jarvisFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-/* Órbitas do palco girando em velocidades diferentes */
 .stage-orbit.orbit-one { animation: jarvisSpin 14s linear infinite; }
 .stage-orbit.orbit-two { animation: jarvisSpinRev 20s linear infinite; }
 .stage-orbit.orbit-three { animation: jarvisSpin 26s linear infinite; }
 @keyframes jarvisSpin { to { transform: rotate(360deg); } }
 @keyframes jarvisSpinRev { to { transform: rotate(-360deg); } }
 
-/* Título do hero: gradiente vivo deslizando no "jogar." */
 .creator-hero h1 em {
   background: linear-gradient(90deg, #00d4ff, #2f9bff, #7b5cff, #ff2ea6, #00d4ff);
   background-size: 300% 100%; -webkit-background-clip: text; background-clip: text;
@@ -36,22 +31,18 @@ html, body { overflow-x: hidden; }
 }
 @keyframes jarvisHue { from { background-position: 0% 0; } to { background-position: 300% 0; } }
 
-/* Cards de vida real: levantam e brilham ao passar o mouse / tocar */
 .life-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 .life-card:hover { transform: translateY(-6px); border-color: rgba(0, 212, 255, .6); box-shadow: 0 14px 36px rgba(0, 212, 255, .22); }
 
-/* Mapa de sinais: seta desliza para frente, convidando o clique */
 .creator-map a .signal-arrow { display: inline-block; transition: transform .25s ease; }
 .creator-map a:hover .signal-arrow { transform: translateX(6px); }
 
-/* Botão principal pulsando suave, como o orb do J.A.R.V.I.S. */
 .hero-actions .btn.primary { animation: jarvisBtn 2.8s ease-in-out infinite; }
 @keyframes jarvisBtn {
   0%, 100% { box-shadow: 0 0 0 rgba(47, 155, 255, 0); }
   50% { box-shadow: 0 0 22px rgba(47, 155, 255, .45); }
 }
 
-/* ===== RESPONSIVIDADE — celular em primeiro lugar ===== */
 @media (max-width: 480px) {
   .creator-hero h1 { font-size: clamp(34px, 11vw, 44px); line-height: 1.05; }
   .creator-stage { min-height: 280px; }
@@ -66,9 +57,6 @@ html, body { overflow-x: hidden; }
   .creator-hero h1 em, .hero-actions .btn.primary { animation: none !important; }
 }
 
-/* Movimento na área de Fé, nos jogos e no Mapa. */
-/* RODADA 16 (2026-12-08 20:15) — Fé: a arte do terço flutua suave; .faith-halo
-   e .faith-cross removidos (não existem mais no HTML; o banner usa .faith-catholic). */
 #fe .faith-art { animation: jarvisFloat 6s ease-in-out infinite; }
 .life-symbol { display: inline-block; animation: jarvisFloat 3.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
@@ -86,7 +74,6 @@ html, body { overflow-x: hidden; }
   .lifestyle-grid { grid-template-columns: 1fr 1fr; }
   .arcade-layout { grid-template-columns: 1fr; }
 }
-/* Chips de plataformas: canais possíveis, sem indicar transmissão em curso. */
 .live-platforms { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .live-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 1px solid rgba(0, 212, 255, .45); border-radius: 999px; font-size: .85rem; font-weight: 600; letter-spacing: .02em; }
 .live-chip i { flex: 0 0 auto; width: .5rem; height: .5rem; border-radius: 50%; background: #00d4ff; animation: jarvisChipPulse 2s ease-in-out infinite; }
@@ -95,7 +82,6 @@ html, body { overflow-x: hidden; }
 @media (max-width: 480px) { .live-chip { font-size: .8rem; padding: .4rem .65rem; } }
 @media (prefers-reduced-motion: reduce) { .live-chip i { animation: none; } }
 
-/* Entrada desktop sem alterar o layout ou o movimento mobile. */
 @media (min-width: 1024px) {
   .creator-header { animation: jarvisEnter .6s ease backwards; }
   .creator-hero-copy > * { animation: jarvisEnter .7s cubic-bezier(.2, .7, .2, 1) backwards; }
@@ -126,7 +112,6 @@ html, body { overflow-x: hidden; }
   .life-card, .live-schedule, .arcade-info { animation: none !important; }
 }
 
-/* Resenha: pulso do marcador, traço e entrada do feed. */
 #resenha .creator-kicker { position: relative; padding-left: 14px; }
 #resenha .creator-kicker::before {
   content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
@@ -165,8 +150,6 @@ html, body { overflow-x: hidden; }
   #resenha .creator-kicker::before, #resenha h2::after, #creator-posts .post { animation: none !important; }
 }
 
-/* Arcade: animação do alvo somente antes da partida. */
-
 .arcade-arena[data-phase="idle"] .arcade-target {
   animation: jarvisArcadeIdle 2.2s ease-in-out infinite;
 }
@@ -195,8 +178,6 @@ html, body { overflow-x: hidden; }
   .memory-grid button, .memory-grid [role="button"] { animation: none !important; }
 }
 
-/* Conteúdo: entrada do feed e resposta dos filtros. */
-
 #creator-feed .card { animation: jarvisFeedIn .55s ease backwards; }
 #creator-feed .card:nth-child(2) { animation-delay: .07s; }
 #creator-feed .card:nth-child(3) { animation-delay: .14s; }
@@ -219,8 +200,6 @@ html, body { overflow-x: hidden; }
   #creator-feed .card { animation: none !important; }
   .creator-filters .btn { transition: none; }
 }
-
-/* Conteúdo: marcador ciano e traço do título. */
 
 #conteudo .creator-kicker { position: relative; padding-left: 14px; }
 #conteudo .creator-kicker::before {
@@ -247,8 +226,6 @@ html, body { overflow-x: hidden; }
   #conteudo .creator-kicker::before, #conteudo h2::after { animation: none !important; }
 }
 
-/* Ao Vivo: animações apenas no título e marcador externos. */
-
 #aovivo .section-head .creator-kicker { position: relative; padding-left: 14px; }
 #aovivo .section-head .creator-kicker::before {
   content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
@@ -268,8 +245,6 @@ html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #aovivo .section-head .creator-kicker::before, #aovivo .section-head h2::after { animation: none !important; }
 }
-
-/* Fé: marcador dourado no banner. */
 
 #fe .faith-banner .creator-kicker { position: relative; padding-left: 14px; }
 #fe .faith-banner .creator-kicker::before {
@@ -296,8 +271,6 @@ html, body { overflow-x: hidden; }
   #fe .faith-banner .creator-kicker::before, #fe .faith-banner h2::after { animation: none !important; }
 }
 
-/* Lifestyle: marcador verde no título da seção. */
-
 #lifestyle .section-head .creator-kicker { position: relative; padding-left: 14px; }
 #lifestyle .section-head .creator-kicker::before {
   content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
@@ -322,8 +295,6 @@ html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #lifestyle .section-head .creator-kicker::before, #lifestyle .section-head h2::after { animation: none !important; }
 }
-
-/* Arcade: marcador violeta, sem afetar o jogo da memória. */
 
 #gt-arcade .section-head .creator-kicker { position: relative; padding-left: 14px; }
 #gt-arcade .section-head .creator-kicker::before {
@@ -350,8 +321,6 @@ html, body { overflow-x: hidden; }
   #gt-arcade .section-head .creator-kicker::before, #gt-arcade .section-head h2::after { animation: none !important; }
 }
 
-/* Comunidade: marcador coral e traço do título. */
-
 .creator-community > .creator-kicker { position: relative; padding-left: 14px; }
 .creator-community > .creator-kicker::before {
   content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
@@ -376,9 +345,6 @@ html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .creator-community > .creator-kicker::before, .creator-community h2::after { animation: none !important; }
 }
-
-/* RODADA 14 (2026-12-08 18:00) — Modo Pro ganha assinatura: ponto azul
-   pulsante no kicker "OUTRO LADO DO GT" + traço gradiente sob o título. */
 
 .creator-pro > div > .creator-kicker { position: relative; padding-left: 14px; }
 .creator-pro > div > .creator-kicker::before {
@@ -405,9 +371,6 @@ html, body { overflow-x: hidden; }
   .creator-pro > div > .creator-kicker::before, .creator-pro h2::after { animation: none !important; }
 }
 
-/* RODADA 15 (2026-12-08 18:45) — Mapa de Sinais ganha assinatura: ponto ciano
-   pulsante no kicker "MAPA DE SINAIS / GT" + traço sob o título + códigos 01–06
-   acendendo em sequência, como um rádio sintonizando. */
 .creator-map-head .creator-kicker { position: relative; padding-left: 14px; }
 .creator-map-head .creator-kicker::before {
   content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
