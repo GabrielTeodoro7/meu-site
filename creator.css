@@ -55,7 +55,7 @@
 #gt-bot:not([data-drag]) svg{animation:gt-glance 5s ease-in-out infinite}
 #gt-bot:not([data-drag]) .gt-face-eyes{transform-box:fill-box;transform-origin:center;animation:gt-blink 5s ease-in-out infinite}
 }
-@keyframes gt-glance{0%,68%,100%{transform:none}81%{transform:translateY(-4px) rotateY(25deg)}}
+@keyframes gt-glance{0%,68%,100%{transform:none}81%{transform:translateY(-6px) rotate(5deg) rotateY(20deg)}}
 @keyframes gt-blink{0%,80%,88%,100%{transform:none}84%{transform:scaleY(.07)}}
 
 /* Projeção original do Universo GT. Sem vídeo, terceiros ou movimento contínuo. */
