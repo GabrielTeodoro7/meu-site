@@ -179,3 +179,44 @@ html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #resenha .creator-kicker::before, #resenha h2::after, #creator-posts .post { animation: none !important; }
 }
+
+/* ===== RODADA 6 (2026-12-08 14:14) — GT Arcade ganha vida =====
+   O Arcade era o canto mais parado da home: alvo parado em "Aguardando"
+   e cartas da memoria aparecendo de uma vez. Agora a arena respira
+   enquanto espera, os botoes "Jogar" chamam o clique e as cartas entram
+   em cascata a cada partida — tudo so com CSS, sem tocar no JS do jogo.
+   O pulso do alvo so vale em data-phase="idle": quando o jogo comeca
+   (wait/ready) o seletor deixa de casar e o jogo assume sozinho.
+   A entrada das cartas usa a propriedade `translate` (nao `transform`),
+   entao nao briga com o hover da rodada 2 nem com o virar das cartas
+   (que troca so o data-state/background).
+   Rebase: aplicado sobre o live apos o PR #5 da outra integracao
+   (agenda honesta — ponto jarvisPing removido do .live-status). */
+
+.arcade-arena[data-phase="idle"] .arcade-target {
+  animation: jarvisArcadeIdle 2.2s ease-in-out infinite;
+}
+
+@keyframes jarvisArcadeIdle {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0); }
+  50% { box-shadow: 0 0 28px rgba(0, 212, 255, .35); }
+}
+
+#arcade-start, #memory-start { animation: jarvisBtn 2.8s ease-in-out infinite; }
+
+.memory-grid button, .memory-grid [role="button"] {
+  animation: jarvisMemoryIn .5s ease backwards;
+}
+.memory-grid :nth-child(3n+2) { animation-delay: .08s; }
+.memory-grid :nth-child(3n) { animation-delay: .16s; }
+
+@keyframes jarvisMemoryIn {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-arena[data-phase="idle"] .arcade-target,
+  #arcade-start, #memory-start,
+  .memory-grid button, .memory-grid [role="button"] { animation: none !important; }
+}
