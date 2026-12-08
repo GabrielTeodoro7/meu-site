@@ -220,3 +220,38 @@ html, body { overflow-x: hidden; }
   #arcade-start, #memory-start,
   .memory-grid button, .memory-grid [role="button"] { animation: none !important; }
 }
+
+/* ===== RODADA 7 (2026-12-08 15:14) — Conteúdo ganha vida =====
+   A seção 02 ("Melhores momentos") era a única sem entrada própria:
+   os cards do feed apareciam de uma vez quando o fetch carregava.
+   Agora entram em cascata (mesmo padrão da Resenha, RODADA 5) e os
+   botões de filtro respondem ao toque/clique com um brilho suave.
+   A animação dispara a cada render do feed — trocar de filtro
+   (Games/Fé/Lifestyle/Resenha) re-anima os cards, sem tocar no JS.
+   Leve no celular: .55s uma vez por card, sem loop, sem layout shift
+   (só opacity + translateY; o grid não se move). Fill "backwards":
+   após a animação o estilo natural volta, então o hover do .card
+   (translateY -3px, styles.css) segue intacto. */
+
+#creator-feed .card { animation: jarvisFeedIn .55s ease backwards; }
+#creator-feed .card:nth-child(2) { animation-delay: .07s; }
+#creator-feed .card:nth-child(3) { animation-delay: .14s; }
+#creator-feed .card:nth-child(4) { animation-delay: .21s; }
+#creator-feed .card:nth-child(5) { animation-delay: .28s; }
+#creator-feed .card:nth-child(n+6) { animation-delay: .35s; }
+
+@keyframes jarvisFeedIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.creator-filters .btn {
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.creator-filters .btn:hover { transform: translateY(-2px); }
+.creator-filters [aria-pressed="true"] { box-shadow: 0 0 16px rgba(0, 212, 255, .25); }
+
+@media (prefers-reduced-motion: reduce) {
+  #creator-feed .card { animation: none !important; }
+  .creator-filters .btn { transition: none; }
+}
