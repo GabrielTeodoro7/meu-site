@@ -1,7 +1,4 @@
-/* Universo GT — camada J.A.R.V.I.S. (rodada 1, 2026-12-08)
-   Ideia única: o site inteiro respira como um sinal vivo do J.A.R.V.I.S.
-   Nada aqui apaga o trabalho do Universo GT / GT Studio — só soma movimento.
-   Arquivo novo, carregado por último, para não brigar com os CSS existentes. */
+/* Camada J.A.R.V.I.S. sobre o tema Creator. */
 html, body { overflow-x: hidden; }
 
 /* Agenda: espera ou horário previsto, não um sinal de transmissão ao vivo. */
@@ -69,8 +66,7 @@ html, body { overflow-x: hidden; }
   .creator-hero h1 em, .hero-actions .btn.primary { animation: none !important; }
 }
 
-/* ===== RODADA 2 (2026-12-08) — mais movimento, sem pesar =====
-   O Universo GT ganha vida em cada canto: fé, arcade, memória e mapa. */
+/* Movimento na área de Fé, nos jogos e no Mapa. */
 .faith-halo { animation: jarvisFloat 5s ease-in-out infinite; }
 .faith-cross { animation: jarvisBlink 2.4s steps(1) infinite; }
 .life-symbol { display: inline-block; animation: jarvisFloat 3.5s ease-in-out infinite; }
@@ -86,10 +82,7 @@ html, body { overflow-x: hidden; }
   .lifestyle-grid { grid-template-columns: 1fr 1fr; }
   .arcade-layout { grid-template-columns: 1fr; }
 }
-/* ===== RODADA 3 (2026-12-08) — Ao Vivo criador-first =====
-   Chips das 5 plataformas em avaliação (TikTok, YouTube, Kick, Twitch, Mimo):
-   o visitante vê onde a live pode acontecer, sem inventar canal nenhum.
-   Ponto pulsante suave, como um sinal do J.A.R.V.I.S. */
+/* Chips de plataformas: canais possíveis, sem indicar transmissão em curso. */
 .live-platforms { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .live-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 1px solid rgba(0, 212, 255, .45); border-radius: 999px; font-size: .85rem; font-weight: 600; letter-spacing: .02em; }
 .live-chip i { flex: 0 0 auto; width: .5rem; height: .5rem; border-radius: 50%; background: #00d4ff; animation: jarvisChipPulse 2s ease-in-out infinite; }
@@ -98,15 +91,7 @@ html, body { overflow-x: hidden; }
 @media (max-width: 480px) { .live-chip { font-size: .8rem; padding: .4rem .65rem; } }
 @media (prefers-reduced-motion: reduce) { .live-chip i { animation: none; } }
 
-/* ===== RODADA 4 (2026-12-08) — entrada no PC =====
-   Pedido do Gabriel (13:36): no PC o site está sem animação de entrada.
-   Hero entra em cascata ao carregar; seções e cards surgem ao rolar
-   (animation-timeline: view() — navegador sem suporte só mostra normal).
-   Só PC (min-width: 1024px): no celular nada muda, site continua leve.
-   Fill "backwards": após a animação o estilo natural volta, então o
-   hover dos cards (translateY -6px) e o parallax do palco seguem intactos.
-   O seletor de movimento do site (:root[data-gt-motion=off]) já desliga
-   tudo sozinho; o guarda reduced-motion abaixo cobre o resto. */
+/* Entrada desktop sem alterar o layout ou o movimento mobile. */
 @media (min-width: 1024px) {
   .creator-header { animation: jarvisEnter .6s ease backwards; }
   .creator-hero-copy > * { animation: jarvisEnter .7s cubic-bezier(.2, .7, .2, 1) backwards; }
@@ -137,11 +122,7 @@ html, body { overflow-x: hidden; }
   .life-card, .live-schedule, .arcade-info { animation: none !important; }
 }
 
-/* RODADA 5 (2026-12-08 13:59) — destaque da Resenha (secao 05, "sem roteiro").
-   Criador-first: a Resenha e a voz do Gabriel, sem roteiro. So CSS, sem JS,
-   sem tocar em creator.js/creator.css. Leve no celular: 1 pulso curto no
-   kicker, 1 traco que desenha ao rolar e cascata curta nos cards do feed
-   (os posts carregam via fetch; a animacao dispara quando entram no DOM). */
+/* Resenha: pulso do marcador, traço e entrada do feed. */
 #resenha .creator-kicker { position: relative; padding-left: 14px; }
 #resenha .creator-kicker::before {
   content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
@@ -180,18 +161,7 @@ html, body { overflow-x: hidden; }
   #resenha .creator-kicker::before, #resenha h2::after, #creator-posts .post { animation: none !important; }
 }
 
-/* ===== RODADA 6 (2026-12-08 14:14) — GT Arcade ganha vida =====
-   O Arcade era o canto mais parado da home: alvo parado em "Aguardando"
-   e cartas da memoria aparecendo de uma vez. Agora a arena respira
-   enquanto espera, os botoes "Jogar" chamam o clique e as cartas entram
-   em cascata a cada partida — tudo so com CSS, sem tocar no JS do jogo.
-   O pulso do alvo so vale em data-phase="idle": quando o jogo comeca
-   (wait/ready) o seletor deixa de casar e o jogo assume sozinho.
-   A entrada das cartas usa a propriedade `translate` (nao `transform`),
-   entao nao briga com o hover da rodada 2 nem com o virar das cartas
-   (que troca so o data-state/background).
-   Rebase: aplicado sobre o live apos o PR #5 da outra integracao
-   (agenda honesta — ponto jarvisPing removido do .live-status). */
+/* Arcade: animação do alvo somente antes da partida. */
 
 .arcade-arena[data-phase="idle"] .arcade-target {
   animation: jarvisArcadeIdle 2.2s ease-in-out infinite;
@@ -221,17 +191,7 @@ html, body { overflow-x: hidden; }
   .memory-grid button, .memory-grid [role="button"] { animation: none !important; }
 }
 
-/* ===== RODADA 7 (2026-12-08 15:14) — Conteúdo ganha vida =====
-   A seção 02 ("Melhores momentos") era a única sem entrada própria:
-   os cards do feed apareciam de uma vez quando o fetch carregava.
-   Agora entram em cascata (mesmo padrão da Resenha, RODADA 5) e os
-   botões de filtro respondem ao toque/clique com um brilho suave.
-   A animação dispara a cada render do feed — trocar de filtro
-   (Games/Fé/Lifestyle/Resenha) re-anima os cards, sem tocar no JS.
-   Leve no celular: .55s uma vez por card, sem loop, sem layout shift
-   (só opacity + translateY; o grid não se move). Fill "backwards":
-   após a animação o estilo natural volta, então o hover do .card
-   (translateY -3px, styles.css) segue intacto. */
+/* Conteúdo: entrada do feed e resposta dos filtros. */
 
 #creator-feed .card { animation: jarvisFeedIn .55s ease backwards; }
 #creator-feed .card:nth-child(2) { animation-delay: .07s; }
@@ -256,15 +216,7 @@ html, body { overflow-x: hidden; }
   .creator-filters .btn { transition: none; }
 }
 
-/* ===== RODADA 8 (2026-12-08 15:29) — Conteúdo ganha assinatura =====
-   A seção 02 ("Melhores momentos") já tinha a cascata dos cards
-   (RODADA 7), mas o título entrava seco. Agora ganha o mesmo
-   tratamento da Resenha (RODADA 5): um traço gradiente que se desenha
-   sob o "Melhores momentos." ao rolar, e um ponto ciano pulsante no
-   kicker "02 / PLAYLIST", como um sinal do J.A.R.V.I.S. marcando a
-   seção. Reaproveita o keyframe jarvisResenhaLine. Leve no celular:
-   1 desenho de .7s ao rolar + 1 pulso de sombra, sem layout shift
-   (o traço é ::after, fora do fluxo do texto). */
+/* Conteúdo: marcador ciano e traço do título. */
 
 #conteudo .creator-kicker { position: relative; padding-left: 14px; }
 #conteudo .creator-kicker::before {
@@ -291,17 +243,7 @@ html, body { overflow-x: hidden; }
   #conteudo .creator-kicker::before, #conteudo h2::after { animation: none !important; }
 }
 
-/* ===== RODADA 9 (2026-12-08 16:14) — Ao Vivo ganha assinatura =====
-   A secao 01 ("Ao vivo.") era a ultima com titulo seco: Resenha (05)
-   e Conteudo (02) ja tem o traco. Agora o mesmo tratamento fecha o
-   trio: um traco gradiente que se desenha sob o "Ao vivo." ao rolar,
-   e um ponto ciano pulsante no kicker "01 / ON AIR", como um sinal
-   do J.A.R.V.I.S. marcando a secao. Reaproveita os keyframes
-   jarvisResenhaLine (RODADA 5) e jarvisConteudoPing (RODADA 8).
-   Escopo restrito ao .section-head para nao tocar no kicker interno
-   "TRANSMISSOES / GAMEPLAY" do palco. Leve no celular: 1 desenho
-   de .7s ao rolar + 1 pulso de sombra, sem layout shift (o traco e
-   ::after, fora do fluxo do texto). */
+/* Ao Vivo: animações apenas no título e marcador externos. */
 
 #aovivo .section-head .creator-kicker { position: relative; padding-left: 14px; }
 #aovivo .section-head .creator-kicker::before {
@@ -323,17 +265,7 @@ html, body { overflow-x: hidden; }
   #aovivo .section-head .creator-kicker::before, #aovivo .section-head h2::after { animation: none !important; }
 }
 
-/* ===== RODADA 10 (2026-12-08 16:29) — Fé ganha assinatura =====
-   A seção 03 ("Fé que se vive.") era a próxima com título seco no
-   quarteto de assinaturas: Resenha (05), Conteúdo (02) e Ao Vivo (01)
-   já têm o traço. Agora o mesmo tratamento: um traço gradiente que se
-   desenha sob o "Fé que se vive." ao rolar, e um ponto pulsante no
-   kicker "03 / FÉ E PROPÓSITO". A cor do ponto é o dourado do banner
-   (#e4cf97) — a fé tem a cor própria dela, não o ciano das outras
-   seções. Reaproveita o keyframe jarvisResenhaLine (RODADA 5). Escopo
-   restrito ao .faith-banner: a seção não usa .section-head. Leve no
-   celular: 1 desenho de .7s ao rolar + 1 pulso de sombra, sem layout
-   shift (o traço é ::after, fora do fluxo do texto). */
+/* Fé: marcador dourado no banner. */
 
 #fe .faith-banner .creator-kicker { position: relative; padding-left: 14px; }
 #fe .faith-banner .creator-kicker::before {
@@ -360,18 +292,7 @@ html, body { overflow-x: hidden; }
   #fe .faith-banner .creator-kicker::before, #fe .faith-banner h2::after { animation: none !important; }
 }
 
-/* ===== RODADA 11 (2026-12-08 16:44) — Lifestyle ganha assinatura =====
-   A seção 04 ("Além da tela.") era a última com título seco: fecha o
-   quinteto de assinaturas — Resenha (05), Conteúdo (02), Ao Vivo (01)
-   e Fé (03) já têm o traço. Mesmo tratamento: um traço gradiente que
-   se desenha sob o "Além da tela." ao rolar, e um ponto pulsante no
-   kicker "04 / VIDA REAL". A cor do ponto é o verde-limão #bbfc77, a
-   cor dos símbolos dos cards de lifestyle (academia, luta, games,
-   Botafogo) — a vida real tem a cor própria dela, não o ciano das
-   outras seções nem o dourado da fé. Reaproveita o keyframe
-   jarvisResenhaLine (RODADA 5). Escopo restrito ao .section-head.
-   Leve no celular: 1 desenho de .7s ao rolar + 1 pulso de sombra,
-   sem layout shift (o traço é ::after, fora do fluxo do texto). */
+/* Lifestyle: marcador verde no título da seção. */
 
 #lifestyle .section-head .creator-kicker { position: relative; padding-left: 14px; }
 #lifestyle .section-head .creator-kicker::before {
@@ -398,18 +319,7 @@ html, body { overflow-x: hidden; }
   #lifestyle .section-head .creator-kicker::before, #lifestyle .section-head h2::after { animation: none !important; }
 }
 
-/* ===== RODADA 12 (2026-12-08 16:59) — GT Arcade ganha assinatura =====
-   A seção BONUS ("Teste seu reflexo.") era a única com título seco fora
-   do quinteto de assinaturas: Resenha (05), Conteúdo (02), Ao Vivo (01),
-   Fé (03) e Lifestyle (04) já têm o traço. Agora o mesmo tratamento:
-   um traço gradiente que se desenha sob o "Teste seu reflexo." ao rolar,
-   e um ponto violeta pulsante no kicker "BONUS / GT ARCADE" — violeta é
-   a cor dos games do arcade (#7b5cff), distinta do ciano, do magenta,
-   do dourado e do verde-limão das outras seções. Reaproveita o keyframe
-   jarvisResenhaLine (RODADA 5); só o ping é novo. Escopo restrito ao
-   .section-head para não tocar no kicker interno "GT ARCADE / 02" do
-   jogo da memória. Leve no celular: 1 desenho de .7s ao rolar + 1 pulso
-   de sombra, sem layout shift (o traço é ::after, fora do fluxo). */
+/* Arcade: marcador violeta, sem afetar o jogo da memória. */
 
 #gt-arcade .section-head .creator-kicker { position: relative; padding-left: 14px; }
 #gt-arcade .section-head .creator-kicker::before {
@@ -436,21 +346,7 @@ html, body { overflow-x: hidden; }
   #gt-arcade .section-head .creator-kicker::before, #gt-arcade .section-head h2::after { animation: none !important; }
 }
 
-/* ===== RODADA 13 (2026-12-08 17:14) — Comunidade ganha assinatura =====
-   A seção 06 ("Essa história está começando.") era a última com título
-   seco: o sexteto de assinaturas (Ao Vivo 01, Conteúdo 02, Fé 03,
-   Lifestyle 04, Resenha 05, GT Arcade BONUS) já tem o traço, e a
-   comunidade — o fechamento da home, o convite para fazer parte — não.
-   Agora o mesmo tratamento: traço gradiente que se desenha sob o título
-   ao rolar e um ponto coral pulsante no kicker "06 / FAÇA PARTE".
-   Coral (#ff8a5c) é a cor do convite/começo: distinta do ciano, do
-   magenta, do dourado, do verde-limão e do violeta das outras seções.
-   Diferença de estrutura: a comunidade não tem .section-head — kicker
-   e h2 são filhos diretos de .creator-community — por isso o escopo
-   aqui é .creator-community, não .section-head. Reaproveita o keyframe
-   jarvisResenhaLine (RODADA 5); só o ping é novo. Leve no celular: 1
-   desenho de .7s ao rolar + 1 pulso de sombra, sem layout shift (o
-   traço é ::after, fora do fluxo). */
+/* Comunidade: marcador coral e traço do título. */
 
 .creator-community > .creator-kicker { position: relative; padding-left: 14px; }
 .creator-community > .creator-kicker::before {
