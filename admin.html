@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área do Gabriel — Blog</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <p><a href="index.html">← Voltar ao blog</a></p>
+  <h1>Área do Gabriel</h1>
+  <p class="muted">Somente o Gabriel posta aqui. Visitantes não têm login, não criam conta e não comentam —
+    este site é só leitura para todo mundo, exceto o admin.</p>
+
+  <h2>Como funciona (sem banco de dados pago)</h2>
+  <ol class="list">
+    <li>Você escreve o post aqui.</li>
+    <li>Clica em <strong>“Gerar arquivo do post”</strong>.</li>
+    <li>O painel usa a <strong>API do GitHub</strong> para criar o arquivo em <code>posts/</code> no repositório
+      <code>GabrielTeodoro7/meu-site</code> — o commit acontece automaticamente, você não precisa abrir o git.</li>
+    <li>O GitHub Pages publica o site sozinho em poucos minutos.</li>
+  </ol>
+
+  <h2>Publicar um post</h2>
+  <form class="admin" id="post-form">
+    <label>Token do GitHub (só nesta aba, nunca salvo no repositório)
+      <input type="password" id="token" autocomplete="off"
+        placeholder="Cole um token com permissão de escrita em conteúdos (Contents: write) neste repositório">
+    </label>
+    <p class="muted" style="font-weight:400">Crie o token em GitHub → Settings → Developer settings → Personal access tokens →
+      Fine-grained tokens, com acesso somente a <code>GabrielTeodoro7/meu-site</code> e permissão
+      <code>Contents: Read and write</code>. O token fica só na memória desta aba (sessionStorage) e nunca é enviado para outro lugar além da API do GitHub.</p>
+    <label>Título do post
+      <input type="text" id="title" required placeholder="Ex.: Comecei um projeto novo">
+    </label>
+    <label>Data
+      <input type="date" id="date" required>
+    </label>
+    <label>Texto do post
+      <textarea id="text" required placeholder="Escreva sua resenha, novidade ou pensamento aqui…"></textarea>
+    </label>
+    <button class="btn primary" type="submit">Gerar arquivo do post</button>
+  </form>
+
+  <h2>Arquivo gerado</h2>
+  <p class="muted">Depois de gerar, cole o conteúdo em <code>posts/&lt;data&gt;-&lt;slug&gt;.md</code> e adicione a entrada em
+    <code>posts.json</code> — ou use o botão “Publicar direto no GitHub” quando o token estiver preenchido.</p>
+  <pre id="output">Nenhum post gerado ainda.</pre>
+  <p><button class="btn ghost" id="publish" type="button">Publicar direto no GitHub</button>
+  <span id="status" class="muted"></span></p>
+
+  <h2>Sem banco de dados — de propósito</h2>
+  <p>Os posts são arquivos no repositório (<code>posts/*.md</code> + <code>posts.json</code>), não uma tabela.
+    Isso evita pagar por um banco/servidor sempre ligado. O back-end em Java 25 + Jakarta Servlet + MySQL
+    (mesmo padrão do Aprimore e do LaunchControl) está no repositório em <code>backend/</code> para uso futuro,
+    mas o site no ar é estático e gratuito no GitHub Pages.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var form = document.getElementById("post-form");
+  var output = document.getElementById("output");
+  var statusEl = document.getElementById("status");
+  var dateInput = document.getElementById("date");
+  dateInput.value = new Date().toISOString().slice(0, 10);
+  var lastFile = null;
+
+  function slugify(s) {
+    return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "post";
+  }
+  function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = document.getElementById("title").value.trim();
+    var date = dateInput.value;
+    var text = document.getElementById("text").value.trim();
+    var slug = slugify(title);
+    var path = "posts/" + date + "-" + slug + ".md";
+    var content = "# " + title + "\n\n" + date + "\n\n" + text + "\n";
+    lastFile = { path: path, content: content, title: title, date: date, text: text };
+    output.textContent = "Arquivo: " + path + "\n\n" + content +
+      "\n--- posts.json (adicione esta entrada no início da lista) ---\n" +
+      JSON.stringify({ date: date, title: title, text: text }, null, 2);
+    statusEl.textContent = "Arquivo gerado. Confira acima.";
+  });
+
+  document.getElementById("publish").addEventListener("click", function () {
+    var token = document.getElementById("token").value.trim();
+    if (!lastFile) { statusEl.textContent = "Gere o arquivo do post primeiro."; return; }
+    if (!token) { statusEl.textContent = "Cole seu token do GitHub para publicar direto."; return; }
+    statusEl.textContent = "Publicando no GitHub…";
+    // 1) cria o arquivo .md
+    fetch("https://api.github.com/repos/GabrielTeodoro7/meu-site/contents/" + lastFile.path, {
+      method: "PUT",
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "Novo post: " + lastFile.title, content: b64(lastFile.content), branch: "main" })
+    }).then(function (res) {
+      if (!res.ok) throw new Error("GitHub respondeu " + res.status + " ao criar o post.");
+      statusEl.textContent = "Post publicado! O GitHub Pages atualiza o site em poucos minutos. Lembre de adicionar a entrada em posts.json para ele aparecer na Resenha.";
+    }).catch(function (err) {
+      statusEl.textContent = "Não consegui publicar: " + err.message + " Verifique o token e a permissão Contents: Read and write no repositório meu-site.";
+    });
+  });
+})();
+</script>
+</body>
+</html>
