@@ -10,3 +10,13 @@
 
 /* The smaller community label uses the readable text token on the tinted panel. */
 .creator-community > .creator-kicker{color:var(--text)}
+
+/* Static Catholic artwork; scoped to this section and independent of motion. */
+#fe .faith-banner .faith-catholic{display:grid;place-items:center;min-width:0;height:auto}
+#fe .faith-catholic svg{display:block;width:min(100%,320px);max-height:300px}
+#fe .feature-banner.faith-banner .creator-kicker::before{animation:none;box-shadow:none}
+#fe .feature-banner.faith-banner h2.creator-kicker{background:none;color:#e4cf97;-webkit-text-fill-color:currentColor;font:650 12px/1.5 ui-monospace,monospace;letter-spacing:.14em;margin:0 0 10px}
+#fe .feature-banner.faith-banner h2.creator-kicker::after{content:none}
+@media(max-width:720px){
+  #fe .faith-catholic svg{width:min(100%,230px);max-height:200px}
+}
