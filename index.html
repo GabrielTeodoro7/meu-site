@@ -13,6 +13,7 @@
 <title>Gabriel Teodoro — Blog &amp; Portfólio</title>
 <meta name="description" content="Blog e portfólio de Gabriel Teodoro — Software Developer, Cybersecurity, Java, JavaScript. Projetos, resenhas, conquistas, jogos e Roblox.">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
 <script src="theme.js"></script>
 </head>
 <body>
@@ -43,7 +44,8 @@
 
   
 
-  <!-- AO VIVO — futuro, leve: sem chat embutido, comentários ficam na Kick -->
+  <section class="motion-story" aria-label="Minha identidade em movimento"><div class="motion-head"><p class="eyebrow">GT / EXPERIÊNCIA INTERATIVA</p><button id="motion-toggle" type="button" class="btn ghost" aria-pressed="false">Reduzir movimento</button></div><div class="motion-layout"><div class="motion-stage" aria-hidden="true"><canvas></canvas><div class="motion-stage-meta"><span id="motion-label">01 / SOFTWARE</span><span>GT SYSTEM</span></div><div class="motion-stage-footer">SCROLL / EXPERIENCE<div class="motion-meter"><span></span></div></div></div><div class="motion-steps"><article class="motion-step"><p class="eyebrow">01 / ENGENHARIA</p><h2>Ideias que <span class="motion-word">ganham código.</span></h2><p>Do primeiro esboço à implementação: tecnologia para resolver problemas reais.</p><button class="btn ghost" data-goto="projetos">Explorar projetos ↗</button></article><article class="motion-step"><p class="eyebrow">02 / SEGURANÇA</p><h2>Construir. <span class="motion-word">Proteger.</span></h2><p>Software e cibersegurança: aprender como sistemas funcionam e como torná-los mais seguros.</p></article><article class="motion-step"><p class="eyebrow">03 / DISCIPLINA</p><h2>Força além <span class="motion-word">do código.</span></h2><p>Academia, Muay Thai e jiu-jitsu. Evolução, consistência e disciplina dentro e fora dos treinos.</p></article><article class="motion-step"><p class="eyebrow">04 / CRIATIVIDADE</p><h2>Sempre em <span class="motion-word">evolução.</span></h2><p>Games, tecnologia, futebol e novas ideias. Um espaço para compartilhar o que me move.</p><button class="btn ghost" data-goto="resenha">Ler a Resenha ↗</button></article></div></div></section>
+<!-- AO VIVO — futuro, leve: sem chat embutido, comentários ficam na Kick -->
   <section class="panel" id="panel-aovivo" aria-label="Ao Vivo">
     <h2>Ao Vivo</h2>
     <p class="muted">Em breve: minhas lives na Kick, aqui mesmo no site. Por enquanto, esta aba é só o lugar reservado — leve, sem chat embutido e sem pesar o site.</p>
@@ -71,7 +73,7 @@
         <p>Eu gosto de construir do zero: do front em HTML, CSS e JavaScript até o back-end em
           Java com Jakarta Servlet e MySQL — o mesmo padrão dos meus projetos Aprimore e LaunchControl.
           Também já construí com Supabase, como no PedeON.</p>
-        <p>Fora do código, eu curto esportes de luta (MMA, muay thai, jiu-jitsu), futebol — Botafogo —,
+        <p>Fora do código, eu curto academia, esportes de luta (MMA, muay thai, jiu-jitsu), futebol — Botafogo —,
           games e mundos no Roblox.</p>
       </div>
       <div class="card">
@@ -171,5 +173,6 @@
 <script src="app.js"></script>
 <script src="search.js"></script>
 <script src="hub.js" defer></script>
+<script src="motion.js" defer></script>
 </body>
 </html>
