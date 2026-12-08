@@ -1,10 +1,10 @@
-/* Contador ao vivo do GitHub — Universo GT (rodada 15 min, 2026-12-08).
+/* Contador ao vivo do GitHub — Modo Pro / pro.html (rodada 15 min, 2026-12-08).
    Lê a API pública do GitHub: repo/star/seguidor novo aparece sem post manual.
    Verificado na API pública em 2026-12-08: 7 repos, 2 stars, 3 linguagens, 0 seguidores.
-   Arquivo próprio e isolado: o app.js antigo do blog não é carregado na página ao vivo. */
+   Arquivo próprio e isolado (IIFE): só toca #github-stats-live, não mexe no #github-stats do hub.js. */
 (function () {
   "use strict";
-  var statsEl = document.getElementById("github-stats");
+  var statsEl = document.getElementById("github-stats-live");
   if (!statsEl) return;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   var statsValues = { repos: null, stars: null, followers: null, langs: null };
