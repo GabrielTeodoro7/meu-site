@@ -71,3 +71,14 @@ test('the hologram loads only when opened and conversation uses transient contex
   await expect(dialog.getByText('Essa eu ainda não consigo responder',{exact:false})).toBeVisible();
   expect(events.every(([url,method])=>method==='GET'&&!url.includes('/api/'))).toBe(true);
 });
+
+test('signal stylesheet is parsed as CSS including the restored design layers',async ({page})=>{
+  await page.goto('/');
+  const valid=await page.evaluate(()=>{
+    const sheet=[...document.styleSheets].find(s=>s.href && new URL(s.href).pathname.endsWith('/jarvis-signal.css'));
+    const rules=[...(sheet?.cssRules || [])];
+    return rules.some(r=>r.selectorText==='.creator-map .signal-code') &&
+      rules.some(r=>r.conditionText==='(prefers-reduced-motion: reduce)');
+  });
+  expect(valid).toBe(true);
+});
