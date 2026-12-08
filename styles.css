@@ -1,0 +1,149 @@
+/* Gabriel Teodoro — blog / portfólio
+   HTML + CSS + JavaScript vanilla, no mesmo padrão do PedeON, Aprimore e LaunchControl.
+   Tema escuro, acento azul estilo J.A.R.V.I.S. */
+:root {
+  --bg: #05080f;
+  --bg2: #0a1224;
+  --card: #0d1730;
+  --line: #1e3a66;
+  --text: #e8f0ff;
+  --muted: #9db4d8;
+  --blue: #2f9bff;
+  --blue2: #00d4ff;
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.6;
+}
+.grid-bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(47, 155, 255, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 155, 255, .07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+}
+a { color: var(--blue2); }
+a:hover { color: #fff; }
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  padding: 12px 20px;
+  background: rgba(5, 8, 15, .92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--text); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-text small { color: var(--muted); font-size: 12px; }
+.orb {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  border: 2px solid var(--blue);
+  background: radial-gradient(circle at 50% 50%, #000 30%, #062a52 75%, #0a4a8f 100%);
+  display: grid; place-items: center;
+  animation: pulse 2.4s ease-in-out infinite;
+  box-shadow: 0 0 24px rgba(47, 155, 255, .45);
+}
+.orb-core { width: 14px; height: 14px; border-radius: 50%; background: var(--blue2); box-shadow: 0 0 16px var(--blue2); animation: spin 3s linear infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes spin { from { transform: scale(1); opacity: 1; } 50% { transform: scale(.6); opacity: .6; } to { transform: scale(1); opacity: 1; } }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.tab {
+  background: transparent; color: var(--muted); border: 1px solid transparent;
+  border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit; font-size: 14px;
+}
+.tab:hover { color: #fff; border-color: var(--line); }
+.tab.active { color: #fff; background: #12315e; border-color: var(--blue); }
+.admin-link { color: var(--muted); font-size: 13px; text-decoration: none; border: 1px solid var(--line); padding: 7px 12px; border-radius: 999px; }
+.admin-link:hover { color: #fff; border-color: var(--blue); }
+main { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
+.hero { padding: 40px 0 24px; animation: fadeUp .6s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.eyebrow { color: var(--blue2); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; margin: 0 0 10px; }
+h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.05; margin: 0 0 16px; }
+.accent { color: var(--blue2); }
+.lede { font-size: 18px; color: var(--muted); max-width: 720px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+.btn { border-radius: 999px; padding: 11px 20px; font: inherit; cursor: pointer; border: 1px solid var(--blue); }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.primary:hover { background: #1c86ec; }
+.btn.ghost { background: transparent; color: var(--text); }
+.btn.ghost:hover { border-color: var(--blue2); }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 8px 0; }
+.chips li { border: 1px solid var(--line); background: var(--bg2); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); }
+.panel { display: none; padding-top: 16px; animation: fadeUp .4s ease both; }
+.panel.active { display: block; }
+h2 { font-size: 30px; margin: 8px 0 8px; }
+h3 { margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.about-grid, .repo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 20px 0; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; transition: transform .2s ease, border-color .2s ease;
+}
+.card:hover { transform: translateY(-3px); border-color: var(--blue); }
+.card.placeholder { border-style: dashed; }
+.list { padding-left: 18px; }
+.list li { margin: 6px 0; }
+.feed { display: grid; gap: 16px; margin: 20px 0; }
+.post { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.post time { color: var(--muted); font-size: 13px; }
+.post h3 { margin-top: 6px; }
+.repo small { color: var(--muted); }
+footer { max-width: 1020px; margin: 0 auto; padding: 24px 20px 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+form.admin { display: grid; gap: 12px; max-width: 680px; }
+form.admin label { display: grid; gap: 6px; font-weight: 600; }
+form.admin input, form.admin textarea, form.admin select {
+  background: var(--bg2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; font: inherit;
+}
+form.admin textarea { min-height: 180px; }
+pre { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow: auto; white-space: pre-wrap; }
+/* Tipografia gigante + storytelling por scroll (referência dos vídeos do Gabriel):
+   palavra em outline que desliza com o scroll, sem imagem e sem pesar a página */
+.mega-wrap { overflow: hidden; margin: 28px -20px 0; pointer-events: none; }
+.mega-word {
+  display: inline-block; white-space: nowrap;
+  font-size: clamp(64px, 14vw, 170px); font-weight: 900; letter-spacing: .02em; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px rgba(47, 155, 255, .28);
+  opacity: .9; will-change: transform;
+  /* Animação em CSS puro, sempre ligada: funciona até sem GSAP / sem rolar a página */
+  animation: megaSlide 16s linear infinite;
+}
+@keyframes megaSlide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* Hero entra animado em CSS puro, sem depender do GSAP */
+.hero-line { display: inline-block; animation: heroIn .8s ease both; }
+.hero-line.accent { animation-delay: .15s; }
+@keyframes heroIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+/* ---- Animações (MotionSites / GSAP ScrollTrigger, leve, sem vídeo) ---- */
+/* Fundo em movimento: grade J.A.R.V.I.S. deslizando devagar */
+.grid-bg { animation: gridMove 24s linear infinite; }
+@keyframes gridMove { from { background-position: 0 0, 0 0; } to { background-position: 44px 44px, 44px 44px; } }
+/* Orb 3D: giro suave no eixo Y + brilho pulsante */
+.orb { transform-style: preserve-3d; animation: pulse 2.4s ease-in-out infinite, orb3d 9s ease-in-out infinite; }
+@keyframes orb3d { 0%, 100% { transform: rotateY(-18deg) rotateX(6deg) scale(1); } 50% { transform: rotateY(18deg) rotateX(-6deg) scale(1.07); } }
+/* Texto animado do hero: gradiente deslizando */
+.hero-line { display: inline-block; }
+.hero-line.accent {
+  background: linear-gradient(90deg, #00d4ff, #2f9bff, #7b5cff, #00d4ff);
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 5s linear infinite;
+}
+@keyframes shimmer { from { background-position: 0% 0; } to { background-position: 220% 0; } }
+/* Cards 3D: perspectiva + tilt (o JS aplica o ângulo; o hover dá o resto) */
+.repo-grid, .about-grid { perspective: 900px; }
+.card { transform-style: preserve-3d; will-change: transform; }
+.card:hover { transform: translateY(-6px) rotateX(2deg); border-color: var(--blue2); box-shadow: 0 12px 32px rgba(0, 212, 255, .18); }
+/* Chips entram em cascata (o GSAP orquestra; o CSS garante o estado final sem JS) */
+.chips li { transition: transform .2s ease, border-color .2s ease; }
+.chips li:hover { transform: translateY(-2px) scale(1.04); border-color: var(--blue2); }
+@media (max-width: 640px) { .tabs { margin-left: 0; } .admin-link { margin-left: auto; } }
+/* Respeita quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .grid-bg, .orb, .hero-line.accent, .mega-word, .hero-line { animation: none; }
+  html { scroll-behavior: auto; }
+}
