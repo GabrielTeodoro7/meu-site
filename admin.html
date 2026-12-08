@@ -29,7 +29,7 @@
     <label>Data
       <input type="date" id="date" required>
     </label>
-    <label>Texto do post
+    <label>Categoria<select id="post-category"><option value="resenha">Resenha</option><option value="games">Games</option><option value="fe">Fé</option><option value="lifestyle">Lifestyle</option></select></label><label>Link de vídeo (opcional)<input id="post-video" type="url" maxlength="1000" placeholder="https://..."></label><label>Texto do post
       <textarea id="text" maxlength="30000" required placeholder="Escreva sua resenha, novidade ou pensamento aqui…"></textarea>
     </label>
     <button class="btn primary" type="submit">Gerar arquivo do post</button><button class="btn ghost" id="cancel-edit" type="button">Nova publicação / cancelar edição</button>
@@ -42,7 +42,7 @@
   </details><p><button class="btn primary" id="publish" type="button">Publicar direto no GitHub</button>
   <span id="status" class="muted" role="status"></span></p>
 
-  </section></div><section class="card studio-library"><h2>Publicações existentes</h2><div id="studio-posts" aria-live="polite">Carregando…</div></section></main>
-<script src="admin.js" defer></script>
+  </section></div><section class="card studio-library"><h2>Publicações existentes</h2><div id="studio-posts" aria-live="polite">Carregando…</div></section><section class="card studio-library"><h2>Central Creator</h2><p class="muted">Configure os canais oficiais e a próxima live. As alterações publicadas atualizam automaticamente a home.</p><form class="admin" id="creator-settings"><label>Kick<input type="url" id="cfg-kick" placeholder="https://kick.com/..." maxlength="1000"></label><label>YouTube<input type="url" id="cfg-youtube" maxlength="1000"></label><label>Instagram<input type="url" id="cfg-instagram" maxlength="1000"></label><label>TikTok<input type="url" id="cfg-tiktok" maxlength="1000"></label><label>Twitch<input type="url" id="cfg-twitch" maxlength="1000"></label><label>Título da próxima live<input id="cfg-live-title" maxlength="160"></label><label>Data e hora da live (horário deste dispositivo)<input type="datetime-local" id="cfg-live-date"></label><label>Token fine-grained do GitHub<input type="password" id="cfg-token" maxlength="256" autocomplete="new-password" spellcheck="false"></label><button class="btn primary" type="submit" id="cfg-save" disabled>Salvar canais e agenda</button><p id="cfg-status" role="status" class="muted">Carregando configurações…</p></form></section></main>
+<script src="admin.js" defer></script><script src="creator-admin.js" defer></script>
 </body>
 </html>
