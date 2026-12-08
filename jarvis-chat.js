@@ -4,6 +4,7 @@ export default function initChat() {
   const log = document.getElementById('gt-chat-log');
   const input = document.getElementById('gt-chat-q');
   const play = chat.querySelector('[data-voice]');
+  const audio = chat.querySelector('[data-audio]');
   const status = chat.querySelector('[data-status]');
   const intents = [
     [/\b(lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
@@ -67,7 +68,7 @@ export default function initChat() {
     voiceEpoch++;
     active?.abort();
     active = null;
-    if (sound) { sound.pause(); sound = null; }
+    if (sound) { sound.pause(); sound.removeAttribute('src'); sound.hidden = true; sound = null; }
     if (soundUrl) { URL.revokeObjectURL(soundUrl); soundUrl = null; }
     play.textContent = 'Ouvir resposta';
   }
@@ -109,6 +110,8 @@ export default function initChat() {
   toggle.onclick = () => setConnected(!connect);
   chat.querySelector('[data-close]').onclick = () => chat.close();
   chat.addEventListener('close', () => setConnected(false));
+  window.addEventListener('pagehide', () => setConnected(false));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) mic.cancel(); });
   play.onclick = async () => {
     if (!replyId) return;
     if (sound || active) { stop(); status.textContent = idle(); return; }
@@ -121,12 +124,16 @@ export default function initChat() {
       if (!/^audio\//.test(blob.type)) throw new Error();
       if (!chat.open || expected !== replyId || voice !== voiceEpoch) return;
       soundUrl = URL.createObjectURL(blob);
-      sound = new Audio(soundUrl);
+      sound = audio;
+      sound.src = soundUrl;
       sound.onended = () => { stop(); status.textContent = idle(); };
       status.textContent = 'Falando · voz gerada por IA';
       await sound.play();
     } catch (e) {
       if (!chat.open || voice !== voiceEpoch) return;
+      if (e.name === 'NotAllowedError' && sound) {
+        sound.hidden = false; status.textContent = 'Toque no player para ouvir a voz gerada por IA.'; return;
+      }
       stop(); status.textContent = 'Não consegui tocar a voz da OpenAI. A resposta continua no chat.';
     }
   };

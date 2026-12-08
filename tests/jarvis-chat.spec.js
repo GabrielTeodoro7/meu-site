@@ -119,3 +119,27 @@ test('microphone is explicit, releases capture and lets the visitor review the t
   await expect.poll(() => page.evaluate(() => window.micCalls)).toEqual(['permission','released','permission','released']);
   expect(sent).toHaveLength(1);
 });
+
+test('a browser autoplay restriction leaves a manual OpenAI audio player', async ({page}) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = function() { return Promise.reject(new DOMException('click required','NotAllowedError')); };
+  });
+  await page.route('**/', async route => {
+    const res = await route.fetch();
+    await route.fulfill({response:res,body:(await res.text()).replace('<dialog id="gt-chat"','<dialog data-connected="true" id="gt-chat"')});
+  });
+  await page.route('**/api/jarvis/chat', r => r.fulfill({json:{text:'Uma resposta.',replyId:'fixture'}}));
+  await page.route('**/api/jarvis/voice', r => r.fulfill({contentType:'audio/mpeg',body:Buffer.from([1,2,3])}));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
+  await page.getByRole('button',{name:'Ativar IA da OpenAI'}).click();
+  await page.getByLabel('Sua pergunta').fill('Oi!');
+  await page.getByRole('button',{name:'Enviar'}).click();
+  await page.getByRole('button',{name:'Ouvir resposta'}).click();
+  const audio=page.getByLabel('Áudio da resposta');
+  await expect(audio).toBeVisible();
+  await expect(page.getByText('Toque no player', {exact:false})).toBeVisible();
+  await page.getByRole('button',{name:'Parar voz'}).click();
+  await expect(audio).toBeHidden();
+  await expect(audio).not.toHaveAttribute('src',/.+/);
+});

@@ -41,3 +41,10 @@
 #gt-brief summary{cursor:pointer;color:#9bf6ff;font-weight:700}
 #gt-brief ul{margin:8px 0 0;padding-left:20px;overflow-wrap:anywhere}
 #gt-brief a{color:#9bf6ff}
+
+#gt-chat .gt-chat-brand{display:flex;align-items:center;gap:10px;min-width:0}
+#gt-chat .gt-chat-brand svg{width:38px;height:38px;flex:none;color:#81e9ff;border:1px solid #41627f;border-radius:13px;background:#162d48}
+#gt-chat .btn.ghost{color:#e5f4ff;border-color:#7890af}
+#gt-chat [data-close]{min-width:44px;font-size:22px;line-height:1;padding:10px}
+#gt-chat footer{padding:8px 0 0;border-color:#41627f}
+#gt-chat audio{max-width:100%;height:42px}
