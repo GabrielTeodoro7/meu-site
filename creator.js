@@ -26,7 +26,7 @@ const seen=new Set();const combined=[...posts.map(p=>({...p,kind:"post"})),...vi
 $("creator-results").textContent=combined.length+" "+(combined.length===1?"conteúdo":"conteúdos");
 if(!combined.length){const e=node("div",null,"card");e.append(node("h3",filter==="salvos"?"Sua lista está vazia.":term?"Nada encontrado.":"Novos momentos a caminho."),node("p",filter==="salvos"?"Salve seus conteúdos favoritos para assistir depois.":term?"Tente buscar por outro termo.":"Os conteúdos aparecem aqui assim que forem publicados.","muted"));root.append(e);return}
 combined.forEach(p=>{const e=node("article",null,"card creator-content-card"),href=url(p.url),id=href&&ytId(href),k=key(p);
-if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.type="button";cover.setAttribute("aria-label","Assistir "+p.title);const img=node("img");img.src="https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";img.alt="";img.loading="lazy";img.decoding="async";img.width=480;img.height=360;cover.append(img,node("span","▶","play-overlay"));cover.onclick=()=>watchVideo(p,id);e.append(cover)}
+if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.type="button";cover.setAttribute("aria-label","Assistir "+p.title);const provider=node("span","YouTube · player externo","video-provider");provider.setAttribute("aria-hidden","true");cover.append(node("span","▶","play-overlay"),provider);cover.onclick=()=>watchVideo(p,id);e.append(cover)}
 else if(href)e.append(node("div","▶","creator-video-cover"));
 e.append(node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title||"Publicação"),node("p",String(p.description||p.text||"").slice(0,240),"muted"));
 const actions=node("div",null,"creator-card-actions");
