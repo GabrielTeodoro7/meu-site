@@ -108,6 +108,7 @@ function channels(){
     if(!href||!labels[k])return;
     $("creator-social").append(link(labels[k],href));
     $("community-links").append(link(labels[k],href));
+    if(k==="instagram")$("gt-partner-contact").replaceChildren(link("Propor no Instagram",href,true));
     if(["tiktok","kick","twitch","youtube"].includes(k))
       broadcast.append(link(k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true));
   });
