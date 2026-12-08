@@ -19,6 +19,8 @@ for(const size of sizes){
  const runtime=[];page.on('pageerror',e=>runtime.push(e.message));
  await page.route('https://api.github.com/**',async route=>{const path=new URL(route.request().url()).pathname;const data=path.endsWith('/repos')?[{name:'Projeto-de-teste-com-nome-longo',description:'Descrição de teste de responsividade',language:'JavaScript',updated_at:'2026-01-01',html_url:'https://github.com/GabrielTeodoro7/meu-site',stargazers_count:0}]:{public_repos:1,followers:0,following:0};await route.fulfill({json:data});});
  await page.goto('/');await page.waitForTimeout(950);await assertLayout(page);
+ await expect(page.locator('.creator-hero')).toBeVisible();await expect(page.locator('#aovivo')).toBeVisible();await page.locator('[data-filter=fe]').click();await expect(page.locator('[data-filter=fe]')).toHaveAttribute('aria-pressed','true');await assertLayout(page);
+ await page.goto('/pro.html');await page.waitForTimeout(400);await assertLayout(page);
  for(const section of ['sobre','projetos','resenha','conquistas','aovivo']){
  const menu=page.locator('#menu-toggle');if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
  await page.locator('[data-tab="'+section+'"]').click();await expect(page.locator('#panel-'+section)).toBeVisible();await page.waitForTimeout(400);await assertLayout(page);
