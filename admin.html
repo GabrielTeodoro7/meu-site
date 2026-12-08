@@ -2,11 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GT Studio — Administração</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="responsive.css?v=3">
 <script src="theme.js"></script>
 </head>
 <body>
@@ -14,12 +17,12 @@
   <header class="studio-head"><div><p class="eyebrow">GT / CONTENT STUDIO</p><h1>GT Studio<span class="accent">.</span></h1><p class="muted">Gerencie suas publicações em um só lugar.</p></div><div class="studio-actions"><a class="btn ghost" href="index.html">Ver site ↗</a><button id="theme-toggle" class="btn ghost" type="button">Tema</button></div></header><div class="studio-grid"><section class="card studio-editor"><h2>Nova publicação</h2>
   <form class="admin" id="post-form">
     <label>Token do GitHub (só nesta aba, nunca salvo no repositório)
-      <input type="password" id="token" autocomplete="off"
+      <input type="password" id="token" autocomplete="new-password" autocapitalize="off" spellcheck="false"
         placeholder="Cole um token com permissão de escrita em conteúdos (Contents: write) neste repositório">
     </label>
-    <p class="muted" style="font-weight:400">Crie o token em GitHub → Settings → Developer settings → Personal access tokens →
+    <p class="muted">Crie o token em GitHub → Settings → Developer settings → Personal access tokens →
       Fine-grained tokens, com acesso somente a <code>GabrielTeodoro7/meu-site</code> e permissão
-      <code>Contents: Read and write</code>. O token fica apenas no campo desta página e nunca é enviado para outro lugar além da API do GitHub.</p>
+      <code>Contents: Read and write</code>. Use validade curta, ative a verificação em duas etapas no GitHub e não compartilhe seu token. Ele é limpo após cada tentativa de envio.</p>
     <label>Título do post
       <input type="text" id="title" required placeholder="Ex.: Comecei um projeto novo">
     </label>
@@ -29,7 +32,7 @@
     <label>Texto do post
       <textarea id="text" required placeholder="Escreva sua resenha, novidade ou pensamento aqui…"></textarea>
     </label>
-    <button class="btn primary" type="submit">Gerar arquivo do post</button>
+    <button class="btn primary" type="submit">Gerar arquivo do post</button><button class="btn ghost" id="cancel-edit" type="button">Nova publicação / cancelar edição</button>
   </form>
 
   </section><section class="card studio-preview"><h2>Prévia</h2><article class="post"><time id="preview-date"></time><h3 id="preview-title">Título da publicação</h3><p id="preview-text">Seu texto aparecerá aqui.</p></article><p id="word-count" class="muted">0 palavras</p><details><summary>Arquivo gerado</summary>
@@ -40,91 +43,6 @@
   <span id="status" class="muted" role="status"></span></p>
 
   </section></div><section class="card studio-library"><h2>Publicações existentes</h2><div id="studio-posts" aria-live="polite">Carregando…</div></section></main>
-<script>
-(function () {
-  "use strict";
-  var form = document.getElementById("post-form");
-  var output = document.getElementById("output");
-  var statusEl = document.getElementById("status");
-  var dateInput = document.getElementById("date");
-  dateInput.value = new Date().toISOString().slice(0, 10);
-  var lastFile = null;
-  var editing=null;
-  var deleting=false;
-  function preview(){
-    var title=document.getElementById("title").value;
-    var text=document.getElementById("text").value;
-    document.getElementById("preview-title").textContent=title||"Título da publicação";
-    document.getElementById("preview-text").textContent=text||"Seu texto aparecerá aqui.";
-    document.getElementById("preview-date").textContent=dateInput.value;
-    document.getElementById("word-count").textContent=(text.trim()?text.trim().split(/\s+/).length:0)+" palavras";
-    lastFile=null;
-  }
-  form.addEventListener("input",e=>{if(e.target.id!=="token"){deleting=false;preview();}});preview();
-  fetch("posts.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(posts=>{
-    const root=document.getElementById("studio-posts");root.replaceChildren();
-    posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{editing={title:p.title,date:p.date};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date};deleting=true;lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. Informe o token e confirme no botão Publicar.";};row.append(title,date,edit,remove);root.append(row);});
-    if(!posts.length)root.textContent="Nenhuma publicação.";
-  }).catch(()=>{document.getElementById("studio-posts").textContent="Não foi possível carregar as publicações.";});
-
-
-  function slugify(s) {
-    return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "post";
-  }
-  function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
-
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var title = document.getElementById("title").value.trim();
-    var date = dateInput.value;
-    var text = document.getElementById("text").value.trim();
-    var slug = slugify(title);
-    var path = "posts/" + date + "-" + slug + ".md";
-    var content = "# " + title + "\n\n" + date + "\n\n" + text + "\n";
-    lastFile = { path: path, content: content, title: title, date: date, text: text };
-    output.textContent = "Arquivo: " + path + "\n\n" + content +
-      "\n--- posts.json (adicione esta entrada no início da lista) ---\n" +
-      JSON.stringify({ date: date, title: title, text: text }, null, 2);
-    statusEl.textContent = "Arquivo gerado. Confira acima.";
-  });
-
-  document.getElementById("publish").addEventListener("click", function () {
-    var token = document.getElementById("token").value.trim();
-    if (!lastFile) { statusEl.textContent = "Gere o arquivo do post primeiro."; return; }
-    if (!token) { statusEl.textContent = "Cole seu token do GitHub para publicar direto."; return; }
-    statusEl.textContent = "Publicando no GitHub…";
-    var button=document.getElementById("publish");
-    button.disabled=true;
-    var post=Object.assign({},lastFile); var original=editing&&Object.assign({},editing); var removeOnly=deleting;
-    var base="https://api.github.com/repos/GabrielTeodoro7/meu-site";
-    var headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","Content-Type":"application/json"};
-    async function api(path,method,body){
-      var response=await fetch(base+path,{method:method||"GET",headers:headers,body:body?JSON.stringify(body):undefined});
-      if(!response.ok)throw new Error("GitHub: "+response.status);
-      return response.json();
-    }
-    (async function(){
-      var ref=await api("/git/ref/heads/main");
-      var head=ref.object.sha;
-      var commit=await api("/git/commits/"+head);
-      var index=await api("/contents/posts.json?ref="+head);
-      var bytes=Uint8Array.from(atob(index.content.replace(/\s/g,"")),function(c){return c.charCodeAt(0);});
-      var posts=JSON.parse(new TextDecoder().decode(bytes));
-      if(!Array.isArray(posts))throw new Error("Formato inválido de posts.json");
-      var changes=[];
-      if(original){var idx=posts.findIndex(p=>p.date===original.date&&p.title===original.title);if(idx<0)throw new Error("Publicação não encontrada. Atualize a página.");posts.splice(idx,1);var oldPath="posts/"+original.date+"-"+slugify(original.title)+".md";if(removeOnly||oldPath!==post.path){try{await api("/contents/"+oldPath+"?ref="+head);changes.push({path:oldPath,mode:"100644",type:"blob",sha:null});}catch(e){if(e.message!=="GitHub: 404")throw e;}}}
-      if(!removeOnly){if(posts.some(p=>p.date===post.date&&slugify(p.title)===slugify(post.title)))throw new Error("Já existe uma publicação com este título e data.");posts.unshift({date:post.date,title:post.title,text:post.text});changes.push({path:post.path,mode:"100644",type:"blob",content:post.content});}
-      posts.sort(function(a,b){return b.date.localeCompare(a.date);});
-      var tree=await api("/git/trees","POST",{base_tree:commit.tree.sha,tree:changes.concat([{path:"posts.json",mode:"100644",type:"blob",content:JSON.stringify(posts,null,2)+"\n"}])});
-      var next=await api("/git/commits","POST",{message:(removeOnly?"Excluir post: ":original?"Editar post: ":"Novo post: ")+post.title,tree:tree.sha,parents:[head]});
-      await api("/git/refs/heads/main","PATCH",{sha:next.sha,force:false});
-      statusEl.textContent="Alteração salva! Aguarde o deploy do GitHub Pages e atualize a página."; editing=null; deleting=false;
-      document.getElementById("token").value="";
-      lastFile=null;
-    })().catch(function(err){statusEl.textContent="Não foi possível publicar: "+err.message+". Confira as permissões ou tente novamente.";}).finally(function(){button.disabled=false;});
-  });
-})();
-</script>
+<script src="admin.js" defer></script>
 </body>
 </html>
