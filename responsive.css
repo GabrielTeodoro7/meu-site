@@ -72,3 +72,6 @@ html{scroll-padding-top:72px}
 @media(max-width:340px){.brand-text strong{font-size:13px}.topbar{padding:8px;gap:4px}.menu-toggle,.topbar>#theme-toggle{font-size:11px;padding:6px}.hero-actions .btn{flex-basis:100%}.card,.post{padding:14px}}
 @media(max-height:500px) and (orientation:landscape){.topbar{position:relative}html{scroll-padding-top:12px}.motion-stage{position:relative;top:auto;height:260px}}
 @media(prefers-reduced-motion:reduce){.motion-stage{position:relative;top:auto}.motion-step{min-height:0}.motion-word{transform:none!important;animation:none!important}}
+
+/* URLs wrap for review on small screens instead of scrolling inside a one-line field. */
+.studio .admin .studio-channel-url{min-height:64px;resize:vertical;overflow-wrap:anywhere;line-height:1.4}

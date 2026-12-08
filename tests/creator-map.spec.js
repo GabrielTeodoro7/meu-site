@@ -1,0 +1,22 @@
+const { test, expect } = require('@playwright/test');
+
+for (const width of [320, 1280]) {
+  test.describe('Creator signal map at ' + width + ' px', () => {
+    test.use({ viewport: { width, height: 800 }, javaScriptEnabled: false });
+    test('six visible native routes fit the viewport and work by keyboard', async ({ page }) => {
+      await page.goto('/');
+      const map = page.getByRole('navigation', { name: 'Sintonize seu próximo rolê.' });
+      const routes = map.getByRole('link');
+      await expect(routes).toHaveCount(6);
+      expect(await routes.evaluateAll(links => links.every(link => {
+        const rect = link.getBoundingClientRect();
+        return rect.left >= 0 && rect.right <= document.documentElement.clientWidth &&
+          rect.height >= 44 && document.querySelector(link.hash);
+      }))).toBe(true);
+      await map.getByRole('link', { name: /Arcade/ }).focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/#gt-arcade$/);
+      await expect(page.getByRole('heading', { name: 'Teste seu reflexo.' })).toBeInViewport();
+    });
+  });
+}

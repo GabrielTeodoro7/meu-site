@@ -7,8 +7,9 @@ async function assertLayout(page){
  for(const el of document.querySelectorAll('h1,h2,h3,.motion-word,.brand-text,.project-art strong,.tab,.btn,input,textarea')){
  if(!el.getClientRects().length||el.closest('[hidden]'))continue;
  const r=el.getBoundingClientRect();if(r.width===0||r.height===0)continue;
- if(r.left< -2||r.right>w+2)issues.push('Outside viewport: '+el.textContent.trim().slice(0,80));
- if(el.clientWidth>0&&el.scrollWidth>el.clientWidth+3)issues.push('Content overflow: '+el.textContent.trim().slice(0,80));
+ const name=el.id?'#'+el.id:el.textContent.trim().slice(0,80)||el.tagName.toLowerCase();
+ if(r.left< -2||r.right>w+2)issues.push('Outside viewport: '+name);
+ if(el.clientWidth>0&&el.scrollWidth>el.clientWidth+3)issues.push(`Content overflow: ${name} (${el.scrollWidth} > ${el.clientWidth})`);
  }
  return issues;
  });expect(errors).toEqual([]);
@@ -26,7 +27,9 @@ for(const size of sizes){
  await page.locator('[data-tab="'+section+'"]').click();await expect(page.locator('#panel-'+section)).toBeVisible();await page.waitForTimeout(400);await assertLayout(page);
  }
  for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await assertLayout(page);}
- await page.goto('/admin.html');await page.waitForTimeout(200);await assertLayout(page);
+ await page.goto('/admin.html');
+ await expect(page.locator('#cfg-save')).toBeEnabled();
+ await assertLayout(page);
  await page.locator('#title').fill('Teste de publicação');await page.locator('#text').fill('Texto de exemplo.');await expect(page.locator('#preview-title')).toHaveText('Teste de publicação');
  expect(runtime).toEqual([]);
  });

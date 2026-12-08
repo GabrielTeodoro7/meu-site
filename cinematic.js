@@ -3,7 +3,7 @@ const dlg=document.getElementById("gt-intro"),canvas=dlg.querySelector("canvas")
 const pref=document.getElementById("gt-prefs"),accent=document.getElementById("gt-accent"),motion=document.getElementById("gt-motion-pref"),autoplay=document.getElementById("gt-auto-intro"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const read=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 accent.value=read("gt-accent","blue");if(!["blue","cyan","violet","amber"].includes(accent.value))accent.value="blue";
-motion.checked=read("gt-motion-pref","on")!=="off";autoplay.checked=read("gt-auto-intro","on")!=="off";
+motion.checked=read("gt-motion-pref","on")!=="off";autoplay.checked=read("gt-auto-intro","off")!=="off";
 function prefs(){document.documentElement.dataset.accent=accent.value;document.documentElement.dataset.gtMotion=motion.checked?"on":"off";save("gt-accent",accent.value);save("gt-motion-pref",motion.checked?"on":"off");save("gt-auto-intro",autoplay.checked?"on":"off");const toggle=document.getElementById("motion-toggle");if(toggle&&toggle.getAttribute("aria-pressed")===String(motion.checked))toggle.click();}
 [accent,motion,autoplay].forEach(e=>e.addEventListener("change",prefs));document.getElementById("gt-customize").addEventListener("click",()=>pref.showModal());prefs();
 let active=false,raf=0,timeout=0,start=0,scene=-1,previousFocus=null,W=0,H=0,ctx=null,oldOverflow="";
@@ -30,7 +30,7 @@ else if(kind==="controller"){box(0,0,0,.95,.43,.16);box(-.64,.36,0,.27,.4,.16);b
 else if(kind==="bar"){box(0,0,0,1,.07,.07);for(let x of [-.9,-.68,.68,.9])box(x,0,0,.09,.38,.38);}
 else{for(let i=0;i<4;i++)box((i%2-.5)*.95,(Math.floor(i/2)-.5)*.95,0,.36,.36,.3);}
 return {vertices,edges};}
-const models=scenes.map(s=>shape(s[4]));
+let models;
 function resize(){const r=dlg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,innerWidth<760?1.35:1.75);W=r.width;H=r.height;canvas.width=Math.max(1,Math.round(W*d));canvas.height=Math.max(1,Math.round(H*d));ctx?.setTransform(d,0,0,d,0,0);}
 function render(now){if(!active)return;const duration=10500,t=Math.max(0,Math.min(1,(now-start)/duration)),i=Math.min(5,Math.floor(t*6)),local=t*6-i,sc=scenes[i];if(i!==scene){scene=i;kicker.textContent=sc[0];title.textContent=sc[1];sub.textContent=sc[2];counter.textContent=String(i+1).padStart(2,"0")+" / 06";copy.classList.remove("gt-change");void copy.offsetWidth;copy.classList.add("gt-change");}
 progress.style.transform="scaleX("+t+")";const cx=W*(W<760?.5:.65),cy=H*(W<760?.36:.42),s=Math.min(W,H)*.25,col=sc[3];
@@ -42,7 +42,7 @@ ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=W<760?5:14;ctx.lineWidth=
 ctx.strokeStyle=col+"44";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,s*1.5,s*.46,-.3,0,Math.PI*2);ctx.stroke();if(i===5){ctx.fillStyle="#f4f9ff";ctx.textAlign="center";ctx.font="800 "+Math.round(s*.46)+"px system-ui";ctx.fillText("GT.",cx,cy+s*.15);}
 if(t>=1){finish();return;}raf=requestAnimationFrame(render);}
 function finish(){if(!active)return;active=false;cancelAnimationFrame(raf);clearTimeout(timeout);if(dlg.open)dlg.close();document.body.style.overflow=oldOverflow;try{sessionStorage.setItem("gt-intro-seen","1")}catch{}if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});}
-function play(){if(active||reduced.matches||!motion.checked)return;if(!dlg.showModal)return;ctx=canvas.getContext("2d");if(!ctx)return;previousFocus=document.activeElement;oldOverflow=document.body.style.overflow;active=true;scene=-1;dlg.showModal();document.body.style.overflow="hidden";skip.focus();resize();start=performance.now();timeout=setTimeout(finish,11500);raf=requestAnimationFrame(render);}
+function play(){if(active||reduced.matches||!motion.checked)return;if(!dlg.showModal)return;ctx=canvas.getContext("2d");if(!ctx)return;models??=scenes.map(s=>shape(s[4]));previousFocus=document.activeElement;oldOverflow=document.body.style.overflow;active=true;scene=-1;dlg.showModal();document.body.style.overflow="hidden";skip.focus();resize();start=performance.now();timeout=setTimeout(finish,11500);raf=requestAnimationFrame(render);}
 skip.addEventListener("click",finish);dlg.addEventListener("cancel",e=>{e.preventDefault();finish();});addEventListener("resize",()=>{if(active)resize()});addEventListener("pagehide",finish);reduced.addEventListener?.("change",e=>{if(e.matches)finish()});
 document.getElementById("gt-replay").addEventListener("click",()=>{if(reduced.matches||!motion.checked){document.getElementById("gt-intro-status").textContent="A animação está desativada pelas preferências de movimento.";return;}play();});
 let seen=false;try{seen=sessionStorage.getItem("gt-intro-seen")==="1"}catch{}if(isCreator&&!seen&&autoplay.checked&&motion.checked&&!reduced.matches&&!location.hash){requestAnimationFrame(play);}
