@@ -19,12 +19,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Prepare public files only
+        run: |
+          mkdir -p _site
+          cp index.html admin.html *.css *.js posts.json favicon.svg robots.txt sitemap.xml .nojekyll _site/
+          cp -r posts _site/
+          for dir in assets images media certificates; do
+            if [ -d "$dir" ]; then cp -r "$dir" _site/; fi
+          done
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: "_site"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
