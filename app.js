@@ -31,10 +31,12 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
   function loadProjects() {
     if (projectsRequested || !reposEl) return;
     projectsRequested = true;
-    loadProjectStats();
-    fetch("https://api.github.com/users/GabrielTeodoro7/repos?sort=updated&per_page=100")
+    renderStats();
+    const reposPromise = fetch("https://api.github.com/users/GabrielTeodoro7/repos?sort=updated&per_page=100")
       .then(function (res) { if (!res.ok) throw new Error("GitHub API: " + res.status); return res.json(); })
-      .then(function (repos) {
+      ;
+    loadProjectStats(reposPromise);
+    reposPromise.then(function (repos) {
         repos.sort(function (a, b) { return new Date(b.updated_at) - new Date(a.updated_at); });
         reposEl.innerHTML = repos.map(repoCard).join("") ||
           "<p class='muted'>Nenhum repositório público encontrado.</p>";
@@ -62,7 +64,7 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
   function renderStats() {
     if (!statsEl) return;
     statsEl.innerHTML =
-      statCard(statsValues.repos, "repositórios públicos") +
+      statCard(statsValues.repos, "Repositórios públicos") +
       statCard(statsValues.stars, "stars no GitHub") +
       statCard(statsValues.langs, "linguagens") +
       statCard(statsValues.followers, "seguidores");
@@ -84,12 +86,12 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
       requestAnimationFrame(step);
     });
   }
-  function loadProjectStats() {
+  function loadProjectStats(reposPromise) {
     if (!statsEl) return;
     renderStats();
     Promise.all([
       fetch("https://api.github.com/users/GabrielTeodoro7").then(function (res) { if (!res.ok) throw new Error("GitHub API: " + res.status); return res.json(); }),
-      fetch("https://api.github.com/users/GabrielTeodoro7/repos?sort=updated&per_page=100").then(function (res) { if (!res.ok) throw new Error("GitHub API: " + res.status); return res.json(); })
+      reposPromise
     ]).then(function (results) {
       var u = results[0], repos = results[1];
       var stars = 0, langs = {};
