@@ -1,0 +1,96 @@
+(function () {
+  "use strict";
+  var form = document.getElementById("post-form");
+  var output = document.getElementById("output");
+  var statusEl = document.getElementById("status");
+  var dateInput = document.getElementById("date");
+  dateInput.value = new Date().toLocaleDateString("sv-SE");
+  var lastFile = null;
+  var editing=null;
+  var deleting=false;
+  var busy=false;
+  function preview(){
+    var title=document.getElementById("title").value;
+    var text=document.getElementById("text").value;
+    document.getElementById("preview-title").textContent=title||"Título da publicação";
+    document.getElementById("preview-text").textContent=text||"Seu texto aparecerá aqui.";
+    document.getElementById("preview-date").textContent=dateInput.value;
+    document.getElementById("word-count").textContent=(text.trim()?text.trim().split(/\s+/).length:0)+" palavras";
+    lastFile=null;
+  }
+  form.addEventListener("input",e=>{if(e.target.id!=="token"){deleting=false;preview();}});preview();
+  document.getElementById("cancel-edit").addEventListener("click",()=>{if(busy)return;editing=null;deleting=false;lastFile=null;form.reset();dateInput.value=new Date().toLocaleDateString("sv-SE");preview();output.textContent="Nenhum post gerado ainda.";statusEl.textContent="Nova publicação.";});
+  addEventListener("pagehide",()=>{document.getElementById("token").value="";});
+  fetch("posts.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(posts=>{
+    const root=document.getElementById("studio-posts");root.replaceChildren();
+    posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{editing={title:p.title,date:p.date};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date};deleting=true;lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. Informe o token e confirme no botão Publicar.";};row.append(title,date,edit,remove);root.append(row);});
+    if(!posts.length)root.textContent="Nenhuma publicação.";
+  }).catch(()=>{document.getElementById("studio-posts").textContent="Não foi possível carregar as publicações.";});
+
+
+  function slugify(s) {
+    return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "post";
+  }
+  function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = document.getElementById("title").value.trim();
+    var date = dateInput.value;
+    var text = document.getElementById("text").value.trim();
+    var slug = slugify(title);
+    var path = "posts/" + date + "-" + slug + ".md";
+    var content = "# " + title + "\n\n" + date + "\n\n" + text + "\n";
+    lastFile = { path: path, content: content, title: title, date: date, text: text };
+    output.textContent = "Arquivo: " + path + "\n\n" + content +
+      "\n--- posts.json (adicione esta entrada no início da lista) ---\n" +
+      JSON.stringify({ date: date, title: title, text: text }, null, 2);
+    statusEl.textContent = "Arquivo gerado. Confira acima.";
+  });
+
+  document.getElementById("publish").addEventListener("click", function () {
+    if(busy)return;
+    var token = document.getElementById("token").value.trim();
+    if (!lastFile) { statusEl.textContent = "Gere o arquivo do post primeiro."; return; }
+    if (!token) { statusEl.textContent = "Cole seu token do GitHub para publicar direto."; return; }
+    if(!token.startsWith("github_pat_")){statusEl.textContent="Use um token fine-grained do GitHub.";return;}
+    if(!confirm(deleting?"Confirmar exclusão definitiva?":"Confirmar publicação no GitHub?"))return;
+    busy=true;
+    statusEl.textContent = "Verificando identidade no GitHub…";
+    var button=document.getElementById("publish");
+    button.disabled=true;
+    var post=Object.assign({},lastFile); var original=editing&&Object.assign({},editing); var removeOnly=deleting;
+    var base="https://api.github.com/repos/GabrielTeodoro7/meu-site";
+    var headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","Content-Type":"application/json"};
+    async function api(path,method,body){
+      var response=await fetch(base+path,{method:method||"GET",headers:headers,body:body?JSON.stringify(body):undefined,cache:"no-store",credentials:"omit",redirect:"error"});
+      if(!response.ok)throw new Error("GitHub: "+response.status);
+      return response.json();
+    }
+    (async function(){
+      var identity=await fetch("https://api.github.com/user",{headers:headers,cache:"no-store",credentials:"omit",redirect:"error"});
+      if(!identity.ok)throw new Error("Token inválido, expirado ou revogado");
+      var user=await identity.json();
+      if(String(user.login).toLowerCase()!=="gabrielteodoro7")throw new Error("Conta não autorizada neste painel");
+      statusEl.textContent="Identidade confirmada. Salvando alteração…";
+      var ref=await api("/git/ref/heads/main");
+      var head=ref.object.sha;
+      var commit=await api("/git/commits/"+head);
+      var index=await api("/contents/posts.json?ref="+head);
+      var bytes=Uint8Array.from(atob(index.content.replace(/\s/g,"")),function(c){return c.charCodeAt(0);});
+      var posts=JSON.parse(new TextDecoder().decode(bytes));
+      if(!Array.isArray(posts))throw new Error("Formato inválido de posts.json");
+      var changes=[];
+      if(original){var idx=posts.findIndex(p=>p.date===original.date&&p.title===original.title);if(idx<0)throw new Error("Publicação não encontrada. Atualize a página.");posts.splice(idx,1);var oldPath="posts/"+original.date+"-"+slugify(original.title)+".md";if(removeOnly||oldPath!==post.path){try{await api("/contents/"+oldPath+"?ref="+head);changes.push({path:oldPath,mode:"100644",type:"blob",sha:null});}catch(e){if(e.message!=="GitHub: 404")throw e;}}}
+      if(!removeOnly){if(posts.some(p=>p.date===post.date&&slugify(p.title)===slugify(post.title)))throw new Error("Já existe uma publicação com este título e data.");posts.unshift({date:post.date,title:post.title,text:post.text});changes.push({path:post.path,mode:"100644",type:"blob",content:post.content});}
+      posts.sort(function(a,b){return b.date.localeCompare(a.date);});
+      var tree=await api("/git/trees","POST",{base_tree:commit.tree.sha,tree:changes.concat([{path:"posts.json",mode:"100644",type:"blob",content:JSON.stringify(posts,null,2)+"\n"}])});
+      var next=await api("/git/commits","POST",{message:(removeOnly?"Excluir post: ":original?"Editar post: ":"Novo post: ")+post.title,tree:tree.sha,parents:[head]});
+      await api("/git/refs/heads/main","PATCH",{sha:next.sha,force:false});
+      statusEl.textContent="Alteração salva! Aguarde o deploy do GitHub Pages e atualize a página."; editing=null; deleting=false;
+      document.getElementById("token").value="";
+      lastFile=null;
+    })().catch(function(err){statusEl.textContent="Não foi possível publicar: "+err.message+". Confira as permissões ou tente novamente.";}).finally(function(){document.getElementById("token").value="";token="";headers.Authorization="";busy=false;button.disabled=false;});
+  });
+})();
