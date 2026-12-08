@@ -28,71 +28,78 @@
     });
   });
 
-  // ---- Animações: GSAP + ScrollTrigger (referências do Gabriel: MotionSites / scrollytelling) ----
-  // Tudo com guarda: se o CDN falhar, o site continua 100% visível e funcional.
-  // Sem vídeo de fundo, sem chat embutido — leve, como combinado.
+  // ---- Animações: CSS-first + IntersectionObserver (sem depender do GSAP) ----
+  // O problema antigo: o reveal era gsap.from com ScrollTrigger — só disparava ao
+  // rolar, e o conteúdo das abas ocultas quase nunca aparecia, então a página
+  // parecia parada. Agora o reveal é vanilla: o JS adiciona .reveal (sem JS,
+  // nada fica escondido) e o IntersectionObserver adiciona .in quando o elemento
+  // entra na tela — inclusive quando uma aba é aberta.
+  // GSAP fica só como extra (parallax leve), com guarda, e NUNCA usa gsap.from
+  // (que pode deixar elementos com opacity 0 se algo falhar).
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var revealObserver = null;
+  function initReveal() {
+    if (reduced || !("IntersectionObserver" in window)) {
+      document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
+      return;
+    }
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) { entry.target.classList.add("in"); revealObserver.unobserve(entry.target); }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    }
+    document.querySelectorAll(".reveal:not(.in)").forEach(function (el) { revealObserver.observe(el); });
+  }
+  function markReveal(root) {
+    (root || document).querySelectorAll(".panel h2, .panel h3, .panel .muted, .panel .lede, .card, .post, .hero-actions").forEach(function (el) {
+      if (!el.classList.contains("reveal")) el.classList.add("reveal");
+    });
+    initReveal();
+  }
+  function attachTilt(card) {
+    if (card._tiltAttached || reduced) return;
+    card._tiltAttached = true;
+    // Tilt via variáveis CSS (--rx/--ry): não briga com a flutuação do card,
+    // que anima --float-y. O transform do CSS combina as três.
+    card.addEventListener("mousemove", function (e) {
+      var r = card.getBoundingClientRect();
+      var rx = ((e.clientY - r.top) / r.height - 0.5) * -8;
+      var ry = ((e.clientX - r.left) / r.width - 0.5) * 8;
+      card.style.setProperty("--rx", rx.toFixed(2) + "deg");
+      card.style.setProperty("--ry", ry.toFixed(2) + "deg");
+    });
+    card.addEventListener("mouseleave", function () {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+  }
   function initAnimations() {
-    if (typeof window === "undefined" || !window.gsap) return;
-    var gsap = window.gsap;
-    if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-
-    // Hero: entrada em CSS puro (styles.css) — não depende do GSAP, por isso
-    // a prévia não fica seca mesmo se o CDN for bloqueado. GSAP só reforça.
-    // Scroll storytelling: a palavra gigante desliza em CSS (megaSlide);
-    // o GSAP aqui só faz o parallax leve do hero.
+    markReveal(document);
+    document.querySelectorAll(".card").forEach(attachTilt);
+    if (!window.gsap || reduced) return;
+    // Extra opcional: parallax leve do hero. gsap.to (não .from) — nada some se falhar.
     if (window.ScrollTrigger) {
-      gsap.to(".hero", { y: -40, ease: "none",
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      window.gsap.to(".hero", { y: -40, ease: "none",
         scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 } });
     }
-
-    // Scroll-reveal (ScrollTrigger): cada seção / card surge ao rolar, como o site Apple com GSAP
-    // immediateRender:false para abas ocultas não ficarem invisíveis antes de serem abertas.
-    if (window.ScrollTrigger) {
-      gsap.utils.toArray(".panel h2, .panel .muted").forEach(function (el) {
-        gsap.from(el, { opacity: 0, y: 26, duration: 0.7, ease: "power2.out", immediateRender: false,
-          scrollTrigger: { trigger: el, start: "top 88%" } });
-      });
-      gsap.utils.toArray(".card, .post").forEach(function (el, i) {
-        gsap.from(el, { opacity: 0, y: 30, duration: 0.65, delay: (i % 3) * 0.08, ease: "power2.out", immediateRender: false,
-          scrollTrigger: { trigger: el, start: "top 92%" } });
-      });
-    }
-
-    // 3D tilt nos cards (logo/cards em 3D, como a referência) — mouse, leve
-    document.querySelectorAll(".card").forEach(function (card) {
-      card.addEventListener("mousemove", function (e) {
-        var r = card.getBoundingClientRect();
-        var rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
-        var ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
-        card.style.transform = "translateY(-4px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
-      });
-      card.addEventListener("mouseleave", function () { card.style.transform = ""; });
-    });
-
-    // Orb 3D segue o mouse no topo (efeito J.A.R.V.I.S.)
-    var orb = document.querySelector(".orb");
-    var brand = document.querySelector(".brand");
-    if (orb && brand) {
-      brand.addEventListener("mousemove", function (e) {
-        var r = brand.getBoundingClientRect();
-        var ry = ((e.clientX - r.left) / r.width - 0.5) * 28;
-        var rx = ((e.clientY - r.top) / r.height - 0.5) * -20;
-        orb.style.transform = "rotateY(" + ry.toFixed(1) + "deg) rotateX(" + rx.toFixed(1) + "deg)";
-      });
-      brand.addEventListener("mouseleave", function () { orb.style.transform = ""; });
-    }
   }
-  // Troca de aba com transição suave
+  // Troca de aba com transição suave + reavalia o reveal do painel que abriu
   var _showTab = showTab;
   showTab = function (name) {
     _showTab(name);
-    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     var panel = document.getElementById("panel-" + name);
-    if (panel && window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      window.gsap.fromTo(panel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", clearProps: "all" });
+    if (panel) {
+      markReveal(panel);
+      // O observer dispara sozinho quando o painel fica visível; este fallback
+      // garante que o conteúdo da aba aberta apareça mesmo sem rolar.
+      setTimeout(function () {
+        panel.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
+      }, 60);
     }
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   };
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initAnimations);
@@ -122,6 +129,8 @@
         repos.sort(function (a, b) { return new Date(b.updated_at) - new Date(a.updated_at); });
         reposEl.innerHTML = repos.map(repoCard).join("") ||
           "<p class='muted'>Nenhum repositório público encontrado.</p>";
+        markReveal(reposEl);
+        reposEl.querySelectorAll(".card").forEach(attachTilt);
       })
       .catch(function () {
         reposEl.innerHTML = "<p class='muted'>Não consegui carregar os repositórios agora. " +
@@ -140,6 +149,7 @@
             "<h3>" + escapeHtml(p.title || "") + "</h3>" +
             "<p>" + escapeHtml(p.text || "") + "</p></article>";
         }).join("") || "<p class='muted'>Ainda não há posts. O Gabriel vai publicar o primeiro em breve.</p>";
+        markReveal(postsEl);
       })
       .catch(function () {
         postsEl.innerHTML = "<p class='muted'>Ainda não há posts. O Gabriel vai publicar o primeiro em breve.</p>";
