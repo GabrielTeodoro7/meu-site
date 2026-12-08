@@ -19,10 +19,11 @@ function ytId(value){try{const u=new URL(value),h=u.hostname.replace(/^www\./,""
 function watchVideo(p,id){$("watch-title").textContent=p.title||"Vídeo";player.replaceChildren();const frame=node("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0";frame.title=p.title||"Vídeo do YouTube";frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";player.append(frame);watch.showModal()}
 $("watch-close").onclick=()=>watch.close();watch.addEventListener("close",()=>player.replaceChildren());
 search.addEventListener("input",cards);
+function searchKey(text){return text.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("pt-BR").trim()}
 function cards(){const root=$("creator-feed");root.replaceChildren();
 const videos=[...(Array.isArray(config.videos)?config.videos:[]),...autoVideos].filter(v=>v&&url(v.url)&&typeof v.title==="string");
-const term=search.value.trim().toLocaleLowerCase("pt-BR");
-const seen=new Set();const combined=[...posts.map(p=>({...p,kind:"post"})),...videos.map(v=>({...v,kind:"video"}))].filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true}).filter(p=>(filter==="todos"||filter==="salvos"&&saved.has(key(p))||(p.category||"resenha")===filter)&&(!term||[p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ").toLocaleLowerCase("pt-BR").includes(term))).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+const term=searchKey(search.value);
+const seen=new Set();const combined=[...posts.map(p=>({...p,kind:"post"})),...videos.map(v=>({...v,kind:"video"}))].filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true}).filter(p=>(filter==="todos"||filter==="salvos"&&saved.has(key(p))||(p.category||"resenha")===filter)&&(!term||searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 $("creator-results").textContent=combined.length+" "+(combined.length===1?"conteúdo":"conteúdos");
 if(!combined.length){const e=node("div",null,"card");e.append(node("h3",filter==="salvos"?"Sua lista está vazia.":term?"Nada encontrado.":"Novos momentos a caminho."),node("p",filter==="salvos"?"Salve seus conteúdos favoritos para assistir depois.":term?"Tente buscar por outro termo.":"Os conteúdos aparecem aqui assim que forem publicados.","muted"));root.append(e);return}
 combined.forEach(p=>{const e=node("article",null,"card creator-content-card"),href=url(p.url),id=href&&ytId(href),k=key(p);
