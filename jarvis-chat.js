@@ -176,7 +176,7 @@ export default function initChat() {
     choices(bubble('Salve! O que você tá a fim de fazer por aqui?',false),firstChoices);
     chat.showModal();
     const portrait = chat.querySelector('[data-hologram]');
-    if (!portrait.hasAttribute('src')) portrait.src = 'assets/gt-jarvis-hologram.svg?v=2';
+    if (!portrait.hasAttribute('src')) portrait.src = 'assets/gt-jarvis-hologram.svg?v=3';
     updatePanel();
     sync();
   };
