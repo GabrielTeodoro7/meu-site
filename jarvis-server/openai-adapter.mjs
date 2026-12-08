@@ -1,5 +1,6 @@
 // Private Node.js adapter. GitHub Pages must never publish this directory.
 import { randomUUID } from 'node:crypto';
+import { normalizeAudio } from './normalize-audio.mjs';
 
 const BASE = 'https://api.openai.com/v1';
 const MAX_QUESTION = 400;
@@ -75,6 +76,7 @@ export function createJarvisOpenAI({
   authorize,
   fetchImpl = globalThis.fetch,
   now = Date.now,
+  normalizeInput = normalizeAudio,
 } = {}) {
   const enabled = env.GT_JARVIS_OPENAI_ENABLED === 'true';
   const key = env.OPENAI_API_KEY?.trim();
@@ -180,16 +182,17 @@ export function createJarvisOpenAI({
 
   async function transcribe(principal, bytes, mime) {
     const signatures = {
-      'audio/webm': ['webm', b => b.readUInt32BE(0) === 0x1a45dfa3],
-      'audio/ogg': ['ogg', b => b.subarray(0,4).toString() === 'OggS'],
-      'audio/mp4': ['m4a', b => b.subarray(4,8).toString() === 'ftyp'],
+      'audio/webm': b => b.readUInt32BE(0) === 0x1a45dfa3,
+      'audio/ogg': b => b.subarray(0,4).toString() === 'OggS',
+      'audio/mp4': b => b.subarray(4,8).toString() === 'ftyp',
     };
     if (!Buffer.isBuffer(bytes) || bytes.length < 8 || bytes.length > 256 * 1024 ||
-        !Object.hasOwn(signatures,mime) || !signatures[mime][1](bytes)) throw failure('invalid_audio');
+        !Object.hasOwn(signatures,mime) || !signatures[mime](bytes)) throw failure('invalid_audio');
     await check(principal,'transcribe');
+    const canonical = await normalizeInput(bytes,mime);
     const body = new FormData();
     body.append('model','gpt-transcribe');
-    body.append('file',new Blob([bytes],{type:mime}),'pergunta.' + signatures[mime][0]);
+    body.append('file',new Blob([canonical],{type:'audio/wav'}),'pergunta.wav');
     try {
       const r = await request('/audio/transcriptions',body);
       const result = JSON.parse(await readBounded(r,16 * 1024));

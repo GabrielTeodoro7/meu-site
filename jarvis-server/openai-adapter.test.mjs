@@ -131,6 +131,7 @@ test('voice input uses the current transcription model only for an authorized, b
   const client = createJarvisOpenAI({
     env:{GT_JARVIS_OPENAI_ENABLED:'true',OPENAI_API_KEY:'synthetic-unit-test'},
     authorize:({principal,operation}) => principal === 'ok' && operation === 'transcribe',
+    normalizeInput:async () => Buffer.from('canonical audio fixture'),
     fetchImpl:async (url,init) => {
       calls.push([url,init.body]);
       return Response.json({text:'Onde vejo uma live?'});
@@ -143,5 +144,7 @@ test('voice input uses the current transcription model only for an authorized, b
   assert.deepEqual(await client.transcribe('ok',sample,'audio/webm'),{text:'Onde vejo uma live?'});
   assert.equal(calls[0][0],'https://api.openai.com/v1/audio/transcriptions');
   assert.equal(calls[0][1].get('model'),'gpt-transcribe');
-  assert.equal(calls[0][1].get('file').size,sample.length);
+  assert.equal(calls[0][1].get('file').name,'pergunta.wav');
+  assert.equal(calls[0][1].get('file').type,'audio/wav');
+  assert.equal(await calls[0][1].get('file').text(),'canonical audio fixture');
 });

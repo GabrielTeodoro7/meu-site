@@ -23,6 +23,7 @@ export async function startDemo({ port = 0 } = {}) {
   const adapter = createJarvisOpenAI({
     env:{GT_JARVIS_OPENAI_ENABLED:'true',OPENAI_API_KEY:'fixture-only'},
     authorize:({principal}) => principal === 'demo-session' && ++calls <= 90,
+    normalizeInput:async () => Buffer.from('fixture, no provider'),
     fetchImpl:async (url, options) => {
       if (url.endsWith('/responses')) {
         const {input} = JSON.parse(options.body);
