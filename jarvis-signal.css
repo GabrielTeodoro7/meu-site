@@ -322,3 +322,40 @@ html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #aovivo .section-head .creator-kicker::before, #aovivo .section-head h2::after { animation: none !important; }
 }
+
+/* ===== RODADA 10 (2026-12-08 16:29) — Fé ganha assinatura =====
+   A seção 03 ("Fé que se vive.") era a próxima com título seco no
+   quarteto de assinaturas: Resenha (05), Conteúdo (02) e Ao Vivo (01)
+   já têm o traço. Agora o mesmo tratamento: um traço gradiente que se
+   desenha sob o "Fé que se vive." ao rolar, e um ponto pulsante no
+   kicker "03 / FÉ E PROPÓSITO". A cor do ponto é o dourado do banner
+   (#e4cf97) — a fé tem a cor própria dela, não o ciano das outras
+   seções. Reaproveita o keyframe jarvisResenhaLine (RODADA 5). Escopo
+   restrito ao .faith-banner: a seção não usa .section-head. Leve no
+   celular: 1 desenho de .7s ao rolar + 1 pulso de sombra, sem layout
+   shift (o traço é ::after, fora do fluxo do texto). */
+
+#fe .faith-banner .creator-kicker { position: relative; padding-left: 14px; }
+#fe .faith-banner .creator-kicker::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
+  margin-top: -4px; border-radius: 50%; background: #e4cf97;
+  box-shadow: 0 0 0 0 rgba(228, 207, 151, .7);
+  animation: jarvisFePing 1.8s ease-out infinite;
+}
+@keyframes jarvisFePing {
+  0% { box-shadow: 0 0 0 0 rgba(228, 207, 151, .7); }
+  70% { box-shadow: 0 0 0 9px rgba(228, 207, 151, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(228, 207, 151, 0); }
+}
+#fe .faith-banner h2::after {
+  content: ""; display: block; width: 72px; height: 4px; margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #00d4ff, #7b5cff, #ff2ea6);
+  transform-origin: left center;
+  animation: jarvisResenhaLine .7s cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-timeline: view();
+  animation-range: cover 0% cover 40%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #fe .faith-banner .creator-kicker::before, #fe .faith-banner h2::after { animation: none !important; }
+}
