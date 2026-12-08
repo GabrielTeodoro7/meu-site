@@ -2,6 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta name="theme-color" content="#05080f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gabriel Teodoro — Blog &amp; Portfólio">
+<meta property="og:description" content="Projetos, tecnologia, trajetória e publicações de Gabriel Teodoro.">
+<meta property="og:url" content="https://gabrielteodoro7.github.io/meu-site/">
+<link rel="canonical" href="https://gabrielteodoro7.github.io/meu-site/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gabriel Teodoro — Blog &amp; Portfólio</title>
 <meta name="description" content="Blog e portfólio de Gabriel Teodoro — Software Developer, Cybersecurity, Java, JavaScript. Projetos, resenhas, conquistas, jogos e Roblox.">
@@ -100,6 +107,8 @@
   <section class="panel" id="panel-projetos" aria-label="Projetos">
     <h2>Projetos</h2>
     <p class="muted">Atualizado automaticamente a partir do meu GitHub. Quando eu crio um repositório novo, ele aparece aqui — sem eu precisar postar de novo.</p>
+    <label for="repo-search">Buscar projetos</label>
+    <input id="repo-search" class="search-field" type="search" placeholder="Nome, tecnologia ou descrição">
     <div id="repos" class="repo-grid" aria-live="polite">
       <p class="muted">Carregando repositórios do GitHub…</p>
     </div>
@@ -127,6 +136,8 @@
   <section class="panel" id="panel-resenha" aria-label="Resenha">
     <h2>Resenha</h2>
     <p class="muted">Pensamentos, fotos e bastidores — no estilo de um feed. Só o Gabriel posta aqui.</p>
+    <label for="post-search">Buscar publicações</label>
+    <input id="post-search" class="search-field" type="search" placeholder="Título ou conteúdo">
     <div id="posts" class="feed" aria-live="polite">
       <p class="muted">Carregando posts…</p>
     </div>
@@ -163,5 +174,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="app.js"></script>
+<script src="search.js"></script>
 </body>
 </html>
