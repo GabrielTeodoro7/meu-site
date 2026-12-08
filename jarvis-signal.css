@@ -359,3 +359,41 @@ html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #fe .faith-banner .creator-kicker::before, #fe .faith-banner h2::after { animation: none !important; }
 }
+
+/* ===== RODADA 11 (2026-12-08 16:44) — Lifestyle ganha assinatura =====
+   A seção 04 ("Além da tela.") era a última com título seco: fecha o
+   quinteto de assinaturas — Resenha (05), Conteúdo (02), Ao Vivo (01)
+   e Fé (03) já têm o traço. Mesmo tratamento: um traço gradiente que
+   se desenha sob o "Além da tela." ao rolar, e um ponto pulsante no
+   kicker "04 / VIDA REAL". A cor do ponto é o verde-limão #bbfc77, a
+   cor dos símbolos dos cards de lifestyle (academia, luta, games,
+   Botafogo) — a vida real tem a cor própria dela, não o ciano das
+   outras seções nem o dourado da fé. Reaproveita o keyframe
+   jarvisResenhaLine (RODADA 5). Escopo restrito ao .section-head.
+   Leve no celular: 1 desenho de .7s ao rolar + 1 pulso de sombra,
+   sem layout shift (o traço é ::after, fora do fluxo do texto). */
+
+#lifestyle .section-head .creator-kicker { position: relative; padding-left: 14px; }
+#lifestyle .section-head .creator-kicker::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
+  margin-top: -4px; border-radius: 50%; background: #bbfc77;
+  box-shadow: 0 0 0 0 rgba(187, 252, 119, .7);
+  animation: jarvisLifestylePing 1.8s ease-out infinite;
+}
+@keyframes jarvisLifestylePing {
+  0% { box-shadow: 0 0 0 0 rgba(187, 252, 119, .7); }
+  70% { box-shadow: 0 0 0 9px rgba(187, 252, 119, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(187, 252, 119, 0); }
+}
+#lifestyle .section-head h2::after {
+  content: ""; display: block; width: 72px; height: 4px; margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #00d4ff, #7b5cff, #ff2ea6);
+  transform-origin: left center;
+  animation: jarvisResenhaLine .7s cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-timeline: view();
+  animation-range: cover 0% cover 40%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #lifestyle .section-head .creator-kicker::before, #lifestyle .section-head h2::after { animation: none !important; }
+}
