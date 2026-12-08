@@ -22,3 +22,9 @@ main,footer{max-width:1280px;margin:auto;padding:0 32px 64px}.hero{display:grid;
 #github-stats .stat { text-align: center; }
 #github-stats .stat p { margin: 0; color: var(--muted); }
 #github-stats .stat h3 { font-variant-numeric: tabular-nums; }
+
+/* Contador ligado ao Universo GT (rodada 15 min, 2026-12-08): grid do container */
+.github-live-wrap { width: 100%; }
+#github-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+#github-stats .stat h3 { font-size: clamp(26px, 4vw, 38px); margin: 0 0 4px; line-height: 1; }
+@media (max-width: 768px) { #github-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
