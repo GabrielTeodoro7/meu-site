@@ -50,3 +50,20 @@
 #gt-bot:not([hidden]){display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 10px;font-weight:750;font-size:12px}
 #gt-bot:hover{background:#1b3151}
 @media(max-width:360px){#gt-bot:not([hidden]){width:56px;padding:0;justify-content:center}#gt-bot span{display:none}}
+
+/* Projeção original do Universo GT. Sem vídeo, terceiros ou movimento contínuo. */
+.gt-hologram{position:relative;overflow:hidden;margin:8px 0;border:1px solid #365777;border-radius:12px;background:#09172b}
+.gt-hologram img{display:block;width:100%;height:clamp(92px,18dvh,150px);object-fit:contain;object-position:center;background:radial-gradient(ellipse,#12314c,#081425 75%)}
+.gt-hologram span{position:absolute;left:9px;bottom:6px;color:#c5ebf8;font:600 .65rem/1.2 ui-monospace,monospace;letter-spacing:.08em;background:#0a1a2b;padding:3px 5px;border-radius:4px}
+.gt-chat-choices{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+#gt-chat .gt-chat-choices button{min-height:44px;padding:5px 9px;border:1px solid #729ac2;border-radius:8px;background:#11233a;color:#d5f8ff;font:inherit;cursor:pointer}
+#gt-chat .gt-chat-choices button:hover{background:#204466}
+@media(max-height:420px){.gt-hologram{display:none}}
+@media(min-width:800px) and (min-height:740px){
+  #gt-chat{width:min(472px,calc(100% - 32px));inset:auto 16px 16px auto}
+  .gt-hologram img{height:176px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #gt-chat[open] .gt-hologram img{animation:gt-hologram-start .42s ease-out both}
+}
+@keyframes gt-hologram-start{from{opacity:.35}to{opacity:1}}
