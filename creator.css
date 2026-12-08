@@ -50,3 +50,5 @@
 #gt-bot:not([hidden]){display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 10px;font-weight:750;font-size:12px}
 #gt-bot:hover{background:#1b3151}
 @media(max-width:360px){#gt-bot:not([hidden]){width:56px;padding:0;justify-content:center}#gt-bot span{display:none}}
+
+#gt-chat audio{max-width:100%;height:42px}
