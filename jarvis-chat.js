@@ -58,12 +58,13 @@ export default function initChat() {
     updatePanel();
   }
   const ready = chat.dataset.connected === 'true';
+  const demo = chat.dataset.demo === 'true';
   const toggle = chat.querySelector('[data-connect]');
   let connect = false;
   toggle.hidden = !ready;
   const navigation = { '#aovivo':'Abrir Ao Vivo', '#gt-arcade':'Abrir Arcade', '#conteudo':'Abrir Melhores momentos', '#resenha':'Abrir a Resenha', '#fe':'Abrir Fé Católica', '#lifestyle':'Abrir Lifestyle', 'pro.html':'Abrir Modo Pro' };
   let replyId, sound, soundUrl, active, questionEpoch = 0, voiceEpoch = 0;
-  const idle = () => connect ? 'IA da OpenAI ativa · não envie dados pessoais.' : ready ? 'Se ativar, suas perguntas serão enviadas à OpenAI. A voz é gerada por IA.' : 'Modo local · voz da OpenAI ainda não conectada.';
+  const idle = () => demo ? 'Simulação local: nenhum áudio sai deste computador; a voz é um sinal de teste.' : connect ? 'IA da OpenAI ativa · não envie dados pessoais.' : ready ? 'Se ativar, suas perguntas serão enviadas à OpenAI. A voz é gerada por IA.' : 'Modo local · voz da OpenAI ainda não conectada.';
   function stop() {
     voiceEpoch++;
     active?.abort();
@@ -87,7 +88,7 @@ export default function initChat() {
     button:micButton,
     send:chat.querySelector('[data-transcribe]'), discard:chat.querySelector('[data-discard]'),
     allowed:() => connect && chat.open,
-    describe:text => { status.textContent = text; },
+    describe:text => { status.textContent = demo && text.startsWith('Enviando') ? 'Simulando a transcrição local…' : text; },
     receive:text => { input.value = text.trim().slice(0,input.maxLength); input.focus(); },
     transcribe:async (blob, signal) => {
       const r = await fetch('./api/jarvis/transcribe', {
@@ -127,7 +128,7 @@ export default function initChat() {
       sound = audio;
       sound.src = soundUrl;
       sound.onended = () => { stop(); status.textContent = idle(); };
-      status.textContent = 'Falando · voz gerada por IA';
+      status.textContent = demo ? 'Sinal sonoro de teste, não é a voz da OpenAI.' : 'Falando · voz gerada por IA';
       await sound.play();
     } catch (e) {
       if (!chat.open || voice !== voiceEpoch) return;

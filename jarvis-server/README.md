@@ -17,3 +17,7 @@ Referências oficiais: [Responses](https://developers.openai.com/api/docs/api-re
 O `http-gateway.mjs` liga o contrato do front-end ao adaptador: `POST .../api/jarvis/chat` troca uma pergunta por uma resposta; `POST .../api/jarvis/voice` recebe só o ID. Instancie com origem exata, identificação autenticada e cota no adaptador. O HTML de produção no Pages não contém `data-connected="true"`. Só acrescente esse sinal na versão autenticada, sob a mesma origem HTTPS, depois de instalar as rotas. O opt-in do painel é revogado ao fechar; o botão de áudio não dispara antes do clique. Simule ambos com `node --test jarvis-server/*.test.mjs`.
 
 Transcrição usa [gpt-transcribe](https://developers.openai.com/api/docs/guides/speech-to-text), com áudio WebM/MP4/Ogg, limite do corpo e checagem básica de tipo/assinatura. A identidade do visitante vem da sessão. Os limites do cliente não protegem sozinhos contra áudio arbitrário ou longa duração.
+
+## Prévia integrada sem credenciais
+
+Rode `node jarvis-server/demo.mjs` na raiz do repositório e abra `http://localhost:4310` **na mesma máquina**. É uma simulação, não uma publicação: restrita a loopback, com sessão local temporária e ativos em lista explícita. O botão Ativar IA exercita o fluxo do navegador e o gateway real, mas usa um substituto local: tem respostas fixas, transcrição de teste e um sinal sonoro, não Cedar. Não lê as suas variáveis de conta, nunca acessa a OpenAI e não pode ser instalado como servidor público.
