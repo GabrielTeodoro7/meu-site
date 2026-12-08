@@ -290,3 +290,35 @@ html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #conteudo .creator-kicker::before, #conteudo h2::after { animation: none !important; }
 }
+
+/* ===== RODADA 9 (2026-12-08 16:14) — Ao Vivo ganha assinatura =====
+   A secao 01 ("Ao vivo.") era a ultima com titulo seco: Resenha (05)
+   e Conteudo (02) ja tem o traco. Agora o mesmo tratamento fecha o
+   trio: um traco gradiente que se desenha sob o "Ao vivo." ao rolar,
+   e um ponto ciano pulsante no kicker "01 / ON AIR", como um sinal
+   do J.A.R.V.I.S. marcando a secao. Reaproveita os keyframes
+   jarvisResenhaLine (RODADA 5) e jarvisConteudoPing (RODADA 8).
+   Escopo restrito ao .section-head para nao tocar no kicker interno
+   "TRANSMISSOES / GAMEPLAY" do palco. Leve no celular: 1 desenho
+   de .7s ao rolar + 1 pulso de sombra, sem layout shift (o traco e
+   ::after, fora do fluxo do texto). */
+
+#aovivo .section-head .creator-kicker { position: relative; padding-left: 14px; }
+#aovivo .section-head .creator-kicker::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
+  margin-top: -4px; border-radius: 50%; background: #00d4ff;
+  box-shadow: 0 0 0 0 rgba(0, 212, 255, .7);
+  animation: jarvisConteudoPing 1.8s ease-out infinite;
+}
+#aovivo .section-head h2::after {
+  content: ""; display: block; width: 72px; height: 4px; margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #00d4ff, #7b5cff, #ff2ea6);
+  transform-origin: left center;
+  animation: jarvisResenhaLine .7s cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-timeline: view();
+  animation-range: cover 0% cover 40%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #aovivo .section-head .creator-kicker::before, #aovivo .section-head h2::after { animation: none !important; }
+}
