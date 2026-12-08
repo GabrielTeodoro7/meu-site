@@ -33,7 +33,7 @@ showTab("sobre",false);
         reposEl.innerHTML = repos.map(repoCard).join("") ||
           "<p class='muted'>Nenhum repositório público encontrado.</p>";
         
-        reposEl.querySelectorAll(".card").forEach(attachTilt);
+        
       })
       .catch(function () {
         reposEl.innerHTML = "<p class='muted'>Não consegui carregar os repositórios agora. " +
