@@ -28,3 +28,10 @@ main,footer{max-width:1280px;margin:auto;padding:0 32px 64px}.hero{display:grid;
 #github-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 #github-stats .stat h3 { font-size: clamp(26px, 4vw, 38px); margin: 0 0 4px; line-height: 1; }
 @media (max-width: 768px) { #github-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+
+/* Entrada em cascata dos cards do contador (rodada 15 min, 2026-12-08) */
+#github-stats .stat { animation: enter .55s cubic-bezier(.2,.8,.2,1) both; }
+#github-stats .stat:nth-child(2) { animation-delay: .07s; }
+#github-stats .stat:nth-child(3) { animation-delay: .14s; }
+#github-stats .stat:nth-child(4) { animation-delay: .21s; }
+@media (prefers-reduced-motion: reduce) { #github-stats .stat { animation: none; } }
