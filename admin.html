@@ -3,28 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Área do Gabriel — Blog</title>
+<title>GT Studio — Administração</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="styles.css">
 <script src="theme.js"></script>
 </head>
 <body>
-<main>
-  <p><a href="index.html">← Voltar ao blog</a></p>
-  <h1>Área do Gabriel</h1>
-<button id="theme-toggle" class="btn ghost" type="button" aria-label="Alternar tema">Tema</button>
-  <p class="muted">Somente o Gabriel posta aqui. Visitantes não têm login, não criam conta e não comentam —
-    este site é só leitura para todo mundo, exceto o admin.</p>
-
-  <h2>Como funciona (sem banco de dados pago)</h2>
-  <ol class="list">
-    <li>Você escreve o post aqui.</li>
-    <li>Clica em <strong>“Gerar arquivo do post”</strong>.</li>
-    <li>O painel usa a <strong>API do GitHub</strong> para criar o arquivo em <code>posts/</code> no repositório
-      <code>GabrielTeodoro7/meu-site</code> — o commit acontece automaticamente, você não precisa abrir o git.</li>
-    <li>O GitHub Pages publica o site sozinho em poucos minutos.</li>
-  </ol>
-
-  <h2>Publicar um post</h2>
+<main class="studio">
+  <header class="studio-head"><div><p class="eyebrow">GT / CONTENT STUDIO</p><h1>GT Studio<span class="accent">.</span></h1><p class="muted">Gerencie suas publicações em um só lugar.</p></div><div class="studio-actions"><a class="btn ghost" href="index.html">Ver site ↗</a><button id="theme-toggle" class="btn ghost" type="button">Tema</button></div></header><div class="studio-grid"><section class="card studio-editor"><h2>Nova publicação</h2>
   <form class="admin" id="post-form">
     <label>Token do GitHub (só nesta aba, nunca salvo no repositório)
       <input type="password" id="token" autocomplete="off"
@@ -45,19 +32,14 @@
     <button class="btn primary" type="submit">Gerar arquivo do post</button>
   </form>
 
-  <h2>Arquivo gerado</h2>
+  </section><section class="card studio-preview"><h2>Prévia</h2><article class="post"><time id="preview-date"></time><h3 id="preview-title">Título da publicação</h3><p id="preview-text">Seu texto aparecerá aqui.</p></article><p id="word-count" class="muted">0 palavras</p><details><summary>Arquivo gerado</summary>
   <p class="muted">Para publicar manualmente, cole o conteúdo em <code>posts/&lt;data&gt;-&lt;slug&gt;.md</code> e adicione a entrada em
     <code>posts.json</code> — ou use o botão “Publicar direto no GitHub” quando o token estiver preenchido.</p>
   <pre id="output">Nenhum post gerado ainda.</pre>
-  <p><button class="btn ghost" id="publish" type="button">Publicar direto no GitHub</button>
+  </details><p><button class="btn primary" id="publish" type="button">Publicar direto no GitHub</button>
   <span id="status" class="muted" role="status"></span></p>
 
-  <h2>Sem banco de dados — de propósito</h2>
-  <p>Os posts são arquivos no repositório (<code>posts/*.md</code> + <code>posts.json</code>), não uma tabela.
-    Isso evita pagar por um banco/servidor sempre ligado. O back-end em Java 25 + Jakarta Servlet + MySQL
-    (mesmo padrão do Aprimore e do LaunchControl) está no repositório em <code>backend/</code> para uso futuro,
-    mas o site no ar é estático e gratuito no GitHub Pages.</p>
-</main>
+  </section></div><section class="card studio-library"><h2>Publicações existentes</h2><div id="studio-posts" aria-live="polite">Carregando…</div></section></main>
 <script>
 (function () {
   "use strict";
@@ -67,6 +49,22 @@
   var dateInput = document.getElementById("date");
   dateInput.value = new Date().toISOString().slice(0, 10);
   var lastFile = null;
+  function preview(){
+    var title=document.getElementById("title").value;
+    var text=document.getElementById("text").value;
+    document.getElementById("preview-title").textContent=title||"Título da publicação";
+    document.getElementById("preview-text").textContent=text||"Seu texto aparecerá aqui.";
+    document.getElementById("preview-date").textContent=dateInput.value;
+    document.getElementById("word-count").textContent=(text.trim()?text.trim().split(/\s+/).length:0)+" palavras";
+    lastFile=null;
+  }
+  form.addEventListener("input",preview);preview();
+  fetch("posts.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(posts=>{
+    const root=document.getElementById("studio-posts");root.replaceChildren();
+    posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;row.append(title,date);root.append(row);});
+    if(!posts.length)root.textContent="Nenhuma publicação.";
+  }).catch(()=>{document.getElementById("studio-posts").textContent="Não foi possível carregar as publicações.";});
+
 
   function slugify(s) {
     return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
