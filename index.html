@@ -16,6 +16,19 @@
 <script src="theme.js"></script>
 </head>
 <body>
+<!-- INTRO — tela de abertura antes de entrar no site: orb J.A.R.V.I.S.,
+     palavras gigantes passando, nome se montando, barra carregando.
+     Sai sozinha em ~2s, pula ao clicar, e some sozinha por CSS se o JS falhar. -->
+<div id="intro" role="presentation" aria-label="Abertura do site">
+  <div class="intro-marquee" aria-hidden="true"><span>GABRIEL • MUAY THAI • CÓDIGO • LIVE • GABRIEL • MUAY THAI • CÓDIGO • LIVE •&nbsp;</span></div>
+  <div class="intro-marquee m2" aria-hidden="true"><span>BOTAFOGO • GAMES • TECH • CYBER • BOTAFOGO • GAMES • TECH • CYBER •&nbsp;</span></div>
+  <div class="intro-orb" aria-hidden="true"><span class="intro-orb-core"></span></div>
+  <p class="intro-name" aria-hidden="true"><span style="--i:0">GABRIEL</span> <span style="--i:1">TEODORO</span></p>
+  <p class="intro-sub">Iniciando J.A.R.V.I.S.</p>
+  <div class="intro-bar" aria-hidden="true"><span id="intro-bar-fill"></span></div>
+  <p class="intro-pct"><span id="intro-pct">0</span>%</p>
+  <button class="intro-skip" type="button">Entrar →</button>
+</div>
 <div class="grid-bg" aria-hidden="true"></div>
 
 <header class="topbar">
@@ -46,8 +59,6 @@
     <div class="blob b2" aria-hidden="true"></div>
     <div class="blob b3" aria-hidden="true"></div>
     <div class="blob b4" aria-hidden="true"></div>
-    <div class="blob b5" aria-hidden="true"></div>
-    <div class="blob b6" aria-hidden="true"></div>
     <p class="eyebrow">Olá, eu sou o Gabriel — bem-vindo ao meu canto na internet</p>
     <h1><span class="hero-line">Eu construo coisas.</span><br><span class="hero-line accent">E conto tudo aqui.</span></h1>
     <p class="lede">Software Developer, estudante de Cybersecurity, de Cidade Ocidental — Goiás.
@@ -187,8 +198,6 @@
 <form id="terminal-form"><label for="terminal-input">Comando</label><input id="terminal-input" class="search-field" autocomplete="off" spellcheck="false" placeholder="help"><button class="btn primary" type="submit">Executar</button></form>
 <button id="command-open" class="btn ghost" type="button">Navegação rápida · Ctrl + K</button>
 </section>
-  <!-- Segunda faixa rolando ao contrário, no fim da página -->
-  <div class="ticker ticker2" aria-hidden="true"><span class="ticker-track ticker-track2">GABRIEL TEODORO • MUAY THAI • BOTAFOGO • GAMES • TECH • GABRIEL TEODORO • MUAY THAI • BOTAFOGO • GAMES • TECH •&nbsp;</span></div>
 <dialog id="command-dialog"><h2>Navegação rápida</h2><label for="command-search">Buscar seção</label><input id="command-search" class="search-field" type="search"><div id="command-items"></div><form method="dialog"><button class="btn ghost">Fechar</button></form></dialog>
 </main>
 
