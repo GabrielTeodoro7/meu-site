@@ -35,8 +35,51 @@ const favorite=node("button",saved.has(k)?"★ Salvo":"☆ Salvar","btn ghost");
 function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(b=>b.onclick=()=>select(b.dataset.categoryLink));
 function renderPosts(){const root=$("creator-posts");root.replaceChildren();if(!posts.length)root.append(node("p","Nenhuma publicação disponível no momento.","muted"));posts.forEach(p=>{const e=node("article",null,"post");e.append(node("time",String(p.date||"")),node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title),node("p",p.text));const href=url(p.url);if(href)e.append(link("Assistir vídeo",href));root.append(e)})}
-function schedule(){clearInterval(timer);const next=config.nextLive;const date=next&&new Date(next.date);if(!date||!Number.isFinite(+date)||+date<=Date.now())return;
-$("live-status").textContent="Próxima live agendada";$("next-live").textContent=date.toLocaleString("pt-BR",{dateStyle:"medium",timeStyle:"short"});$("live-title").textContent=next.title||"Próxima transmissão";const countdown=()=>{let d=Math.max(0,+date-Date.now());if(!d){$("live-countdown").textContent="Horário previsto chegou. Confira o canal.";return}let mins=Math.floor(d/60000);$("live-countdown").textContent=Math.floor(mins/1440)+"d "+Math.floor(mins%1440/60)+"h "+mins%60+"min"};countdown();timer=setInterval(countdown,30000);const cal=$("live-calendar");cal.hidden=false;cal.onclick=()=>{const fmt=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");const text=String(next.title||"Live Gabriel Teodoro").replace(/[\r\n,;\\]/g," ");const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Universo GT//Agenda//PT","BEGIN:VEVENT","UID:"+date.getTime()+"@universogt","DTSTAMP:"+fmt(new Date()),"DTSTART:"+fmt(date),"SUMMARY:"+text,"END:VEVENT","END:VCALENDAR"].join("\r\n");const object=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));const a=node("a");a.href=object;a.download="universo-gt-live.ics";a.click();setTimeout(()=>URL.revokeObjectURL(object),1000)}}
+function schedule(){
+  clearTimeout(timer);
+  const next=config.nextLive;
+  const raw=next?.date;
+  if(typeof raw!=="string"||!/(?:Z|[+-]\d{2}:\d{2})$/i.test(raw))return;
+  const date=new Date(raw);
+  if(!Number.isFinite(+date))return;
+  const status=$("live-status"), countdown=$("live-countdown"), cal=$("live-calendar");
+  const title=typeof next.title==="string"&&next.title.trim()?next.title.trim():"Próxima transmissão";
+  const time=node("time",date.toLocaleString("pt-BR",{dateStyle:"medium",timeStyle:"short"}));
+  time.dateTime=date.toISOString();
+  $("next-live").replaceChildren(time);
+  $("live-title").textContent=title;
+  function refresh(){
+    clearTimeout(timer);
+    const remaining=+date-Date.now();
+    if(remaining<=0){
+      status.textContent="Horário previsto passou";
+      status.dataset.livePhase="expired";
+      countdown.textContent="Este site não confirma se a transmissão começou. Confira o canal oficial.";
+      cal.hidden=true;
+      return;
+    }
+    status.textContent="Próxima live agendada";
+    status.dataset.livePhase="scheduled";
+    cal.hidden=false;
+    const mins=Math.ceil(remaining/60000);
+    countdown.textContent=remaining<60000?"Falta menos de 1 minuto.":Math.floor(mins/1440)+"d "+Math.floor(mins%1440/60)+"h "+mins%60+"min • horário local";
+    timer=setTimeout(refresh,Math.min(remaining,30000));
+  }
+  cal.onclick=()=>{
+    if(+date<=Date.now()){refresh();return;}
+    const fmt=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+    const text=title.replace(/[\r\n,;\\]/g," ");
+    const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Universo GT//Agenda//PT","BEGIN:VEVENT","UID:"+date.getTime()+"@universogt","DTSTAMP:"+fmt(new Date()),"DTSTART:"+fmt(date),"SUMMARY:"+text,"END:VEVENT","END:VCALENDAR",""].join("\r\n");
+    const object=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+    const link=node("a");
+    link.href=object;
+    link.download="universo-gt-live.ics";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(object),1000);
+  };
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+  refresh();
+}
 function channels(){Object.entries(config.channels||{}).forEach(([k,v])=>{const href=url(v,k);if(!href||!labels[k])return;$("creator-social").append(link(labels[k],href));$("community-links").append(link(labels[k],href));if(k==="tiktok"||k==="kick"||k==="twitch"||k==="youtube")$("live-links").append(link(k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true))});schedule()}
 async function share(){const href=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:"Universo GT",url:href});return}await navigator.clipboard.writeText(href);$("gt-intro-status").textContent="Link copiado!"}catch(e){if(e.name!=="AbortError")$("gt-intro-status").textContent="Compartilhe o endereço: "+href}}
 $("creator-share").onclick=share;$("community-share").onclick=share;
