@@ -81,3 +81,5 @@
 .live-stage #live-links .btn{min-height:44px}
 .live-schedule time{font-variant-numeric:tabular-nums}
 @media(max-width:480px){.live-stage{min-height:0}.live-stage #live-links .btn{flex:1 1 100%}}
+
+.gt-partners{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-inline-start:3px solid var(--creator-accent)}.gt-partners h2{margin-bottom:8px}.gt-partners .btn{min-height:44px}@media(max-width:480px){#gt-partner-contact,#gt-partner-contact .btn{width:100%}}

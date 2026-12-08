@@ -9,7 +9,7 @@
       <path opacity=".53" d="M-75 154l-7-24 22-6-4-21-23-4m36-75-10 39-11 55-3 36m13-9 10 22 9 30 25 1 18-13m-18 13 18 15m-26-143 11-41L0 18m-12 87 4 16-14-7m8 24-22 17 6 13m10 13 4-8"/>
       <path d="M-50 111q14-11 28 0-14 7-28 0Z" fill="#144b68" stroke="#a0faff"/>
       <circle cx="-35" cy="111" r="12" fill="url(#eye)" stroke="none"/><circle cx="-35" cy="111" r="2.1" fill="#c3ffff" stroke="none"/>
-      <path d="M-56 100q15-11 29-3" stroke="#95e8fc" stroke-width="1.6"/>
+      <path d="M-55 99l10-6 16 1" stroke="#95e8fc" stroke-width="1.6"/>
       <path fill="#85f3ff" stroke="none" d="M-52 22h2v3h-2zm-32 44h2v3h-2zm10 23h2v3h-2zm12 54h2v3h-2zm11-4h2v3h-2zm13 43h2v3h-2zm17-3h2v3h-2zm-7-110h2v3h-2zm-9-25h2v3h-2z"/>
     </g>
   </defs>
@@ -25,9 +25,9 @@
     <path d="M0 18-15 29-26 70-15 101-8 121-14 138 0 145 14 138 8 121 15 101 26 70 15 29Z" fill="#216396" opacity=".54"/>
     <path d="M-72 44-61 63-34 45-51 24ZM83 68l-22-5L54 84l19 7ZM-75 154l15 23 7-10-10-22ZM53 167l-17 18 7 12 17-20Z" fill="#48a7e4" opacity=".28"/>
     <use href="#wire"/><use href="#wire" transform="scale(-1 1)" opacity=".86"/>
-    <path d="M-32 151Q0 177 32 151Q24 178 0 182Q-24 178-32 151Z" fill="#081a2b" stroke="#83efff" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M-27 156Q0 173 27 156Q17 170 0 172Q-17 170-27 156Z" fill="#adf6ff"/>
-    <path d="M-38 153l6-2m64 0 6 2" fill="none" stroke="#7edfff" stroke-opacity=".82" stroke-linecap="round"/>
+    <path d="M-29 158l11-5 12 1 6-2 6 2 12-1 11 5-12 5-17 1-17-1Z" fill="#133350" stroke="#67cced" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M-29 158q14 1 29 1t29-1M-18 153l8 6-7 4m35-10-8 6 7 4M-14 173l14 5 14-5" fill="none" stroke="#6acdeb" stroke-linejoin="round"/>
+    <path d="M-46 149l11 12-6 12 23 14L0 201l18-14 23-14-6-12 11-12M-36 186l-6 18-3 20 25-7L0 231l20-14 25 7-3-20-6-18M-42 204l22 13-3-20m65 7-22 13 3-20" fill="none" stroke="#4ca0d2" stroke-opacity=".73"/>
     <path d="M0 41v27m0 30v17m0 30v8m-8 24 8 2 8-2" fill="none" stroke="#8be9ff" stroke-opacity=".7"/>
   </g>
   <g fill="#68dafa"><circle cx="69" cy="158" r="2"/><circle cx="398" cy="126" r="2"/><circle cx="119" cy="174" r="1.5"/></g>
