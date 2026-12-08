@@ -1,0 +1,76 @@
+/* Universo GT — camada J.A.R.V.I.S. (rodada 1, 2026-12-08)
+   Ideia única: o site inteiro respira como um sinal vivo do J.A.R.V.I.S.
+   Nada aqui apaga o trabalho do Universo GT / GT Studio — só soma movimento.
+   Arquivo novo, carregado por último, para não brigar com os CSS existentes. */
+html, body { overflow-x: hidden; }
+
+/* Sinal "ao vivo" pulsando, como um radar do J.A.R.V.I.S. */
+.live-status { position: relative; padding-left: 18px; }
+.live-status::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 10px;
+  margin-top: -5px; border-radius: 50%; background: #00d4ff;
+  box-shadow: 0 0 0 0 rgba(0, 212, 255, .7);
+  animation: jarvisPing 1.6s ease-out infinite;
+}
+@keyframes jarvisPing {
+  0% { box-shadow: 0 0 0 0 rgba(0, 212, 255, .7); }
+  70% { box-shadow: 0 0 0 10px rgba(0, 212, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0); }
+}
+
+/* Ponto do kicker piscando como terminal */
+.creator-dot { animation: jarvisBlink 1.2s steps(1) infinite; }
+@keyframes jarvisBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .25; } }
+
+/* Logo GT flutuando e brilhando — nunca parado */
+.stage-logo {
+  animation: jarvisFloat 4s ease-in-out infinite;
+  text-shadow: 0 0 24px rgba(0, 212, 255, .55), 0 0 60px rgba(47, 155, 255, .25);
+}
+@keyframes jarvisFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* Órbitas do palco girando em velocidades diferentes */
+.stage-orbit.orbit-one { animation: jarvisSpin 14s linear infinite; }
+.stage-orbit.orbit-two { animation: jarvisSpinRev 20s linear infinite; }
+.stage-orbit.orbit-three { animation: jarvisSpin 26s linear infinite; }
+@keyframes jarvisSpin { to { transform: rotate(360deg); } }
+@keyframes jarvisSpinRev { to { transform: rotate(-360deg); } }
+
+/* Título do hero: gradiente vivo deslizando no "jogar." */
+.creator-hero h1 em {
+  background: linear-gradient(90deg, #00d4ff, #2f9bff, #7b5cff, #ff2ea6, #00d4ff);
+  background-size: 300% 100%; -webkit-background-clip: text; background-clip: text;
+  color: transparent; font-style: normal;
+  animation: jarvisHue 6s linear infinite;
+}
+@keyframes jarvisHue { from { background-position: 0% 0; } to { background-position: 300% 0; } }
+
+/* Cards de vida real: levantam e brilham ao passar o mouse / tocar */
+.life-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.life-card:hover { transform: translateY(-6px); border-color: rgba(0, 212, 255, .6); box-shadow: 0 14px 36px rgba(0, 212, 255, .22); }
+
+/* Mapa de sinais: seta desliza para frente, convidando o clique */
+.creator-map a .signal-arrow { display: inline-block; transition: transform .25s ease; }
+.creator-map a:hover .signal-arrow { transform: translateX(6px); }
+
+/* Botão principal pulsando suave, como o orb do J.A.R.V.I.S. */
+.hero-actions .btn.primary { animation: jarvisBtn 2.8s ease-in-out infinite; }
+@keyframes jarvisBtn {
+  0%, 100% { box-shadow: 0 0 0 rgba(47, 155, 255, 0); }
+  50% { box-shadow: 0 0 22px rgba(47, 155, 255, .45); }
+}
+
+/* ===== RESPONSIVIDADE — celular em primeiro lugar ===== */
+@media (max-width: 480px) {
+  .creator-hero h1 { font-size: clamp(34px, 11vw, 44px); line-height: 1.05; }
+  .creator-stage { min-height: 280px; }
+  .stage-logo { font-size: 56px; }
+  .hero-actions .btn { flex: 1 1 auto; text-align: center; }
+  .live-layout { grid-template-columns: 1fr; }
+  .creator-map ol { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-status::before, .creator-dot, .stage-logo, .stage-orbit,
+  .creator-hero h1 em, .hero-actions .btn.primary { animation: none !important; }
+}
