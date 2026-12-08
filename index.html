@@ -16,19 +16,7 @@
 <script src="theme.js"></script>
 </head>
 <body>
-<!-- INTRO — tela de abertura antes de entrar no site: orb J.A.R.V.I.S.,
-     palavras gigantes passando, nome se montando, barra carregando.
-     Sai sozinha em ~2s, pula ao clicar, e some sozinha por CSS se o JS falhar. -->
-<div id="intro" role="presentation" aria-label="Abertura do site">
-  <div class="intro-marquee" aria-hidden="true"><span>GABRIEL • MUAY THAI • CÓDIGO • LIVE • GABRIEL • MUAY THAI • CÓDIGO • LIVE •&nbsp;</span></div>
-  <div class="intro-marquee m2" aria-hidden="true"><span>BOTAFOGO • GAMES • TECH • CYBER • BOTAFOGO • GAMES • TECH • CYBER •&nbsp;</span></div>
-  <div class="intro-orb" aria-hidden="true"><span class="intro-orb-core"></span></div>
-  <p class="intro-name" aria-hidden="true"><span style="--i:0">GABRIEL</span> <span style="--i:1">TEODORO</span></p>
-  <p class="intro-sub">Iniciando J.A.R.V.I.S.</p>
-  <div class="intro-bar" aria-hidden="true"><span id="intro-bar-fill"></span></div>
-  <p class="intro-pct"><span id="intro-pct">0</span>%</p>
-  <button class="intro-skip" type="button">Entrar →</button>
-</div>
+<a class="skip-link" href="#inicio">Pular para conteúdo</a>
 <div class="grid-bg" aria-hidden="true"></div>
 
 <header class="topbar">
@@ -36,7 +24,8 @@
     <span class="orb" aria-hidden="true"><span class="orb-core"></span></span>
     <span class="brand-text"><strong>Gabriel Teodoro</strong><small>Software Developer · Cybersecurity</small></span>
   </a>
-  <nav class="tabs" aria-label="Seções do site">
+  <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" class="tabs" aria-label="Seções do site">
     <button class="tab" data-tab="aovivo" type="button">Ao Vivo</button>
     <button class="tab active" data-tab="sobre" type="button">Sobre mim</button>
     <button class="tab" data-tab="projetos" type="button">Projetos</button>
@@ -47,40 +36,12 @@
   <a class="admin-link" href="admin.html">Área do Gabriel</a>
 </header>
 
-<div class="tab-flash" aria-hidden="true"></div>
+
 <main id="inicio">
   <!-- HERO -->
-  <section class="hero">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <span class="bota-star" aria-hidden="true">★</span>
-    <span class="bota-star s2" aria-hidden="true">★</span>
-    <span class="bota-star s3" aria-hidden="true">★</span>
-    <div class="blob b1" aria-hidden="true"></div>
-    <div class="blob b2" aria-hidden="true"></div>
-    <div class="blob b3" aria-hidden="true"></div>
-    <div class="blob b4" aria-hidden="true"></div>
-    <p class="eyebrow">Olá, eu sou o Gabriel — bem-vindo ao meu canto na internet</p>
-    <h1><span class="hero-line">Eu construo coisas.</span><br><span class="hero-line accent">E conto tudo aqui.</span></h1>
-    <p class="lede">Software Developer, estudante de Cybersecurity, de Cidade Ocidental — Goiás.
-      Java, JavaScript, HTML, CSS, MySQL e muita curiosidade. Este blog é o meu portfólio vivo:
-      tudo que eu crio no GitHub aparece aqui, automaticamente.</p>
-    <div class="hero-actions">
-      <button class="btn primary" data-goto="projetos" type="button">Ver meus projetos</button>
-      <button class="btn ghost" data-goto="resenha" type="button">Ler a Resenha</button>
-    </div>
-    <ul class="chips" aria-label="Tecnologias">
-      <li>Java</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>MySQL</li>
-      <li>Jakarta Servlet</li><li>Supabase</li><li>Spring Boot</li><li>React</li><li>Angular</li>
-    </ul>
-    <p class="note">👀 Visitantes só leem — não há cadastro, login de visitante nem comentários. Só o Gabriel posta.</p>
-    <div class="mega-wrap" aria-hidden="true"><span class="mega-word">GABRIEL TEODORO • GAMES • TECH • GABRIEL TEODORO • GAMES • TECH •</span></div>
-    <div class="mega-wrap2" aria-hidden="true"><span class="mega-word2">MUAY THAI • CÓDIGO • BOTAFOGO • MUAY THAI • CÓDIGO • BOTAFOGO •</span></div>
-    <div class="mega-wrap3" aria-hidden="true"><span class="mega-word3">JAVA • JAVASCRIPT • CYBER • JAVA • JAVASCRIPT • CYBER •</span></div>
-    <p class="scroll-hint" aria-hidden="true">↓ ROLE PRA VER MAIS ↓</p>
-  </section>
+  <section class="hero"><div class="hero-copy"><p class="eyebrow">PORTFÓLIO INDEPENDENTE / 2026</p><h1>Gabriel<br>Teodoro<span class="accent">.</span></h1><p class="hero-role">Software Developer <span> / </span> Cybersecurity</p><p class="lede">Construo soluções digitais e compartilho minha evolução, meus projetos e as ideias por trás de cada linha de código.</p><div class="hero-actions"><button class="btn primary" data-goto="projetos" type="button">Explorar projetos ↗</button><button class="btn ghost" data-goto="resenha" type="button">Ler a Resenha</button></div><ul class="chips" aria-label="Tecnologias"><li>Java</li><li>Spring Boot</li><li>JavaScript</li><li>React</li><li>MySQL</li><li>Supabase</li></ul></div><div class="hero-visual" aria-hidden="true"><div class="visual-label">GT / DIGITAL SYSTEM <span>01</span></div><div class="reactor"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="reactor-core">GT<span>.</span></div></div><div class="visual-label bottom">ENGINEERING · SECURITY <span>●</span></div></div></section>
 
-  <!-- Ticker rolando sem parar -->
-  <div class="ticker" aria-hidden="true"><span class="ticker-track">MUAY THAI • GAMES • TECH • CÓDIGO • BOTAFOGO • JAVA • JAVASCRIPT • MUAY THAI • GAMES • TECH • CÓDIGO • BOTAFOGO • JAVA • JAVASCRIPT •&nbsp;</span></div>
+  
 
   <!-- AO VIVO — futuro, leve: sem chat embutido, comentários ficam na Kick -->
   <section class="panel" id="panel-aovivo" aria-label="Ao Vivo">
@@ -155,8 +116,8 @@
       </article>
       <article class="card repo">
         <h3>LaunchControl</h3>
-        <p>Hub de serviços automotivos — mesmo padrão: HTML/CSS/JS + Java + Jakarta Servlet + MySQL.</p>
-        <a href="https://github.com/GabrielTeodoro7/launchcontrol-your-auto-service-hub" target="_blank" rel="noopener">Ver no GitHub →</a>
+        <p>Hub de serviços automotivos — HTML/CSS/JS, Java, Spring Boot e MySQL.</p>
+        <a href="https://github.com/GabrielTeodoro7/projeto-integrador" target="_blank" rel="noopener">Ver no GitHub →</a>
       </article>
     </div>
   </section>
@@ -207,8 +168,6 @@
   <p class="muted">Site estático e gratuito (GitHub Pages). Sem banco de dados, sem cadastro de visitantes, sem comentários. Só leitura — o Gabriel é o único admin.</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="app.js"></script>
 <script src="search.js"></script>
 <script src="hub.js" defer></script>
