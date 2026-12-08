@@ -4,19 +4,13 @@
    Arquivo novo, carregado por último, para não brigar com os CSS existentes. */
 html, body { overflow-x: hidden; }
 
-/* Sinal "ao vivo" pulsando, como um radar do J.A.R.V.I.S. */
+/* Agenda: espera ou horário previsto, não um sinal de transmissão ao vivo. */
 .live-status { position: relative; padding-left: 18px; }
 .live-status::before {
-  content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 10px;
-  margin-top: -5px; border-radius: 50%; background: #00d4ff;
-  box-shadow: 0 0 0 0 rgba(0, 212, 255, .7);
-  animation: jarvisPing 1.6s ease-out infinite;
+  content: ""; position: absolute; left: 0; top: 50%; width: 9px; height: 9px;
+  margin-top: -4.5px; border-radius: 50%; background: currentColor; opacity: .6;
 }
-@keyframes jarvisPing {
-  0% { box-shadow: 0 0 0 0 rgba(0, 212, 255, .7); }
-  70% { box-shadow: 0 0 0 10px rgba(0, 212, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0); }
-}
+.live-status[data-live-phase="scheduled"]::before { opacity: 1; }
 
 /* Ponto do kicker piscando como terminal */
 .creator-dot { animation: jarvisBlink 1.2s steps(1) infinite; }
