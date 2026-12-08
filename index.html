@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gabriel Teodoro — Blog &amp; Portfólio</title>
+<meta name="description" content="Blog e portfólio de Gabriel Teodoro — Software Developer, Cybersecurity, Java, JavaScript. Projetos, resenhas, conquistas, jogos e Roblox.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#inicio">
+    <span class="orb" aria-hidden="true"><span class="orb-core"></span></span>
+    <span class="brand-text"><strong>Gabriel Teodoro</strong><small>Software Developer · Cybersecurity</small></span>
+  </a>
+  <nav class="tabs" aria-label="Seções do site">
+    <button class="tab" data-tab="aovivo" type="button">Ao Vivo</button>
+    <button class="tab active" data-tab="sobre" type="button">Sobre mim</button>
+    <button class="tab" data-tab="projetos" type="button">Projetos</button>
+    <button class="tab" data-tab="resenha" type="button">Resenha</button>
+    <button class="tab" data-tab="conquistas" type="button">Conquistas</button>
+  </nav>
+  <a class="admin-link" href="admin.html">Área do Gabriel</a>
+</header>
+
+<main id="inicio">
+  <!-- HERO -->
+  <section class="hero">
+    <p class="eyebrow">Olá, eu sou o Gabriel — bem-vindo ao meu canto na internet</p>
+    <h1><span class="hero-line">Eu construo coisas.</span><br><span class="hero-line accent">E conto tudo aqui.</span></h1>
+    <p class="lede">Software Developer, estudante de Cybersecurity, de Cidade Ocidental — Goiás.
+      Java, JavaScript, HTML, CSS, MySQL e muita curiosidade. Este blog é o meu portfólio vivo:
+      tudo que eu crio no GitHub aparece aqui, automaticamente.</p>
+    <div class="hero-actions">
+      <button class="btn primary" data-goto="projetos" type="button">Ver meus projetos</button>
+      <button class="btn ghost" data-goto="resenha" type="button">Ler a Resenha</button>
+    </div>
+    <ul class="chips" aria-label="Tecnologias">
+      <li>Java</li><li>JavaScript</li><li>HTML</li><li>CSS</li><li>MySQL</li>
+      <li>Jakarta Servlet</li><li>Supabase</li><li>Spring Boot</li><li>React</li><li>Angular</li>
+    </ul>
+    <p class="note">👀 Visitantes só leem — não há cadastro, login de visitante nem comentários. Só o Gabriel posta.</p>
+    <div class="mega-wrap" aria-hidden="true"><span class="mega-word">GABRIEL TEODORO • GAMES • TECH • GABRIEL TEODORO • GAMES • TECH •</span></div>
+  </section>
+
+  <!-- AO VIVO — futuro, leve: sem chat embutido, comentários ficam na Kick -->
+  <section class="panel" id="panel-aovivo" aria-label="Ao Vivo">
+    <h2>Ao Vivo</h2>
+    <p class="muted">Em breve: minhas lives na Kick, aqui mesmo no site. Por enquanto, esta aba é só o lugar reservado — leve, sem chat embutido e sem pesar o site.</p>
+    <div class="repo-grid">
+      <article class="card placeholder">
+        <h3>📺 Lives na Kick — em breve</h3>
+        <p>Quando eu começar, a live vai aparecer aqui. O chat e os comentários continuam lá na Kick, onde eles já acontecem — aqui no site é só assistir, sem pesar a página.</p>
+        <p class="muted">Canal da Kick: a definir. Instagram e Twitter/X: a definir, futuramente.</p>
+      </article>
+      <article class="card">
+        <h3>🎮 Games &amp; conversa</h3>
+        <p>Lives de games, tecnologia e resenha — o mesmo clima da Resenha, ao vivo.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SOBRE MIM -->
+  <section class="panel active" id="panel-sobre" aria-label="Sobre mim">
+    <h2>Sobre mim</h2>
+    <div class="about-grid">
+      <div class="card">
+        <h3>Quem sou eu</h3>
+        <p>Meu nome é <strong>Gabriel Teodoro</strong>, sou de Cidade Ocidental, Goiás.
+          Trabalho com TI como software engineer, estudo um curso técnico de cibersegurança e sou professor de Muay Thai.</p>
+        <p>Eu gosto de construir do zero: do front em HTML, CSS e JavaScript até o back-end em
+          Java com Jakarta Servlet e MySQL — o mesmo padrão dos meus projetos Aprimore e LaunchControl.
+          Também já construí com Supabase, como no PedeON.</p>
+        <p>Fora do código, eu curto esportes de luta (MMA, muay thai, jiu-jitsu), futebol — Botafogo —,
+          games e mundos no Roblox.</p>
+      </div>
+      <div class="card">
+        <h3>O que eu faço</h3>
+        <ul class="list">
+          <li><strong>Back-end:</strong> Java, Spring Boot, Jakarta Servlet, MySQL</li>
+          <li><strong>Front-end:</strong> JavaScript, HTML, CSS, React, Angular</li>
+          <li><strong>Dados:</strong> MySQL, PostgreSQL / Supabase</li>
+          <li><strong>Segurança:</strong> Cybersecurity, em formação</li>
+          <li><strong>Também:</strong> Python</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Onde me encontrar</h3>
+        <p><a href="https://github.com/GabrielTeodoro7" target="_blank" rel="noopener">GitHub — GabrielTeodoro7</a></p>
+        <p class="muted">Meus projetos, códigos e novos repositórios aparecem na aba Projetos, direto do GitHub.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJETOS -->
+  <section class="panel" id="panel-projetos" aria-label="Projetos">
+    <h2>Projetos</h2>
+    <p class="muted">Atualizado automaticamente a partir do meu GitHub. Quando eu crio um repositório novo, ele aparece aqui — sem eu precisar postar de novo.</p>
+    <div id="repos" class="repo-grid" aria-live="polite">
+      <p class="muted">Carregando repositórios do GitHub…</p>
+    </div>
+    <h3>Em destaque</h3>
+    <div class="repo-grid">
+      <article class="card repo">
+        <h3>PedeON by GATEON</h3>
+        <p>Plataforma de pedidos para restaurantes — HTML, CSS, JavaScript e Supabase.</p>
+        <a href="https://github.com/GabrielTeodoro7/PedeON-by-GATEON" target="_blank" rel="noopener">Ver no GitHub →</a>
+      </article>
+      <article class="card repo">
+        <h3>Aprimore 7.0</h3>
+        <p>Aprimore Educação — front HTML/CSS/JS, back Java 25 + Jakarta Servlet + MySQL (Maven WAR).</p>
+        <a href="https://github.com/GabrielTeodoro7/aprimore7.0" target="_blank" rel="noopener">Ver no GitHub →</a>
+      </article>
+      <article class="card repo">
+        <h3>LaunchControl</h3>
+        <p>Hub de serviços automotivos — mesmo padrão: HTML/CSS/JS + Java + Jakarta Servlet + MySQL.</p>
+        <a href="https://github.com/GabrielTeodoro7/launchcontrol-your-auto-service-hub" target="_blank" rel="noopener">Ver no GitHub →</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- RESENHA -->
+  <section class="panel" id="panel-resenha" aria-label="Resenha">
+    <h2>Resenha</h2>
+    <p class="muted">Pensamentos, fotos e bastidores — no estilo de um feed. Só o Gabriel posta aqui.</p>
+    <div id="posts" class="feed" aria-live="polite">
+      <p class="muted">Carregando posts…</p>
+    </div>
+  </section>
+
+  <!-- CONQUISTAS -->
+  <section class="panel" id="panel-conquistas" aria-label="Conquistas e certificados">
+    <h2>Conquistas &amp; Certificados</h2>
+    <p class="muted">Minhas conquistas e certificados — esta seção é preenchida com arquivos no repositório (veja o README). Sem inventar nada: só entra aqui o que eu realmente conquistei.</p>
+    <div class="repo-grid">
+      <article class="card">
+        <h3>🎓 Formação em andamento</h3>
+        <p>Curso técnico em Cybersecurity + atuação em TI como software engineer.</p>
+      </article>
+      <article class="card">
+        <h3>💻 Projetos reais publicados</h3>
+        <p>PedeON, Aprimore e LaunchControl — projetos completos, com front e back, no meu GitHub.</p>
+      </article>
+      <article class="card placeholder">
+        <h3>📜 Próximo certificado</h3>
+        <p>Espaço reservado: Gabriel, envie seus certificados e eu adiciono aqui com título, instituição e data.</p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Feito por <strong>Gabriel Teodoro</strong> — HTML, CSS e JavaScript, no mesmo padrão dos meus projetos.
+    Código no <a href="https://github.com/GabrielTeodoro7/meu-site" target="_blank" rel="noopener">GitHub: GabrielTeodoro7/meu-site</a>.</p>
+  <p class="muted">Site estático e gratuito (GitHub Pages). Sem banco de dados, sem cadastro de visitantes, sem comentários. Só leitura — o Gabriel é o único admin.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
