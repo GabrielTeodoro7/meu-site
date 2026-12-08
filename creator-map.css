@@ -17,8 +17,3 @@ var(--creator-surface)}
 @media (max-width:720px){.creator-map ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:370px){.creator-map a{grid-template-columns:minmax(0,1fr) auto}
 .creator-map .signal-code{display:none}}
-.creator-section-link{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:100%;margin:8px 0 4px}
-.creator-section-link .btn{min-height:44px;white-space:normal}
-.creator-section-link .muted{font-size:13px}
-.creator-section-link input{flex-basis:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--creator-surface);color:var(--text)}
-.creator-section-link :is(button,input):focus-visible{outline:2px solid var(--creator-accent);outline-offset:2px}
