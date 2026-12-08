@@ -54,8 +54,8 @@
     var token = document.getElementById("token").value.trim();
     if (!lastFile) { statusEl.textContent = "Gere o arquivo do post primeiro."; return; }
     if (!token) { statusEl.textContent = "Cole seu token do GitHub para publicar direto."; return; }
-    if(!token.startsWith("github_pat_")){statusEl.textContent="Use um token fine-grained do GitHub.";return;}
-    if(!confirm(deleting?"Confirmar exclusão definitiva?":"Confirmar publicação no GitHub?"))return;
+    if(!token.startsWith("github_pat_")){document.getElementById("token").value="";statusEl.textContent="Use um token fine-grained do GitHub.";return;}
+    if(!confirm(deleting?"Confirmar exclusão definitiva?":"Confirmar publicação no GitHub?")){document.getElementById("token").value="";return;}
     busy=true;
     statusEl.textContent = "Verificando identidade no GitHub…";
     var button=document.getElementById("publish");
@@ -72,7 +72,7 @@
       var identity=await fetch("https://api.github.com/user",{headers:headers,cache:"no-store",credentials:"omit",redirect:"error"});
       if(!identity.ok)throw new Error("Token inválido, expirado ou revogado");
       var user=await identity.json();
-      if(String(user.login).toLowerCase()!=="gabrielteodoro7")throw new Error("Conta não autorizada neste painel");
+      if(Number(user.id)!==237246274||String(user.login).toLowerCase()!=="gabrielteodoro7")throw new Error("Conta não autorizada neste painel");
       statusEl.textContent="Identidade confirmada. Salvando alteração…";
       var ref=await api("/git/ref/heads/main");
       var head=ref.object.sha;
