@@ -19,3 +19,15 @@ test('the Arcade can still animate until the operating system opts out', async (
   await expect(page.locator('#arcade-start')).toHaveCSS('animation-name', 'none');
   await expect(page.locator('#arcade-start')).toBeVisible();
 });
+
+test('the Community keeps its coral accent without moving when requested', async ({ page }) => {
+  await page.goto('/');
+  const kicker = page.locator('.creator-community > .creator-kicker');
+  const accent = () => kicker.evaluate(el => {
+    const style = getComputedStyle(el, '::before');
+    return { color: style.backgroundColor, animation: style.animationName };
+  });
+  expect(await accent()).toEqual({ color: 'rgb(255, 138, 92)', animation: 'jarvisCommunityPing' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await accent()).toEqual({ color: 'rgb(255, 138, 92)', animation: 'none' });
+});
