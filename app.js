@@ -52,11 +52,24 @@
     }
     document.querySelectorAll(".reveal:not(.in)").forEach(function (el) { revealObserver.observe(el); });
   }
+  var revealVariants = ["from-left", "from-right", "flip", "from-bottom", "zoom"];
   function markReveal(root) {
+    var idx = 0;
     (root || document).querySelectorAll(".panel h2, .panel h3, .panel .muted, .panel .lede, .card, .post, .hero-actions").forEach(function (el) {
-      if (!el.classList.contains("reveal")) el.classList.add("reveal");
+      if (!el.classList.contains("reveal")) {
+        el.classList.add("reveal");
+        // Entrada diferente por elemento: lados, giro 3D, zoom — em cascata
+        el.classList.add(revealVariants[idx % revealVariants.length]);
+        idx++;
+      }
     });
     initReveal();
+  }
+  // Índice de cascata dos cards (entrada um por vez ao abrir a aba)
+  function indexCards(root) {
+    (root || document).querySelectorAll(".card").forEach(function (card, i) {
+      card.style.setProperty("--card-i", i);
+    });
   }
   function attachTilt(card) {
     if (card._tiltAttached || reduced) return;
@@ -97,9 +110,15 @@
       if (line.querySelector(".w")) return;
       var words = line.textContent.trim().split(/\s+/);
       line.textContent = "";
-      words.forEach(function (word, i) {
+      words.forEach(function (word, wi) {
         var s = document.createElement("span");
-        s.className = "w"; s.textContent = word; s.style.setProperty("--i", i);
+        s.className = "w"; s.style.setProperty("--i", wi); s.style.setProperty("--wi", wi);
+        // Letra por letra: cada letra entra como um golpe, em cascata
+        word.split("").forEach(function (ch, i) {
+          var c = document.createElement("span");
+          c.className = "ch"; c.textContent = ch; c.style.setProperty("--i", i); c.style.setProperty("--wi", wi);
+          s.appendChild(c);
+        });
         line.appendChild(s);
         line.appendChild(document.createTextNode(" "));
       });
@@ -128,6 +147,7 @@
   function initAnimations() {
     splitHeroWords();
     initParallax();
+    indexCards(document);
     markReveal(document);
     document.querySelectorAll(".card").forEach(attachTilt);
     if (!window.gsap || reduced) return;
@@ -143,8 +163,16 @@
   showTab = function (name) {
     _showTab(name);
     swapMegaWord(name);
+    // Flash colorido varrendo a tela na troca de aba
+    var flash = document.querySelector(".tab-flash");
+    if (flash && !reduced) {
+      flash.classList.remove("go");
+      void flash.offsetWidth;
+      flash.classList.add("go");
+    }
     var panel = document.getElementById("panel-" + name);
     if (panel) {
+      indexCards(panel);
       // Re-dispara a animação de entrada do painel
       panel.style.animation = "none";
       void panel.offsetWidth;
