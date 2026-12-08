@@ -44,16 +44,23 @@ for(const size of [{width:320,height:640},{width:390,height:844},{width:1440,hei
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.route('https://api.github.com/**',route=>route.fulfill({json:new URL(route.request().url()).pathname.endsWith('/repos')?[]:{public_repos:0,followers:0,following:0}}));
   await page.goto('/');
+  await expect(page.locator('#gt-intro')).not.toBeVisible();
+  await page.locator('#gt-replay').click();
   await expect(page.locator('#gt-intro')).toBeVisible();
   await page.locator('#gt-intro [data-skip]').click();
   await expect(page.locator('#gt-intro')).not.toBeVisible();
   await page.locator('#gt-customize').click();
   await page.locator('#gt-accent').selectOption('violet');
-  await page.locator('#gt-auto-intro').uncheck();
+  await expect(page.locator('#gt-auto-intro')).not.toBeChecked();
+  await page.locator('#gt-auto-intro').check();
   await page.locator('#gt-prefs button[type=submit],#gt-prefs form button').first().click();
   await expect(page.locator('html')).toHaveAttribute('data-accent','violet');
   await page.reload();
   await expect(page.locator('#gt-intro')).not.toBeVisible();
+  await page.evaluate(()=>sessionStorage.removeItem('gt-intro-seen'));
+  await page.reload();
+  await expect(page.locator('#gt-intro')).toBeVisible();
+  await page.locator('#gt-intro [data-skip]').click();
   await expect(page.locator('html')).toHaveAttribute('data-accent','violet');
  });
 }
