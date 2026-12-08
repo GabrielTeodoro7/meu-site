@@ -255,3 +255,38 @@ html, body { overflow-x: hidden; }
   #creator-feed .card { animation: none !important; }
   .creator-filters .btn { transition: none; }
 }
+
+/* ===== RODADA 8 (2026-12-08 15:29) — Conteúdo ganha assinatura =====
+   A seção 02 ("Melhores momentos") já tinha a cascata dos cards
+   (RODADA 7), mas o título entrava seco. Agora ganha o mesmo
+   tratamento da Resenha (RODADA 5): um traço gradiente que se desenha
+   sob o "Melhores momentos." ao rolar, e um ponto ciano pulsante no
+   kicker "02 / PLAYLIST", como um sinal do J.A.R.V.I.S. marcando a
+   seção. Reaproveita o keyframe jarvisResenhaLine. Leve no celular:
+   1 desenho de .7s ao rolar + 1 pulso de sombra, sem layout shift
+   (o traço é ::after, fora do fluxo do texto). */
+
+#conteudo .creator-kicker { position: relative; padding-left: 14px; }
+#conteudo .creator-kicker::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px;
+  margin-top: -4px; border-radius: 50%; background: #00d4ff;
+  box-shadow: 0 0 0 0 rgba(0, 212, 255, .7);
+  animation: jarvisConteudoPing 1.8s ease-out infinite;
+}
+@keyframes jarvisConteudoPing {
+  0% { box-shadow: 0 0 0 0 rgba(0, 212, 255, .7); }
+  70% { box-shadow: 0 0 0 9px rgba(0, 212, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0); }
+}
+#conteudo h2::after {
+  content: ""; display: block; width: 72px; height: 4px; margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #00d4ff, #7b5cff, #ff2ea6);
+  transform-origin: left center;
+  animation: jarvisResenhaLine .7s cubic-bezier(.2, .7, .2, 1) backwards;
+  animation-timeline: view();
+  animation-range: cover 0% cover 40%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #conteudo .creator-kicker::before, #conteudo h2::after { animation: none !important; }
+}
