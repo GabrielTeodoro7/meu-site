@@ -5,14 +5,16 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 function closeMenu(){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}
 menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
-function showTab(name,scroll){if(!panels.some(p=>p.id==="panel-"+name))return;tabs.forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));});panels.forEach(p=>{const active=p.id==="panel-"+name;p.classList.toggle("active",active);p.hidden=!active;});closeMenu();const panel=document.getElementById("panel-"+name);if(!reduced.matches&&panel.animate)panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});if(scroll)panel.scrollIntoView({behavior:reduced.matches?"instant":"smooth",block:"start"});}
+function showTab(name,scroll){if(!panels.some(p=>p.id==="panel-"+name))return;tabs.forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));});panels.forEach(p=>{const active=p.id==="panel-"+name;p.classList.toggle("active",active);p.hidden=!active;});closeMenu();const panel=document.getElementById("panel-"+name);if(!reduced.matches&&panel.animate)panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});if(scroll){history.replaceState(null,"","#"+name);}if(scroll)panel.scrollIntoView({behavior:reduced.matches?"instant":"smooth",block:"start"});}
 tabs.forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab,true)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.goto,true)));
-showTab("sobre",false);
+const initial=location.hash.slice(1);showTab(panels.some(p=>p.id==="panel-"+initial)?initial:"sobre",false);
+document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
+
   // ---- Projetos: GitHub API ao vivo ----
   var reposEl = document.getElementById("repos");
   function repoCard(r) {
-    var lang = r.language ? " · " + r.language : "";
+    var lang = r.language ? " · " + escapeHtml(r.language) : "";
     var desc = r.description ? r.description : "Sem descrição.";
     var updated = r.updated_at ? new Date(r.updated_at).toLocaleDateString("pt-BR") : "";
     return '<article class="card repo"><h3>' + escapeHtml(r.name) + '</h3>' +
