@@ -72,3 +72,50 @@ test('connected preview never sends audio without a click and only offers known 
   await expect(page.getByText('Não consegui tocar a voz da OpenAI.', {exact:false})).toBeVisible();
   expect(calls).toEqual([['chat',{question:'Me conta mais'}],['voice',{replyId:'test-reply'}]]);
 });
+
+test('microphone is explicit, releases capture and lets the visitor review the transcript', async ({page}) => {
+  await page.addInitScript(() => {
+    window.micCalls = [];
+    Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async () => {
+      window.micCalls.push('permission');
+      return {getTracks:() => [{stop:() => window.micCalls.push('released')}]};
+    }}});
+    window.MediaRecorder = class {
+      static isTypeSupported(x) { return x.startsWith('audio/webm'); }
+      state = 'inactive';
+      start() { this.state = 'recording'; }
+      stop() {
+        this.state = 'inactive';
+        queueMicrotask(() => { this.ondataavailable({data:new Blob(['sample'])}); this.onstop(); });
+      }
+    };
+  });
+  await page.route('**/', async route => {
+    const res = await route.fetch();
+    await route.fulfill({response:res,body:(await res.text()).replace('<dialog id="gt-chat"','<dialog data-connected="true" id="gt-chat"')});
+  });
+  const sent = [];
+  await page.route('**/api/jarvis/transcribe', r => {
+    sent.push(r.request().headers()['content-type']);
+    return r.fulfill({json:{text:'Onde está o Arcade?'}});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
+  expect(await page.evaluate(() => window.micCalls)).toEqual([]);
+  await page.getByRole('button',{name:'Ativar IA da OpenAI'}).click();
+  expect(await page.evaluate(() => window.micCalls)).toEqual([]);
+  await page.getByRole('button',{name:'Gravar pergunta'}).click();
+  await expect(page.getByText('Microfone ligado', {exact:false})).toBeVisible();
+  await page.getByRole('button',{name:'Parar gravação'}).click();
+  await expect(page.getByRole('button',{name:'Transcrever',exact:true})).toBeVisible();
+  expect(sent).toEqual([]);
+  expect(await page.evaluate(() => window.micCalls)).toEqual(['permission','released']);
+  await page.getByRole('button',{name:'Transcrever',exact:true}).click();
+  await expect(page.getByLabel('Sua pergunta')).toHaveValue('Onde está o Arcade?');
+  expect(sent).toEqual(['audio/webm;codecs=opus']);
+  await page.getByRole('button',{name:'Gravar pergunta'}).click();
+  await expect(page.getByText('Microfone ligado',{exact:false})).toBeVisible();
+  await page.getByRole('button',{name:'Fechar chat'}).click();
+  await expect.poll(() => page.evaluate(() => window.micCalls)).toEqual(['permission','released','permission','released']);
+  expect(sent).toHaveLength(1);
+});

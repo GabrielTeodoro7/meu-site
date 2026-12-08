@@ -125,3 +125,23 @@ test('upstream errors are generic and do not reveal provider response data', asy
   });
   await assert.rejects(api.answer('owner', 'Oi'), { code: 'provider_unavailable' });
 });
+
+test('voice input uses the current transcription model only for an authorized, bounded audio upload', async () => {
+  const calls = [];
+  const client = createJarvisOpenAI({
+    env:{GT_JARVIS_OPENAI_ENABLED:'true',OPENAI_API_KEY:'synthetic-unit-test'},
+    authorize:({principal,operation}) => principal === 'ok' && operation === 'transcribe',
+    fetchImpl:async (url,init) => {
+      calls.push([url,init.body]);
+      return Response.json({text:'Onde vejo uma live?'});
+    },
+  });
+  const sample=Buffer.from([0x1a,0x45,0xdf,0xa3,0,0,0,0]);
+  await assert.rejects(client.transcribe('ok',sample,'audio/ogg'),/invalid_audio/);
+  await assert.rejects(client.transcribe('denied',sample,'audio/webm'),/forbidden/);
+  assert.equal(calls.length,0);
+  assert.deepEqual(await client.transcribe('ok',sample,'audio/webm'),{text:'Onde vejo uma live?'});
+  assert.equal(calls[0][0],'https://api.openai.com/v1/audio/transcriptions');
+  assert.equal(calls[0][1].get('model'),'gpt-transcribe');
+  assert.equal(calls[0][1].get('file').size,sample.length);
+});

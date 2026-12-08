@@ -48,3 +48,24 @@ test('caps request size and returns only a known action and the bound audio id',
   assert.deepEqual(Array.from(new Uint8Array(await sound.arrayBuffer())),[1,2,3]);
   assert.deepEqual(calls.at(-1),['bound-session',exampleId]);
 });
+
+test('transcription has separate audio limits and never trusts a supplied principal', async () => {
+  let received;
+  const handle = createJarvisHandler({origin,identify:() => 'bound-session',adapter:{
+    configured:() => true,
+    transcribe:async (...args) => { received=args; return {text:'Onde está o Arcade?'}; },
+  }});
+  function audio(type,bytes,consent = '1') {
+    return new Request(origin+'/api/jarvis/transcribe',{method:'POST',
+      headers:{origin,'content-type':type,'x-gt-jarvis-consent':consent},body:bytes});
+  }
+  assert.equal((await handle(audio('audio/webm',new Uint8Array(12),'0'))).status,403);
+  assert.equal((await handle(audio('text/plain',new Uint8Array(12)))).status,415);
+  assert.equal((await handle(audio('audio/webm',new Uint8Array(256*1024+1)))).status,400);
+  assert.equal(received,undefined);
+  const r=await handle(audio('audio/webm;codecs=opus',new Uint8Array(12)));
+  assert.equal(r.status,200);
+  assert.deepEqual(await r.json(),{text:'Onde está o Arcade?'});
+  assert.equal(received[0],'bound-session');
+  assert.equal(received[2],'audio/webm');
+});

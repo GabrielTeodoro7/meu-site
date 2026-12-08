@@ -93,12 +93,13 @@ export function createJarvisOpenAI({
   }
 
   async function request(path, body) {
+    const form = body instanceof FormData;
     try {
       const response = await fetchImpl(BASE + path, {
         method: 'POST',
         redirect: 'error',
-        headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        headers: { Authorization: 'Bearer ' + key, ...(form ? {} : {'Content-Type':'application/json'}) },
+        body: form ? body : JSON.stringify(body),
         signal: AbortSignal.timeout(18_000),
       });
       if (!response.ok) {
@@ -177,5 +178,24 @@ export function createJarvisOpenAI({
     return { contentType: 'audio/mpeg', bytes, disclosure: 'Voz gerada por IA (OpenAI).' };
   }
 
-  return Object.freeze({ configured, answer, speech });
+  async function transcribe(principal, bytes, mime) {
+    const signatures = {
+      'audio/webm': ['webm', b => b.readUInt32BE(0) === 0x1a45dfa3],
+      'audio/ogg': ['ogg', b => b.subarray(0,4).toString() === 'OggS'],
+      'audio/mp4': ['m4a', b => b.subarray(4,8).toString() === 'ftyp'],
+    };
+    if (!Buffer.isBuffer(bytes) || bytes.length < 8 || bytes.length > 256 * 1024 ||
+        !Object.hasOwn(signatures,mime) || !signatures[mime][1](bytes)) throw failure('invalid_audio');
+    await check(principal,'transcribe');
+    const body = new FormData();
+    body.append('model','gpt-transcribe');
+    body.append('file',new Blob([bytes],{type:mime}),'pergunta.' + signatures[mime][0]);
+    try {
+      const r = await request('/audio/transcriptions',body);
+      const result = JSON.parse(await readBounded(r,16 * 1024));
+      return {text:checkedText(result.text,800)};
+    } catch { throw failure('provider_response'); }
+  }
+
+  return Object.freeze({ configured, answer, speech, transcribe });
 }

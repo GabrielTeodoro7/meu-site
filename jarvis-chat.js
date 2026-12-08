@@ -1,3 +1,4 @@
+import {attachMic} from './jarvis-mic.js';
 export default function initChat() {
   const chat = document.getElementById('gt-chat');
   const log = document.getElementById('gt-chat-log');
@@ -80,10 +81,28 @@ export default function initChat() {
     }).then(r => { if (!r.ok) throw new Error(); return parse(r); })
       .finally(() => { clearTimeout(timer); if (active === controller) active = null; });
   }
+  const micButton = chat.querySelector('[data-mic]');
+  const mic = attachMic({
+    button:micButton,
+    send:chat.querySelector('[data-transcribe]'), discard:chat.querySelector('[data-discard]'),
+    allowed:() => connect && chat.open,
+    describe:text => { status.textContent = text; },
+    receive:text => { input.value = text.trim().slice(0,input.maxLength); input.focus(); },
+    transcribe:async (blob, signal) => {
+      const r = await fetch('./api/jarvis/transcribe', {
+        method:'POST', headers:{'Content-Type':blob.type,'X-GT-Jarvis-Consent':'1'},
+        credentials:'same-origin', body:blob, signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])
+      });
+      if (!r.ok) throw new Error();
+      return r.json();
+    }
+  });
   function setConnected(value) {
     questionEpoch++;
     stop(); replyId = null; play.hidden = true;
     connect = value && ready;
+    if (!connect) mic.cancel();
+    micButton.hidden = !connect || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder;
     toggle.textContent = connect ? 'Desativar IA da OpenAI' : 'Ativar IA da OpenAI';
     status.textContent = idle();
   }
@@ -93,6 +112,7 @@ export default function initChat() {
   play.onclick = async () => {
     if (!replyId) return;
     if (sound || active) { stop(); status.textContent = idle(); return; }
+    mic.cancel();
     const expected = replyId, voice = ++voiceEpoch;
     play.textContent = 'Parar voz';
     status.textContent = 'Preparando a voz da OpenAI…';
@@ -132,6 +152,7 @@ export default function initChat() {
     const question = input.value.trim();
     if (!question) return;
     const requestId = ++questionEpoch;
+    mic.cancel();
     stop(); replyId = null; play.hidden = true;
     while (log.children.length >= 11) log.firstElementChild.remove();
     bubble(question, true);
