@@ -32,7 +32,7 @@
     </label>
     <p class="muted" style="font-weight:400">Crie o token em GitHub → Settings → Developer settings → Personal access tokens →
       Fine-grained tokens, com acesso somente a <code>GabrielTeodoro7/meu-site</code> e permissão
-      <code>Contents: Read and write</code>. O token fica só na memória desta aba (sessionStorage) e nunca é enviado para outro lugar além da API do GitHub.</p>
+      <code>Contents: Read and write</code>. O token fica apenas no campo desta página e nunca é enviado para outro lugar além da API do GitHub.</p>
     <label>Título do post
       <input type="text" id="title" required placeholder="Ex.: Comecei um projeto novo">
     </label>
@@ -46,11 +46,11 @@
   </form>
 
   <h2>Arquivo gerado</h2>
-  <p class="muted">Depois de gerar, cole o conteúdo em <code>posts/&lt;data&gt;-&lt;slug&gt;.md</code> e adicione a entrada em
+  <p class="muted">Para publicar manualmente, cole o conteúdo em <code>posts/&lt;data&gt;-&lt;slug&gt;.md</code> e adicione a entrada em
     <code>posts.json</code> — ou use o botão “Publicar direto no GitHub” quando o token estiver preenchido.</p>
   <pre id="output">Nenhum post gerado ainda.</pre>
   <p><button class="btn ghost" id="publish" type="button">Publicar direto no GitHub</button>
-  <span id="status" class="muted"></span></p>
+  <span id="status" class="muted" role="status"></span></p>
 
   <h2>Sem banco de dados — de propósito</h2>
   <p>Os posts são arquivos no repositório (<code>posts/*.md</code> + <code>posts.json</code>), não uma tabela.
@@ -94,17 +94,34 @@
     if (!lastFile) { statusEl.textContent = "Gere o arquivo do post primeiro."; return; }
     if (!token) { statusEl.textContent = "Cole seu token do GitHub para publicar direto."; return; }
     statusEl.textContent = "Publicando no GitHub…";
-    // 1) cria o arquivo .md
-    fetch("https://api.github.com/repos/GabrielTeodoro7/meu-site/contents/" + lastFile.path, {
-      method: "PUT",
-      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "Novo post: " + lastFile.title, content: b64(lastFile.content), branch: "main" })
-    }).then(function (res) {
-      if (!res.ok) throw new Error("GitHub respondeu " + res.status + " ao criar o post.");
-      statusEl.textContent = "Post publicado! O GitHub Pages atualiza o site em poucos minutos. Lembre de adicionar a entrada em posts.json para ele aparecer na Resenha.";
-    }).catch(function (err) {
-      statusEl.textContent = "Não consegui publicar: " + err.message + " Verifique o token e a permissão Contents: Read and write no repositório meu-site.";
-    });
+    var button=document.getElementById("publish");
+    button.disabled=true;
+    var post=Object.assign({},lastFile);
+    var base="https://api.github.com/repos/GabrielTeodoro7/meu-site";
+    var headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","Content-Type":"application/json"};
+    async function api(path,method,body){
+      var response=await fetch(base+path,{method:method||"GET",headers:headers,body:body?JSON.stringify(body):undefined});
+      if(!response.ok)throw new Error("GitHub: "+response.status);
+      return response.json();
+    }
+    (async function(){
+      var ref=await api("/git/ref/heads/main");
+      var head=ref.object.sha;
+      var commit=await api("/git/commits/"+head);
+      var index=await api("/contents/posts.json?ref="+head);
+      var bytes=Uint8Array.from(atob(index.content.replace(/\s/g,"")),function(c){return c.charCodeAt(0);});
+      var posts=JSON.parse(new TextDecoder().decode(bytes));
+      if(!Array.isArray(posts))throw new Error("Formato inválido de posts.json");
+      if(posts.some(function(p){return p.date===post.date&&slugify(p.title)===slugify(post.title);}))throw new Error("Já existe uma publicação com este título e data.");
+      posts.unshift({date:post.date,title:post.title,text:post.text});
+      posts.sort(function(a,b){return b.date.localeCompare(a.date);});
+      var tree=await api("/git/trees","POST",{base_tree:commit.tree.sha,tree:[{path:post.path,mode:"100644",type:"blob",content:post.content},{path:"posts.json",mode:"100644",type:"blob",content:JSON.stringify(posts,null,2)+"\n"}]});
+      var next=await api("/git/commits","POST",{message:"Novo post: "+post.title,tree:tree.sha,parents:[head]});
+      await api("/git/refs/heads/main","PATCH",{sha:next.sha,force:false});
+      statusEl.textContent="Publicação salva! Aguarde o deploy do GitHub Pages.";
+      document.getElementById("token").value="";
+      lastFile=null;
+    })().catch(function(err){statusEl.textContent="Não foi possível publicar: "+err.message+". Confira as permissões ou tente novamente.";}).finally(function(){button.disabled=false;});
   });
 })();
 </script>
