@@ -17,20 +17,20 @@
   <header class="studio-head"><div><p class="eyebrow">GT / CONTENT STUDIO</p><h1>GT Studio<span class="accent">.</span></h1><p class="muted">Gerencie suas publicações em um só lugar.</p></div><div class="studio-actions"><a class="btn ghost" href="index.html">Ver site ↗</a><button id="theme-toggle" class="btn ghost" type="button">Tema</button></div></header><div class="studio-grid"><section class="card studio-editor"><h2>Nova publicação</h2>
   <form class="admin" id="post-form">
     <label>Token do GitHub (só nesta aba, nunca salvo no repositório)
-      <input type="password" id="token" autocomplete="new-password" autocapitalize="off" spellcheck="false"
+      <input type="password" id="token" maxlength="256" autocomplete="new-password" autocapitalize="off" spellcheck="false"
         placeholder="Cole um token com permissão de escrita em conteúdos (Contents: write) neste repositório">
     </label>
     <p class="muted">Crie o token em GitHub → Settings → Developer settings → Personal access tokens →
       Fine-grained tokens, com acesso somente a <code>GabrielTeodoro7/meu-site</code> e permissão
       <code>Contents: Read and write</code>. Use validade curta, ative a verificação em duas etapas no GitHub e não compartilhe seu token. Ele é limpo após cada tentativa de envio.</p>
     <label>Título do post
-      <input type="text" id="title" required placeholder="Ex.: Comecei um projeto novo">
+      <input type="text" id="title" maxlength="160" required placeholder="Ex.: Comecei um projeto novo">
     </label>
     <label>Data
       <input type="date" id="date" required>
     </label>
     <label>Texto do post
-      <textarea id="text" required placeholder="Escreva sua resenha, novidade ou pensamento aqui…"></textarea>
+      <textarea id="text" maxlength="30000" required placeholder="Escreva sua resenha, novidade ou pensamento aqui…"></textarea>
     </label>
     <button class="btn primary" type="submit">Gerar arquivo do post</button><button class="btn ghost" id="cancel-edit" type="button">Nova publicação / cancelar edição</button>
   </form>
