@@ -1,4 +1,3 @@
-/* Responsive contract: content determines layout; never clip text to hide overflow. */
 html{scroll-padding-top:88px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-width:0;max-width:100%;overflow-wrap:break-word}
 main,footer{width:100%;max-width:1280px;padding-inline:clamp(14px,3vw,36px)}
@@ -73,5 +72,14 @@ html{scroll-padding-top:72px}
 @media(max-height:500px) and (orientation:landscape){.topbar{position:relative}html{scroll-padding-top:12px}.motion-stage{position:relative;top:auto;height:260px}}
 @media(prefers-reduced-motion:reduce){.motion-stage{position:relative;top:auto}.motion-step{min-height:0}.motion-word{transform:none!important;animation:none!important}}
 
-/* URLs wrap for review on small screens instead of scrolling inside a one-line field. */
 .studio .admin .studio-channel-url{min-height:64px;resize:vertical;overflow-wrap:anywhere;line-height:1.4}
+
+#creator-nav.open a{display:inline-flex;align-items:center;min-height:44px;padding-block:4px}
+#gt-chat[open]{display:flex;flex-direction:column;overflow:hidden}
+#gt-chat :is(header,form,footer,.gt-hologram,#gt-brief){flex:none}
+#gt-chat #gt-chat-log{min-height:0;overscroll-behavior:contain}
+#gt-chat #gt-brief[open] ul{max-height:20dvh;overflow:auto;overscroll-behavior:contain}
+.studio .studio-actions>*{flex:1 1 130px;min-height:44px;text-align:center}
+@media(max-width:760px){.topbar>.admin-link{min-height:44px}.creator-header:has(#creator-nav.open){position:relative}.studio .studio-post-row{flex-wrap:wrap}}
+@media(max-width:380px){#creator-nav.open a{flex:0 0 calc(50% - 8px)}}
+@media(max-height:500px) and (orientation:landscape){.creator-header{position:relative}#gt-chat #gt-chat-log{margin-block:5px}#gt-chat .gt-hologram{display:none}}
