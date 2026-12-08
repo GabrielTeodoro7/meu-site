@@ -14,6 +14,41 @@ export default function initChat() {
   ];
   const dashboard = chat.querySelector('#gt-brief');
   let facts = {};
+  let topic = '';
+  const firstChoices = ['Ver clipes', 'Quero jogar', 'Tem live?'];
+  const followUp = /^(?:(?:e )?(?:onde|como|qual|quais|quantos|tem mais)|me explica|me conta mais|sim|pode ser)(?:[?!. ]*)$/;
+  const threads = {
+    '#aovivo': {
+      ask:'Você quer ver os canais ou saber quando é a próxima live?',
+      options:['Quais canais?', 'Quando é a próxima live?'],
+      detail(key) {
+        if (/\b(canais|onde|como)\b/.test(key)) {
+          return facts.channels?.length ? 'Canais com link no Universo GT: ' + facts.channels.join(', ') + '. Os links ficam em Ao Vivo.' :
+            'Não consegui confirmar os canais agora. Confira os links publicados na área Ao Vivo.';
+        }
+        return facts.agenda || 'Não consegui confirmar um horário agora. Dá pra conferir a agenda em Ao Vivo.';
+      },
+    },
+    '#conteudo': {
+      ask:'Você quer achar clipes ou rever algo que salvou?',
+      options:['Tem clipes?', 'Como acho meus salvos?'],
+      detail(key) {
+        if (/\b(salvos|favoritos|onde|como)\b/.test(key)) return 'Abra Melhores momentos e use o filtro Salvos. Os favoritos ficam no dispositivo em que você salvou.';
+        return facts.clipCount === 0 ? 'Ainda não tem clipe publicado na lista do site.' :
+          Number.isInteger(facts.clipCount) ? 'Tem ' + facts.clipCount + (facts.clipCount === 1 ? ' clipe' : ' clipes') + ' em Melhores momentos.' :
+          'Não consegui carregar a lista. Vale conferir Melhores momentos.';
+      },
+    },
+    '#gt-arcade': {
+      ask:'Você prefere testar seu reflexo ou jogar Memória de Sinais?',
+      options:['Como jogo Reflexo?', 'Como jogo Memória de Sinais?'],
+      detail(key) {
+        if (/\bmemoria\b/.test(key)) return 'Em Memória de Sinais, vire duas cartas por vez e procure os pares. Seu recorde fica salvo neste dispositivo.';
+        if (/\breflexo\b/.test(key)) return 'No desafio de Reflexo, espere o alvo ficar verde antes de tocar. O jogo mede seu tempo de reação.';
+        return 'O Arcade fica nesta página. Pra uma partida rápida, tenta Reflexo; se quiser um desafio de sequência, vai de Memória de Sinais.';
+      },
+    },
+  };
   const read = file => fetch(file, {cache:'no-cache'}).then(r => {
     if (!r.ok) throw new Error();
     return r.json();
@@ -45,7 +80,13 @@ export default function initChat() {
       facts.agenda = at > Date.now()
         ? 'Próximo horário previsto: ' + new Intl.DateTimeFormat('pt-BR', { dateStyle:'short', timeStyle:'short', timeZone:'America/Sao_Paulo' }).format(at) + ' (Brasília).'
         : 'Sem horário futuro anunciado.';
-      if (Array.isArray(d.videos)) facts.clips = d.videos.length + ' na lista de conteúdo.';
+      if (Array.isArray(d.videos)) {
+        facts.clipCount = d.videos.length;
+        facts.clips = d.videos.length + ' na lista de conteúdo.';
+      }
+      facts.channels = Object.entries({tiktok:'TikTok',instagram:'Instagram',kick:'Kick',youtube:'YouTube',twitch:'Twitch'})
+        .filter(([key]) => typeof d.channels?.[key] === 'string' && d.channels[key].startsWith('https://'))
+        .map(([, label]) => label);
     }
     if (p.status === 'fulfilled' && Array.isArray(p.value)) {
       const title = p.value.find(item => typeof item?.title === 'string')?.title;
@@ -61,24 +102,81 @@ export default function initChat() {
     log.append(p);
     return p;
   }
-  chat.querySelector('form').onsubmit = event => {
+  const form = chat.querySelector('form');
+  function choices(host, labels) {
+    if (!labels?.length) return;
+    const group = document.createElement('span');
+    group.className = 'gt-chat-choices';
+    labels.forEach(label => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.onclick = () => { ask(label); input.focus(); };
+      group.append(button);
+    });
+    host.append(group);
+  }
+  function ask(question) {
+    if (!chat.open || !question) return;
+    // Only the most recent recognized public topic is kept, and only until close.
+    log.querySelector('.gt-chat-choices')?.remove();
+    while (log.children.length >= 11) log.firstElementChild.remove();
+    bubble(question,true);
+    const key = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const current = intents.find(row => row[2] === topic);
+    const sameTopic = followUp.test(key) ||
+      (topic === '#aovivo' && /\b(quais canais|quando|que horas|horario|onde assisto)\b/.test(key)) ||
+      (topic === '#conteudo' && /\b(salvos|favoritos|quantos clipes)\b/.test(key));
+    const hit = intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
+    const href = hit?.[2];
+    const thread = threads[href];
+    const requestedDetail = href === '#aovivo' ? /\b(tem|esta|ta|rolando|agora|agenda|quando|horas|horario|canais|onde|quais)\b/.test(key) :
+      href === '#conteudo' ? /\b(tem|salvos|favoritos|quantos)\b/.test(key) :
+      href === '#gt-arcade' && /\b(reflexo|memoria)\b/.test(key);
+    let msg, suggestions;
+    if (thread) {
+      msg = requestedDetail || (sameTopic && href === topic) ? thread.detail(key) : thread.ask;
+      suggestions = requestedDetail ? null : thread.options;
+    } else if (hit) {
+      msg = hit[1];
+    } else {
+      msg = /^(oi|ola|e ai|salve|fala)[?!. ]*$/.test(key) ?
+        'Salve! O que você tá a fim de fazer por aqui?' :
+        'Essa eu ainda não consigo responder. Quer ver clipes, jogar ou dar uma olhada na agenda?';
+      suggestions = firstChoices;
+    }
+    topic = href || '';
+    const reply = bubble(msg,false);
+    if (hit) {
+      const link = document.createElement('a');
+      link.textContent = hit[3]; link.href = href; link.onclick = () => chat.close();
+      reply.append(document.createElement('br'),link);
+    }
+    choices(reply, suggestions);
+    log.scrollTop = log.scrollHeight;
+  }
+  form.onsubmit = event => {
     event.preventDefault();
     const question = input.value.trim();
     if (!question) return;
-    while (log.children.length >= 11) log.firstElementChild.remove();
-    bubble(question,true);
     input.value = '';
-    const key = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const hit = intents.find(([pattern]) => pattern.test(key));
-    const message = hit?.[2] === '#aovivo' && facts.agenda ? facts.agenda :
-      hit?.[1] || 'Nesta prévia, consigo te ajudar com lives, clipes, Resenha, Fé Católica, Arcade, lifestyle e o Modo Pro.';
-    const reply = bubble(message,false);
-    if (hit) {
-      const link = document.createElement('a');
-      link.textContent = hit[3]; link.href = hit[2]; link.onclick = () => chat.close();
-      reply.append(document.createElement('br'),link);
-    }
-    log.scrollTop = log.scrollHeight;
+    ask(question);
   };
-  return () => { chat.showModal(); updatePanel(); sync(); };
+  function reset() {
+    // Do not keep replies, typed drafts or topics between openings.
+    topic = '';
+    input.value = '';
+    log.replaceChildren();
+  }
+  chat.addEventListener('close', () => { if (!chat.open) reset(); });
+  return () => {
+    if (chat.open) return;
+    reset();
+    choices(bubble('Salve! O que você tá a fim de fazer por aqui?',false),firstChoices);
+    chat.showModal();
+    const portrait = chat.querySelector('[data-hologram]');
+    if (!portrait.hasAttribute('src')) portrait.src = 'assets/gt-jarvis-hologram.svg';
+    updatePanel();
+    sync();
+  };
 }

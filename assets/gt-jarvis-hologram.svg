@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 464 270">
+  <defs>
+    <radialGradient id="field"><stop stop-color="#174969"/><stop offset=".64" stop-color="#09223b"/><stop offset="1" stop-color="#081425"/></radialGradient>
+    <linearGradient id="face" x2=".9" y2="1"><stop stop-color="#67e9ff"/><stop offset=".55" stop-color="#67b9f6"/><stop offset="1" stop-color="#3670b7"/></linearGradient>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0v16" fill="none" stroke="#84c9f8" stroke-opacity=".13"/></pattern>
+    <radialGradient id="eye"><stop stop-color="#bafffc"/><stop offset=".38" stop-color="#4bf8ff" stop-opacity=".8"/><stop offset="1" stop-color="#4bf8ff" stop-opacity="0"/></radialGradient>
+    <g id="wire" fill="none" stroke="url(#face)" stroke-linejoin="round">
+      <path d="M0 10-24 13-51 24-72 44-83 68-87 99-82 130-75 154-60 177-43 197-21 210 0 213M0 41l-34 4-27 18-12 28 1 27 9 27 10 22 17 18 18 13 18 1M0 67l-26 3-28 14-10 19 4 21 10 17L-36 155-30 168-20 181 0 185M0 97l-15 4-14-10-16 4-12 14 14 10 21-5 10-9M0 117l-8 4-6 17 14 7M0 153l-10-4-11 5-14 9 17 3 18-4M0 170l-16 3-14-5M0 18-15 29-34 45-51 24m-21 20 11 19-22 5m-4 31 14-8 9 12-8 15-10 12m7 24 12-9 13-4 7-22M-26 70l-3 21m-31 33 17-5 21-5 8 24-22 17m-24 22 7-10 17 18-7 12m7-12 16-4 2 17-3 12M-54 84l-7-21 27-18 8 25 11 31M-51 24l27-11 9 16L0 41m-63 104 27 10-17 12m39-29-7 16m-14 9-1 22"/>
+      <path opacity=".53" d="M-75 154l-7-24 22-6-4-21-23-4m36-75-10 39-11 55-3 36m13-9 10 22 9 30 25 1 18-13m-18 13 18 15m-26-143 11-41L0 18m-12 87 4 16-14-7m8 24-22 17 6 13m10 13 4-8"/>
+      <path d="M-49 112q13-11 27 0-13 7-24 2Z" fill="#144b68" stroke="#a0faff"/>
+      <circle cx="-35" cy="111" r="12" fill="url(#eye)" stroke="none"/><circle cx="-35" cy="111" r="2.1" fill="#c3ffff" stroke="none"/>
+      <path d="M-57 101l12-9 17-1" stroke="#95e8fc" stroke-width="1.6"/>
+      <path fill="#85f3ff" stroke="none" d="M-52 22h2v3h-2zm-32 44h2v3h-2zm10 23h2v3h-2zm12 54h2v3h-2zm11-4h2v3h-2zm13 43h2v3h-2zm17-3h2v3h-2zm-7-110h2v3h-2zm-9-25h2v3h-2z"/>
+    </g>
+  </defs>
+  <path fill="url(#field)" d="M0 0h464v270H0z"/><path fill="url(#grid)" d="M0 0h464v270H0z"/>
+  <g fill="none" stroke="#4ea7de">
+    <ellipse cx="232" cy="138" rx="129" ry="109" stroke-opacity=".36" stroke-dasharray="3 6"/>
+    <ellipse cx="232" cy="138" rx="146" ry="120" stroke-opacity=".26"/>
+    <path d="M23 60V31h41m336 0h41v29M23 210v29h41m336 0h41v-29M32 158h37l16 16h35m225-26h35l20-22h32M31 138h27m343 4h28" stroke-opacity=".7"/>
+    <path d="M110 253h244M214 254h36M218 17h28" stroke-opacity=".45"/>
+  </g>
+  <g transform="translate(232 20)">
+    <path d="M0 10-24 13-51 24-72 44-83 68-87 99-82 130-75 154-60 177-43 197-21 210 0 213 21 210 43 197 60 177 75 154 82 130 87 99 83 68 72 44 51 24 24 13Z" fill="#0d2944" stroke="#53c7f9"/>
+    <path d="M0 18-15 29-26 70-15 101-8 121-14 138 0 145 14 138 8 121 15 101 26 70 15 29Z" fill="#216396" opacity=".54"/>
+    <path d="M-72 44-61 63-34 45-51 24ZM83 68l-22-5L54 84l19 7ZM-75 154l15 23 7-10-10-22ZM53 167l-17 18 7 12 17-20Z" fill="#48a7e4" opacity=".28"/>
+    <use href="#wire"/><use href="#wire" transform="scale(-1 1)" opacity=".86"/>
+    <path d="M0 41v27m0 30v17m0 30v8m-8 24 8 2 8-2" fill="none" stroke="#8be9ff" stroke-opacity=".7"/>
+  </g>
+  <g fill="#68dafa"><circle cx="69" cy="158" r="2"/><circle cx="398" cy="126" r="2"/><circle cx="119" cy="174" r="1.5"/></g>
+</svg>

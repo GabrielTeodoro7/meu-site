@@ -6,7 +6,7 @@
   button.onclick = async () => {
     button.disabled = true;
     try {
-      open ||= (await import('./jarvis-chat.js')).default();
+      open ||= (await import('./jarvis-chat.js?v=2')).default();
       button.disabled = false;
       button.focus();
       open();
