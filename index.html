@@ -109,6 +109,7 @@
     <p class="muted">Atualizado automaticamente a partir do meu GitHub. Quando eu crio um repositório novo, ele aparece aqui — sem eu precisar postar de novo.</p>
     <label for="repo-search">Buscar projetos</label>
     <input id="repo-search" class="search-field" type="search" placeholder="Nome, tecnologia ou descrição">
+    <div id="github-stats" class="repo-grid" aria-live="polite"></div>
     <div id="repos" class="repo-grid" aria-live="polite">
       <p class="muted">Carregando repositórios do GitHub…</p>
     </div>
@@ -163,6 +164,13 @@
     </div>
   </section>
 
+<section class="card hub-tools" aria-label="Ferramentas interativas">
+<h2>GT Terminal</h2><p class="muted">Explore meu portfólio por comandos. Digite help para começar.</p>
+<div id="terminal-output" role="log" aria-live="polite">GT OS — Terminal de navegação pronto.</div>
+<form id="terminal-form"><label for="terminal-input">Comando</label><input id="terminal-input" class="search-field" autocomplete="off" spellcheck="false" placeholder="help"><button class="btn primary" type="submit">Executar</button></form>
+<button id="command-open" class="btn ghost" type="button">Navegação rápida · Ctrl + K</button>
+</section>
+<dialog id="command-dialog"><h2>Navegação rápida</h2><label for="command-search">Buscar seção</label><input id="command-search" class="search-field" type="search"><div id="command-items"></div><form method="dialog"><button class="btn ghost">Fechar</button></form></dialog>
 </main>
 
 <footer>
@@ -175,5 +183,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="app.js"></script>
 <script src="search.js"></script>
+<script src="hub.js" defer></script>
 </body>
 </html>
