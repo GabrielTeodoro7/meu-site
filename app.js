@@ -103,7 +103,11 @@
     var m1 = document.querySelector(".mega-word"); if (m1) m1.textContent = w[0];
     var m2 = document.querySelector(".mega-word2"); if (m2) m2.textContent = w[1];
   }
-  // ---- Título em onda: cada palavra sobe e desce em sequência ----
+  // ---- Título palavra por palavra (NÃO letra por letra) ----
+  // O bug das "letras se comendo": cada letra era um span inline-block com
+  // giro/escala próprios — isso destrói o kerning e empurra a letra vizinha
+  // para cima da outra. Agora cada PALAVRA é um span só, com entrada suave
+  // (só translateY, sem giro), e as letras ficam intactas dentro da palavra.
   function splitHeroWords() {
     if (reduced) return;
     document.querySelectorAll(".hero-line").forEach(function (line) {
@@ -112,17 +116,41 @@
       line.textContent = "";
       words.forEach(function (word, wi) {
         var s = document.createElement("span");
-        s.className = "w"; s.style.setProperty("--i", wi); s.style.setProperty("--wi", wi);
-        // Letra por letra: cada letra entra como um golpe, em cascata
-        word.split("").forEach(function (ch, i) {
-          var c = document.createElement("span");
-          c.className = "ch"; c.textContent = ch; c.style.setProperty("--i", i); c.style.setProperty("--wi", wi);
-          s.appendChild(c);
-        });
+        s.className = "w"; s.style.setProperty("--i", wi);
+        s.textContent = word;
         line.appendChild(s);
         line.appendChild(document.createTextNode(" "));
       });
     });
+  }
+  // ---- Intro / splash: tela de abertura antes de entrar no site ----
+  // Orb + palavras gigantes + nome se montando + barra do J.A.R.V.I.S.
+  // Sai sozinha em ~2s com abertura de cortina; clica para pular.
+  // Se o JS falhar, o CSS (introFallback, 4.2s) some com ela sozinho.
+  function initIntro() {
+    var intro = document.getElementById("intro");
+    if (!intro) { document.body.classList.add("site-ready"); return; }
+    if (reduced) { intro.remove(); document.body.classList.add("site-ready"); return; }
+    var done = false;
+    var bar = document.getElementById("intro-bar-fill");
+    var pct = document.getElementById("intro-pct");
+    var progress = 0;
+    var timer = setInterval(function () {
+      progress = Math.min(100, progress + 5);
+      if (bar) bar.style.width = progress + "%";
+      if (pct) pct.textContent = progress;
+      if (progress >= 100) { clearInterval(timer); finishIntro(); }
+    }, 90);
+    function finishIntro() {
+      if (done) return; done = true;
+      clearInterval(timer);
+      intro.classList.add("leaving");
+      document.body.classList.add("site-ready");
+      setTimeout(function () { if (intro.parentNode) intro.parentNode.removeChild(intro); }, 850);
+    }
+    intro.addEventListener("click", finishIntro);
+    // Segurança: nunca travar o site na intro
+    setTimeout(finishIntro, 3200);
   }
   // ---- Parallax do mouse no hero (vanilla, com guarda) ----
   function initParallax() {
@@ -133,9 +161,9 @@
       var r = hero.getBoundingClientRect();
       var nx = (e.clientX - r.left) / r.width - 0.5;
       var ny = (e.clientY - r.top) / r.height - 0.5;
-      hero.style.transform = "translate(" + (nx * 8).toFixed(1) + "px," + (ny * 6).toFixed(1) + "px)";
+      hero.style.transform = "translate(" + (nx * 5).toFixed(1) + "px," + (ny * 4).toFixed(1) + "px)";
       wraps.forEach(function (w, i) {
-        var f = (i + 1) * 6;
+        var f = (i + 1) * 4;
         w.style.transform = "translate(" + (-nx * f).toFixed(1) + "px," + (-ny * f * 0.6).toFixed(1) + "px)";
       });
     });
@@ -145,6 +173,7 @@
     });
   }
   function initAnimations() {
+    initIntro();
     splitHeroWords();
     initParallax();
     indexCards(document);
