@@ -32,7 +32,27 @@ else if(href)e.append(node("div","▶","creator-video-cover"));
 e.append(node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title||"Publicação"),node("p",String(p.description||p.text||"").slice(0,240),"muted"));
 const actions=node("div",null,"creator-card-actions");
 if(id){const play=node("button","Assistir","btn primary");play.type="button";play.onclick=()=>watchVideo(p,id);actions.append(play)}else if(href)actions.append(link("Assistir",href));else{const l=node("a","Ler na Resenha ↗","btn ghost");l.href="#resenha";actions.append(l)}
-const favorite=node("button",saved.has(k)?"★ Salvo":"☆ Salvar","btn ghost");favorite.type="button";favorite.setAttribute("aria-pressed",String(saved.has(k)));favorite.onclick=()=>{if(saved.has(k))saved.delete(k);else if(saved.size<500)saved.add(k);try{localStorage.setItem("gt-saved-v1",JSON.stringify([...saved]))}catch{}cards()};actions.append(favorite);e.append(actions);root.append(e)})}
+const favorite=node("button",null,"btn ghost");
+favorite.type="button";
+favorite.dataset.saveContent="";
+favorite.setAttribute("aria-label","Salvar: "+p.title);
+function syncFavorite(){const active=saved.has(k);favorite.textContent=active?"★ Salvo":"☆ Salvar";favorite.setAttribute("aria-pressed",String(active));}
+syncFavorite();
+favorite.onclick=()=>{
+  if(saved.has(k))saved.delete(k);
+  else if(saved.size<500)saved.add(k);
+  else return;
+  try{localStorage.setItem("gt-saved-v1",JSON.stringify([...saved]))}catch{}
+  if(filter!=="salvos"){syncFavorite();return;}
+  const hadFocus=document.activeElement===favorite;
+  const position=Array.from(root.querySelectorAll("[data-save-content]")).indexOf(favorite);
+  cards();
+  if(hadFocus){
+    const remaining=root.querySelectorAll("[data-save-content]");
+    const next=remaining[Math.min(position,remaining.length-1)]||document.querySelector('[data-filter="salvos"]');
+    next?.focus();
+  }
+};actions.append(favorite);e.append(actions);root.append(e)})}
 function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(b=>b.onclick=()=>select(b.dataset.categoryLink));
 function renderPosts(){const root=$("creator-posts");root.replaceChildren();if(!posts.length)root.append(node("p","Nenhuma publicação disponível no momento.","muted"));posts.forEach(p=>{const e=node("article",null,"post");e.append(node("time",String(p.date||"")),node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title),node("p",p.text));const href=url(p.url);if(href)e.append(link("Assistir vídeo",href));root.append(e)})}
