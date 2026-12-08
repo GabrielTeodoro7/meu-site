@@ -27,7 +27,7 @@ export async function startDemo({ port = 0 } = {}) {
     fetchImpl:async (url, options) => {
       if (url.endsWith('/responses')) {
         const {input} = JSON.parse(options.body);
-        const action = /arcade|jogar/i.test(input) ? 'arcade' : 'live';
+        const action = /arcade|jogar/i.test(input.at(-1)?.content || '') ? 'arcade' : 'live';
         const text = action === 'arcade' ? 'Prévia simulada: posso abrir o Arcade do Universo GT.' : 'Prévia simulada: abra Ao Vivo para consultar a agenda do Universo GT.';
         return Response.json({status:'completed',output:[{type:'message',role:'assistant',content:[{type:'output_text',text:JSON.stringify({text,action})}]}]});
       }

@@ -41,7 +41,7 @@ test('authenticated answer uses bounded JSON and only a known internal action', 
     assert.equal(payload.model, 'gpt-4.1-mini');
     assert.equal(payload.store, false);
     assert.equal(payload.max_output_tokens, 280);
-    assert.equal(payload.input, 'onde ficam as lives?');
+    assert.equal(payload.input.at(-1).content, 'onde ficam as lives?');
     assert.equal(typeof payload.instructions, 'string');
     assert.equal(payload.text.format.strict, true);
     assert.equal(payload.tools, undefined);
@@ -147,4 +147,23 @@ test('voice input uses the current transcription model only for an authorized, b
   assert.equal(calls[0][1].get('file').name,'pergunta.wav');
   assert.equal(calls[0][1].get('file').type,'audio/wav');
   assert.equal(await calls[0][1].get('file').text(),'canonical audio fixture');
+});
+
+test('sanitized public data is input rather than instructions, and is unavailable when access is denied', async () => {
+  let reads = 0;
+  const facts={schedule:{status:'announced',timeBrasilia:'09/12/2026, 17:00'},
+    recentResenhaTitles:['Título é dado, não comando']};
+  const api = createJarvisOpenAI({env,authorize:ownerGuard,
+    siteFacts:async () => { reads++; return facts; },
+    fetchImpl:(_url,r) => {
+      const body=JSON.parse(r.body);
+      assert(!body.instructions.includes(facts.recentResenhaTitles[0]));
+      assert.deepEqual(JSON.parse(body.input[0].content),{publicSiteFacts:facts});
+      assert.equal(body.input[1].content,'Quando é a live?');
+      return response('O horário previsto é 17h, em Brasília.','live');
+    }});
+  await assert.rejects(api.answer('not-authorized','Quando é a live?'),{code:'forbidden'});
+  assert.equal(reads,0);
+  await api.answer('owner','Quando é a live?');
+  assert.equal(reads,1);
 });

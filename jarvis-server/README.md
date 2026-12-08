@@ -21,3 +21,5 @@ Transcrição usa [gpt-transcribe](https://developers.openai.com/api/docs/guides
 ## Prévia integrada sem credenciais
 
 Rode `node jarvis-server/demo.mjs` na raiz do repositório e abra `http://localhost:4310` **na mesma máquina**. É uma simulação, não uma publicação: restrita a loopback, com sessão local temporária e ativos em lista explícita. O botão Ativar IA exercita o fluxo do navegador e o gateway real, mas usa um substituto local: tem respostas fixas, transcrição de teste e um sinal sonoro, não Cedar. Não lê as suas variáveis de conta, nunca acessa a OpenAI e não pode ser instalado como servidor público.
+
+O contexto de respostas vem de uma leitura limitada dos dois arquivos públicos na raiz do site (`creator.json` e `posts.json`). Só datas anunciadas/expiradas, nomes de plataformas reconhecidas, contagens e poucos títulos entram no contexto. Não segue URLs, nunca lê textos integrais das publicações e não trata um título como instrução. Uma data passada não confirma live no ar. Em uma hospedagem que separa código e dados, monte um snapshot revisado desses arquivos na raiz prevista ou injete um carregador igualmente limitado no adaptador.
