@@ -92,3 +92,14 @@ html, body { overflow-x: hidden; }
   .lifestyle-grid { grid-template-columns: 1fr 1fr; }
   .arcade-layout { grid-template-columns: 1fr; }
 }
+/* ===== RODADA 3 (2026-12-08) — Ao Vivo criador-first =====
+   Chips das 5 plataformas em avaliação (TikTok, YouTube, Kick, Twitch, Mimo):
+   o visitante vê onde a live pode acontecer, sem inventar canal nenhum.
+   Ponto pulsante suave, como um sinal do J.A.R.V.I.S. */
+.live-platforms { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.live-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 1px solid rgba(0, 212, 255, .45); border-radius: 999px; font-size: .85rem; font-weight: 600; letter-spacing: .02em; }
+.live-chip i { flex: 0 0 auto; width: .5rem; height: .5rem; border-radius: 50%; background: #00d4ff; animation: jarvisChipPulse 2s ease-in-out infinite; }
+.live-chip small { font-weight: 400; opacity: .7; }
+@keyframes jarvisChipPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+@media (max-width: 480px) { .live-chip { font-size: .8rem; padding: .4rem .65rem; } }
+@media (prefers-reduced-motion: reduce) { .live-chip i { animation: none; } }
