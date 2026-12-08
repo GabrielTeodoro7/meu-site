@@ -75,7 +75,59 @@
       card.style.setProperty("--ry", "0deg");
     });
   }
+  // ---- Palavra gigante que muda por seção (scrollytelling, igual aos vídeos) ----
+  // Cada aba troca a palavra gigante do hero, como o vídeo em que a palavra
+  // muda a cada seção ao rolar. Texto duplicado para o loop do marquee.
+  var megaWords = {
+    aovivo: ["AO VIVO • KICK • AO VIVO • KICK • ", "LIVE • GAMES • LIVE • GAMES • "],
+    sobre: ["GABRIEL TEODORO • GAMES • TECH • GABRIEL TEODORO • GAMES • TECH • ", "MUAY THAI • CÓDIGO • BOTAFOGO • MUAY THAI • CÓDIGO • BOTAFOGO • "],
+    projetos: ["PROJETOS • CÓDIGO • PROJETOS • CÓDIGO • ", "JAVA • JAVASCRIPT • CYBER • JAVA • JAVASCRIPT • CYBER • "],
+    resenha: ["RESENHA • IDEIAS • RESENHA • IDEIAS • ", "BASTIDORES • FOTOS • BASTIDORES • FOTOS • "],
+    conquistas: ["CONQUISTAS • VITÓRIAS • CONQUISTAS • VITÓRIAS • ", "CERTIFICADOS • TROFÉUS • CERTIFICADOS • TROFÉUS • "]
+  };
+  function swapMegaWord(name) {
+    var w = megaWords[name]; if (!w) return;
+    var m1 = document.querySelector(".mega-word"); if (m1) m1.textContent = w[0];
+    var m2 = document.querySelector(".mega-word2"); if (m2) m2.textContent = w[1];
+  }
+  // ---- Título em onda: cada palavra sobe e desce em sequência ----
+  function splitHeroWords() {
+    if (reduced) return;
+    document.querySelectorAll(".hero-line").forEach(function (line) {
+      if (line.querySelector(".w")) return;
+      var words = line.textContent.trim().split(/\s+/);
+      line.textContent = "";
+      words.forEach(function (word, i) {
+        var s = document.createElement("span");
+        s.className = "w"; s.textContent = word; s.style.setProperty("--i", i);
+        line.appendChild(s);
+        line.appendChild(document.createTextNode(" "));
+      });
+    });
+  }
+  // ---- Parallax do mouse no hero (vanilla, com guarda) ----
+  function initParallax() {
+    if (reduced || !window.matchMedia("(pointer: fine)").matches) return;
+    var hero = document.querySelector(".hero"); if (!hero) return;
+    var wraps = hero.querySelectorAll(".mega-wrap, .mega-wrap2, .mega-wrap3");
+    hero.addEventListener("mousemove", function (e) {
+      var r = hero.getBoundingClientRect();
+      var nx = (e.clientX - r.left) / r.width - 0.5;
+      var ny = (e.clientY - r.top) / r.height - 0.5;
+      hero.style.transform = "translate(" + (nx * 8).toFixed(1) + "px," + (ny * 6).toFixed(1) + "px)";
+      wraps.forEach(function (w, i) {
+        var f = (i + 1) * 6;
+        w.style.transform = "translate(" + (-nx * f).toFixed(1) + "px," + (-ny * f * 0.6).toFixed(1) + "px)";
+      });
+    });
+    hero.addEventListener("mouseleave", function () {
+      hero.style.transform = "";
+      wraps.forEach(function (w) { w.style.transform = ""; });
+    });
+  }
   function initAnimations() {
+    splitHeroWords();
+    initParallax();
     markReveal(document);
     document.querySelectorAll(".card").forEach(attachTilt);
     if (!window.gsap || reduced) return;
@@ -86,12 +138,17 @@
         scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 } });
     }
   }
-  // Troca de aba com transição suave + reavalia o reveal do painel que abriu
+  // Troca de aba com entrada forte (slide + scale) + palavra gigante da seção
   var _showTab = showTab;
   showTab = function (name) {
     _showTab(name);
+    swapMegaWord(name);
     var panel = document.getElementById("panel-" + name);
     if (panel) {
+      // Re-dispara a animação de entrada do painel
+      panel.style.animation = "none";
+      void panel.offsetWidth;
+      panel.style.animation = "";
       markReveal(panel);
       // O observer dispara sozinho quando o painel fica visível; este fallback
       // garante que o conteúdo da aba aberta apareça mesmo sem rolar.
