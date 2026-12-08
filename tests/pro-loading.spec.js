@@ -24,7 +24,7 @@ test('Pro only fetches projects and posts on first use of those tabs',async({pag
   expect(calls).toEqual({repos:0,profile:0,posts:0});
   await page.locator('[data-tab=projetos]').click();
   await expect(page.locator('#repos')).toContainText('LaunchControl');
-  await expect(page.locator('#github-stats')).toContainText('Repositórios públicos');
+  await expect(page.locator('#github-stats')).toContainText('repositórios públicos');
   expect(calls).toEqual({repos:1,profile:1,posts:0});
   await page.locator('[data-tab=resenha]').click();
   await expect(page.locator('#posts')).toContainText('Publicação de teste');
@@ -37,6 +37,6 @@ test('direct Pro link loads projects without fetching posts',async({page})=>{
   const calls=await stubData(page);
   await page.goto('/pro.html#projetos');
   await expect(page.locator('#repos')).toContainText('LaunchControl');
-  await expect(page.locator('#github-stats')).toContainText('Repositórios públicos');
+  await expect(page.locator('#github-stats')).toContainText('repositórios públicos');
   expect(calls).toEqual({repos:1,profile:1,posts:0});
 });
