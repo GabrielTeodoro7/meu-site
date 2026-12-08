@@ -101,7 +101,20 @@ function schedule(){
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
   refresh();
 }
-function channels(){Object.entries(config.channels||{}).forEach(([k,v])=>{const href=url(v,k);if(!href||!labels[k])return;$("creator-social").append(link(labels[k],href));$("community-links").append(link(labels[k],href));if(k==="tiktok"||k==="kick"||k==="twitch"||k==="youtube")$("live-links").append(link(k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true))});schedule()}
+function channels(){
+  const broadcast=$("live-links");
+  Object.entries(config.channels||{}).forEach(([k,v])=>{
+    const href=url(v,k);
+    if(!href||!labels[k])return;
+    $("creator-social").append(link(labels[k],href));
+    $("community-links").append(link(labels[k],href));
+    if(["tiktok","kick","twitch","youtube"].includes(k))
+      broadcast.append(link(k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true));
+  });
+  if(!broadcast.childElementCount)
+    broadcast.append(node("p","Nenhum canal de transmissão publicado.","muted"));
+  schedule();
+}
 async function share(){const href=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:"Universo GT",url:href});return}await navigator.clipboard.writeText(href);$("gt-intro-status").textContent="Link copiado!"}catch(e){if(e.name!=="AbortError")$("gt-intro-status").textContent="Compartilhe o endereço: "+href}}
 $("creator-share").onclick=share;$("community-share").onclick=share;
 function sectionLinks(){

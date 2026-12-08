@@ -42,13 +42,6 @@ html, body{overflow-x:hidden;}
 @media (max-width:768px){.creator-stage{min-height:320px;}
 .lifestyle-grid{grid-template-columns:1fr 1fr;}
 .arcade-layout{grid-template-columns:1fr;}}
-.live-platforms{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem;}
-.live-chip{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .8rem;border:1px solid rgba(0, 212, 255, .45);border-radius:999px;font-size:.85rem;font-weight:600;letter-spacing:.02em;}
-.live-chip i{flex:0 0 auto;width:.5rem;height:.5rem;border-radius:50%;background:#00d4ff;animation:jarvisChipPulse 2s ease-in-out infinite;}
-.live-chip small{font-weight:400;opacity:.7;}
-@keyframes jarvisChipPulse{0%, 100%{opacity:1;transform:scale(1);} 50%{opacity:.45;transform:scale(.8);}}
-@media (max-width:480px){.live-chip{font-size:.8rem;padding:.4rem .65rem;}}
-@media (prefers-reduced-motion:reduce){.live-chip i{animation:none;}}
 @media (min-width:1024px){.creator-header{animation:jarvisEnter .6s ease backwards;}
 .creator-hero-copy > *{animation:jarvisEnter .7s cubic-bezier(.2, .7, .2, 1) backwards;}
 .creator-hero-copy > :nth-child(1){animation-delay:.05s;}
@@ -165,3 +158,10 @@ to{opacity:1;transform:none;}}
 @keyframes jarvisMapCode{0%, 100%{opacity:.55;text-shadow:0 0 0 rgba(0, 212, 255, 0);}
 50%{opacity:1;text-shadow:0 0 10px rgba(0, 212, 255, .8);}}
 @media (prefers-reduced-motion:reduce){.creator-map-head .creator-kicker::before, .creator-map-head h2::after, .creator-map .signal-code{animation:none !important;}}
+.live-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg, transparent 42%, rgba(0, 212, 255, .10) 48%, rgba(120, 221, 255, .16) 50%, rgba(0, 212, 255, .10) 52%, transparent 58%);transform:translateY(-100%);animation:jarvisScan 8s linear infinite;}
+@keyframes jarvisScan{from{transform:translateY(-100%);} to{transform:translateY(100%);}}
+.live-screen-icon{animation:jarvisLiveGlow 3.2s ease-in-out infinite;}
+@keyframes jarvisLiveGlow{0%, 100%{opacity:.65;} 50%{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.live-stage::after, .live-screen-icon{animation:none !important;}}
+html[data-gt-motion="off"] .live-stage::after,
+html[data-gt-motion="off"] .live-screen-icon{animation:none !important;}
