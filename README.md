@@ -3,7 +3,7 @@
 [Site no ar](https://gabrielteodoro7.github.io/meu-site/) · [Modo Pro](https://gabrielteodoro7.github.io/meu-site/pro.html)
 
 - **Creator** é a entrada principal: transmissões, melhores momentos, fé, lifestyle, resenha e GT Arcade. A abertura cinematográfica pode ser iniciada manualmente; a reprodução automática fica nas preferências. Preferências, favoritos e recordes ficam no dispositivo.
-- **Modo Pro** mantém o portfólio profissional separado. Os projetos públicos são consultados pela API do GitHub.
+- **Modo Pro** mantém o portfólio profissional separado. Os projetos públicos são consultados pela API do GitHub ao abrir a aba Projetos.
 - **GT Studio** permite preparar publicações, visualizar o texto e editar a configuração de canais e agenda. Dados publicados estão em `posts/`, `posts.json` e `creator.json`.
 
 ## Publicação e segurança
@@ -28,4 +28,4 @@ npx playwright install chromium
 npx playwright test --config=playwright.config.cjs
 ```
 
-Não inicie o servidor manualmente enquanto roda os testes: a configuração Playwright inicia seu próprio servidor na porta 8080. A hospedagem usa o workflow `pages.yml` para publicar apenas arquivos públicos da branch `main`.
+Não inicie o servidor manualmente enquanto roda os testes: a configuração Playwright inicia seu próprio servidor na porta 8080. A hospedagem usa o workflow `pages.yml` para publicar apenas arquivos públicos da branch `main`, depois que os testes passarem. A mesma suíte roda em pull requests destinados à `main`.
