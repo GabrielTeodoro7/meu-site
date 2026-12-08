@@ -86,3 +86,53 @@ html, body { overflow-x: hidden; }
   .lifestyle-grid { grid-template-columns: 1fr 1fr; }
   .arcade-layout { grid-template-columns: 1fr; }
 }
+/* ===== RODADA 3 (2026-12-08) — Ao Vivo criador-first =====
+   Chips das 5 plataformas em avaliação (TikTok, YouTube, Kick, Twitch, Mimo):
+   o visitante vê onde a live pode acontecer, sem inventar canal nenhum.
+   Ponto pulsante suave, como um sinal do J.A.R.V.I.S. */
+.live-platforms { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.live-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .8rem; border: 1px solid rgba(0, 212, 255, .45); border-radius: 999px; font-size: .85rem; font-weight: 600; letter-spacing: .02em; }
+.live-chip i { flex: 0 0 auto; width: .5rem; height: .5rem; border-radius: 50%; background: #00d4ff; animation: jarvisChipPulse 2s ease-in-out infinite; }
+.live-chip small { font-weight: 400; opacity: .7; }
+@keyframes jarvisChipPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+@media (max-width: 480px) { .live-chip { font-size: .8rem; padding: .4rem .65rem; } }
+@media (prefers-reduced-motion: reduce) { .live-chip i { animation: none; } }
+
+/* ===== RODADA 4 (2026-12-08) — entrada no PC =====
+   Pedido do Gabriel (13:36): no PC o site está sem animação de entrada.
+   Hero entra em cascata ao carregar; seções e cards surgem ao rolar
+   (animation-timeline: view() — navegador sem suporte só mostra normal).
+   Só PC (min-width: 1024px): no celular nada muda, site continua leve.
+   Fill "backwards": após a animação o estilo natural volta, então o
+   hover dos cards (translateY -6px) e o parallax do palco seguem intactos.
+   O seletor de movimento do site (:root[data-gt-motion=off]) já desliga
+   tudo sozinho; o guarda reduced-motion abaixo cobre o resto. */
+@media (min-width: 1024px) {
+  .creator-header { animation: jarvisEnter .6s ease backwards; }
+  .creator-hero-copy > * { animation: jarvisEnter .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .creator-hero-copy > :nth-child(1) { animation-delay: .05s; }
+  .creator-hero-copy > :nth-child(2) { animation-delay: .15s; }
+  .creator-hero-copy > :nth-child(3) { animation-delay: .25s; }
+  .creator-hero-copy > :nth-child(4) { animation-delay: .35s; }
+  .creator-hero-copy > :nth-child(5) { animation-delay: .45s; }
+  .creator-stage { animation: jarvisStageEnter .9s cubic-bezier(.2, .7, .2, 1) backwards .3s; }
+  .creator-controls { animation: jarvisEnter .7s ease backwards .5s; }
+  .creator-map, .creator-section, .creator-community, .creator-pro {
+    animation: jarvisReveal .8s ease backwards;
+    animation-timeline: view();
+    animation-range: cover 0% cover 25%;
+  }
+  .life-card, .live-schedule, .arcade-info {
+    animation: jarvisReveal .7s ease backwards;
+    animation-timeline: view();
+    animation-range: cover 0% cover 30%;
+  }
+}
+@keyframes jarvisEnter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes jarvisStageEnter { from { opacity: 0; transform: scale(.96) translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes jarvisReveal { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .creator-header, .creator-hero-copy > *, .creator-stage, .creator-controls,
+  .creator-map, .creator-section, .creator-community, .creator-pro,
+  .life-card, .live-schedule, .arcade-info { animation: none !important; }
+}
