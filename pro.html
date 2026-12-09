@@ -31,7 +31,7 @@
   </a>
   <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   <nav id="site-nav" class="tabs" aria-label="Seções do site">
-    <button class="tab" data-tab="aovivo" type="button">Ao Vivo</button>
+    <a class="tab" href="index.html#aovivo">Ao Vivo no Creator</a>
     <button class="tab active" data-tab="sobre" type="button">Sobre mim</button>
     <button class="tab" data-tab="projetos" type="button">Projetos</button>
     <button class="tab" data-tab="resenha" type="button">Resenha</button>
@@ -50,21 +50,11 @@
 
   <div class="gt-controls"><button class="btn ghost" id="gt-replay" type="button">Rever abertura ↗</button><button class="btn ghost" id="gt-customize" type="button">Personalizar experiência</button><span id="gt-intro-status" role="status"></span></div><section class="gt-explore" aria-label="Explore o portfólio"><article class="card"><p class="eyebrow">01 / CONSTRUIR</p><h3>Por trás dos projetos</h3><p class="muted">Sistemas, código e soluções reais.</p><button type="button" class="btn ghost" data-goto="projetos">Explorar ↗</button></article><article class="card"><p class="eyebrow">02 / CONHECER</p><h3>Além da tecnologia</h3><p class="muted">Minha trajetória, disciplina e interesses.</p><button type="button" class="btn ghost" data-goto="sobre">Sobre mim ↗</button></article><article class="card"><p class="eyebrow">03 / DESCOBRIR</p><h3>Ideias e bastidores</h3><p class="muted">O que estou aprendendo e construindo.</p><button type="button" class="btn ghost" data-goto="resenha">Ler a Resenha ↗</button></article></section>
 <section class="motion-story" aria-label="Minha identidade em movimento"><div class="motion-head"><p class="eyebrow">GT / EXPERIÊNCIA INTERATIVA</p><button id="motion-toggle" type="button" class="btn ghost" aria-pressed="false">Reduzir movimento</button></div><div class="motion-layout"><div class="motion-stage" aria-hidden="true"><canvas></canvas><div class="motion-stage-meta"><span id="motion-label">01 / SOFTWARE</span><span>GT SYSTEM</span></div><div class="motion-stage-footer">SCROLL / EXPERIENCE<div class="motion-meter"><span></span></div></div></div><div class="motion-steps"><article class="motion-step"><p class="eyebrow">01 / ENGENHARIA</p><h2>Ideias que <span class="motion-word">ganham código.</span></h2><p>Do primeiro esboço à implementação: tecnologia para resolver problemas reais.</p><button class="btn ghost" data-goto="projetos">Explorar projetos ↗</button></article><article class="motion-step"><p class="eyebrow">02 / SEGURANÇA</p><h2>Construir. <span class="motion-word">Proteger.</span></h2><p>Software e cibersegurança: aprender como sistemas funcionam e como torná-los mais seguros.</p></article><article class="motion-step"><p class="eyebrow">03 / DISCIPLINA</p><h2>Força além <span class="motion-word">do código.</span></h2><p>Academia, Muay Thai e jiu-jitsu. Evolução, consistência e disciplina dentro e fora dos treinos.</p></article><article class="motion-step"><p class="eyebrow">04 / CRIATIVIDADE</p><h2>Sempre em <span class="motion-word">evolução.</span></h2><p>Games, tecnologia, futebol e novas ideias. Um espaço para compartilhar o que me move.</p><button class="btn ghost" data-goto="resenha">Ler a Resenha ↗</button></article></div></div></section>
-<!-- AO VIVO — futuro, leve: sem chat embutido, comentários ficam na Kick -->
+  <!-- Retain the old Pro fragment for existing bookmarks. -->
   <section class="panel" id="panel-aovivo" aria-label="Ao Vivo">
-    <h2>Ao Vivo</h2>
-    <p class="muted">Em breve: minhas lives na Kick, aqui mesmo no site. Por enquanto, esta aba é só o lugar reservado — leve, sem chat embutido e sem pesar o site.</p>
-    <div class="repo-grid">
-      <article class="card placeholder">
-        <h3>📺 Lives na Kick — em breve</h3>
-        <p>Quando eu começar, a live vai aparecer aqui. O chat e os comentários continuam lá na Kick, onde eles já acontecem — aqui no site é só assistir, sem pesar a página.</p>
-        <p class="muted">Canal da Kick: a definir. Instagram e Twitter/X: a definir, futuramente.</p>
-      </article>
-      <article class="card">
-        <h3>🎮 Games &amp; conversa</h3>
-        <p>Lives de games, tecnologia e resenha — o mesmo clima da Resenha, ao vivo.</p>
-      </article>
-    </div>
+    <h2>Ao vivo no Creator</h2>
+    <p class="muted">A agenda e os canais oficiais ficam na área Creator do Universo GT.</p>
+    <a class="btn primary" href="index.html#aovivo">Abrir Ao Vivo no Creator</a>
   </section>
 
   <!-- SOBRE MIM -->
@@ -179,7 +169,7 @@
   <p class="muted">Site estático e gratuito (GitHub Pages). Sem banco de dados, sem cadastro de visitantes, sem comentários. Só leitura — o Gabriel é o único admin.</p>
 </footer>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script src="search.js?v=2"></script>
 <script src="hub.js?v=2" defer></script>
 

@@ -145,3 +145,34 @@ test('Pro search shows a matched repository only once when it is already selecte
   await expect(panel.locator('#repos article')).toBeHidden();
   await expect(panel.getByRole('heading',{name:'Aprimore 7.0'})).toBeVisible();
 });
+
+test('Modo Pro directs visitors to the one current broadcast area',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',route=>route.fulfill({json:{
+    nextLive:null,videos:[],channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'}
+  }}));
+  await page.goto('/pro.html');
+  await page.locator('#menu-toggle').press('Enter');
+  const nav=page.getByRole('navigation',{name:'Seções do site'});
+  const live=nav.getByRole('link',{name:'Ao Vivo no Creator'});
+  await expect(live).toHaveAttribute('href','index.html#aovivo');
+  await live.press('Enter');
+  await expect(page).toHaveURL(/index\.html#aovivo$/);
+  await expect(page.getByRole('link',{name:'Lives no TikTok'})).toBeVisible();
+  await expect(page.locator('#live-status')).toHaveText('Agenda a definir');
+});
+
+test('old Pro live bookmarks keep a useful handoff without an outdated promise',async({page})=>{
+  await page.goto('/pro.html#aovivo');
+  const panel=page.getByRole('region',{name:'Ao Vivo',exact:true});
+  await expect(panel).toBeVisible();
+  await expect(panel).not.toContainText('Kick');
+  const handoff=panel.getByRole('link',{name:'Abrir Ao Vivo no Creator'});
+  await expect(handoff).toHaveAttribute('href','index.html#aovivo');
+  await expect(handoff).toBeInViewport();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.goto('/pro.html#sobre');
+  await expect(panel).toBeHidden();
+  await page.goto('/pro.html#aovivo');
+  await expect(handoff).toBeInViewport();
+});

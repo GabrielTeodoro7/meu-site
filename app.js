@@ -161,5 +161,14 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
         postsEl.innerHTML = "<p class='muted'>Ainda não há posts. O Gabriel vai publicar o primeiro em breve.</p>";
       });
   }
-  const initial=location.hash.slice(1);showTab(panels.some(p=>p.id==="panel-"+initial)?initial:"sobre",false);
+  function showHash() {
+    const name=location.hash.slice(1);
+    const panel=panels.find(p=>p.id==="panel-"+name);
+    if(!panel)return false;
+    showTab(name,false);
+    if(name==="aovivo")panel.scrollIntoView({behavior:"instant",block:"start"});
+    return true;
+  }
+  if(!showHash())showTab("sobre",false);
+  addEventListener("hashchange",showHash);
 })();

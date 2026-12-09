@@ -22,10 +22,15 @@ for(const size of sizes){
  await page.goto('/');await page.waitForTimeout(950);await assertLayout(page);
  await expect(page.locator('.creator-hero')).toBeVisible();await expect(page.locator('#aovivo')).toBeVisible();await page.locator('[data-filter=fe]').click();await expect(page.locator('[data-filter=fe]')).toHaveAttribute('aria-pressed','true');await assertLayout(page);
  await page.goto('/pro.html');await page.waitForTimeout(400);await assertLayout(page);
- for(const section of ['sobre','projetos','resenha','conquistas','aovivo']){
+ for(const section of ['sobre','projetos','resenha','conquistas']){
  const menu=page.locator('#menu-toggle');if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
  await page.locator('[data-tab="'+section+'"]').click();await expect(page.locator('#panel-'+section)).toBeVisible();await page.waitForTimeout(400);await assertLayout(page);
  }
+ // Ao Vivo now lives in Creator; cover the old direct bookmark's layout too.
+ await page.goto('/pro.html#aovivo');
+ await expect(page.locator('#panel-aovivo')).toBeVisible();
+ await expect(page.locator('#panel-aovivo a')).toHaveAttribute('href','index.html#aovivo');
+ await assertLayout(page);
  for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await assertLayout(page);}
  await page.goto('/admin.html');
  await expect(page.locator('#cfg-save')).toBeEnabled();
