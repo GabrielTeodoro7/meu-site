@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="responsive.css?v=5">
 <link rel="stylesheet" href="cinematic.css?v=2">
+<link rel="stylesheet" href="pro-touch.css?v=1">
 <script src="theme.js?v=2"></script>
 </head>
 <body data-experience="pro">
@@ -134,9 +135,10 @@
     <p class="muted">Pensamentos, aprendizados e bastidores dos meus projetos.</p>
     <label for="post-search">Buscar publicações</label>
     <input id="post-search" class="search-field" type="search" placeholder="Título ou conteúdo">
-    <div id="posts" class="feed" aria-live="polite">
-      <p class="muted">Carregando posts…</p>
+    <div id="posts" class="feed" aria-live="polite" tabindex="-1">
+      <p class="muted">Carregando publicações…</p>
     </div>
+    <button class="btn ghost" id="posts-retry" type="button" hidden>Tentar carregar novamente</button>
   </section>
 
   <!-- CONQUISTAS -->
@@ -174,7 +176,7 @@
   <p class="muted">Site estático e gratuito (GitHub Pages). Sem banco de dados, sem cadastro de visitantes, sem comentários. Só leitura — o Gabriel é o único admin.</p>
 </footer>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 <script src="search.js?v=2"></script>
 <script src="hub.js?v=3" defer></script>
 

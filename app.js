@@ -142,23 +142,33 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
   }
 
   // ---- Resenha: posts.json ----
-  var postsEl = document.getElementById("posts");
-  let postsRequested = false;
-  function loadPosts() {
-    if (postsRequested || !postsEl) return;
-    postsRequested = true;
-    fetch("posts.json")
-      .then(function (res) { if (!res.ok) throw new Error("posts.json: " + res.status); return res.json(); })
-      .then(function (posts) {
-        postsEl.innerHTML = posts.map(function (p) {
-          return '<article class="post"><time>' + escapeHtml(p.date || "") + '</time>' +
-            "<h3>" + escapeHtml(p.title || "") + "</h3>" +
-            "<p>" + escapeHtml(p.text || "") + "</p></article>";
-        }).join("") || "<p class='muted'>Ainda não há posts. O Gabriel vai publicar o primeiro em breve.</p>";
-        
+  const postsEl = document.getElementById("posts");
+  const postsRetry = document.getElementById("posts-retry");
+  let postsState = "idle";
+  if(postsRetry) postsRetry.onclick=()=>loadPosts(true);
+  function loadPosts(retry=false) {
+    if(!postsEl || postsState!=="idle" && !(retry && postsState==="failed")) return;
+    postsState="loading";
+    postsRetry?.setAttribute("aria-disabled","true");
+    postsEl.innerHTML="<p class='muted'>Carregando publicações…</p>";
+    fetch("posts.json",{cache:"no-cache"})
+      .then(res=>{if(!res.ok)throw Error();return res.json()})
+      .then(posts=>{
+        if(!Array.isArray(posts)||!posts.every(p=>typeof p?.title==="string"&&typeof p.text==="string"))throw Error();
+        postsEl.innerHTML=posts.map(p=>'<article class="post"><time>'+escapeHtml(p.date||"")+'</time>'+
+          "<h3>"+escapeHtml(p.title)+"</h3><p>"+escapeHtml(p.text)+"</p></article>").join("")||
+          "<p class='muted'>Nenhuma publicação disponível.</p>";
+        postsState="loaded";
+        if(postsRetry){
+          if(document.activeElement===postsRetry)postsEl.focus({preventScroll:true});
+          postsRetry.hidden=true;
+          postsRetry.removeAttribute("aria-disabled");
+        }
       })
-      .catch(function () {
-        postsEl.innerHTML = "<p class='muted'>Ainda não há posts. O Gabriel vai publicar o primeiro em breve.</p>";
+      .catch(()=>{
+        postsState="failed";
+        postsEl.innerHTML="<p class='muted'>Não consegui carregar a Resenha agora.</p>";
+        if(postsRetry){postsRetry.hidden=false;postsRetry.removeAttribute("aria-disabled");}
       });
   }
   function showHash() {

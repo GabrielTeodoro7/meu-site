@@ -1,4 +1,3 @@
-
 html,body{overflow-x:hidden}
 .live-status{position:relative;padding-left:18px}
 .live-status::before{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:currentColor;opacity:.6}
@@ -172,7 +171,6 @@ html[data-gt-motion="off"] .live-screen-icon{animation:none !important}
 html[data-gt-motion="off"] #gt-memory .memory-head .creator-kicker::before,
 html[data-gt-motion="off"] #memory-title::after{animation:none !important}
 #parcerias .creator-kicker{position:relative;padding-left:14px}#parcerias .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#ffb020;box-shadow:0 0 0 0 rgba(255,176,32,.7);animation:jarvisParceriasPing 1.8s ease-out infinite}@keyframes jarvisParceriasPing{0%{box-shadow:0 0 0 0 rgba(255,176,32,.7)}70%{box-shadow:0 0 0 9px rgba(255,176,32,0)}100%{box-shadow:0 0 0 0 rgba(255,176,32,0)}}#parcerias-title::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}@media (prefers-reduced-motion:reduce){#parcerias .creator-kicker::before,#parcerias-title::after{animation:none!important}}html[data-gt-motion="off"] #parcerias .creator-kicker::before,html[data-gt-motion="off"] #parcerias-title::after{animation:none!important}
-
 /* R22 */
 html[data-gt-motion="off"] .creator-header,
 html[data-gt-motion="off"] .creator-hero-copy > *,
@@ -185,7 +183,6 @@ html[data-gt-motion="off"] .creator-pro,
 html[data-gt-motion="off"] .life-card,
 html[data-gt-motion="off"] .live-schedule,
 html[data-gt-motion="off"] .arcade-info{animation:none !important}
-
 /* Contraste claro */
 :root[data-theme=light] .creator-hero h1 em{
   background-image:linear-gradient(90deg,#075b96,#145fa9,#5435a5,#892650,#075b96)
@@ -193,7 +190,6 @@ html[data-gt-motion="off"] .arcade-info{animation:none !important}
 :root[data-theme=light] .creator-section h2:not(.creator-kicker){
   background-image:linear-gradient(90deg,#142845,#075b96,#142845)
 }
-
 /* R23 */
 .gt-prefs[open]{animation:jarvisPrefsIn .45s cubic-bezier(.2,.7,.2,1) backwards}
 .gt-prefs[open]::backdrop{animation:jarvisPrefsFade .3s ease backwards}
@@ -202,7 +198,6 @@ html[data-gt-motion="off"] .arcade-info{animation:none !important}
 @media (prefers-reduced-motion:reduce){.gt-prefs[open],.gt-prefs[open]::backdrop{animation:none !important}}
 html[data-gt-motion="off"] .gt-prefs[open],
 html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
-
 /* R24 */
 #gt-chat[open]{animation:jarvisChatIn .38s cubic-bezier(.2,.7,.2,1) backwards}
 #gt-chat[open]::backdrop{animation:jarvisChatFade .3s ease backwards}
@@ -211,12 +206,10 @@ html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
 @media (prefers-reduced-motion:reduce){#gt-chat[open],#gt-chat[open]::backdrop{animation:none !important}}
 html[data-gt-motion="off"] #gt-chat[open],
 html[data-gt-motion="off"] #gt-chat[open]::backdrop{animation:none !important}
-
 /* R26 */
 @media (min-width:768px){.creator-footer{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @media (prefers-reduced-motion:reduce){.creator-footer{animation:none !important}}
 html[data-gt-motion="off"] .creator-footer{animation:none !important}
-
 /* R27 */
 .hero-actions .btn{transition:transform .2s ease,filter .2s ease}
 .hero-actions .btn.primary{position:relative;overflow:hidden}
@@ -224,40 +217,33 @@ html[data-gt-motion="off"] .creator-footer{animation:none !important}
 @media (hover:hover){.hero-actions .btn.primary:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.1)}.hero-actions .btn.primary:hover::after{left:130%}.hero-actions .btn.ghost:hover{transform:translateY(-2px)}}
 .hero-actions .btn:active{transform:translateY(0) scale(.97)}
 @media (prefers-reduced-motion:reduce){.hero-actions .btn{transition:none}.hero-actions .btn.primary::after{display:none}}
-
 /* R28 */
 .life-card{-webkit-tap-highlight-color:transparent}
 .life-card:active{transform:translateY(-2px) scale(.98);border-color:rgba(0,212,255,.6)}
 @media (prefers-reduced-motion:reduce){.life-card{transition:none}}
-
 /* R29 */
 .creator-map li a{-webkit-tap-highlight-color:transparent}
 .creator-map li a:active{transform:translateX(2px) scale(.98);border-color:rgba(0,212,255,.5)}
 .creator-map li a:active .signal-arrow{transform:translateX(8px)}
 @media (prefers-reduced-motion:reduce){.creator-map li a{transition:none}}
-
 /* R30 */
 @media (min-width:768px){.memory-station{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @media (prefers-reduced-motion:reduce){.memory-station{animation:none !important}}
 html[data-gt-motion="off"] .memory-station{animation:none !important}
-
 /* R31 */
 #creator-nav a{-webkit-tap-highlight-color:transparent;transition:color .2s ease,opacity .2s ease}
 #creator-nav a:active{color:var(--creator-accent);opacity:.75}
 @media (prefers-reduced-motion:reduce){#creator-nav a{transition:none}}
-
 /* R32: toque nos controles do Creator */
 .creator-controls .btn{-webkit-tap-highlight-color:transparent;transition:background .2s ease,transform .2s ease,border-color .2s ease}
 .creator-controls .btn:active{transform:translateY(-1px) scale(.98);border-color:var(--creator-accent)}
 @media (prefers-reduced-motion:reduce){.creator-controls .btn{transition:none}}
-
 /* R33: toque no botão de compartilhar */
 #community-share{-webkit-tap-highlight-color:transparent;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 #community-share:active{transform:translateY(-1px) scale(.98);border-color:var(--creator-accent)}
 @media (hover:hover){#community-share:hover{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){#community-share{transition:none}}
-
-/* R34: toque nos filtros de conteudo (.creator-filters .btn) — todos/videos/games/fe/lifestyle/resenha/salvos. No celular o toque nao respondia e aparecia o flash cinza; agora afunda leve ao tocar, como os outros botoes. So transform, sem keyframe novo, sem pesar o celular. Respeita prefers-reduced-motion (transicao ja desligada no bloco dos filtros). */
+/* R34 */
 .creator-filters .btn{-webkit-tap-highlight-color:transparent}
 .creator-filters .btn:active{transform:translateY(-1px) scale(.97)}
 @media (prefers-reduced-motion:reduce){.creator-filters .btn{transition:none}}

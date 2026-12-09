@@ -30,3 +30,14 @@ test('keyboard selection of a local quick destination focuses its heading',async
   await expect(page).toHaveURL(/pro\.html#projetos$/);
   await expect(page.locator('#panel-projetos h2').first()).toBeFocused({timeout:1500});
 });
+
+test('Modo Pro applies the touch stylesheet to project links, including reduced motion',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/pro.html');
+  const shortcut=page.getByRole('link',{name:'PedeON by GATEON',exact:true});
+  await expect(shortcut).toBeVisible();
+  await expect(shortcut).toHaveCSS('-webkit-tap-highlight-color','rgba(0, 0, 0, 0)');
+  await expect(shortcut).toHaveCSS('transition-duration','0.18s, 0.18s');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(shortcut).toHaveCSS('transition-duration','0s');
+});
