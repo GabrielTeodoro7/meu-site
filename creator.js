@@ -20,10 +20,10 @@ function watchVideo(p,id){$("watch-title").textContent=p.title||"Vídeo";player.
 $("watch-close").onclick=()=>watch.close();watch.addEventListener("close",()=>player.replaceChildren());
 search.addEventListener("input",cards);
 function searchKey(text){return text.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("pt-BR").trim()}
+function videos(){return [...(Array.isArray(config.videos)?config.videos:[]),...autoVideos].filter(v=>v&&url(v.url)&&typeof v.title==="string")}
 function cards(){const root=$("creator-feed");root.replaceChildren();
-const videos=[...(Array.isArray(config.videos)?config.videos:[]),...autoVideos].filter(v=>v&&url(v.url)&&typeof v.title==="string");
 const term=searchKey(search.value);
-const seen=new Set();const combined=[...posts.map(p=>({...p,kind:"post"})),...videos.map(v=>({...v,kind:"video"}))].filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true}).filter(p=>(filter==="todos"||filter==="salvos"&&saved.has(key(p))||(p.category||"resenha")===filter)&&(!term||searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+const seen=new Set();const combined=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,kind:"video"}))].filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true}).filter(p=>(filter==="todos"||filter==="salvos"&&saved.has(key(p))||(p.category||"resenha")===filter)&&(!term||searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 $("creator-results").textContent=combined.length+" "+(combined.length===1?"conteúdo":"conteúdos");
 if(!combined.length){const e=node("div",null,"card");e.append(node("h3",filter==="salvos"?"Sua lista está vazia.":term?"Nada encontrado.":"Novos momentos a caminho."),node("p",filter==="salvos"?"Salve seus conteúdos favoritos para assistir depois.":term?"Tente buscar por outro termo.":"Os conteúdos aparecem aqui assim que forem publicados.","muted"));root.append(e);return}
 combined.forEach(p=>{const e=node("article",null,"card creator-content-card"),href=url(p.url),id=href&&ytId(href),k=key(p);
@@ -118,15 +118,22 @@ function channels(){
 }
 async function share(){const href=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:"Universo GT",url:href});return}await navigator.clipboard.writeText(href);$("gt-intro-status").textContent="Link copiado!"}catch(e){if(e.name!=="AbortError")$("gt-intro-status").textContent="Compartilhe o endereço: "+href}}
 $("creator-share").onclick=share;$("community-share").onclick=share;
+let clipsKnown=false;
+function noClipOptions(){
+  if(!clipsKnown||videos().length||posts.some(p=>url(p.url)))return null;
+  const href=url(config.channels?.tiktok,"tiktok");
+  const profile=href&&/^https:\/\/(?:www\.)?tiktok\.com\/@[\w.]+\/?$/.test(href)?href:null;
+  return {profile};
+}
 const guide=$("creator-guide");
 if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal){
   guide.setAttribute("aria-haspopup","dialog");
   guide.onclick=async e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    try{(await import("./creator-guide.js")).open(guide)}
+    try{(await import("./creator-guide.js?v=2")).open(guide,noClipOptions)}
     catch{location.hash=guide.hash}
   };
 }
-Promise.allSettled([fetch("creator.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()}),fetch("posts.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([c,p])=>{if(c.status==="fulfilled"&&c.value&&typeof c.value==="object")config=c.value;if(p.status==="fulfilled"&&Array.isArray(p.value))posts=p.value.filter(v=>v&&typeof v.title==="string");channels();cards();renderPosts();if(p.status==="rejected")$("creator-posts").textContent="Publicações temporariamente indisponíveis."});
+Promise.allSettled([fetch("creator.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()}),fetch("posts.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([c,p])=>{if(c.status==="fulfilled"&&c.value&&typeof c.value==="object")config=c.value;if(p.status==="fulfilled"&&Array.isArray(p.value))posts=p.value.filter(v=>v&&typeof v.title==="string");clipsKnown=c.status==="fulfilled"&&Array.isArray(config.videos)&&p.status==="fulfilled"&&Array.isArray(p.value);channels();cards();renderPosts();if(p.status==="rejected")$("creator-posts").textContent="Publicações temporariamente indisponíveis."});
 })();
