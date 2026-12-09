@@ -2,8 +2,30 @@
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const menu=$("creator-menu"),nav=$("creator-nav");
 menu.onclick=()=>menu.setAttribute("aria-expanded",String(nav.classList.toggle("open")));
-nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.classList.remove("open");menu.setAttribute("aria-expanded","false")}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){nav.classList.remove("open");menu.setAttribute("aria-expanded","false")}});
+function closeMenu(restoreFocus=false){
+  if(!nav.classList.contains("open"))return;
+  nav.classList.remove("open");
+  menu.setAttribute("aria-expanded","false");
+  if(restoreFocus)menu.focus({preventScroll:true});
+}
+nav.addEventListener("click",e=>{
+  const link=e.target.closest("a");
+  if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!nav.classList.contains("open"))return;
+  closeMenu();
+  const heading=document.getElementById(link.hash.slice(1))?.querySelector("h2,h3");
+  if(!heading)return;
+  // Let the native fragment scroll and history update before transferring focus.
+  setTimeout(()=>{
+    if(!heading.hasAttribute("tabindex")){
+      heading.tabIndex=-1;
+      heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
+    }
+    heading.focus({preventScroll:true});
+  },0);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeMenu(nav.contains(document.activeElement));
+});
 const stage=$("creator-stage"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 function move(e){if(reduced.matches||document.documentElement.dataset.gtMotion==="off")return;const rect=stage.getBoundingClientRect();stage.style.setProperty("--rx",((e.clientX-rect.left)/rect.width-.5)*38+"deg");stage.style.setProperty("--ry",((e.clientY-rect.top)/rect.height-.5)*-30+"deg")}
 stage.addEventListener("pointermove",move);stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--rx","0deg");stage.style.setProperty("--ry","0deg")});
