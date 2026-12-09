@@ -256,3 +256,8 @@ html[data-gt-motion="off"] .memory-station{animation:none !important}
 #community-share:active{transform:translateY(-1px) scale(.98);border-color:var(--creator-accent)}
 @media (hover:hover){#community-share:hover{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){#community-share{transition:none}}
+
+/* R34: toque nos filtros de conteudo (.creator-filters .btn) — todos/videos/games/fe/lifestyle/resenha/salvos. No celular o toque nao respondia e aparecia o flash cinza; agora afunda leve ao tocar, como os outros botoes. So transform, sem keyframe novo, sem pesar o celular. Respeita prefers-reduced-motion (transicao ja desligada no bloco dos filtros). */
+.creator-filters .btn{-webkit-tap-highlight-color:transparent}
+.creator-filters .btn:active{transform:translateY(-1px) scale(.97)}
+@media (prefers-reduced-motion:reduce){.creator-filters .btn{transition:none}}
