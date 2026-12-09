@@ -224,3 +224,8 @@ html[data-gt-motion="off"] .creator-footer{animation:none !important}
 @media (hover:hover){.hero-actions .btn.primary:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.1)}.hero-actions .btn.primary:hover::after{left:130%}.hero-actions .btn.ghost:hover{transform:translateY(-2px)}}
 .hero-actions .btn:active{transform:translateY(0) scale(.97)}
 @media (prefers-reduced-motion:reduce){.hero-actions .btn{transition:none}.hero-actions .btn.primary::after{display:none}}
+
+/* RODADA 28 (2026-12-09 12:14): feedback de toque nos cards de vida (.life-card) — hoje so tinham :hover (levanta + brilho), entao no celular o toque nao respondia nada e ainda aparecia o flash cinza do tap. Agora o toque/clique afunda leve (translateY -2px + scale .98) com a borda acesa, e -webkit-tap-highlight-color:transparent tira o flash cinza. So transform/border-color, sem pesar o celular. Respeita prefers-reduced-motion (transicao off). */
+.life-card{-webkit-tap-highlight-color:transparent}
+.life-card:active{transform:translateY(-2px) scale(.98);border-color:rgba(0,212,255,.6)}
+@media (prefers-reduced-motion:reduce){.life-card{transition:none}}
