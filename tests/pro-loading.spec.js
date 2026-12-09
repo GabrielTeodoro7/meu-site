@@ -186,7 +186,7 @@ test('a featured project bookmark opens its heading with GitHub unavailable',asy
   await expect(title).toBeInViewport();
   await expect(title).toBeFocused();
   await expect(panel.getByRole('button',{name:'Tentar carregar novamente'})).toBeVisible();
-  await expect(panel.locator('#projeto-launchcontrol a')).toHaveAttribute('href','https://github.com/GabrielTeodoro7/projeto-integrador');
+  await expect(title.locator('..').getByRole('link')).toHaveAttribute('href','https://github.com/GabrielTeodoro7/projeto-integrador');
 });
 
 test('Sobre features direct project shortcuts and an explicit one can clear a conflicting search',async({page})=>{
