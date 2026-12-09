@@ -8,13 +8,14 @@
 
 .creator-community > .creator-kicker{color:var(--text)}
 
-#fe .faith-banner .faith-catholic{display:grid;place-items:center;min-width:0;height:auto}
-#fe .faith-catholic svg{display:block;width:min(100%,320px);max-height:300px}
+#fe .faith-banner .faith-catholic{display:grid;place-items:center;min-width:0;height:auto;min-height:300px}
+#fe .faith-catholic img{display:block;width:min(100%,320px);height:auto;max-height:300px;object-fit:contain}
 #fe .feature-banner.faith-banner .creator-kicker::before{animation:none;box-shadow:none}
 #fe .feature-banner.faith-banner h2.creator-kicker{background:none;color:#e4cf97;-webkit-text-fill-color:currentColor;font:650 12px/1.5 ui-monospace,monospace;letter-spacing:.14em;margin:0 0 10px}
 #fe .feature-banner.faith-banner h2.creator-kicker::after{content:none}
 @media(max-width:720px){
-  #fe .faith-catholic svg{width:min(100%,230px);max-height:200px}
+  #fe .faith-banner .faith-catholic{min-height:200px}
+  #fe .faith-catholic img{width:min(100%,230px);max-height:200px}
 }
 
 #gt-bot{position:fixed;z-index:25;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;width:56px;height:56px;border:0;border-radius:50%;background:transparent;color:#70ecff;cursor:grab;touch-action:none;user-select:none}
