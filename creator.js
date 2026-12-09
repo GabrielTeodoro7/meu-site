@@ -33,7 +33,7 @@ const allowed={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["
 function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const hosts=platform?allowed[platform]:Object.values(allowed).flat();return hosts?.some(h=>u.hostname===h||u.hostname.endsWith("."+h))?u.href:null}catch{return null}}
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
 const labels={kick:"Kick",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
-let config={},posts=[],autoVideos=[],filter="todos",timer,clipsKnown=false;
+let config={},posts=[],autoVideos=[],filter="todos",timer,clipsKnown=false,feedReady=false;
 let saved=new Set();try{const value=JSON.parse(localStorage.getItem("gt-saved-v1")||"[]");if(Array.isArray(value))saved=new Set(value.filter(v=>typeof v==="string").slice(0,500));}catch{}
 const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player");
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
@@ -44,10 +44,16 @@ search.addEventListener("input",cards);
 function searchKey(text){return text.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("pt-BR").trim()}
 function videos(){return [...(Array.isArray(config.videos)?config.videos:[]),...autoVideos].filter(v=>v&&url(v.url)&&typeof v.title==="string")}
 function isVideo(p){return Boolean(url(p.url))}
-function cards(){const root=$("creator-feed");root.replaceChildren();
+function cards(){if(!feedReady)return;const root=$("creator-feed");root.replaceChildren();
 const term=searchKey(search.value);
 const seen=new Set();const combined=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,kind:"video"}))].filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true}).filter(p=>(filter==="todos"||filter==="salvos"&&saved.has(key(p))||filter==="videos"&&isVideo(p)||(p.category||"resenha")===filter)&&(!term||searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
-$("creator-results").textContent=combined.length+" "+(combined.length===1?"conteúdo":"conteúdos");
+const status=$("creator-results");
+const count=combined.length;
+const scope=filter==="videos"?"Vídeos":filter==="salvos"?"Salvos":cats[filter];
+const summary=count?" "+count+" "+(count===1?"resultado":"resultados"):
+  !clipsKnown?" Não foi possível carregar o catálogo completo.":term?" Nenhum resultado para a busca.":" Nenhum conteúdo nesta lista.";
+const label=(scope?scope+":":"")+summary;
+if(status.textContent!==label.trim())status.textContent=label.trim();
 if(!combined.length&&filter==="videos"&&!term){
   const e=node("div",null,"card"),all=node("button","Ver todos os conteúdos","btn ghost");
   all.type="button";
@@ -55,7 +61,18 @@ if(!combined.length&&filter==="videos"&&!term){
   e.append(node("h3",clipsKnown?"Ainda não há vídeos aqui.":"Nenhum vídeo disponível no momento."),all);
   root.append(e);return
 }
-if(!combined.length){const e=node("div",null,"card");e.append(node("h3",filter==="salvos"?"Sua lista está vazia.":term?"Nada encontrado.":"Novos momentos a caminho."),node("p",filter==="salvos"?"Salve seus conteúdos favoritos para assistir depois.":term?"Tente buscar por outro termo.":"Os conteúdos aparecem aqui assim que forem publicados.","muted"));root.append(e);return}
+if(!combined.length){
+  const e=node("div",null,"card");
+  const empty=!clipsKnown?"Catálogo incompleto.":term?"Nada encontrado.":filter==="salvos"?"Sua lista está vazia.":"Novos momentos a caminho.";
+  e.append(node("h3",empty),node("p",!clipsKnown?"Tente atualizar a página.":term?"Tente outro termo ou limpe a busca.":filter==="salvos"?"Salve seus conteúdos favoritos para ver depois.":"Os conteúdos aparecem aqui assim que forem publicados.","muted"));
+  if(term){
+    const clear=node("button","Limpar busca","btn ghost");
+    clear.type="button";
+    clear.onclick=()=>{search.value="";cards();search.focus()};
+    e.append(clear);
+  }
+  root.append(e);return
+}
 combined.forEach(p=>{const e=node("article",null,"card creator-content-card"),href=url(p.url),id=href&&ytId(href),k=key(p);
 if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.type="button";cover.setAttribute("aria-label","Assistir "+p.title);const provider=node("span","YouTube · player externo","video-provider");provider.setAttribute("aria-hidden","true");cover.append(node("span","▶","play-overlay"),provider);cover.onclick=()=>watchVideo(p,id);e.append(cover)}
 else if(href)e.append(node("div","▶","creator-video-cover"));
@@ -179,5 +196,5 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     catch{location.hash=guide.hash}
   };
 }
-Promise.allSettled([fetch("creator.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()}),fetch("posts.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([c,p])=>{if(c.status==="fulfilled"&&c.value&&typeof c.value==="object")config=c.value;if(p.status==="fulfilled"&&Array.isArray(p.value))posts=p.value.filter(v=>v&&typeof v.title==="string");clipsKnown=c.status==="fulfilled"&&Array.isArray(config.videos)&&p.status==="fulfilled"&&Array.isArray(p.value);channels();cards();renderPosts();if(p.status==="rejected")$("creator-posts").textContent="Publicações temporariamente indisponíveis."});
+Promise.allSettled([fetch("creator.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()}),fetch("posts.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([c,p])=>{if(c.status==="fulfilled"&&c.value&&typeof c.value==="object")config=c.value;if(p.status==="fulfilled"&&Array.isArray(p.value))posts=p.value.filter(v=>v&&typeof v.title==="string");clipsKnown=c.status==="fulfilled"&&Array.isArray(config.videos)&&p.status==="fulfilled"&&Array.isArray(p.value);feedReady=true;channels();cards();renderPosts();if(p.status==="rejected")$("creator-posts").textContent="Publicações temporariamente indisponíveis."});
 })();
