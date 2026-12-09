@@ -122,7 +122,14 @@ favorite.onclick=()=>{
   }
 };actions.append(favorite);e.append(actions);root.append(e)})}
 function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
-document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(b=>b.onclick=()=>select(b.dataset.categoryLink));
+document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(link=>{
+  link.onclick=event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    search.value="";
+    select(link.dataset.categoryLink);
+    setTimeout(()=>document.querySelector("#conteudo h2").focus({preventScroll:true}),0);
+  };
+});
 function renderPosts(){
   const root=$("creator-posts");
   root.replaceChildren();
