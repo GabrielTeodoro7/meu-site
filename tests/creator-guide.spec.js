@@ -68,10 +68,25 @@ test('clips route uses the content section when a video is configured',async({pa
     channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'},
     videos:[{url:'https://youtu.be/abcdefghijk',title:'Vídeo de teste'}]
   }}));
-  const dialog=await openClips(page);
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Post de texto',category:'resenha'}]}));
+  await page.goto('/#conteudo',{waitUntil:'networkidle'});
+  const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+  await search.fill('termo inexistente');
+  await page.getByRole('button',{name:/Salvos/}).click();
+  await page.getByRole('link',{name:'Por onde começar?'}).click();
+  const dialog=page.getByRole('dialog',{name:'Seu rolê no GT'});
+  await dialog.getByRole('button',{name:'Quero ver clipes'}).press('Enter');
   await expect(dialog.getByRole('heading',{name:'Clipes e canais'})).toBeFocused();
-  await expect(dialog.getByRole('link',{name:'Abrir a seção de conteúdo'})).toHaveAttribute('href','#conteudo');
   await expect(dialog.getByRole('link',{name:/Ver perfil/})).toHaveCount(0);
+  await dialog.getByRole('link',{name:'Ver só os vídeos'}).press('Enter');
+  await expect(page).toHaveURL(/#conteudo$/);
+  await expect(page.locator('#conteudo h2')).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('[data-filter="videos"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#creator-feed').getByRole('heading',{name:'Vídeo de teste'})).toBeVisible();
+  await expect(page.locator('#creator-feed').getByRole('heading',{name:'Post de texto'})).toHaveCount(0);
+  await expect(page.locator('iframe')).toHaveCount(0);
 });
 
 test('empty clips route without a valid TikTok profile offers only local destinations',async({page})=>{
@@ -95,5 +110,5 @@ test('clips route takes a video linked in a post into account',async({page})=>{
   await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
   await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Short de teste',url:'https://youtu.be/abcdefghijk'}]}));
   const dialog=await openClips(page);
-  await expect(dialog.getByRole('link',{name:'Abrir a seção de conteúdo'})).toHaveAttribute('href','#conteudo');
+  await expect(dialog.getByRole('link',{name:'Ver só os vídeos'})).toHaveAttribute('href','#conteudo');
 });

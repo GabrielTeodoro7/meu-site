@@ -11,7 +11,7 @@ const allowed={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["
 function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const hosts=platform?allowed[platform]:Object.values(allowed).flat();return hosts?.some(h=>u.hostname===h||u.hostname.endsWith("."+h))?u.href:null}catch{return null}}
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
 const labels={kick:"Kick",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
-let config={},posts=[],autoVideos=[],filter="todos",timer;
+let config={},posts=[],autoVideos=[],filter="todos",timer,clipsKnown=false;
 let saved=new Set();try{const value=JSON.parse(localStorage.getItem("gt-saved-v1")||"[]");if(Array.isArray(value))saved=new Set(value.filter(v=>typeof v==="string").slice(0,500));}catch{}
 const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player");
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
@@ -21,10 +21,18 @@ $("watch-close").onclick=()=>watch.close();watch.addEventListener("close",()=>pl
 search.addEventListener("input",cards);
 function searchKey(text){return text.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("pt-BR").trim()}
 function videos(){return [...(Array.isArray(config.videos)?config.videos:[]),...autoVideos].filter(v=>v&&url(v.url)&&typeof v.title==="string")}
+function isVideo(p){return Boolean(url(p.url))}
 function cards(){const root=$("creator-feed");root.replaceChildren();
 const term=searchKey(search.value);
-const seen=new Set();const combined=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,kind:"video"}))].filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true}).filter(p=>(filter==="todos"||filter==="salvos"&&saved.has(key(p))||(p.category||"resenha")===filter)&&(!term||searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+const seen=new Set();const combined=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,kind:"video"}))].filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true}).filter(p=>(filter==="todos"||filter==="salvos"&&saved.has(key(p))||filter==="videos"&&isVideo(p)||(p.category||"resenha")===filter)&&(!term||searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 $("creator-results").textContent=combined.length+" "+(combined.length===1?"conteúdo":"conteúdos");
+if(!combined.length&&filter==="videos"&&!term){
+  const e=node("div",null,"card"),all=node("button","Ver todos os conteúdos","btn ghost");
+  all.type="button";
+  all.onclick=()=>{select("todos");document.querySelector('[data-filter="todos"]').focus()};
+  e.append(node("h3",clipsKnown?"Ainda não há vídeos aqui.":"Nenhum vídeo disponível no momento."),all);
+  root.append(e);return
+}
 if(!combined.length){const e=node("div",null,"card");e.append(node("h3",filter==="salvos"?"Sua lista está vazia.":term?"Nada encontrado.":"Novos momentos a caminho."),node("p",filter==="salvos"?"Salve seus conteúdos favoritos para assistir depois.":term?"Tente buscar por outro termo.":"Os conteúdos aparecem aqui assim que forem publicados.","muted"));root.append(e);return}
 combined.forEach(p=>{const e=node("article",null,"card creator-content-card"),href=url(p.url),id=href&&ytId(href),k=key(p);
 if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.type="button";cover.setAttribute("aria-label","Assistir "+p.title);const provider=node("span","YouTube · player externo","video-provider");provider.setAttribute("aria-hidden","true");cover.append(node("span","▶","play-overlay"),provider);cover.onclick=()=>watchVideo(p,id);e.append(cover)}
@@ -118,9 +126,8 @@ function channels(){
 }
 async function share(){const href=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:"Universo GT",url:href});return}await navigator.clipboard.writeText(href);$("gt-intro-status").textContent="Link copiado!"}catch(e){if(e.name!=="AbortError")$("gt-intro-status").textContent="Compartilhe o endereço: "+href}}
 $("creator-share").onclick=share;$("community-share").onclick=share;
-let clipsKnown=false;
 function noClipOptions(){
-  if(!clipsKnown||videos().length||posts.some(p=>url(p.url)))return null;
+  if(!clipsKnown||videos().length||posts.some(isVideo))return null;
   const href=url(config.channels?.tiktok,"tiktok");
   const profile=href&&/^https:\/\/(?:www\.)?tiktok\.com\/@[\w.]+\/?$/.test(href)?href:null;
   return {profile};
@@ -131,7 +138,7 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
   guide.onclick=async e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    try{(await import("./creator-guide.js?v=2")).open(guide,noClipOptions)}
+    try{(await import("./creator-guide.js?v=3")).open(guide,noClipOptions,()=>{search.value="";select("videos")})}
     catch{location.hash=guide.hash}
   };
 }
