@@ -112,3 +112,34 @@ test('clips route takes a video linked in a post into account',async({page})=>{
   const dialog=await openClips(page);
   await expect(dialog.getByRole('link',{name:'Ver só os vídeos'})).toHaveAttribute('href','#conteudo');
 });
+
+test('Me surpreenda avoids repeating the current route and marks the selected button',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.addInitScript(()=>{Math.random=()=>0});
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.goto('/',{waitUntil:'networkidle'});
+  const launch=page.getByRole('link',{name:'Por onde começar?'});
+  await launch.press('Enter');
+  const dialog=page.getByRole('dialog',{name:'Seu rolê no GT'});
+  const random=dialog.getByRole('button',{name:'Me surpreenda',exact:true});
+  const games=dialog.getByRole('button',{name:'Quero jogar',exact:true});
+  const clips=dialog.getByRole('button',{name:'Quero ver clipes',exact:true});
+  await random.press('Enter');
+  await expect(dialog.getByRole('heading',{name:'Uma pausa pra jogar'})).toBeFocused();
+  await expect(games).toHaveAttribute('aria-pressed','true',{timeout:1000});
+  await expect(dialog.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await random.press('Enter');
+  await expect(clips).toHaveAttribute('aria-pressed','true');
+  await expect(games).toHaveAttribute('aria-pressed','false');
+  await expect(dialog.getByRole('heading',{name:'Ainda não há clipes por aqui'})).toBeFocused();
+  await random.press('Enter');
+  await expect(dialog.getByRole('button',{name:'Quero conhecer o GT'})).toHaveAttribute('aria-pressed','true');
+  await expect(dialog.getByRole('heading',{name:'Um pouco além da tela'})).toBeFocused();
+  await random.press('Enter');
+  await expect(games).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('Escape');
+  await expect(launch).toBeFocused();
+  await launch.press('Enter');
+  await expect(dialog.locator('[aria-pressed="true"]')).toHaveCount(0);
+});
