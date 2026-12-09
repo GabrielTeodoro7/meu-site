@@ -1,0 +1,50 @@
+const {test,expect}=require('@playwright/test');
+
+async function installShareMock(page, mode) {
+  await page.addInitScript(mode=>{
+    const calls=window.shareCalls={clipboard:[],native:[]};
+    Object.defineProperty(navigator,'share',{value:mode==='copy'?undefined:async data=>{
+      calls.native.push(data);
+      throw new DOMException('',mode==='cancel'?'AbortError':'NotAllowedError');
+    }});
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{
+      calls.clipboard.push(url);
+      if(mode==='denied') throw new DOMException('','NotAllowedError');
+    }}});
+  },mode);
+}
+
+test('community share confirms the clean site link beside the focused button on a small screen',async({page,baseURL})=>{
+  await page.setViewportSize({width:320,height:640});
+  await installShareMock(page,'copy');
+  await page.goto('/?rev=test#parcerias');
+  const community=page.locator('.creator-community');
+  const button=community.getByRole('button',{name:'Compartilhar o Universo GT',exact:false});
+  await button.scrollIntoViewIfNeeded();
+  await button.focus();
+  await button.press('Enter');
+  const status=community.getByRole('status');
+  await expect(status).toHaveText('Link do site copiado.');
+  await expect(status).toBeInViewport();
+  await expect(button).toBeFocused();
+  await expect(page.locator('#gt-intro-status')).toBeEmpty();
+  expect(await page.evaluate(()=>window.shareCalls.clipboard)).toEqual([new URL('/',baseURL).href]);
+});
+
+test('closing native share does not touch the clipboard',async({page})=>{
+  await installShareMock(page,'cancel');
+  await page.goto('/');
+  await page.locator('#creator-share').click();
+  expect(await page.evaluate(()=>window.shareCalls.native.length)).toBe(1);
+  expect(await page.evaluate(()=>window.shareCalls.clipboard)).toEqual([]);
+  await expect(page.locator('#creator-share-status')).toBeEmpty();
+});
+
+test('when share and clipboard are both denied, the button shows an honest fallback',async({page})=>{
+  await installShareMock(page,'denied');
+  await page.goto('/');
+  await page.locator('#creator-share').click();
+  await expect(page.locator('#creator-share-status')).toHaveText('Não deu para compartilhar. Use o endereço na barra do navegador.');
+  expect(await page.evaluate(()=>window.shareCalls.clipboard.length)).toBe(1);
+  await expect(page.locator('#gt-intro-status')).toBeEmpty();
+});
