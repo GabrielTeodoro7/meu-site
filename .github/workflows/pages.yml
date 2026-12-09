@@ -40,6 +40,8 @@ jobs:
           for dir in assets images media certificates; do
             if [ -d "$dir" ]; then cp -r "$dir" _site/; fi
           done
+      - name: Conferir estilos no pacote público
+        run: python3 .github/scripts/check_public_css.py --root _site
       - name: Upload artifact
         id: upload
         uses: actions/upload-pages-artifact@v3

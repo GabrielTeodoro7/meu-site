@@ -14,10 +14,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Verificar estilos públicos antes do Chromium
+        run: python3 .github/scripts/check_public_css.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test Pages artifact visibility checks
+      - name: Testar verificações de publicação
         run: python3 -m unittest discover -s .github/scripts
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium

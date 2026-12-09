@@ -30,6 +30,14 @@ npx playwright test --config=playwright.config.cjs
 
 Não inicie o servidor manualmente enquanto roda os testes: a configuração Playwright inicia seu próprio servidor na porta 8080. A hospedagem usa o workflow `pages.yml` para publicar apenas arquivos públicos da branch `main`, depois que os testes passarem. A mesma suíte roda em pull requests destinados à `main`.
 
+### Verificar os estilos públicos
+
+Rode `python3 .github/scripts/check_public_css.py` antes de abrir o PR. A
+publicação também confere as folhas no pacote final. Se a verificação apontar
+Base64, envie o conteúdo original do arquivo como texto UTF-8. Em integrações
+com GitHub, confira se o método já codifica o conteúdo antes de usar Base64.
+A verificação não altera arquivos nem substitui os testes no navegador.
+
 ### Orçamento da primeira visita
 
 A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **80 KiB e 14 requisições**. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
