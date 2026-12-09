@@ -125,7 +125,7 @@ test('Pro search matches selected projects even when the GitHub list is unavaila
   await search.fill('educacao');
   await expect(panel.getByRole('heading',{name:'Aprimore 7.0'})).toBeVisible();
   await expect(panel.getByRole('heading',{name:'LaunchControl',exact:true})).toBeHidden();
-  await expect(panel.getByRole('status')).toHaveText('1 projeto encontrado');
+  await expect(panel.getByRole('status')).toHaveText('1 destaque encontrado. A lista do GitHub está indisponível.');
   await expect(panel.getByRole('button',{name:'Tentar carregar novamente'})).toBeVisible();
   await search.fill('');
   await expect(panel.getByRole('heading',{name:'LaunchControl',exact:true})).toBeVisible();
