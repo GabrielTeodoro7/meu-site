@@ -245,3 +245,8 @@ html[data-gt-motion="off"] .memory-station{animation:none !important}
 #creator-nav a{-webkit-tap-highlight-color:transparent;transition:color .2s ease,opacity .2s ease}
 #creator-nav a:active{color:var(--creator-accent);opacity:.75}
 @media (prefers-reduced-motion:reduce){#creator-nav a{transition:none}}
+
+/* R32 (2026-12-09 14:29): toque nos botoes .creator-controls (Ver abertura, Personalizar, Por onde comecar?, Compartilhar) — so tinham :hover, entao no celular o toque nao respondia e aparecia o flash cinza. Agora afunda leve com a borda acesa; so transform/border-color, sem pesar o celular. Respeita prefers-reduced-motion. */
+.creator-controls .btn{-webkit-tap-highlight-color:transparent;transition:background .2s ease,transform .2s ease,border-color .2s ease}
+.creator-controls .btn:active{transform:translateY(-1px) scale(.98);border-color:var(--creator-accent)}
+@media (prefers-reduced-motion:reduce){.creator-controls .btn{transition:none}}
