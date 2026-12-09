@@ -17,7 +17,7 @@ function showTab(name,scroll){const moveFocus=scroll&&nav.classList.contains("op
     heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
   }
   heading.focus({preventScroll:true});
-}if(name==="projetos"){loadProjects();animateStats();}if(name==="resenha")loadPosts();}
+}if(name==="projetos"){loadProjects();}if(name==="resenha")loadPosts();}
 tabs.forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab,true)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.goto,true)));
 document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
@@ -77,38 +77,42 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
     });
   }
 
-  // ---- Contador ao vivo: estatísticas do GitHub (ideia 5, 2026-12-08) ----
-  // 4 cards animados (repos, stars, linguagens, seguidores) puxando da API
-  // pública do GitHub — repo/star/seguidor novo aparece sem post manual.
-  // Verificado na API pública em 2026-12-08: 7 repos, 2 stars, 3 linguagens, 0 seguidores.
-  var statsEl = document.getElementById("github-stats");
-  var statsValues = { repos: null, stars: null, followers: null, langs: null };
-  function statCard(value, label) {
-    var shown = (value === null || value === undefined) ? "…" : value;
-    var target = (value === null || value === undefined) ? 0 : value;
-    return '<article class="card stat"><h3 data-target="' + target + '">' + shown + "</h3>" +
-      "<p>" + label + "</p></article>";
-  }
-  function renderStats() {
-    if (!statsEl) return;
-    statsEl.innerHTML =
-      statCard(statsValues.repos, "Repositórios públicos") +
-      statCard(statsValues.stars, "stars no GitHub") +
-      statCard(statsValues.langs, "linguagens") +
-      statCard(statsValues.followers, "seguidores");
+  // GitHub returns profile totals and one page of public repositories independently.
+  const statsEl = document.getElementById("github-stats");
+  let statsRequest = 0;
+  const isCount = n => Number.isSafeInteger(n) && n >= 0;
+  const count = n => isCount(n) ? n : null;
+  function printStats(values, pending=false) {
+    const labels = ["Repositórios públicos", "Estrelas nos repositórios listados", "Linguagens nos repositórios listados", "Seguidores"];
+    const cards = labels.map((label, i) => {
+      const card = document.createElement("article");
+      card.className = "card stat";
+      const value = document.createElement("h3"), name = document.createElement("p");
+      value.textContent = pending ? "…" : values[i] === null ? "—" : String(values[i]);
+      if (!pending && values[i] === null) value.setAttribute("aria-label","Indisponível");
+      if (!pending && values[i] !== null) value.dataset.target = String(values[i]);
+      name.textContent = label;
+      card.append(value, name);
+      return card;
+    });
+    statsEl.replaceChildren(...cards);
   }
   function animateStats() {
-    if (!statsEl || statsValues.repos === null) return;
-    var nums = statsEl.querySelectorAll("h3[data-target]");
-    nums.forEach(function (el) {
-      var target = parseInt(el.getAttribute("data-target"), 10) || 0;
-      if (reduced.matches) { el.textContent = target; return; }
-      var start = null, dur = 1200;
+    if (reduced.matches || document.documentElement.dataset.gtMotion === "off") return;
+    statsEl.querySelectorAll("h3[data-target]").forEach(el => {
+      const target = Number(el.dataset.target);
+      if (!target) return;
+      let start;
       function step(ts) {
-        if (!start) start = ts;
-        var p = Math.min(1, (ts - start) / dur);
-        var eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * eased);
+        if (!el.isConnected) return;
+        if (reduced.matches || document.documentElement.dataset.gtMotion === "off") {
+          el.textContent = String(target);
+          return;
+        }
+        start ??= ts;
+        const p = Math.min(1, (ts - start) / 1200);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = String(Math.round(target * eased));
         if (p < 1) requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
@@ -116,21 +120,25 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
   }
   function loadProjectStats(reposPromise) {
     if (!statsEl) return;
-    renderStats();
-    Promise.all([
-      fetch("https://api.github.com/users/GabrielTeodoro7").then(function (res) { if (!res.ok) throw new Error("GitHub API: " + res.status); return res.json(); }),
+    const id = ++statsRequest;
+    printStats([], true);
+    Promise.allSettled([
+      fetch("https://api.github.com/users/GabrielTeodoro7").then(res => {
+        if (!res.ok) throw new Error("Perfil indisponível");
+        return res.json();
+      }),
       reposPromise
-    ]).then(function (results) {
-      var u = results[0], repos = results[1];
-      var stars = 0, langs = {};
-      repos.forEach(function (r) { stars += r.stargazers_count || 0; if (r.language) langs[r.language] = true; });
-      statsValues.repos = u.public_repos;
-      statsValues.followers = u.followers;
-      statsValues.stars = stars;
-      statsValues.langs = Object.keys(langs).length;
-      renderStats();
+    ]).then(([profile, list]) => {
+      if (id !== statsRequest) return;
+      const user = profile.status === "fulfilled" ? profile.value : null;
+      const repos = list.status === "fulfilled" ? list.value : null;
+      const stars = repos && repos.every(r => isCount(r.stargazers_count))
+        ? count(repos.reduce((total,r) => total + r.stargazers_count, 0)) : null;
+      const languages = repos && repos.every(r => r.language === null || typeof r.language === "string")
+        ? new Set(repos.map(r => r.language?.trim()).filter(Boolean)).size : null;
+      printStats([count(user?.public_repos), stars, languages, count(user?.followers)]);
       animateStats();
-    }).catch(function () { statsEl.innerHTML = ""; });
+    });
   }
 
   // ---- Resenha: posts.json ----

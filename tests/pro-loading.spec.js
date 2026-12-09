@@ -79,3 +79,38 @@ test('Pro keeps selected projects reachable during an outage and retries only on
   await expect(retry).toBeHidden();
   expect(attempts).toBe(2);
 });
+
+test('Pro keeps confirmed repository stats when the profile is unavailable',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://api.github.com/**',route=>{
+    if(!new URL(route.request().url()).pathname.endsWith('/repos'))return route.fulfill({status:503,body:'Unavailable'});
+    return route.fulfill({json:[
+      {name:'Primeiro',language:'Java',stargazers_count:3},
+      {name:'Segundo',language:'Java',stargazers_count:4},
+      {name:'Terceiro',language:null,stargazers_count:0},
+    ]});
+  });
+  await page.goto('/pro.html#projetos');
+  const stats=page.locator('#github-stats');
+  const metric=(label)=>stats.locator('.stat').filter({hasText:label}).getByRole('heading');
+  await expect(metric('Repositórios públicos')).toHaveText('—');
+  await expect(metric('Seguidores')).toHaveAccessibleName('Indisponível');
+  await expect(metric('Estrelas nos repositórios listados')).toHaveText('7');
+  await expect(metric('Linguagens nos repositórios listados')).toHaveText('1');
+});
+
+test('Pro treats inconsistent counts as unknown and preserves a real zero',async({page})=>{
+  await page.route('https://api.github.com/**',route=>{
+    if(new URL(route.request().url()).pathname.endsWith('/repos')){
+      return route.fulfill({json:[{name:'Projeto-ficticio',language:'Java',stargazers_count:'3'}]});
+    }
+    return route.fulfill({json:{public_repos:-1,followers:0}});
+  });
+  await page.goto('/pro.html#projetos');
+  const stats=page.locator('#github-stats');
+  const metric=(label)=>stats.locator('.stat').filter({hasText:label}).getByRole('heading');
+  await expect(metric('Repositórios públicos')).toHaveText('—');
+  await expect(metric('Estrelas nos repositórios listados')).toHaveText('—');
+  await expect(metric('Linguagens nos repositórios listados')).toHaveText('1');
+  await expect(metric('Seguidores')).toHaveText('0');
+});
