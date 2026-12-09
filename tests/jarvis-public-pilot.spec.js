@@ -16,7 +16,7 @@ test('public pilot loads on activation, accepts keyboard and never transmits the
   const input=dialog.getByLabel('Sua pergunta');
   await input.fill('Como eu jogo Memória?');
   await input.press('Enter');
-  await expect(dialog.getByRole('link',{name:'Abrir o Arcade'})).toHaveAttribute('href','#gt-arcade');
+  await expect(dialog.getByRole('link',{name:'Abrir Memória de Sinais'})).toHaveAttribute('href','#gt-memory');
   await input.fill('<img src=never> uma pergunta desconhecida');
   await input.press('Enter');
   await expect(dialog.getByText('Essa eu ainda não consigo responder',{exact:false})).toBeVisible();
@@ -126,4 +126,31 @@ test('JARVIS offers Arcade when videos really are absent, not when the catalog f
   await dialog.getByRole('button',{name:'Ver clipes'}).click();
   await expect(dialog.locator('#gt-chat-log')).toContainText('Ainda não consegui confirmar a lista.');
   await expect(dialog.getByRole('link',{name:'Jogar no Arcade'})).toHaveCount(0);
+});
+
+test('JARVIS explains Arcade modes and opens the actual memory station',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const log=dialog.locator('#gt-chat-log');
+  const ask=async question=>{
+    const input=dialog.getByLabel('Sua pergunta');
+    await input.fill(question);
+    await input.press('Enter');
+  };
+  await ask('Como eu jogo Reflexo?');
+  await expect(log).toContainText('AGORA!');
+  await expect(log).toContainText('antes do sinal, a rodada não conta');
+  await ask('E o Desafio?');
+  await expect(log).toContainText('Clássico tem 6 pares');
+  await expect(log).toContainText('Desafio tem 8');
+  await expect(log).toContainText('recorde próprio neste dispositivo');
+  const memory=log.getByRole('link',{name:'Abrir Memória de Sinais'});
+  await expect(memory).toHaveAttribute('href','#gt-memory');
+  await memory.click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page).toHaveURL(/#gt-memory$/);
+  await page.getByRole('button',{name:'Desafio · 8 pares'}).click();
+  await expect(page.locator('.memory-card')).toHaveCount(16);
 });
