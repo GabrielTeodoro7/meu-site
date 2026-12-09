@@ -185,3 +185,11 @@ html[data-gt-motion="off"] .creator-pro,
 html[data-gt-motion="off"] .life-card,
 html[data-gt-motion="off"] .live-schedule,
 html[data-gt-motion="off"] .arcade-info{animation:none !important}
+
+/* Saturated ink replaces the pale animated stops only on light surfaces. */
+:root[data-theme=light] .creator-hero h1 em{
+  background-image:linear-gradient(90deg,#075b96,#145fa9,#5435a5,#892650,#075b96)
+}
+:root[data-theme=light] .creator-section h2:not(.creator-kicker){
+  background-image:linear-gradient(90deg,#142845,#075b96,#142845)
+}
