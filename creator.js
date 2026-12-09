@@ -33,7 +33,7 @@ const allowed={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["
 function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const hosts=platform?allowed[platform]:Object.values(allowed).flat();return hosts?.some(h=>u.hostname===h||u.hostname.endsWith("."+h))?u.href:null}catch{return null}}
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
 const labels={kick:"Kick",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
-let config={},posts=[],autoVideos=[],filter="todos",timer,clipsKnown=false,feedReady=false;
+let config={},posts=[],filter="todos",timer,clipsKnown=false,feedReady=false;
 let saved=new Set();try{const value=JSON.parse(localStorage.getItem("gt-saved-v1")||"[]");if(Array.isArray(value))saved=new Set(value.filter(v=>typeof v==="string").slice(0,500));}catch{}
 const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player");
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
@@ -42,7 +42,18 @@ function watchVideo(p,id){$("watch-title").textContent=p.title||"Vídeo";player.
 $("watch-close").onclick=()=>watch.close();watch.addEventListener("close",()=>player.replaceChildren());
 search.addEventListener("input",cards);
 function searchKey(text){return text.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("pt-BR").trim()}
-function videos(){return [...(Array.isArray(config.videos)?config.videos:[]),...autoVideos].filter(v=>v&&url(v.url)&&typeof v.title==="string")}
+function anchorPosts(items){
+  const ids=new Set();
+  for(const p of items){
+    const slug=searchKey(p.title).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"post";
+    const id="resenha-"+(/^\d{4}-\d\d-\d\d$/.test(p.date)?p.date+"-":"")+slug;
+    p.anchor=id;
+    for(let n=2;ids.has(p.anchor);n++)p.anchor=id+"-"+n;
+    ids.add(p.anchor);
+  }
+  return items;
+}
+function videos(){return (Array.isArray(config.videos)?config.videos:[]).filter(v=>v&&url(v.url)&&typeof v.title==="string")}
 function isVideo(p){return Boolean(url(p.url))}
 function cards(){if(!feedReady)return;const root=$("creator-feed");root.replaceChildren();
 const term=searchKey(search.value);
@@ -78,7 +89,7 @@ if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.t
 else if(href)e.append(node("div","▶","creator-video-cover"));
 e.append(node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title||"Publicação"),node("p",String(p.description||p.text||"").slice(0,240),"muted"));
 const actions=node("div",null,"creator-card-actions");
-if(id){const play=node("button","Assistir","btn primary");play.type="button";play.onclick=()=>watchVideo(p,id);actions.append(play)}else if(href)actions.append(link("Assistir",href));else{const l=node("a","Ler na Resenha ↗","btn ghost");l.href="#resenha";actions.append(l)}
+if(id){const play=node("button","Assistir","btn primary");play.type="button";play.onclick=()=>watchVideo(p,id);actions.append(play)}else if(href)actions.append(link("Assistir",href));else{const l=node("a","Ler na Resenha ↗","btn ghost");l.href=p.anchor?"#"+p.anchor:"#resenha";actions.append(l)}
 const favorite=node("button",null,"btn ghost");
 favorite.type="button";
 favorite.dataset.saveContent="";
@@ -102,7 +113,21 @@ favorite.onclick=()=>{
 };actions.append(favorite);e.append(actions);root.append(e)})}
 function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(b=>b.onclick=()=>select(b.dataset.categoryLink));
-function renderPosts(){const root=$("creator-posts");root.replaceChildren();if(!posts.length)root.append(node("p","Nenhuma publicação disponível no momento.","muted"));posts.forEach(p=>{const e=node("article",null,"post");e.append(node("time",String(p.date||"")),node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title),node("p",p.text));const href=url(p.url);if(href)e.append(link("Assistir vídeo",href));root.append(e)})}
+function renderPosts(){
+  const root=$("creator-posts");
+  root.replaceChildren();
+  if(!posts.length)root.append(node("p","Nenhuma publicação disponível no momento.","muted"));
+  posts.forEach(p=>{
+    const e=node("article",null,"post"),heading=node("h3",p.title);
+    heading.id=p.anchor;heading.tabIndex=-1;
+    e.append(node("time",String(p.date||"")),node("p",cats[p.category]||"Resenha","creator-kicker"),heading,node("p",p.text));
+    const href=url(p.url);
+    if(href)e.append(link("Assistir vídeo",href));
+    root.append(e);
+  });
+  const target=location.hash.startsWith("#resenha-")&&$(location.hash.slice(1));
+  if(target&&root.contains(target)&&document.activeElement===document.body){target.scrollIntoView();target.focus({preventScroll:true})}
+}
 function schedule(){
   clearTimeout(timer);
   const next=config.nextLive;
@@ -227,7 +252,7 @@ const creatorReady=fetchJSON("creator.json").then(value=>{
   config=value;
 }).then(()=>channels(true),()=>{channels(false);throw Error()});
 Promise.allSettled([creatorReady,fetchJSON("posts.json")]).then(([c,p])=>{
-  if(p.status==="fulfilled"&&Array.isArray(p.value))posts=p.value.filter(v=>v&&typeof v.title==="string");
+  if(p.status==="fulfilled"&&Array.isArray(p.value))posts=anchorPosts(p.value.filter(v=>v&&typeof v.title==="string"));
   clipsKnown=c.status==="fulfilled"&&Array.isArray(config.videos)&&p.status==="fulfilled"&&Array.isArray(p.value);
   feedReady=true;
   cards();

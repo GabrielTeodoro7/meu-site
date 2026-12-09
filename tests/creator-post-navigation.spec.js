@@ -1,0 +1,59 @@
+const {test,expect}=require('@playwright/test');
+
+test('the reading shortcut goes to the matching Resenha post and focuses its heading',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {date:'2026-12-09',title:'Um dia na live',text:'Primeiro texto.'},
+    {date:'2026-12-08',title:'José na Resenha',text:'O relato que o visitante escolheu.'},
+  ]}));
+  await page.goto('/');
+  const card=page.locator('#creator-feed article').filter({has:page.getByRole('heading',{name:'José na Resenha',exact:true})});
+  await card.getByRole('link',{name:/Ler na Resenha/}).press('Enter');
+  await expect(page).toHaveURL(/#resenha-2026-12-08-jose-na-resenha$/);
+  const heading=page.locator('#creator-posts').getByRole('heading',{name:'José na Resenha',exact:true});
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+});
+
+test('a direct post link waits for publications to load on a short desktop viewport',async({page})=>{
+  await page.setViewportSize({width:1200,height:640});
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {date:'2026-12-08',title:'José na Resenha',text:'O relato escolhido.'},
+    {date:'2026-12-09',title:'Um dia na live',text:'Outro relato.'},
+  ]}));
+  await page.goto('/#resenha-2026-12-08-jose-na-resenha');
+  const heading=page.locator('#creator-posts').getByRole('heading',{name:'José na Resenha',exact:true});
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+  const header=await page.locator('.creator-header').boundingBox();
+  expect((await heading.boundingBox()).y).toBeGreaterThan(header.y+header.height);
+});
+
+test('legacy posts with colliding titles still get distinct matching destinations',async({page})=>{
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {title:'José na Resenha',text:'Primeiro texto.'},
+    {title:'Jose na Resenha',text:'Outro texto.'},
+  ]}));
+  await page.goto('/');
+  const card=page.locator('#creator-feed article').filter({has:page.getByRole('heading',{name:'Jose na Resenha',exact:true})});
+  await card.getByRole('link',{name:/Ler na Resenha/}).press('Enter');
+  await expect(page).toHaveURL(/#resenha-jose-na-resenha-2$/);
+  const heading=page.locator('#creator-posts').getByRole('heading',{name:'Jose na Resenha',exact:true});
+  await expect(heading).toBeFocused();
+});
+
+test('a late post response does not steal focus from a control the visitor is already using',async({page})=>{
+  let release;
+  const ready=new Promise(resolve=>{release=resolve});
+  await page.route('**/posts.json',async route=>{
+    await ready;
+    return route.fulfill({json:[{date:'2026-12-08',title:'José na Resenha',text:'Um texto.'}]});
+  });
+  await page.goto('/#resenha-2026-12-08-jose-na-resenha',{waitUntil:'domcontentloaded'});
+  const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+  await search.fill('José');
+  release();
+  await expect(page.locator('#creator-posts').getByRole('heading',{name:'José na Resenha'})).toBeVisible();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('José');
+});
