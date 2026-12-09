@@ -11,10 +11,14 @@ test('face-only launcher drags without opening; deliberate mouse click still ope
   const old=await face.boundingBox();
   await expect(face.locator('svg')).toHaveCSS('animation-name','gt-glance');
   await page.mouse.move(old.x+old.width/2,old.y+old.height/2);
+  const trace=face.locator('.gt-trace');
+  await expect(trace).toHaveCSS('animation-name','gt-trace');
+  await expect(face.locator('svg')).toHaveCSS('animation-duration','2.4s');
   await page.mouse.down();
   await page.mouse.move(112,160,{steps:4});
   await expect(face).toHaveAttribute('data-drag','');
   await expect(face.locator('svg')).toHaveCSS('animation-name','none');
+  await expect(trace).toHaveCSS('opacity','0');
   await page.mouse.up();
   const next=await face.boundingBox();
   expect(next.x).toBeLessThan(old.x-300);
@@ -33,6 +37,7 @@ test('touch moves the launcher, rotation clamps it and reduced motion stays stil
     const face=page.getByRole('button',{name});
     const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
     await expect(face.locator('svg')).toHaveCSS('animation-name','none');
+    await expect(face.locator('.gt-trace')).toHaveCSS('opacity','0');
     const r=await face.boundingBox();
     await protocol.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+28,y:r.y+28}]});
     await protocol.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:340,y:485}]});
