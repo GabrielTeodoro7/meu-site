@@ -19,6 +19,7 @@ function node(tag, label, className) {
 }
 
 function build() {
+  document.head.append(node('style','#gt-guide header{display:flex;gap:8px;align-items:center;justify-content:space-between}#gt-guide h2{margin:0}#gt-guide header button{min-width:44px;padding:7px;font-size:22px}#gt-guide .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}#gt-guide :is(a,button){min-height:44px}#gt-guide .hero-actions button{padding:6px;white-space:normal;font-size:14px}#gt-guide li+li{margin-top:6px}'));
   dialog = node('dialog','','gt-prefs');
   dialog.id = 'gt-guide';
   dialog.setAttribute('aria-labelledby','gt-guide-title');
