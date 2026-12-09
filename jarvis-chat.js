@@ -2,10 +2,13 @@ export default function initChat() {
   const chat = document.getElementById('gt-chat');
   const log = document.getElementById('gt-chat-log');
   const input = document.getElementById('gt-chat-q');
+  const memoryIntent = /\b(memoria|modo desafio|modo classico|(?:6|8|seis|oito) pares)\b/;
+  const memoryFollowUp = /^(?:e )?(?:(?:o|no|do) )?(?:desafio|classico|qual a diferenca)[?!. ]*$/;
+  const arcadeDetail = /\b(reflexo|recorde)\b/;
   const intents = [
     [/\b(parcer\w*|collabs?|patrocin\w*|publi)\b/, 'Em Parcerias e collabs você encontra o contato para propor uma ação, live ou projeto com o Universo GT.', '#parcerias', 'Ver Parcerias'],
     [/\b(lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
-    [/\b(arcade|minigames?|jogar|reflexo|memoria|recorde)\b/, 'No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', '#gt-arcade', 'Abrir o Arcade'],
+    [/\b(arcade|minigames?|jogar|reflexo|memoria|recorde|modo desafio|modo classico|(?:6|8|seis|oito) pares)\b/, 'No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', '#gt-arcade', 'Abrir o Arcade'],
     [/\b(resenha|blog|posts?|publica\w*)\b/, 'A Resenha reúne as publicações do site. Dá para ler por lá mesmo.', '#resenha', 'Abrir a Resenha'],
     [/\b(catolic\w*|igreja|fe|rezar|rosario)\b/, 'Na área de Fé Católica você encontra o espaço de oração do site.', '#fe', 'Abrir Fé Católica'],
     [/\b(pro|profiss\w*|curriculo|portfolio|projetos?|recrut\w*|empresa|contato|contratar)\b/, 'O Modo Pro tem os projetos e a trajetória profissional do Gabriel.', 'pro.html', 'Abrir o Modo Pro'],
@@ -46,10 +49,11 @@ export default function initChat() {
     '#gt-arcade': {
       ask:'Você prefere testar seu reflexo ou jogar Memória de Sinais?',
       options:['Como jogo Reflexo?', 'Como jogo Memória de Sinais?'],
-      detail(key) {
-        if (/\bmemoria\b/.test(key)) return 'Em Memória de Sinais, vire duas cartas por vez e procure os pares. Seu recorde fica salvo neste dispositivo.';
-        if (/\breflexo\b/.test(key)) return 'No desafio de Reflexo, espere o alvo ficar verde antes de tocar. O jogo mede seu tempo de reação.';
-        return 'O Arcade fica nesta página. Pra uma partida rápida, tenta Reflexo; se quiser um desafio de sequência, vai de Memória de Sinais.';
+      detail(key, memory) {
+        if (memory) return 'Vire duas cartas e encontre os pares. O Clássico tem 6 pares e o Desafio tem 8. Cada modo tem recorde próprio neste dispositivo, sem cronômetro.';
+        if (/\breflexo\b/.test(key)) return 'Comece a rodada e espere aparecer AGORA! Toque ou pressione Enter. Se tocar antes do sinal, a rodada não conta.';
+        if (/\brecorde\b/.test(key)) return 'O Reflexo e os dois modos de Memória de Sinais guardam recordes separados neste dispositivo. O Arcade não tem ranking público.';
+        return 'O Arcade fica nesta página. Pra uma partida rápida, tenta Reflexo; se quiser encontrar pares, vai de Memória de Sinais.';
       },
     },
   };
@@ -143,16 +147,18 @@ export default function initChat() {
     const current = intents.find(row => row[2] === topic);
     const sameTopic = followUp.test(key) ||
       (topic === '#aovivo' && /\b(quais canais|quando|que horas|horario|onde assisto)\b/.test(key)) ||
-      (topic === '#conteudo' && /\b(salvos|favoritos|quantos clipes)\b/.test(key));
+      (topic === '#conteudo' && /\b(salvos|favoritos|quantos clipes)\b/.test(key)) ||
+      (topic === '#gt-arcade' && memoryFollowUp.test(key));
     const hit = intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
     const href = hit?.[2];
     const thread = threads[href];
+    const memory = href === '#gt-arcade' && (memoryIntent.test(key) || (topic === href && memoryFollowUp.test(key)));
     const requestedDetail = href === '#aovivo' ? /\b(tem|esta|ta|rolando|agora|agenda|quando|horas|horario|canais|onde|quais)\b/.test(key) :
       href === '#conteudo' ? videoIntent.test(key) || savedIntent.test(key) || /\b(tem|quantos)\b/.test(key) :
-      href === '#gt-arcade' && /\b(reflexo|memoria)\b/.test(key);
+      href === '#gt-arcade' && (memory || arcadeDetail.test(key));
     let msg, suggestions;
     if (thread) {
-      msg = requestedDetail || (sameTopic && href === topic) ? thread.detail(key) : thread.ask;
+      msg = requestedDetail || (sameTopic && href === topic) ? thread.detail(key,memory) : thread.ask;
       suggestions = requestedDetail ? null : thread.options;
     } else if (hit) {
       msg = hit[1];
@@ -167,8 +173,8 @@ export default function initChat() {
       const link = document.createElement('a');
       const arcade = href === '#conteudo' && facts.clipCount === 0 && !savedIntent.test(key) &&
         (requestedDetail || (sameTopic && href === topic));
-      link.textContent = arcade ? 'Jogar no Arcade' : hit[3];
-      link.href = arcade ? '#gt-arcade' : href;
+      link.textContent = memory ? 'Abrir Memória de Sinais' : arcade ? 'Jogar no Arcade' : hit[3];
+      link.href = memory ? '#gt-memory' : arcade ? '#gt-arcade' : href;
       link.onclick = () => chat.close();
       reply.append(document.createElement('br'),link);
     }
