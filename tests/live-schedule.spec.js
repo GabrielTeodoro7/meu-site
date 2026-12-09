@@ -111,3 +111,43 @@ test('the live agenda and channel do not wait for the Resenha posts',async({page
     await expect(page.getByRole('link',{name:'Lives no TikTok'})).toBeVisible();
   }finally{unblock()}
 });
+
+test('agenda mantém o foco quando o botão do calendário expira',async({page})=>{
+  await setAgenda(page,'2026-12-08T15:01:00-03:00');
+  const button=page.getByRole('button',{name:'Adicionar ao calendário'});
+  const channel=page.getByRole('link',{name:'Lives no TikTok'});
+  await button.focus();
+  await expect(button).toBeFocused();
+  await page.clock.fastForward(61000);
+  await expect(button).toBeHidden();
+  await expect(channel).toBeFocused({timeout:1000});
+});
+
+test('agenda não rouba o foco se a pessoa está em outro controle ao expirar',async({page})=>{
+  await setAgenda(page,'2026-12-08T15:01:00-03:00');
+  const button=page.getByRole('button',{name:'Adicionar ao calendário'});
+  const channel=page.getByRole('link',{name:'Lives no TikTok'});
+  await expect(button).toBeVisible();
+  const control=page.locator('#gt-bot');
+  await control.focus();
+  await expect(control).toBeFocused();
+  await page.clock.fastForward(61000);
+  await expect(button).toBeHidden();
+  await expect(control).toBeFocused();
+  await expect(channel).not.toBeFocused();
+});
+
+test('agenda sem canal usa o título como destino ao expirar',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.clock.install({time:new Date(now)});
+  await page.route('**/creator.json',route=>route.fulfill({json:{
+    channels:{},nextLive:{date:'2026-12-08T15:01:00-03:00'},videos:[]
+  }}));
+  await page.goto('/#aovivo');
+  const button=page.getByRole('button',{name:'Adicionar ao calendário'});
+  await button.focus();
+  await expect(button).toBeFocused();
+  await page.clock.fastForward(61000);
+  await expect(page.locator('#next-live')).toBeFocused();
+  await expect(button).toBeHidden();
+});
