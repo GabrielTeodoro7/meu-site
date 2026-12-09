@@ -204,3 +204,46 @@ test('Sobre features direct project shortcuts and an explicit one can clear a co
   await expect(project.getByRole('heading',{name:'Aprimore 7.0'})).toBeFocused();
   await expect(project.getByRole('searchbox',{name:'Buscar projetos'})).toHaveValue('');
 });
+
+test('Pro Resenha separates an outage from an empty list and can retry with keyboard',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let attempts=0;
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/posts.json',async route=>{
+    attempts++;
+    if(attempts===1)return route.fulfill({status:503,body:'Unavailable'});
+    await gate;
+    return route.fulfill({json:[{title:'Resenha restaurada',text:'Exemplo de teste'}]});
+  });
+  await page.goto('/pro.html#resenha');
+  const posts=page.locator('#posts');
+  const retry=page.locator('#panel-resenha').getByRole('button',{name:'Tentar carregar novamente'});
+  try{
+    await expect(posts).toContainText('Não consegui carregar a Resenha',{timeout:1500});
+    await expect(posts).not.toContainText('Nenhuma publicação');
+    await expect(retry).toBeVisible();
+    await retry.press('Enter');
+    await expect(retry).toHaveAttribute('aria-disabled','true');
+    await retry.press('Enter');
+    await expect.poll(()=>attempts).toBe(2);
+  }finally{release()}
+  await expect(posts.getByRole('heading',{name:'Resenha restaurada'})).toBeVisible();
+  await expect(retry).toBeHidden();
+  await expect(posts).toBeFocused();
+  expect(attempts).toBe(2);
+});
+
+test('Pro Resenha does not ask for a retry when the confirmed list is empty',async({page})=>{
+  await page.route('**/posts.json',route=>route.fulfill({json:[]}));
+  await page.goto('/pro.html#resenha');
+  await expect(page.locator('#posts')).toHaveText('Nenhuma publicação disponível.',{timeout:1500});
+  await expect(page.locator('#posts-retry')).toBeHidden();
+});
+
+test('Pro Resenha treats an invalid file as unavailable, not empty',async({page})=>{
+  await page.route('**/posts.json',route=>route.fulfill({json:[{title:'Arquivo incompleto'}]}));
+  await page.goto('/pro.html#resenha');
+  await expect(page.locator('#posts')).toContainText('Não consegui carregar a Resenha');
+  await expect(page.locator('#posts-retry')).toBeVisible();
+});
