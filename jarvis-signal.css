@@ -233,3 +233,11 @@ html[data-gt-motion="off"] #gt-chat[open]::backdrop{animation:none !important}
 @media (min-width:768px){.creator-footer{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @media (prefers-reduced-motion:reduce){.creator-footer{animation:none !important}}
 html[data-gt-motion="off"] .creator-footer{animation:none !important}
+
+/* RODADA 27 (2026-12-09 11:59): micro-interacao nos botoes do hero — o botao principal so pulsava (jarvisBtn), sem resposta ao passar o mouse ou ao toque. Agora o hover levanta levemente + brilho e um brilho varre o botao principal; o clique/toque afunda (scale .97), dando feedback tambem no celular. Hover so em (hover:hover), para nao grudar no toque. So transform/filter/opacity, sem pesar o celular. Respeita prefers-reduced-motion. */
+.hero-actions .btn{transition:transform .2s ease,filter .2s ease}
+.hero-actions .btn.primary{position:relative;overflow:hidden}
+.hero-actions .btn.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .55s ease;pointer-events:none}
+@media (hover:hover){.hero-actions .btn.primary:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.1)}.hero-actions .btn.primary:hover::after{left:130%}.hero-actions .btn.ghost:hover{transform:translateY(-2px)}}
+.hero-actions .btn:active{transform:translateY(0) scale(.97)}
+@media (prefers-reduced-motion:reduce){.hero-actions .btn{transition:none}.hero-actions .btn.primary::after{display:none}}
