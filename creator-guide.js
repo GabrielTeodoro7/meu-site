@@ -1,0 +1,86 @@
+const paths = [
+  {choice:'Quero jogar', heading:'Uma pausa pra jogar', stops:[
+    ['Teste seu reflexo','#gt-arcade'], ['Encontre os pares em Memória de Sinais','#gt-memory']
+  ]},
+  {choice:'Quero ver clipes', heading:'Do clipe à próxima live', stops:[
+    ['Explore os melhores momentos','#conteudo'], ['Confira a agenda e os canais','#aovivo']
+  ]},
+  {choice:'Quero conhecer o GT', heading:'Um pouco além da tela', stops:[
+    ['Passe na Resenha','#resenha'], ['Conheça a seção Vida Real','#lifestyle']
+  ]},
+];
+let dialog, options, itinerary, close, show, destination;
+
+function node(tag, label, className) {
+  const el = document.createElement(tag);
+  if (label) el.textContent = label;
+  if (className) el.className = className;
+  return el;
+}
+
+function build() {
+  document.head.append(node('style','#gt-guide header{display:flex;gap:8px;align-items:center;justify-content:space-between}#gt-guide h2{margin:0}#gt-guide header button{min-width:44px;padding:7px;font-size:22px}#gt-guide .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}#gt-guide :is(a,button){min-height:44px}#gt-guide .hero-actions button{padding:6px;white-space:normal;font-size:14px}#gt-guide li+li{margin-top:6px}'));
+  dialog = node('dialog','','gt-prefs');
+  dialog.id = 'gt-guide';
+  dialog.setAttribute('aria-labelledby','gt-guide-title');
+  const title = node('h2','Seu rolê no GT');
+  title.id = 'gt-guide-title';
+  options = node('div','','hero-actions');
+  itinerary = node('section');
+  const header = node('header');
+  close = node('button','×','btn ghost');
+  close.setAttribute('aria-label','Fechar roteiro');
+  header.append(title,close);
+  close.type = 'button';
+  close.onclick = () => dialog.close();
+  show = (route, active) => {
+    for (const button of options.querySelectorAll('button[aria-pressed]')) {
+      button.setAttribute('aria-pressed',String(button === active));
+    }
+    const label = node('h3',route.heading);
+    label.tabIndex = -1;
+    const list = node('ol');
+    for (const [text,href] of route.stops) {
+      const li = node('li');
+      const a = node('a',text,'btn ghost');
+      a.href = href;
+      a.onclick = () => { destination = href; dialog.close(); };
+      li.append(a);
+      list.append(li);
+    }
+    itinerary.replaceChildren(label,list);
+    label.focus();
+  };
+  for (const route of paths) {
+    const button = node('button',route.choice,'btn ghost');
+    button.type = 'button';
+    button.setAttribute('aria-pressed','false');
+    button.onclick = () => show(route,button);
+    options.append(button);
+  }
+  const random = node('button','Me surpreenda','btn ghost');
+  random.type = 'button';
+  random.onclick = () => show(paths[Math.floor(Math.random()*paths.length)]);
+  options.append(random);
+  dialog.append(header,node('p','Escolha o que você tá a fim de fazer. Dois lugares pra começar.','muted'),options,itinerary);
+  document.body.append(dialog);
+}
+
+export function open(trigger) {
+  if (!dialog) build();
+  if (dialog.open) return;
+  for (const button of options.querySelectorAll('button[aria-pressed]')) button.setAttribute('aria-pressed','false');
+  itinerary.replaceChildren();
+  destination = '';
+  dialog.onclose = () => {
+    const target = destination && document.querySelector(destination);
+    const heading = target && (target.querySelector('h2,h3') || target);
+    if (!heading) return trigger.focus({preventScroll:true});
+    if (!heading.hasAttribute('tabindex')) {
+      heading.tabIndex = -1;
+      heading.addEventListener('blur',() => heading.removeAttribute('tabindex'),{once:true});
+    }
+    heading.focus({preventScroll:true});
+  };
+  dialog.showModal();
+}
