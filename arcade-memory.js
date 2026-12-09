@@ -5,23 +5,34 @@
 
   const grid = root.querySelector('.memory-grid');
   const start = root.querySelector('#memory-start');
+  const challenge = root.querySelector('#memory-challenge');
   const closePair = root.querySelector('#memory-close-pair');
   const status = root.querySelector('#memory-status');
   const attemptsOutput = root.querySelector('#memory-attempts');
   const recordOutput = root.querySelector('#memory-record');
-  const pairs = [
+  const recordLabel = root.querySelector('#memory-record-label');
+  const classicPairs = [
     {mark:'▶', name:'Ao vivo'}, {mark:'✚', name:'Games'}, {mark:'✦', name:'Fé'},
     {mark:'▲', name:'Treino'}, {mark:'●', name:'Resenha'}, {mark:'◆', name:'Arcade'}
   ];
-  let deck = [], open = [], attempts = 0, matched = 0, record = null;
-  try {
-    const saved = Number(localStorage.getItem('gt-memory-best'));
-    if (Number.isInteger(saved) && saved >= pairs.length) record = saved;
-  } catch {}
+  const modes = {
+    classic: {label:'Clássico', pairs:classicPairs, recordKey:'gt-memory-best'},
+    challenge: {label:'Desafio', pairs:[...classicPairs, {mark:'◎', name:'Parcerias'}, {mark:'☰', name:'Portfólio'}], recordKey:'gt-memory-challenge-best'}
+  };
+  let mode = modes.classic;
+  let deck = [], open = [], attempts = 0, matched = 0;
+  const records = new Map();
+  for (const option of Object.values(modes)) {
+    try {
+      const saved = Number(localStorage.getItem(option.recordKey));
+      if (Number.isSafeInteger(saved) && saved >= option.pairs.length) records.set(option, saved);
+    } catch {}
+  }
 
   function renderCounter() {
     attemptsOutput.textContent = String(attempts);
-    recordOutput.textContent = record ?? '—';
+    recordLabel.textContent = 'Melhor no ' + mode.label;
+    recordOutput.textContent = records.get(mode) ?? '—';
   }
 
   function renderCard(index, state) {
@@ -48,12 +59,13 @@
       open.forEach(i => renderCard(i, 'matched'));
       open = [];
       matched++;
-      status.textContent = 'Par encontrado: ' + selected.name + '. ' + matched + ' de ' + pairs.length + '.';
-      if (matched === pairs.length) {
-        const newRecord = record === null || attempts < record;
+      status.textContent = 'Par encontrado: ' + selected.name + '. ' + matched + ' de ' + mode.pairs.length + '.';
+      if (matched === mode.pairs.length) {
+        const record = records.get(mode);
+        const newRecord = record === undefined || attempts < record;
         if (newRecord) {
-          record = attempts;
-          try { localStorage.setItem('gt-memory-best', String(record)); } catch {}
+          records.set(mode, attempts);
+          try { localStorage.setItem(mode.recordKey, String(attempts)); } catch {}
         }
         status.textContent = 'Você encontrou todos os pares em ' + attempts + ' jogadas.' + (newRecord ? ' Novo recorde pessoal!' : '');
       }
@@ -75,8 +87,9 @@
     nextFocus.focus();
   });
 
-  start.addEventListener('click', () => {
-    const shuffled = [...pairs, ...pairs];
+  function play(nextMode) {
+    mode = nextMode;
+    const shuffled = [...mode.pairs, ...mode.pairs];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -97,11 +110,13 @@
     });
     deck.forEach((_, i) => renderCard(i, 'hidden'));
     grid.append(fragment);
-    start.textContent = 'Nova partida';
-    status.textContent = 'Partida iniciada. Escolha duas cartas.';
+    status.textContent = 'Modo ' + mode.label + ': ' + mode.pairs.length + ' pares. Escolha duas cartas.';
     renderCounter();
     deck[0].button.focus();
-  });
+  }
+  start.addEventListener('click', () => play(modes.classic));
+  challenge.addEventListener('click', () => play(modes.challenge));
   renderCounter();
   start.disabled = false;
+  challenge.disabled = false;
 })();
