@@ -16,6 +16,8 @@ jobs:
           persist-credentials: false
       - name: Verificar estilos públicos antes do Chromium
         run: python3 .github/scripts/check_public_css.py
+      - name: Verificar metadados das páginas públicas
+        run: python3 .github/scripts/check_public_metadata.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
