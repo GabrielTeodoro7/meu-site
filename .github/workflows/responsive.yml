@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Testar servidor J.A.R.V.I.S. sem serviços externos
+        run: node --test jarvis-server/*.test.mjs
       - name: Testar verificações de publicação
         run: python3 -m unittest discover -s .github/scripts
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1

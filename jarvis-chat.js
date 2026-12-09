@@ -15,7 +15,7 @@ export default function initChat() {
   ];
   const dashboard = chat.querySelector('#gt-brief');
   let facts = {};
-  let topic = '';
+  let topic = '', online, connectedLoader;
   const firstChoices = ['Ver clipes', 'Quero jogar', 'Tem live?'];
   const followUp = /^(?:(?:e )?(?:onde|como|qual|quais|quantos|tem mais)|me explica|me conta mais|sim|pode ser)(?:[?!. ]*)$/;
   const threads = {
@@ -117,12 +117,21 @@ export default function initChat() {
     });
     host.append(group);
   }
-  function ask(question) {
+  function ask(question, typed = false) {
     if (!chat.open || !question) return;
     // Only the most recent recognized public topic is kept, and only until close.
     log.querySelector('.gt-chat-choices')?.remove();
     while (log.children.length >= 11) log.firstElementChild.remove();
     bubble(question,true);
+    log.scrollTop = log.scrollHeight;
+    if (typed && online?.active()) {
+      online.sendQuestion(question,() => respondLocal(question));
+      return;
+    }
+    online?.resetReply();
+    respondLocal(question);
+  }
+  function respondLocal(question) {
     const key = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const current = intents.find(row => row[2] === topic);
     const sameTopic = followUp.test(key) ||
@@ -161,7 +170,7 @@ export default function initChat() {
     const question = input.value.trim();
     if (!question) return;
     input.value = '';
-    ask(question);
+    ask(question, true);
   };
   function reset() {
     // Do not keep replies, typed drafts or topics between openings.
@@ -177,6 +186,20 @@ export default function initChat() {
     chat.showModal();
     const portrait = chat.querySelector('[data-hologram]');
     if (!portrait.hasAttribute('src')) portrait.src = 'assets/gt-jarvis-hologram.svg?v=3';
+    if (chat.dataset.connected === 'true' && !connectedLoader) {
+      connectedLoader = import('./jarvis-server/client/connected.js').then(({attachConnected}) => {
+        online = attachConnected({chat,input,receive:(text, action) => {
+          const reply = bubble(text,false);
+          if (action) {
+            const link = document.createElement('a');
+            [link.textContent,link.href] = action;
+            link.onclick = () => chat.close();
+            reply.append(document.createElement('br'),link);
+          }
+          log.scrollTop = log.scrollHeight;
+        }});
+      }).catch(() => { connectedLoader = null; });
+    }
     updatePanel();
     sync();
   };
