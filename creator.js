@@ -163,8 +163,17 @@ function schedule(){
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
   refresh();
 }
-function channels(){
+function channels(available){
   const broadcast=$("live-links");
+  if(!available){
+    broadcast.append(node("p","Não foi possível carregar os canais oficiais.","muted"));
+    const status=$("live-status");
+    status.textContent="Agenda indisponível";
+    status.dataset.livePhase="unavailable";
+    $("next-live").textContent="Tente mais tarde";
+    $("live-countdown").textContent="Não foi possível consultar a agenda agora.";
+    return;
+  }
   Object.entries(config.channels||{}).forEach(([k,v])=>{
     const href=url(v,k);
     if(!href||!labels[k])return;
@@ -196,5 +205,19 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     catch{location.hash=guide.hash}
   };
 }
-Promise.allSettled([fetch("creator.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()}),fetch("posts.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([c,p])=>{if(c.status==="fulfilled"&&c.value&&typeof c.value==="object")config=c.value;if(p.status==="fulfilled"&&Array.isArray(p.value))posts=p.value.filter(v=>v&&typeof v.title==="string");clipsKnown=c.status==="fulfilled"&&Array.isArray(config.videos)&&p.status==="fulfilled"&&Array.isArray(p.value);feedReady=true;channels();cards();renderPosts();if(p.status==="rejected")$("creator-posts").textContent="Publicações temporariamente indisponíveis."});
+function fetchJSON(path){
+  return fetch(path,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()});
+}
+const creatorReady=fetchJSON("creator.json").then(value=>{
+  if(!value||typeof value!=="object"||Array.isArray(value))throw Error();
+  config=value;
+}).then(()=>channels(true),()=>{channels(false);throw Error()});
+Promise.allSettled([creatorReady,fetchJSON("posts.json")]).then(([c,p])=>{
+  if(p.status==="fulfilled"&&Array.isArray(p.value))posts=p.value.filter(v=>v&&typeof v.title==="string");
+  clipsKnown=c.status==="fulfilled"&&Array.isArray(config.videos)&&p.status==="fulfilled"&&Array.isArray(p.value);
+  feedReady=true;
+  cards();
+  renderPosts();
+  if(p.status==="rejected")$("creator-posts").textContent="Publicações temporariamente indisponíveis.";
+});
 })();

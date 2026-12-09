@@ -87,3 +87,27 @@ test('calendar download preserves UTF-8 and punctuation with a stable agenda URL
   expect(unfolded).toContain('URL:https://gabrielteodoro7.github.io/meu-site/#aovivo');
   expect(unfolded).not.toContain('Continuação');
 });
+
+test('an unavailable agenda is not presented as an unscheduled live',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',route=>route.fulfill({status:503,body:'Unavailable'}));
+  await page.goto('/#aovivo');
+  await expect(page.locator('#live-status')).toHaveText('Agenda indisponível');
+  await expect(page.locator('#live-status')).toHaveAttribute('data-live-phase','unavailable');
+  await expect(page.locator('#live-links')).toHaveText('Não foi possível carregar os canais oficiais.');
+  await expect(page.locator('#live-calendar')).toBeHidden();
+});
+
+test('the live agenda and channel do not wait for the Resenha posts',async({page})=>{
+  let unblock;
+  const gate=new Promise(resolve=>{unblock=resolve});
+  await page.route('**/posts.json',async route=>{
+    await gate;
+    await route.fulfill({json:[]});
+  });
+  try{
+    await setAgenda(page,'2026-12-08T15:02:00-03:00');
+    await expect(page.locator('#live-status')).toHaveText('Próxima live agendada');
+    await expect(page.getByRole('link',{name:'Lives no TikTok'})).toBeVisible();
+  }finally{unblock()}
+});
