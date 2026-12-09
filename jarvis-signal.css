@@ -235,3 +235,8 @@ html[data-gt-motion="off"] .creator-footer{animation:none !important}
 .creator-map li a:active{transform:translateX(2px) scale(.98);border-color:rgba(0,212,255,.5)}
 .creator-map li a:active .signal-arrow{transform:translateX(8px)}
 @media (prefers-reduced-motion:reduce){.creator-map li a{transition:none}}
+
+/* RODADA 30 (2026-12-09 13:59): reveal de entrada da estacao de memoria (#gt-memory, .memory-station) — era a unica secao principal sem reveal de rolagem e aparecia de repente ao rolar; agora entra com o mesmo jarvisReveal das outras secoes (sem keyframe novo), a partir de 768px. So opacidade/transform, sem pesar o celular. Respeita prefers-reduced-motion e o interruptor data-gt-motion="off" do site. */
+@media (min-width:768px){.memory-station{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
+@media (prefers-reduced-motion:reduce){.memory-station{animation:none !important}}
+html[data-gt-motion="off"] .memory-station{animation:none !important}
