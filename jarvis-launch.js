@@ -46,6 +46,17 @@
   };
   addEventListener('resize',()=>{if(point)move(...point)});
   button.onclick = e => { if (!e.detail || !skip) launch(); };
+  let style;
+  function loadStyle() {
+    return style ||= new Promise((resolve,reject)=>{
+      const link=document.createElement('link');
+      link.rel='stylesheet';
+      link.href='./jarvis-dialog.css?v=1'+(failures?'&retry='+failures:'');
+      link.onload=resolve;
+      link.onerror=()=>{link.remove();style=null;reject(Error('Jarvis CSS'));};
+      document.head.append(link);
+    });
+  }
   async function launch() {
     if (loading || dialog.open) return;
     loading=true;
@@ -53,7 +64,8 @@
     try {
       // An unsuccessful import is cached by the document. Retry at a fresh URL.
       const moduleUrl='./jarvis-chat.js?v=8'+(failures?'&retry='+failures:'');
-      open ||= (await import(moduleUrl)).default();
+      const [,module]=await Promise.all([loadStyle(),open?null:import(moduleUrl)]);
+      open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);
       button.focus();
       open();

@@ -1,0 +1,47 @@
+#gt-chat :focus-visible{outline:2px solid #5eeafa;outline-offset:3px}
+#gt-chat{position:fixed;inset:auto 12px 12px auto;margin:0;width:min(380px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:14px;border:1px solid #5382ae;border-radius:18px;background:#111b2d;color:#f1f7ff;overflow:auto;box-shadow:0 12px 45px #0008}
+#gt-chat::backdrop{background:#080d1890}
+#gt-chat header,#gt-chat form>div,#gt-chat footer{display:flex;align-items:center;gap:8px}
+#gt-chat header{justify-content:space-between}
+#gt-chat small{display:block;color:#c0d6f1}
+#gt-chat-log{max-height:min(33dvh,220px);min-height:70px;overflow:auto;margin:10px 0}
+#gt-chat-log p{margin:0 0 6px;padding:8px 10px;border-radius:10px;background:#233552;overflow-wrap:anywhere}
+#gt-chat-log .gt-ask{margin-left:20px;background:#19435b}
+#gt-chat-log a{display:inline-block;color:#9bf6ff;text-decoration:underline}
+#gt-chat form label{display:block;margin-bottom:3px}
+#gt-chat input{flex:1;min-width:0;width:100%;min-height:44px;padding:8px;background:#0b1422;color:white;border:1px solid #7890af;border-radius:8px;font-size:16px}
+#gt-chat footer{margin-top:8px;flex-wrap:wrap}
+#gt-brief{margin-top:10px;padding:8px;border:1px solid #5382ae;border-radius:10px}
+#gt-brief summary{cursor:pointer;color:#9bf6ff;font-weight:700}
+#gt-brief ul{margin:8px 0 0;padding-left:20px;overflow-wrap:anywhere}
+#gt-brief a{color:#9bf6ff}
+
+#gt-chat .gt-chat-brand{display:flex;align-items:center;gap:10px;min-width:0}
+#gt-chat .gt-chat-brand svg{width:38px;height:38px;flex:none;color:#81e9ff;border:1px solid #41627f;border-radius:13px;background:#162d48}
+#gt-chat .btn.ghost{color:#e5f4ff;border-color:#7890af}
+#gt-chat [data-close]{min-width:44px;font-size:22px;line-height:1;padding:10px}
+#gt-chat footer{padding:8px 0 0;border-color:#41627f}
+.gt-hologram{position:relative;overflow:hidden;margin:8px 0;border:1px solid #365777;border-radius:12px;background:#09172b}
+.gt-hologram img{display:block;width:100%;height:clamp(92px,18dvh,150px);object-fit:contain;object-position:center;background:radial-gradient(ellipse,#12314c,#081425 75%)}
+.gt-hologram span{position:absolute;left:9px;bottom:6px;color:#c5ebf8;font:600 .65rem/1.2 ui-monospace,monospace;letter-spacing:.08em;background:#0a1a2b;padding:3px 5px;border-radius:4px}
+.gt-chat-choices{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+#gt-chat .gt-chat-choices button{min-height:44px;padding:5px 9px;border:1px solid #729ac2;border-radius:8px;background:#11233a;color:#d5f8ff;font:inherit;cursor:pointer}
+#gt-chat .gt-chat-choices button:hover{background:#204466}
+@media(max-height:420px){.gt-hologram{display:none}}
+@media(min-width:800px) and (min-height:740px){
+  #gt-chat{width:min(472px,calc(100% - 32px));inset:auto 16px 16px auto}
+  .gt-hologram img{height:176px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #gt-chat[open] .gt-hologram img{animation:gt-hologram-start .42s ease-out both}
+}
+@keyframes gt-hologram-start{from{opacity:.35}to{opacity:1}}
+
+/* R24 */
+#gt-chat[open]{animation:jarvisChatIn .38s cubic-bezier(.2,.7,.2,1) backwards}
+#gt-chat[open]::backdrop{animation:jarvisChatFade .3s ease backwards}
+@keyframes jarvisChatIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes jarvisChatFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#gt-chat[open],#gt-chat[open]::backdrop{animation:none !important}}
+html[data-gt-motion="off"] #gt-chat[open],
+html[data-gt-motion="off"] #gt-chat[open]::backdrop{animation:none !important}
