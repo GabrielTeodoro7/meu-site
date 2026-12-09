@@ -104,13 +104,14 @@
     <h2>Projetos</h2>
     <p class="muted">Atualizado automaticamente a partir do meu GitHub. Quando eu crio um repositório novo, ele aparece aqui — sem eu precisar postar de novo.</p>
     <label for="repo-search">Buscar projetos</label>
-    <input id="repo-search" class="search-field" type="search" placeholder="Nome, tecnologia ou descrição">
+    <input id="repo-search" aria-controls="repos featured-projects" class="search-field" type="search" placeholder="Nome, tecnologia ou descrição">
 
     <div id="github-stats" class="repo-grid" aria-live="polite"></div>
     <div id="repos" class="repo-grid" aria-live="polite" tabindex="-1">
       <p class="muted">Carregando repositórios do GitHub…</p>
     </div>
     <button id="projects-retry" type="button" class="btn ghost" hidden>Tentar carregar novamente</button>
+    <div id="featured-projects">
     <h3>Projetos selecionados</h3>
     <div class="repo-grid">
       <article class="card repo featured"><div class="project-art art-pede" aria-hidden="true"><span>01 / FOOD TECH</span><strong>PedeON.</strong></div>
@@ -128,6 +129,7 @@
         <p>Hub de serviços automotivos — HTML/CSS/JS, Java, Spring Boot e MySQL.</p>
         <a href="https://github.com/GabrielTeodoro7/projeto-integrador" target="_blank" rel="noopener">Ver no GitHub →</a>
       </article>
+    </div>
     </div>
   </section>
 
@@ -178,7 +180,7 @@
 </footer>
 
 <script src="app.js?v=6"></script>
-<script src="search.js"></script>
+<script src="search.js?v=2"></script>
 <script src="hub.js?v=2" defer></script>
 
 <script src="motion.js" defer></script>

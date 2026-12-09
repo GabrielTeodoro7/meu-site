@@ -1,9 +1,44 @@
 (function(){
-function normalize(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
-[["repo-search","repos"],["post-search","posts"]].forEach(function(pair){
-var input=document.getElementById(pair[0]), container=document.getElementById(pair[1]);if(!input||!container)return;
-var status=document.createElement("p");status.className="muted";status.setAttribute("role","status");container.after(status);
-function filter(){var q=normalize(input.value.trim()), items=container.querySelectorAll("article"), count=0;items.forEach(function(item){var match=normalize(item.textContent).includes(q);item.hidden=!match;if(match)count++;});status.textContent=q&&items.length?count+" resultado(s)":"";}
-input.addEventListener("input",filter);new MutationObserver(filter).observe(container,{childList:true});filter();
-});
+  function normalize(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+  function bind(inputId,containerId,projects){
+    const input=document.getElementById(inputId),container=document.getElementById(containerId);
+    if(!input||!container)return;
+    const featured=projects&&document.getElementById("featured-projects");
+    const status=document.createElement("p");
+    status.className="muted";
+    status.setAttribute("role","status");
+    input.after(status);
+    const repoKey=item=>{
+      const link=item.querySelector("a");
+      return link&&link.pathname.replace(/\/$/,"").toLowerCase();
+    };
+    function filter(){
+      const q=normalize(input.value.trim()), selected=new Set();
+      let count=0;
+      for(const group of [featured,container]){
+        if(!group)continue;
+        let visible=0;
+        for(const item of group.querySelectorAll("article")){
+          const key=featured?repoKey(item):null;
+          const match=!q||(normalize(item.textContent).includes(q)&&(!key||!selected.has(key)));
+          item.hidden=!match;
+          if(match){
+            if(key)selected.add(key);
+            visible++;
+          }
+        }
+        if(group===featured)group.hidden=Boolean(q&&!visible);
+        count+=visible;
+      }
+      const message=!q?"":projects
+        ? (count===1?"1 projeto encontrado":count?count+" projetos encontrados":"Nenhum projeto encontrado na lista disponível.")
+        : (container.querySelector("article")?count+" resultado(s)":"");
+      if(status.textContent!==message)status.textContent=message;
+    }
+    input.addEventListener("input",filter);
+    new MutationObserver(filter).observe(container,{childList:true});
+    filter();
+  }
+  bind("repo-search","repos",true);
+  bind("post-search","posts",false);
 })();
