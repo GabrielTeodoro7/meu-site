@@ -68,12 +68,17 @@
     points = Math.max(1, Math.round(performance.now() - shown));
     recent.push(points);
     if (recent.length > 3) recent.shift();
-    const isRecord = record === null || points < record;
+    const delta = record === null ? null : points - record;
+    const isRecord = delta === null || delta < 0;
+    const result = delta === null ? "Novo recorde pessoal!"
+      : delta < 0 ? "Novo recorde pessoal: " + (-delta) + " ms mais rápido!"
+      : delta === 0 ? "Você igualou seu recorde pessoal!"
+      : "Você ficou a " + delta + " ms do seu recorde.";
     if (isRecord) {
       record = points;
       try { localStorage.setItem("gt-reaction-best", String(record)); } catch {}
     }
-    reset(points + " ms. " + (isRecord ? "Novo recorde pessoal!" : "Rodada concluída."));
+    reset(points + " ms. " + result);
     render();
     start.focus({preventScroll:true});
   });
