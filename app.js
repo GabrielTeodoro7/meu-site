@@ -163,6 +163,19 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
   }
   function showHash() {
     const name=location.hash.slice(1);
+    const project=document.getElementById(name);
+    if(project?.matches("#featured-projects article.featured")){
+      showTab("projetos",false);
+      const search=document.getElementById("repo-search");
+      if(project.closest("[hidden]")&&search?.value){
+        search.value="";
+        search.dispatchEvent(new Event("input"));
+      }
+      const heading=project.querySelector("h3");
+      heading.scrollIntoView({behavior:"instant",block:"center"});
+      heading.focus({preventScroll:true});
+      return true;
+    }
     const panel=panels.find(p=>p.id==="panel-"+name);
     if(!panel)return false;
     showTab(name,false);
