@@ -21,5 +21,12 @@ test('the Fé shortcut starts a fresh category view rather than carrying an unre
   const heading=page.locator('#conteudo h2');
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport();
+  // Follow the same fragment again after returning to the Fé banner.
+  const shortcut=page.getByRole('link',{name:/Explorar vídeos de fé/i});
+  await shortcut.scrollIntoViewIfNeeded();
+  await expect(heading).not.toBeInViewport();
+  await shortcut.press('Enter');
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
   await expect(page.locator('iframe')).toHaveCount(0);
 });

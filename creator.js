@@ -127,7 +127,11 @@ document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dat
     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     search.value="";
     select(link.dataset.categoryLink);
-    setTimeout(()=>document.querySelector("#conteudo h2").focus({preventScroll:true}),0);
+    setTimeout(()=>{
+      const section=$("conteudo");
+      section.scrollIntoView({behavior:"instant"});
+      section.querySelector("h2").focus({preventScroll:true});
+    },0);
   };
 });
 function renderPosts(){
