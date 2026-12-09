@@ -7,6 +7,9 @@ export default function initChat() {
   const arcadeDetail = /\b(reflexo|recorde)\b/;
   const intents = [
     [/\b(parcer\w*|collabs?|patrocin\w*|publi)\b/, 'Em Parcerias e collabs você encontra o contato para propor uma ação, live ou projeto com o Universo GT.', '#parcerias', 'Ver Parcerias'],
+    [/\b(pede\s?on|gateon|gation)\b/, 'O PedeON by GATEON é um projeto de pedidos para restaurantes. Tem um protótipo demonstrativo e um painel conectado ao Supabase para cardápio e pedidos. Está em desenvolvimento, sem lançamento comercial.', 'pro.html#projeto-pedeon', 'Ver PedeON no Modo Pro'],
+    [/\b(launch\s?control)\b/, 'O LaunchControl organiza pedidos de manutenção e orçamentos entre clientes, oficinas e fornecedores. O back-end usa Java e Spring Boot.', 'pro.html#projeto-launchcontrol', 'Ver LaunchControl no Modo Pro'],
+    [/\b(aprimore)\b/, 'O Aprimore 7.0 é um projeto de educação. Usa HTML, CSS e JavaScript no front-end e Java com Jakarta Servlet e MySQL no back-end.', 'pro.html#projeto-aprimore', 'Ver Aprimore no Modo Pro'],
     [/\b(lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
     [/\b(arcade|minigames?|jogar|reflexo|memoria|recorde|modo desafio|modo classico|(?:6|8|seis|oito) pares)\b/, 'No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', '#gt-arcade', 'Abrir o Arcade'],
     [/\b(resenha|blog|posts?|publica\w*)\b/, 'A Resenha reúne as publicações do site. Dá para ler por lá mesmo.', '#resenha', 'Abrir a Resenha'],
@@ -181,6 +184,7 @@ export default function initChat() {
       suggestions = requestedDetail ? null : thread.options;
     } else if (hit) {
       msg = hit[1];
+      if (href === 'pro.html') suggestions = ['PedeON', 'Aprimore', 'LaunchControl'];
     } else {
       msg = /^(oi|ola|e ai|salve|fala)[?!. ]*$/.test(key) ?
         'Salve! O que você tá a fim de fazer por aqui?' :
