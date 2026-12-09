@@ -169,11 +169,24 @@ function schedule(){
       status.textContent="Horário previsto passou";
       status.dataset.livePhase="expired";
       countdown.textContent="Este site não confirma se a transmissão começou. Confira o canal oficial.";
+      const restoreFocus=document.activeElement===cal;
       cal.hidden=true;
+      if(restoreFocus){
+        const channel=$("live-links").querySelector("a");
+        if(channel)channel.focus();
+        else{
+          const heading=$("next-live");
+          heading.tabIndex=-1;
+          heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
+          heading.focus();
+        }
+      }
       return;
     }
-    status.textContent="Próxima live agendada";
-    status.dataset.livePhase="scheduled";
+    if(status.dataset.livePhase!=="scheduled"){
+      status.textContent="Próxima live agendada";
+      status.dataset.livePhase="scheduled";
+    }
     cal.hidden=false;
     const mins=Math.ceil(remaining/60000);
     countdown.textContent=remaining<60000?"Falta menos de 1 minuto.":Math.floor(mins/1440)+"d "+Math.floor(mins%1440/60)+"h "+mins%60+"min • horário local";
