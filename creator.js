@@ -79,7 +79,11 @@ if(!combined.length&&filter==="videos"&&!term){
   const e=node("div",null,"card"),all=node("button","Ver todos os conteúdos","btn ghost");
   all.type="button";
   all.onclick=()=>{select("todos");document.querySelector('[data-filter="todos"]').focus()};
-  e.append(node("h3",clipsKnown?"Ainda não há vídeos aqui.":"Nenhum vídeo disponível no momento."),all);
+  const actions=node("div",null,"creator-card-actions"),profile=noClipOptions()?.profile;
+  e.append(node("h3",clipsKnown?"Ainda não há vídeos aqui.":"Nenhum vídeo disponível no momento."));
+  if(profile)actions.append(link("Abrir perfil no TikTok",profile,true));
+  actions.append(all);
+  e.append(actions);
   root.append(e);return
 }
 if(!combined.length){
