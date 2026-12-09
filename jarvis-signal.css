@@ -229,3 +229,9 @@ html[data-gt-motion="off"] .creator-footer{animation:none !important}
 .life-card{-webkit-tap-highlight-color:transparent}
 .life-card:active{transform:translateY(-2px) scale(.98);border-color:rgba(0,212,255,.6)}
 @media (prefers-reduced-motion:reduce){.life-card{transition:none}}
+
+/* RODADA 29 (2026-12-09 13:44): feedback de toque nos links do mapa do criador (.creator-map) — hoje so tinham :hover (desliza 4px + borda acesa), entao no celular o toque nao respondia nada e ainda aparecia o flash cinza do tap. Agora o toque/clique afunda leve (translateX 2px + scale .98) com a seta avancando um pouco mais, e -webkit-tap-highlight-color:transparent tira o flash cinza. So transform/border-color, sem pesar o celular. Respeita prefers-reduced-motion (transicao off). */
+.creator-map li a{-webkit-tap-highlight-color:transparent}
+.creator-map li a:active{transform:translateX(2px) scale(.98);border-color:rgba(0,212,255,.5)}
+.creator-map li a:active .signal-arrow{transform:translateX(8px)}
+@media (prefers-reduced-motion:reduce){.creator-map li a{transition:none}}
