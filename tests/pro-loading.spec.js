@@ -42,3 +42,40 @@ test('direct Pro link loads projects without fetching posts',async({page})=>{
   await expect(page.locator('#github-stats')).toContainText(/repositórios públicos/i);
   expect(calls).toEqual({repos:1,profile:1,posts:0});
 });
+
+test('Pro keeps selected projects reachable during an outage and retries only on request',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let attempts=0, release;
+  const waitForRetry=new Promise(resolve=>{release=resolve});
+  await page.route('https://api.github.com/**',async route=>{
+    if(!new URL(route.request().url()).pathname.endsWith('/repos')){
+      return route.fulfill({json:{public_repos:1,followers:0}});
+    }
+    attempts++;
+    if(attempts===1)return route.fulfill({status:503,body:'Unavailable'});
+    await waitForRetry;
+    return route.fulfill({json:[{name:'Repositorio-de-teste',description:'Um resultado restaurado'}]});
+  });
+  await page.goto('/pro.html#projetos');
+  const projects=page.locator('#panel-projetos'),repos=projects.locator('#repos');
+  const retry=projects.getByRole('button',{name:'Tentar carregar novamente'});
+  await expect(retry).toBeVisible();
+  await expect(projects.getByRole('heading',{name:'Projetos selecionados'})).toBeVisible();
+  expect(attempts).toBe(1);
+  const menu=page.locator('#menu-toggle');
+  await menu.press('Enter');
+  await page.locator('[data-tab="sobre"]').press('Enter');
+  await menu.press('Enter');
+  await page.locator('[data-tab="projetos"]').press('Enter');
+  await expect(retry).toBeVisible();
+  expect(attempts).toBe(1);
+  await retry.press('Enter');
+  await expect(retry).toHaveAttribute('aria-disabled','true');
+  await retry.press('Enter');
+  await expect.poll(()=>attempts).toBe(2);
+  release();
+  await expect(repos.getByRole('heading',{name:'Repositorio-de-teste'})).toBeVisible();
+  await expect(repos).toBeFocused();
+  await expect(retry).toBeHidden();
+  expect(attempts).toBe(2);
+});

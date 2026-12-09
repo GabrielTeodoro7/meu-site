@@ -107,9 +107,10 @@
     <input id="repo-search" class="search-field" type="search" placeholder="Nome, tecnologia ou descrição">
 
     <div id="github-stats" class="repo-grid" aria-live="polite"></div>
-    <div id="repos" class="repo-grid" aria-live="polite">
+    <div id="repos" class="repo-grid" aria-live="polite" tabindex="-1">
       <p class="muted">Carregando repositórios do GitHub…</p>
     </div>
+    <button id="projects-retry" type="button" class="btn ghost" hidden>Tentar carregar novamente</button>
     <h3>Projetos selecionados</h3>
     <div class="repo-grid">
       <article class="card repo featured"><div class="project-art art-pede" aria-hidden="true"><span>01 / FOOD TECH</span><strong>PedeON.</strong></div>
@@ -176,7 +177,7 @@
   <p class="muted">Site estático e gratuito (GitHub Pages). Sem banco de dados, sem cadastro de visitantes, sem comentários. Só leitura — o Gabriel é o único admin.</p>
 </footer>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script src="search.js"></script>
 <script src="hub.js?v=2" defer></script>
 
