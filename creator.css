@@ -87,3 +87,9 @@
 @media(max-width:480px){.live-stage{min-height:0}.live-stage #live-links .btn{flex:1 1 100%}}
 
 .gt-partners{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-inline-start:3px solid var(--creator-accent)}.gt-partners h2{margin-bottom:8px}.gt-partners .btn{min-height:44px}@media(max-width:480px){#gt-partner-contact,#gt-partner-contact .btn{width:100%}}
+
+.gt-partner-brief{flex:1 1 100%;padding:clamp(14px,2.5vw,22px);border:1px solid var(--line);border-radius:14px;background:var(--creator-surface);min-width:0}
+.gt-partner-brief h3,.gt-partner-brief ol{margin:0 0 12px}
+.gt-partner-brief ol{padding-inline-start:1.4em}
+.gt-partner-brief li+li{margin-block-start:.45em}
+.gt-partner-brief>p:last-child{margin:10px 0 0;font-size:.875rem}

@@ -25,3 +25,30 @@ test('no partnership form or external contact link is fabricated when no officia
   await expect(section.locator('form').or(section.locator('input'))).toHaveCount(0);
   await expect(section).toContainText('Contato pelos canais oficiais');
 });
+
+test('a visitor can prepare a proposal at 320px without a form or social request',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  const outbound=[];
+  await page.route('**/*',route=>{
+    if(new URL(route.request().url()).hostname==='www.instagram.com'){
+      outbound.push(route.request().url());
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto('/#parcerias',{waitUntil:'networkidle'});
+  const section=page.getByRole('region',{name:'Parcerias e collabs.'});
+  await expect(section.getByRole('heading',{name:'O que mandar na primeira mensagem'})).toBeVisible();
+  const tips=section.getByRole('listitem');
+  await expect(tips).toHaveCount(3);
+  await expect(tips.nth(1)).toContainText('participação de cada lado');
+  await expect(section).toContainText('Nenhum dado da proposta é coletado');
+  await expect(section.locator('form,input,textarea')).toHaveCount(0);
+  const contact=section.getByRole('link',{name:'Propor no Instagram'});
+  await contact.focus();
+  await expect(contact).toBeFocused();
+  const size=await contact.boundingBox();
+  expect(size.x).toBeGreaterThanOrEqual(0);
+  expect(size.x+size.width).toBeLessThanOrEqual(320);
+  expect(outbound).toEqual([]);
+});
