@@ -39,26 +39,42 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  let projectsRequested = false;
-  function loadProjects() {
-    if (projectsRequested || !reposEl) return;
-    projectsRequested = true;
-    renderStats();
+  const projectsRetry = document.getElementById("projects-retry");
+  let projectsState = "idle";
+  if (projectsRetry) projectsRetry.onclick = () => loadProjects(true);
+  function loadProjects(retry=false) {
+    if (!reposEl || (projectsState !== "idle" && !(retry && projectsState === "failed"))) return;
+    projectsState = "loading";
+    projectsRetry?.setAttribute("aria-disabled","true");
+    reposEl.innerHTML = "<p class='muted'>Carregando repositórios do GitHub…</p>";
     const reposPromise = fetch("https://api.github.com/users/GabrielTeodoro7/repos?sort=updated&per_page=100")
-      .then(function (res) { if (!res.ok) throw new Error("GitHub API: " + res.status); return res.json(); })
-      ;
+      .then(function (res) {
+        if (!res.ok) throw new Error("GitHub API: " + res.status);
+        return res.json();
+      }).then(function (repos) {
+        if (!Array.isArray(repos)) throw new Error("Lista de repositórios indisponível");
+        return repos.filter(r => typeof r?.name === "string" && r.name.trim() && r.private !== true);
+      });
     loadProjectStats(reposPromise);
     reposPromise.then(function (repos) {
-        repos.sort(function (a, b) { return new Date(b.updated_at) - new Date(a.updated_at); });
-        reposEl.innerHTML = repos.map(repoCard).join("") ||
-          "<p class='muted'>Nenhum repositório público encontrado.</p>";
-        
-        
-      })
-      .catch(function () {
-        reposEl.innerHTML = "<p class='muted'>Não consegui carregar os repositórios agora. " +
-          "Veja os destaques abaixo ou acesse <a href='https://github.com/GabrielTeodoro7' target='_blank' rel='noopener'>github.com/GabrielTeodoro7</a>.</p>";
-      });
+      repos.sort(function (a, b) { return new Date(b.updated_at) - new Date(a.updated_at); });
+      reposEl.innerHTML = repos.map(repoCard).join("") ||
+        "<p class='muted'>Nenhum repositório público encontrado.</p>";
+      projectsState = "loaded";
+      if (projectsRetry) {
+        if (document.activeElement === projectsRetry) reposEl.focus({preventScroll:true});
+        projectsRetry.hidden = true;
+        projectsRetry.removeAttribute("aria-disabled");
+      }
+    }).catch(function () {
+      projectsState = "failed";
+      reposEl.innerHTML = "<p class='muted'>Não consegui carregar os repositórios agora. " +
+        "Veja os destaques abaixo ou acesse <a href='https://github.com/GabrielTeodoro7' target='_blank' rel='noopener'>github.com/GabrielTeodoro7</a>.</p>";
+      if (projectsRetry) {
+        projectsRetry.hidden = false;
+        projectsRetry.removeAttribute("aria-disabled");
+      }
+    });
   }
 
   // ---- Contador ao vivo: estatísticas do GitHub (ideia 5, 2026-12-08) ----
