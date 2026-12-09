@@ -2,7 +2,7 @@
   const button = document.getElementById('gt-bot');
   const dialog = document.getElementById('gt-chat');
   if (!dialog?.showModal) return;
-  let open, drag, point, skip, failures=0;
+  let open, drag, point, skip, failures=0, loading=false;
   const defaultLabel=button.getAttribute("aria-label");
   const clamp = (n, limit) => Math.max(8, Math.min(n, limit - 64));
   const move = (x,y) => {
@@ -47,20 +47,22 @@
   addEventListener('resize',()=>{if(point)move(...point)});
   button.onclick = e => { if (!e.detail || !skip) launch(); };
   async function launch() {
-    if (button.disabled || dialog.open) return;
-    button.disabled = true;
+    if (loading || dialog.open) return;
+    loading=true;
+    button.setAttribute("aria-busy","true");
     try {
       // An unsuccessful import is cached by the document. Retry at a fresh URL.
       const moduleUrl='./jarvis-chat.js?v=6'+(failures?'&retry='+failures:'');
       open ||= (await import(moduleUrl)).default();
       button.setAttribute('aria-label',defaultLabel);
-      button.disabled = false;
       button.focus();
       open();
     } catch {
       failures++;
-      button.disabled = false;
       button.setAttribute('aria-label','Tentar abrir J.A.R.V.I.S. novamente');
+    } finally {
+      loading=false;
+      button.removeAttribute('aria-busy');
     }
   }
 })();
