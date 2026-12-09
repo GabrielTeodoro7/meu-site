@@ -9,7 +9,9 @@ const paths = [
     ['Passe na Resenha','#resenha'], ['Conheça a seção Vida Real','#lifestyle']
   ]},
 ];
-let dialog, options, itinerary, close, show, destination, noClipOptions, showVideos;
+const visited=new Set();
+const routeButtons=new Map();
+let dialog, options, itinerary, close, show, destination, noClipOptions, showVideos, current;
 
 function node(tag, label, className) {
   const el = document.createElement(tag);
@@ -19,7 +21,7 @@ function node(tag, label, className) {
 }
 
 function build() {
-  document.head.append(node('style','#gt-guide header{display:flex;gap:8px;align-items:center;justify-content:space-between}#gt-guide h2{margin:0}#gt-guide header button{min-width:44px;padding:7px;font-size:22px}#gt-guide .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}#gt-guide :is(a,button){min-height:44px}#gt-guide .hero-actions button{padding:6px;white-space:normal;font-size:14px}#gt-guide li+li{margin-top:6px}'));
+  document.head.append(node('style','#gt-guide header{display:flex;gap:8px;align-items:center;justify-content:space-between}#gt-guide h2{margin:0}#gt-guide header button{min-width:44px;padding:7px;font-size:22px}#gt-guide .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}#gt-guide :is(a,button){min-height:44px}#gt-guide .hero-actions button{padding:6px;white-space:normal;font-size:14px}#gt-guide button[aria-pressed=true]{border-color:var(--creator-accent);box-shadow:inset 0 0 0 1px var(--creator-accent)}#gt-guide li+li{margin-top:6px}'));
   dialog = node('dialog','','gt-prefs');
   dialog.id = 'gt-guide';
   dialog.setAttribute('aria-labelledby','gt-guide-title');
@@ -33,10 +35,10 @@ function build() {
   header.append(title,close);
   close.type = 'button';
   close.onclick = () => dialog.close();
-  show = (route, active) => {
-    for (const button of options.querySelectorAll('button[aria-pressed]')) {
-      button.setAttribute('aria-pressed',String(button === active));
-    }
+  show = route => {
+    current=route;
+    visited.add(route);
+    for (const [path,button] of routeButtons) button.setAttribute('aria-pressed',String(path===route));
     const fallback = route === paths[1] && noClipOptions?.();
     const label = node('h3',fallback ? 'Ainda não há clipes por aqui' : route.heading);
     label.tabIndex = -1;
@@ -70,12 +72,21 @@ function build() {
     const button = node('button',route.choice,'btn ghost');
     button.type = 'button';
     button.setAttribute('aria-pressed','false');
-    button.onclick = () => show(route,button);
+    button.onclick = () => show(route);
+    routeButtons.set(route,button);
     options.append(button);
   }
   const random = node('button','Me surpreenda','btn ghost');
   random.type = 'button';
-  random.onclick = () => show(paths[Math.floor(Math.random()*paths.length)]);
+  random.onclick = () => {
+    let choices=paths.filter(path=>!visited.has(path));
+    if (!choices.length) {
+      visited.clear();
+      visited.add(current);
+      choices=paths.filter(path=>path!==current);
+    }
+    show(choices[Math.floor(Math.random()*choices.length)]);
+  };
   options.append(random);
   dialog.append(header,node('p','Escolha o que você tá a fim de fazer. Dois lugares pra começar.','muted'),options,itinerary);
   document.body.append(dialog);
@@ -88,6 +99,8 @@ export function open(trigger,clipOptions,openVideos) {
   showVideos = openVideos;
   for (const button of options.querySelectorAll('button[aria-pressed]')) button.setAttribute('aria-pressed','false');
   itinerary.replaceChildren();
+  visited.clear();
+  current=null;
   destination = '';
   dialog.onclose = () => {
     const target = destination && document.querySelector(destination);

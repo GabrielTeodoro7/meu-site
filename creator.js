@@ -278,7 +278,7 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
   guide.onclick=async e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    try{(await import("./creator-guide.js?v=3")).open(guide,noClipOptions,()=>{search.value="";select("videos")})}
+    try{(await import("./creator-guide.js?v=4")).open(guide,noClipOptions,()=>{search.value="";select("videos")})}
     catch{location.hash=guide.hash}
   };
 }
