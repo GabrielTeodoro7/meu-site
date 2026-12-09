@@ -240,3 +240,8 @@ html[data-gt-motion="off"] .creator-footer{animation:none !important}
 @media (min-width:768px){.memory-station{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @media (prefers-reduced-motion:reduce){.memory-station{animation:none !important}}
 html[data-gt-motion="off"] .memory-station{animation:none !important}
+
+/* R31 */
+#creator-nav a{-webkit-tap-highlight-color:transparent;transition:color .2s ease,opacity .2s ease}
+#creator-nav a:active{color:var(--creator-accent);opacity:.75}
+@media (prefers-reduced-motion:reduce){#creator-nav a{transition:none}}
