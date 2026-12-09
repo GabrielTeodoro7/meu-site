@@ -41,3 +41,40 @@ test('Studio refuses to export a channel on a different host', async ({page}) =>
   await expect(page.locator('#cfg-status')).toHaveText('Link inválido de tiktok');
   expect(downloads).toBe(0);
 });
+
+test.describe('Admin device outside Brazil',()=>{
+  test.use({timezoneId:'America/Los_Angeles'});
+
+  test('Studio shows and saves Brasília time regardless of device timezone',async({page})=>{
+    let apiCalls=0;
+    await page.route('https://api.github.com/**',route=>{apiCalls++;return route.abort();});
+    await page.route('**/creator.json',route=>route.fulfill({json:{
+      channels:{},videos:[],nextLive:{date:'2026-12-16T22:00:00.000Z',title:'Live de teste'}
+    }}));
+    await page.goto('/admin.html');
+    const date=page.locator('#cfg-live-date');
+    await expect(date).toHaveValue('2026-12-16T19:00',{timeout:1500});
+    await expect(date).toHaveAccessibleName(/Brasília/);
+    await date.fill('2026-12-16T23:45');
+    const file=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Baixar configuração JSON'}).click();
+    const result=JSON.parse(await fs.readFile(await (await file).path(),'utf8'));
+    expect(result.nextLive.date).toBe('2026-12-17T02:45:00.000Z');
+    expect(apiCalls).toBe(0);
+  });
+});
+
+test('Studio rejects skipped or repeated Brasília hours rather than guessing an offset',async({page})=>{
+  let downloads=0;
+  page.on('download',()=>downloads++);
+  await page.route('**/creator.json',route=>route.fulfill({json:{channels:{},videos:[],nextLive:null}}));
+  await page.goto('/admin.html');
+  const download=page.getByRole('button',{name:'Baixar configuração JSON'});
+  await expect(download).toBeEnabled();
+  for(const local of ['2018-11-04T00:30','2019-02-16T23:30']){
+    await page.locator('#cfg-live-date').fill(local);
+    await download.click();
+    await expect(page.locator('#cfg-status')).toContainText('inválido ou ambíguo em Brasília');
+  }
+  expect(downloads).toBe(0);
+});
