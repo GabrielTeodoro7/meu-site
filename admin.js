@@ -30,6 +30,54 @@
   }
   form.addEventListener("input",e=>{if(e.target.id!=="token"){deleting=false;preview();}});preview();
   document.getElementById("cancel-edit").addEventListener("click",()=>{if(!maySwitchDraft())return;editing=null;deleting=false;lastFile=null;form.reset();dateInput.value=new Date().toLocaleDateString("sv-SE");cleanDraft=draftValues();preview();output.textContent="Nenhum post gerado ainda.";statusEl.textContent="Nova publicação.";});
+  const draftFormat="universo-gt-draft-v1";
+  const draftKeys=["title","date","category","url","text"];
+  const localStatus=document.getElementById("draft-status");
+  const importDraft=document.getElementById("import-draft");
+  let importId=0;
+  document.getElementById("export-draft").addEventListener("click",()=>{
+    const values=JSON.parse(draftValues());
+    const backup={format:draftFormat};
+    draftKeys.forEach((key,i)=>backup[key]=values[i]);
+    const object=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)+"\n"],{type:"application/json;charset=utf-8"}));
+    const link=document.createElement("a");
+    link.href=object;
+    link.download="gt-rascunho.json";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(object),1000);
+    localStatus.textContent="Download preparado neste dispositivo. Nada foi publicado.";
+  });
+  document.getElementById("choose-draft").addEventListener("click",()=>{if(!busy)importDraft.click();});
+  importDraft.addEventListener("change",async()=>{
+    const file=importDraft.files?.[0], id=++importId;
+    importDraft.value="";
+    if(!file)return;
+    localStatus.textContent="Verificando rascunho…";
+    try{
+      if(file.size>220*1024)throw Error();
+      const backup=JSON.parse(await file.text());
+      if(id!==importId)return;
+      const limits=[160,10,16,1000,30000];
+      if(!backup||typeof backup!=="object"||Object.keys(backup).length!==6||backup.format!==draftFormat||
+        draftKeys.some((key,i)=>typeof backup[key]!=="string"||backup[key].length>limits[i])||
+        !["resenha","games","fe","lifestyle"].includes(backup.category)||
+        backup.date&&(!/^\d{4}-\d{2}-\d{2}$/.test(backup.date)||new Date(backup.date).toISOString().slice(0,10)!==backup.date))throw Error();
+      if(!maySwitchDraft()){
+        localStatus.textContent="Seu rascunho atual foi mantido.";
+        return;
+      }
+      editing=null;
+      deleting=false;
+      tokenField.value="";
+      draftFields.forEach((field,i)=>document.getElementById(field).value=backup[draftKeys[i]]);
+      cleanDraft=draftValues();
+      preview();
+      statusEl.textContent="";
+      localStatus.textContent="Rascunho aberto como nova publicação. Nada foi publicado.";
+    }catch{
+      if(id===importId)localStatus.textContent="Arquivo de rascunho inválido. Seu texto atual não foi alterado.";
+    }
+  });
   addEventListener("pagehide",()=>{tokenField.value="";});
   fetch("posts.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(posts=>{
     const root=document.getElementById("studio-posts");root.replaceChildren();
