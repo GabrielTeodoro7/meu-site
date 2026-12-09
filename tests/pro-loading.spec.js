@@ -176,3 +176,31 @@ test('old Pro live bookmarks keep a useful handoff without an outdated promise',
   await page.goto('/pro.html#aovivo');
   await expect(handoff).toBeInViewport();
 });
+
+test('a featured project bookmark opens its heading with GitHub unavailable',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('https://api.github.com/**',route=>route.fulfill({status:503,body:'Unavailable'}));
+  await page.goto('/pro.html#projeto-launchcontrol');
+  const panel=page.getByRole('region',{name:'Projetos',exact:true});
+  const title=panel.getByRole('heading',{name:'LaunchControl',exact:true});
+  await expect(title).toBeInViewport();
+  await expect(title).toBeFocused();
+  await expect(panel.getByRole('button',{name:'Tentar carregar novamente'})).toBeVisible();
+  await expect(title.locator('..').getByRole('link')).toHaveAttribute('href','https://github.com/GabrielTeodoro7/projeto-integrador');
+});
+
+test('Sobre features direct project shortcuts and an explicit one can clear a conflicting search',async({page})=>{
+  await stubData(page);
+  await page.goto('/pro.html#sobre');
+  const panel=page.getByRole('region',{name:'Sobre mim',exact:true});
+  const shortcut=panel.getByRole('link',{name:'PedeON by GATEON'});
+  await shortcut.press('Enter');
+  await expect(page).toHaveURL(/#projeto-pedeon$/);
+  const project=page.getByRole('region',{name:'Projetos',exact:true});
+  await expect(project.getByRole('heading',{name:'PedeON by GATEON'})).toBeFocused();
+  await project.getByRole('searchbox',{name:'Buscar projetos'}).fill('launchcontrol');
+  await expect(project.getByRole('heading',{name:'Aprimore 7.0'})).toBeHidden();
+  await page.goto('/pro.html#projeto-aprimore');
+  await expect(project.getByRole('heading',{name:'Aprimore 7.0'})).toBeFocused();
+  await expect(project.getByRole('searchbox',{name:'Buscar projetos'})).toHaveValue('');
+});
