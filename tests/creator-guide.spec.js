@@ -34,3 +34,66 @@ test.describe('without JavaScript',()=>{
     await expect(page).toHaveURL(/#creator-map-title$/);
   });
 });
+
+async function openClips(page) {
+  await page.goto('/',{waitUntil:'networkidle'});
+  await page.getByRole('link',{name:'Por onde começar?'}).click();
+  const dialog=page.getByRole('dialog',{name:'Seu rolê no GT'});
+  await dialog.getByRole('button',{name:'Quero ver clipes'}).press('Enter');
+  return dialog;
+}
+
+test('empty clips route offers official profile and on-site Arcade without contacting TikTok',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/creator.json',r=>r.fulfill({json:{
+    channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'},videos:[]
+  }}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Publicação sem vídeo'}]}));
+  const external=[];
+  page.on('request',r=>{if(new URL(r.url()).hostname.endsWith('tiktok.com'))external.push(r.url())});
+  const dialog=await openClips(page);
+  await expect(dialog.getByRole('heading',{name:'Ainda não há clipes por aqui'})).toBeFocused();
+  const profile=dialog.getByRole('link',{name:/Ver perfil no TikTok/});
+  await expect(profile).toHaveAttribute('href','https://www.tiktok.com/@gabrielteoodoro');
+  await expect(profile).toHaveAttribute('target','_blank');
+  await expect(profile).toHaveAttribute('rel','noopener noreferrer');
+  await dialog.getByRole('link',{name:'Jogar no GT Arcade'}).press('Enter');
+  await expect(page).toHaveURL(/#gt-arcade$/);
+  await expect(page.locator('#gt-arcade').getByRole('heading').first()).toBeFocused();
+  expect(external).toEqual([]);
+});
+
+test('clips route uses the content section when a video is configured',async({page})=>{
+  await page.route('**/creator.json',r=>r.fulfill({json:{
+    channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'},
+    videos:[{url:'https://youtu.be/abcdefghijk',title:'Vídeo de teste'}]
+  }}));
+  const dialog=await openClips(page);
+  await expect(dialog.getByRole('heading',{name:'Clipes e canais'})).toBeFocused();
+  await expect(dialog.getByRole('link',{name:'Abrir a seção de conteúdo'})).toHaveAttribute('href','#conteudo');
+  await expect(dialog.getByRole('link',{name:/Ver perfil/})).toHaveCount(0);
+});
+
+test('empty clips route without a valid TikTok profile offers only local destinations',async({page})=>{
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{tiktok:'https://fake.tiktok.com/@exemplo'},videos:[]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  const dialog=await openClips(page);
+  await expect(dialog.getByRole('link',{name:/Ver perfil/})).toHaveCount(0);
+  await expect(dialog.getByRole('link',{name:'Passar na Resenha'})).toHaveAttribute('href','#resenha');
+  await expect(dialog.getByRole('link',{name:'Jogar no GT Arcade'})).toHaveAttribute('href','#gt-arcade');
+});
+
+test('clips route does not claim an empty catalog when data is unavailable',async({page})=>{
+  await page.route('**/creator.json',r=>r.fulfill({status:503,body:'Unavailable'}));
+  const dialog=await openClips(page);
+  await expect(dialog.getByRole('heading',{name:'Clipes e canais'})).toBeFocused();
+  await expect(dialog.getByRole('heading',{name:'Ainda não há clipes por aqui'})).toHaveCount(0);
+});
+
+
+test('clips route takes a video linked in a post into account',async({page})=>{
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Short de teste',url:'https://youtu.be/abcdefghijk'}]}));
+  const dialog=await openClips(page);
+  await expect(dialog.getByRole('link',{name:'Abrir a seção de conteúdo'})).toHaveAttribute('href','#conteudo');
+});

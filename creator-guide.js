@@ -2,14 +2,14 @@ const paths = [
   {choice:'Quero jogar', heading:'Uma pausa pra jogar', stops:[
     ['Teste seu reflexo','#gt-arcade'], ['Encontre os pares em Memória de Sinais','#gt-memory']
   ]},
-  {choice:'Quero ver clipes', heading:'Do clipe à próxima live', stops:[
-    ['Explore os melhores momentos','#conteudo'], ['Confira a agenda e os canais','#aovivo']
+  {choice:'Quero ver clipes', heading:'Clipes e canais', stops:[
+    ['Abrir a seção de conteúdo','#conteudo'], ['Confira a agenda e os canais','#aovivo']
   ]},
   {choice:'Quero conhecer o GT', heading:'Um pouco além da tela', stops:[
     ['Passe na Resenha','#resenha'], ['Conheça a seção Vida Real','#lifestyle']
   ]},
 ];
-let dialog, options, itinerary, close, show, destination;
+let dialog, options, itinerary, close, show, destination, noClipOptions;
 
 function node(tag, label, className) {
   const el = document.createElement(tag);
@@ -37,14 +37,24 @@ function build() {
     for (const button of options.querySelectorAll('button[aria-pressed]')) {
       button.setAttribute('aria-pressed',String(button === active));
     }
-    const label = node('h3',route.heading);
+    const fallback = route === paths[1] && noClipOptions?.();
+    const label = node('h3',fallback ? 'Ainda não há clipes por aqui' : route.heading);
     label.tabIndex = -1;
     const list = node('ol');
-    for (const [text,href] of route.stops) {
+    const stops = fallback ? [
+      fallback.profile ? ['Ver perfil no TikTok ↗',fallback.profile,true] : ['Passar na Resenha','#resenha'],
+      ['Jogar no GT Arcade','#gt-arcade']
+    ] : route.stops;
+    for (const [text,href,external] of stops) {
       const li = node('li');
       const a = node('a',text,'btn ghost');
       a.href = href;
-      a.onclick = () => { destination = href; dialog.close(); };
+      if (external) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      } else {
+        a.onclick = () => { destination = href; dialog.close(); };
+      }
       li.append(a);
       list.append(li);
     }
@@ -66,9 +76,10 @@ function build() {
   document.body.append(dialog);
 }
 
-export function open(trigger) {
+export function open(trigger,clipOptions) {
   if (!dialog) build();
   if (dialog.open) return;
+  noClipOptions = clipOptions;
   for (const button of options.querySelectorAll('button[aria-pressed]')) button.setAttribute('aria-pressed','false');
   itinerary.replaceChildren();
   destination = '';
