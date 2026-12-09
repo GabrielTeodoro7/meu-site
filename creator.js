@@ -118,6 +118,15 @@ function channels(){
 }
 async function share(){const href=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:"Universo GT",url:href});return}await navigator.clipboard.writeText(href);$("gt-intro-status").textContent="Link copiado!"}catch(e){if(e.name!=="AbortError")$("gt-intro-status").textContent="Compartilhe o endereço: "+href}}
 $("creator-share").onclick=share;$("community-share").onclick=share;
-$("creator-shuffle").onclick=()=>{const options=["aovivo","conteudo","fe","lifestyle","resenha"].filter(x=>"#"+x!==location.hash);location.hash=options[Math.floor(Math.random()*options.length)]};
+const guide=$("creator-guide");
+if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal){
+  guide.setAttribute("aria-haspopup","dialog");
+  guide.onclick=async e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    try{(await import("./creator-guide.js")).open(guide)}
+    catch{location.hash=guide.hash}
+  };
+}
 Promise.allSettled([fetch("creator.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()}),fetch("posts.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([c,p])=>{if(c.status==="fulfilled"&&c.value&&typeof c.value==="object")config=c.value;if(p.status==="fulfilled"&&Array.isArray(p.value))posts=p.value.filter(v=>v&&typeof v.title==="string");channels();cards();renderPosts();if(p.status==="rejected")$("creator-posts").textContent="Publicações temporariamente indisponíveis."});
 })();
