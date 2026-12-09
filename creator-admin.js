@@ -37,7 +37,39 @@ function readForm(){
   return {channels,nextLive};
 }
 function configFile(base,changes){return JSON.stringify({...base,...changes},null,2)+"\n";}
-fetch("creator.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(c=>{if(!c||typeof c!=="object"||Array.isArray(c))throw Error();loaded=c;Object.keys(hosts).forEach(k=>$("cfg-"+k).value=c.channels?.[k]||"");$("cfg-live-title").value=c.nextLive?.title||"";$("cfg-live-date").value=studioDate(c.nextLive?.date);download.disabled=false;button.disabled=false;status.textContent="Configurações carregadas."}).catch(()=>status.textContent="Não foi possível carregar a configuração. Atualize a página.");
+const retry=$("cfg-retry");
+const configFields=[...Object.keys(hosts).map(k=>$("cfg-"+k)),$("cfg-live-title"),$("cfg-live-date")];
+let loading=false;
+async function loadConfig(){
+  if(loading||loaded)return;
+  loading=true;
+  retry.setAttribute("aria-disabled","true");
+  status.textContent="Carregando configurações…";
+  try{
+    const response=await fetch("creator.json",{cache:"no-store"});
+    if(!response.ok)throw Error();
+    const config=await response.json();
+    if(!config||typeof config!=="object"||Array.isArray(config))throw Error();
+    Object.keys(hosts).forEach(k=>$("cfg-"+k).value=config.channels?.[k]||"");
+    $("cfg-live-title").value=config.nextLive?.title||"";
+    $("cfg-live-date").value=studioDate(config.nextLive?.date);
+    loaded=config;
+    configFields.forEach(field=>field.disabled=false);
+    download.disabled=false;
+    button.disabled=false;
+    if(document.activeElement===retry)configFields[0].focus({preventScroll:true});
+    retry.hidden=true;
+    status.textContent="Configurações carregadas.";
+  }catch{
+    status.textContent="Não foi possível carregar a configuração.";
+    retry.hidden=false;
+  }finally{
+    retry.removeAttribute("aria-disabled");
+    loading=false;
+  }
+}
+retry.addEventListener("click",loadConfig);
+loadConfig();
 download.addEventListener("click",()=>{
   if(!loaded)return;
   let data;

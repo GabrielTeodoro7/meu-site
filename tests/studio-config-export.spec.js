@@ -78,3 +78,38 @@ test('Studio rejects skipped or repeated Brasília hours rather than guessing an
   }
   expect(downloads).toBe(0);
 });
+
+test('Studio retries loading the public config without losing a post draft or using GitHub',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let reads=0,github=0,unblock;
+  const release=new Promise(resolve=>{unblock=resolve});
+  await page.route('https://api.github.com/**',route=>{github++;return route.abort()});
+  await page.route('**/creator.json',async route=>{
+    reads++;
+    if(reads===1)return route.fulfill({status:503,body:'Unavailable'});
+    await release;
+    return route.fulfill({json:{channels:{tiktok:'https://www.tiktok.com/@teste'},videos:[],nextLive:null}});
+  });
+  await page.goto('/admin.html');
+  const retry=page.getByRole('button',{name:'Tentar carregar configuração novamente'});
+  const download=page.getByRole('button',{name:'Baixar configuração JSON'});
+  const status=page.locator('#cfg-status'), channel=page.locator('#cfg-tiktok');
+  await expect(retry).toBeVisible();
+  await expect(channel).toBeDisabled();
+  await expect(download).toBeDisabled();
+  await page.locator('#title').fill('Rascunho local de teste');
+  try{
+    await retry.press('Enter');
+    await expect(retry).toHaveAttribute('aria-disabled','true');
+    await expect(status).toContainText('Carregando');
+    await retry.press('Enter');
+    await expect.poll(()=>reads).toBe(2);
+  }finally{unblock()}
+  await expect(retry).toBeHidden();
+  await expect(page.locator('#cfg-kick')).toBeFocused();
+  await expect(download).toBeEnabled();
+  await expect(channel).toHaveValue('https://www.tiktok.com/@teste');
+  await expect(page.locator('#title')).toHaveValue('Rascunho local de teste');
+  expect(reads).toBe(2);
+  expect(github).toBe(0);
+});
