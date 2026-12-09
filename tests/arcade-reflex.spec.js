@@ -134,3 +134,28 @@ test('holding Enter after a download failure waits for an intentional retry',asy
   await expect(page.locator('#arcade-target')).toBeFocused();
   expect(requests).toBe(2);
 });
+
+test('Reflexo compares a round with your personal record without changing the ties',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.addInitScript(()=>{Math.random=()=>0;});
+  const base=new Date('2026-12-08T18:00:00Z');
+  await page.clock.install({time:base});
+  await page.clock.pauseAt(new Date(+base+1000));
+  await page.goto('/#gt-arcade');
+  const start=page.locator('#arcade-start'),target=page.locator('#arcade-target');
+  const status=page.locator('#arcade-status'),best=page.locator('#arcade-best');
+  async function round(ms,text){
+    await start.press('Enter');
+    await expect(target).toBeFocused();
+    await page.clock.runFor(1200+ms);
+    await target.press('Enter');
+    await expect(status).toHaveText(text,{timeout:1200});
+    await expect(start).toBeFocused();
+  }
+  await round(320,'320 ms. Novo recorde pessoal!');
+  await round(290,'290 ms. Novo recorde pessoal: 30 ms mais rápido!');
+  await round(350,'350 ms. Você ficou a 60 ms do seu recorde.');
+  await round(291,'291 ms. Você ficou a 1 ms do seu recorde.');
+  await round(290,'290 ms. Você igualou seu recorde pessoal!');
+  await expect(best).toHaveText('290 ms');
+});
