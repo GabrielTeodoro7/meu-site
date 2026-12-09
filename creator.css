@@ -46,12 +46,16 @@
 #gt-bot:is(:hover,:focus-visible){color:#d8fbff;background:#09214266}
 :root[data-theme=light] #gt-bot{color:#0878b5}:root[data-theme=light] #gt-bot svg{filter:drop-shadow(0 0 1px #bdf5ff) drop-shadow(0 0 5px #1681dd)}
 #gt-bot[data-drag]{cursor:grabbing}
+ .gt-trace{opacity:0}
 @media(prefers-reduced-motion:no-preference){
-#gt-bot:not([data-drag]) svg{animation:gt-glance 5s ease-in-out infinite}
-#gt-bot:not([data-drag]) .gt-face-eyes{transform-box:fill-box;transform-origin:center;animation:gt-blink 5s ease-in-out infinite}
+#gt-bot{--beat:4s}#gt-bot:is(:hover,:focus-visible){--beat:2.4s}
+#gt-bot:not([data-drag]) svg{animation:gt-glance var(--beat) ease-in-out infinite}
+#gt-bot:not([data-drag]) .gt-face-eyes{transform-box:fill-box;transform-origin:center;animation:gt-blink var(--beat) infinite}
+#gt-bot:not([data-drag]) .gt-trace{stroke:#d6fbff;stroke-dasharray:18 82;animation:gt-trace var(--beat) linear infinite}
 }
-@keyframes gt-glance{0%,68%,100%{transform:none}81%{transform:translateY(-6px) rotate(5deg) rotateY(20deg)}}
-@keyframes gt-blink{0%,80%,88%,100%{transform:none}84%{transform:scaleY(.07)}}
+@keyframes gt-glance{0%,100%{transform:none}32%{transform:translateY(-3px) rotateY(-18deg)}68%{transform:translateY(-7px) rotate(5deg) rotateY(22deg)}}
+@keyframes gt-blink{0%,66%,75%,100%{transform:none}70%{transform:scaleY(.07)}}
+@keyframes gt-trace{0%{stroke-dashoffset:100;opacity:0}20%,75%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 
 .gt-hologram{position:relative;overflow:hidden;margin:8px 0;border:1px solid #365777;border-radius:12px;background:#09172b}
 .gt-hologram img{display:block;width:100%;height:clamp(92px,18dvh,150px);object-fit:contain;object-position:center;background:radial-gradient(ellipse,#12314c,#081425 75%)}

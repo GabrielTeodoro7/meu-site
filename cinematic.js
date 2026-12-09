@@ -5,7 +5,7 @@ const read=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},save=(
 accent.value=read("gt-accent","blue");if(!["blue","cyan","violet","amber"].includes(accent.value))accent.value="blue";
 motion.checked=read("gt-motion-pref","on")!=="off";autoplay.checked=read("gt-auto-intro","off")!=="off";
 function prefs(){document.documentElement.dataset.accent=accent.value;document.documentElement.dataset.gtMotion=motion.checked?"on":"off";save("gt-accent",accent.value);save("gt-motion-pref",motion.checked?"on":"off");save("gt-auto-intro",autoplay.checked?"on":"off");const toggle=document.getElementById("motion-toggle");if(toggle&&toggle.getAttribute("aria-pressed")===String(motion.checked))toggle.click();}
-[accent,motion,autoplay].forEach(e=>e.addEventListener("change",prefs));document.getElementById("gt-customize").addEventListener("click",()=>pref.showModal());prefs();
+[accent,motion,autoplay].forEach(e=>e.addEventListener("change",prefs));document.getElementById("gt-customize").onclick=async()=>{await import("./prefs-motion.js").catch(()=>{});pref.showModal()};prefs();
 let active=false,raf=0,timeout=0,start=0,scene=-1,previousFocus=null,W=0,H=0,ctx=null,oldOverflow="";
 const isCreator=document.body.dataset.experience==="creator";
 const scenes=isCreator?[
