@@ -39,3 +39,38 @@ test('empty video filter lets visitors return to all content with keyboard focus
   await expect(all).toBeFocused();
   await expect(feed.getByRole('heading',{name:'Texto da Resenha'})).toBeVisible();
 });
+
+test('Creator uses one result status and clears an empty search without changing the filter',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {title:'Uma resenha',category:'resenha'},{title:'Um jogo',category:'games'}
+  ]}));
+  await page.goto('/#conteudo');
+  const section=page.locator('#conteudo'),status=section.getByRole('status'),feed=section.locator('#creator-feed');
+  await expect(section.locator('[aria-live],[role="status"]')).toHaveCount(1);
+  await expect(status).toHaveAttribute('aria-atomic','true');
+  await expect(status).toHaveText('2 resultados');
+  const games=section.getByRole('button',{name:'Games',exact:true});
+  await games.press('Enter');
+  await expect(status).toHaveText('Games: 1 resultado');
+  const search=section.getByRole('searchbox',{name:'Buscar conteúdo'});
+  await search.fill('outro termo');
+  await expect(status).toHaveText('Games: Nenhum resultado para a busca.');
+  await expect(feed.getByRole('heading',{name:'Nada encontrado.'})).toBeVisible();
+  await feed.getByRole('button',{name:'Limpar busca'}).press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(games).toHaveAttribute('aria-pressed','true');
+  await expect(status).toHaveText('Games: 1 resultado');
+  await expect(feed.getByRole('heading',{name:'Um jogo'})).toBeVisible();
+});
+
+test('Creator does not announce zero matches as definitive with a failed catalog',async({page})=>{
+  await page.route('**/creator.json',r=>r.fulfill({status:503,body:'Unavailable'}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.goto('/#conteudo');
+  await page.getByRole('searchbox',{name:'Buscar conteúdo'}).fill('resenha');
+  await expect(page.locator('#creator-results')).toHaveText('Não foi possível carregar o catálogo completo.');
+  await expect(page.locator('#creator-feed').getByRole('heading')).toHaveText('Catálogo incompleto.');
+});
