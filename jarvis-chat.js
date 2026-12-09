@@ -61,6 +61,25 @@ export default function initChat() {
     if (!r.ok) throw new Error();
     return r.json();
   });
+  function followLink(event) {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const href = event.currentTarget.getAttribute('href');
+    chat.close();
+    if (!href?.startsWith('#')) return;
+    const section = document.getElementById(href.slice(1));
+    const heading = section?.querySelector('h1,h2,h3');
+    if (!heading) return;
+    // Let the browser update the fragment/history before placing focus at the destination.
+    setTimeout(() => {
+      if (chat.open || location.hash !== href) return;
+      section.scrollIntoView({behavior:'instant'});
+      if (!heading.hasAttribute('tabindex')) {
+        heading.tabIndex = -1;
+        heading.addEventListener('blur', () => heading.removeAttribute('tabindex'), {once:true});
+      }
+      heading.focus({preventScroll:true});
+    }, 0);
+  }
   function updatePanel() {
     const list = dashboard.querySelector('ul');
     const rows = [
@@ -73,7 +92,7 @@ export default function initChat() {
     list.replaceChildren(...rows.map(([name, value, href]) => {
       const li = document.createElement('li'), link = document.createElement('a');
       link.textContent = name; link.href = href;
-      link.onclick = () => chat.close();
+      link.onclick = followLink;
       li.append(link, document.createTextNode(' · ' + value));
       return li;
     }));
@@ -175,7 +194,7 @@ export default function initChat() {
         (requestedDetail || (sameTopic && href === topic));
       link.textContent = memory ? 'Abrir Memória de Sinais' : arcade ? 'Jogar no Arcade' : hit[3];
       link.href = memory ? '#gt-memory' : arcade ? '#gt-arcade' : href;
-      link.onclick = () => chat.close();
+      link.onclick = followLink;
       reply.append(document.createElement('br'),link);
     }
     topic = href || '';
