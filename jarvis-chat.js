@@ -16,6 +16,9 @@ export default function initChat() {
   const dashboard = chat.querySelector('#gt-brief');
   let facts = {};
   let topic = '';
+  let refreshId = 0;
+  const videoIntent = /\b(clipes?|videos?|gameplay)\b/;
+  const savedIntent = /\b(salvos|favoritos)\b/;
   const firstChoices = ['Ver clipes', 'Quero jogar', 'Tem live?'];
   const followUp = /^(?:(?:e )?(?:onde|como|qual|quais|quantos|tem mais)|me explica|me conta mais|sim|pode ser)(?:[?!. ]*)$/;
   const threads = {
@@ -34,10 +37,10 @@ export default function initChat() {
       ask:'Você quer achar clipes ou rever algo que salvou?',
       options:['Tem clipes?', 'Como acho meus salvos?'],
       detail(key) {
-        if (/\b(salvos|favoritos|onde|como)\b/.test(key)) return 'Abra Melhores momentos e use o filtro Salvos. Os favoritos ficam no dispositivo em que você salvou.';
-        return facts.clipCount === 0 ? 'Ainda não tem clipe publicado na lista do site.' :
-          Number.isInteger(facts.clipCount) ? 'Tem ' + facts.clipCount + (facts.clipCount === 1 ? ' clipe' : ' clipes') + ' em Melhores momentos.' :
-          'Não consegui carregar a lista. Vale conferir Melhores momentos.';
+        if (savedIntent.test(key)) return 'Abra Melhores momentos e use o filtro Salvos. Os favoritos ficam no dispositivo em que você salvou.';
+        return facts.clipCount === 0 ? 'Ainda não há vídeos na lista do site. Enquanto isso, que tal uma partida no Arcade?' :
+          Number.isInteger(facts.clipCount) ? facts.clips + ' Em Melhores momentos, toque no filtro Vídeos.' :
+          'Ainda não consegui confirmar a lista. Dá para conferir em Melhores momentos.';
       },
     },
     '#gt-arcade': {
@@ -71,9 +74,26 @@ export default function initChat() {
       return li;
     }));
   }
+  function videoUrl(item) {
+    if (typeof item?.title !== 'string' || typeof item.url !== 'string') return null;
+    try {
+      const u = new URL(item.url);
+      const allowed = ['kick.com','youtube.com','youtu.be','instagram.com','tiktok.com','twitch.tv'];
+      return u.protocol === 'https:' && !u.username && !u.password && !u.port &&
+        allowed.some(host => u.hostname === host || u.hostname.endsWith('.' + host)) ? u.href : null;
+    } catch { return null; }
+  }
   async function sync() {
+    const id = ++refreshId;
     const [c,p] = await Promise.allSettled([read('creator.json'),read('posts.json')]);
-    facts = {};
+    if (!chat.open || id !== refreshId) return;
+    const videos = c.status === 'fulfilled' && c.value?.videos;
+    const posts = p.status === 'fulfilled' && p.value;
+    if (Array.isArray(videos) && Array.isArray(posts)) {
+      facts.clipCount = new Set([...videos,...posts].map(videoUrl).filter(Boolean)).size;
+      facts.clips = facts.clipCount === 0 ? 'Nenhum vídeo listado.' :
+        facts.clipCount + (facts.clipCount === 1 ? ' vídeo na lista.' : ' vídeos na lista.');
+    }
     if (c.status === 'fulfilled' && c.value && typeof c.value === 'object') {
       const d = c.value;
       const raw = d.nextLive?.date;
@@ -81,10 +101,6 @@ export default function initChat() {
       facts.agenda = at > Date.now()
         ? 'Próximo horário previsto: ' + new Intl.DateTimeFormat('pt-BR', { dateStyle:'short', timeStyle:'short', timeZone:'America/Sao_Paulo' }).format(at) + ' (Brasília).'
         : 'Sem horário futuro anunciado.';
-      if (Array.isArray(d.videos)) {
-        facts.clipCount = d.videos.length;
-        facts.clips = d.videos.length + ' na lista de conteúdo.';
-      }
       facts.channels = Object.entries({tiktok:'TikTok',instagram:'Instagram',kick:'Kick',youtube:'YouTube',twitch:'Twitch'})
         .filter(([key]) => typeof d.channels?.[key] === 'string' && d.channels[key].startsWith('https://'))
         .map(([, label]) => label);
@@ -132,7 +148,7 @@ export default function initChat() {
     const href = hit?.[2];
     const thread = threads[href];
     const requestedDetail = href === '#aovivo' ? /\b(tem|esta|ta|rolando|agora|agenda|quando|horas|horario|canais|onde|quais)\b/.test(key) :
-      href === '#conteudo' ? /\b(tem|salvos|favoritos|quantos)\b/.test(key) :
+      href === '#conteudo' ? videoIntent.test(key) || savedIntent.test(key) || /\b(tem|quantos)\b/.test(key) :
       href === '#gt-arcade' && /\b(reflexo|memoria)\b/.test(key);
     let msg, suggestions;
     if (thread) {
@@ -146,13 +162,17 @@ export default function initChat() {
         'Essa eu ainda não consigo responder. Quer ver clipes, jogar ou dar uma olhada na agenda?';
       suggestions = firstChoices;
     }
-    topic = href || '';
     const reply = bubble(msg,false);
     if (hit) {
       const link = document.createElement('a');
-      link.textContent = hit[3]; link.href = href; link.onclick = () => chat.close();
+      const arcade = href === '#conteudo' && facts.clipCount === 0 && !savedIntent.test(key) &&
+        (requestedDetail || (sameTopic && href === topic));
+      link.textContent = arcade ? 'Jogar no Arcade' : hit[3];
+      link.href = arcade ? '#gt-arcade' : href;
+      link.onclick = () => chat.close();
       reply.append(document.createElement('br'),link);
     }
+    topic = href || '';
     choices(reply, suggestions);
     log.scrollTop = log.scrollHeight;
   }
@@ -173,6 +193,7 @@ export default function initChat() {
   return () => {
     if (chat.open) return;
     reset();
+    facts = {};
     choices(bubble('Salve! O que você tá a fim de fazer por aqui?',false),firstChoices);
     chat.showModal();
     const portrait = chat.querySelector('[data-hologram]');

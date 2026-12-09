@@ -49,7 +49,7 @@
     if (button.disabled || dialog.open) return;
     button.disabled = true;
     try {
-      open ||= (await import('./jarvis-chat.js?v=4')).default();
+      open ||= (await import('./jarvis-chat.js?v=5')).default();
       button.disabled = false;
       button.focus();
       open();
