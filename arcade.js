@@ -9,6 +9,9 @@
         document.getElementById("arcade-best").textContent = n + " ms";
     } catch {}
     let loading = false, loaded = false;
+    start.addEventListener("keydown", event => {
+      if (event.repeat && event.key === "Enter") event.preventDefault();
+    });
     start.addEventListener("click", event => {
       if (loaded) return;
       event.stopImmediatePropagation();
@@ -18,7 +21,7 @@
       start.setAttribute("aria-busy","true");
       status.textContent = "Carregando desafio de reflexo…";
       const script = document.createElement("script");
-      script.src = "./arcade-reflex.js?v=1";
+      script.src = "./arcade-reflex.js?v=2";
       script.onload = () => {
         loaded = true;
         start.removeAttribute("aria-busy");

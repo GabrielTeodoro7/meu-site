@@ -41,6 +41,11 @@
     status.textContent = "Agora! Toque ou pressione Enter.";
   }
 
+  // A held Enter follows focus from Start to the target. Require a fresh press.
+  button.addEventListener("keydown", event => {
+    if (event.repeat && event.key === "Enter") event.preventDefault();
+  });
+
   start.addEventListener("click", () => {
     clearTimeout(timer);
     phase = "wait";

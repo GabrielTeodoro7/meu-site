@@ -82,3 +82,55 @@ test('moving away while reflex loads does not start a game or steal focus',async
   await start.press('Enter');
   await expect(target).toBeFocused();
 });
+
+test('holding Enter does not trigger a false start or win a reflex round',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.addInitScript(()=>{Math.random=()=>0;});
+  const base=new Date('2026-12-08T18:00:00Z');
+  await page.clock.install({time:base});
+  await page.clock.pauseAt(new Date(+base+1000));
+  await page.goto('/#gt-arcade');
+  const start=page.locator('#arcade-start'), target=page.locator('#arcade-target');
+  await start.focus();
+  await page.keyboard.down('Enter');
+  await expect(target).toBeFocused();
+  try {
+    await page.keyboard.down('Enter'); // trusted repeated keydown after focus moved
+    await expect(target).toHaveText('Espere…',{timeout:1500});
+    await page.clock.runFor(1200);
+    await expect(target).toHaveText('AGORA!');
+    await page.keyboard.down('Enter');
+    await expect(target).toHaveText('AGORA!',{timeout:1500});
+    await expect(page.locator('#arcade-score')).toHaveText('—');
+  }finally{await page.keyboard.up('Enter')}
+  await page.clock.runFor(280);
+  await target.press('Enter');
+  await expect(page.locator('#arcade-score')).toHaveText('280 ms');
+});
+
+test('holding Enter after a download failure waits for an intentional retry',async({page})=>{
+  let requests=0;
+  await page.route('**/arcade-reflex.js?*',route=>{
+    requests++;
+    return requests===1?route.abort():route.continue();
+  });
+  await page.goto('/#gt-arcade');
+  const start=page.locator('#arcade-start'), status=page.locator('#arcade-status');
+  await start.focus();
+  await page.keyboard.down('Enter');
+  try {
+    await expect(status).toContainText('tentar novamente');
+    await page.evaluate(()=>{
+      window.addEventListener('keydown',event=>{
+        window.heldRetryPrevented=event.defaultPrevented;
+      },{once:true});
+    });
+    await page.keyboard.down('Enter');
+    expect(await page.evaluate(()=>window.heldRetryPrevented)).toBe(true);
+    await expect(status).toContainText('tentar novamente');
+    expect(requests).toBe(1);
+  }finally{await page.keyboard.up('Enter')}
+  await start.press('Enter');
+  await expect(page.locator('#arcade-target')).toBeFocused();
+  expect(requests).toBe(2);
+});
