@@ -3,13 +3,13 @@ const paths = [
     ['Teste seu reflexo','#gt-arcade'], ['Encontre os pares em Memória de Sinais','#gt-memory']
   ]},
   {choice:'Quero ver clipes', heading:'Clipes e canais', stops:[
-    ['Abrir a seção de conteúdo','#conteudo'], ['Confira a agenda e os canais','#aovivo']
+    ['Ver só os vídeos','#conteudo'], ['Confira a agenda e os canais','#aovivo']
   ]},
   {choice:'Quero conhecer o GT', heading:'Um pouco além da tela', stops:[
     ['Passe na Resenha','#resenha'], ['Conheça a seção Vida Real','#lifestyle']
   ]},
 ];
-let dialog, options, itinerary, close, show, destination, noClipOptions;
+let dialog, options, itinerary, close, show, destination, noClipOptions, showVideos;
 
 function node(tag, label, className) {
   const el = document.createElement(tag);
@@ -53,7 +53,12 @@ function build() {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
       } else {
-        a.onclick = () => { destination = href; dialog.close(); };
+        a.onclick = event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          if (href === '#conteudo') showVideos?.();
+          destination = href;
+          dialog.close();
+        };
       }
       li.append(a);
       list.append(li);
@@ -76,10 +81,11 @@ function build() {
   document.body.append(dialog);
 }
 
-export function open(trigger,clipOptions) {
+export function open(trigger,clipOptions,openVideos) {
   if (!dialog) build();
   if (dialog.open) return;
   noClipOptions = clipOptions;
+  showVideos = openVideos;
   for (const button of options.querySelectorAll('button[aria-pressed]')) button.setAttribute('aria-pressed','false');
   itinerary.replaceChildren();
   destination = '';
