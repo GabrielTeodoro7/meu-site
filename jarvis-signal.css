@@ -246,12 +246,12 @@ html[data-gt-motion="off"] .memory-station{animation:none !important}
 #creator-nav a:active{color:var(--creator-accent);opacity:.75}
 @media (prefers-reduced-motion:reduce){#creator-nav a{transition:none}}
 
-/* R32 (2026-12-09 14:29): toque nos botoes .creator-controls (Ver abertura, Personalizar, Por onde comecar?, Compartilhar) — so tinham :hover, entao no celular o toque nao respondia e aparecia o flash cinza. Agora afunda leve com a borda acesa; so transform/border-color, sem pesar o celular. Respeita prefers-reduced-motion. */
+/* R32: toque nos controles do Creator */
 .creator-controls .btn{-webkit-tap-highlight-color:transparent;transition:background .2s ease,transform .2s ease,border-color .2s ease}
 .creator-controls .btn:active{transform:translateY(-1px) scale(.98);border-color:var(--creator-accent)}
 @media (prefers-reduced-motion:reduce){.creator-controls .btn{transition:none}}
 
-/* R33 (2026-12-09 14:32): toque no botao #community-share ("Compartilhar o Universo GT") — e o .btn.primary fora de .creator-controls e fora de .hero-actions, entao nao herdou o pulso nem o feedback de toque das rodadas 27/32; no celular o toque nao respondia e aparecia o flash cinza. Agora afunda leve com a borda acesa, como os outros botoes; no PC ganha leve lift no hover. So transform/border-color, sem pesar o celular. Respeita prefers-reduced-motion. */
+/* R33: toque no botão de compartilhar */
 #community-share{-webkit-tap-highlight-color:transparent;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 #community-share:active{transform:translateY(-1px) scale(.98);border-color:var(--creator-accent)}
 @media (hover:hover){#community-share:hover{transform:translateY(-2px)}}
