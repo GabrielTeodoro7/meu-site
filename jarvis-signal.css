@@ -173,7 +173,7 @@ html[data-gt-motion="off"] #gt-memory .memory-head .creator-kicker::before,
 html[data-gt-motion="off"] #memory-title::after{animation:none !important}
 #parcerias .creator-kicker{position:relative;padding-left:14px}#parcerias .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#ffb020;box-shadow:0 0 0 0 rgba(255,176,32,.7);animation:jarvisParceriasPing 1.8s ease-out infinite}@keyframes jarvisParceriasPing{0%{box-shadow:0 0 0 0 rgba(255,176,32,.7)}70%{box-shadow:0 0 0 9px rgba(255,176,32,0)}100%{box-shadow:0 0 0 0 rgba(255,176,32,0)}}#parcerias-title::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}@media (prefers-reduced-motion:reduce){#parcerias .creator-kicker::before,#parcerias-title::after{animation:none!important}}html[data-gt-motion="off"] #parcerias .creator-kicker::before,html[data-gt-motion="off"] #parcerias-title::after{animation:none!important}
 
-/* RODADA 22 — entrada no PC passa a respeitar o interruptor de animações do site: com "Ativar animações" desligado em #gt-prefs (data-gt-motion="off"), hero, seções e cards aparecem direto, sem cascata nem reveal. O bloco já respeitava prefers-reduced-motion; faltava o data-gt-motion="off". Sem efeito no celular: essas animações só existem a partir de 1024px. */
+/* R22 */
 html[data-gt-motion="off"] .creator-header,
 html[data-gt-motion="off"] .creator-hero-copy > *,
 html[data-gt-motion="off"] .creator-stage,
@@ -186,7 +186,7 @@ html[data-gt-motion="off"] .life-card,
 html[data-gt-motion="off"] .live-schedule,
 html[data-gt-motion="off"] .arcade-info{animation:none !important}
 
-/* Saturated ink replaces the pale animated stops only on light surfaces. */
+/* Contraste claro */
 :root[data-theme=light] .creator-hero h1 em{
   background-image:linear-gradient(90deg,#075b96,#145fa9,#5435a5,#892650,#075b96)
 }
@@ -194,7 +194,7 @@ html[data-gt-motion="off"] .arcade-info{animation:none !important}
   background-image:linear-gradient(90deg,#142845,#075b96,#142845)
 }
 
-/* RODADA 23: Entrada dos diálogos de preferências e vídeo; respeita movimento reduzido. */
+/* R23 */
 .gt-prefs[open]{animation:jarvisPrefsIn .45s cubic-bezier(.2,.7,.2,1) backwards}
 .gt-prefs[open]::backdrop{animation:jarvisPrefsFade .3s ease backwards}
 @keyframes jarvisPrefsIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
@@ -203,7 +203,7 @@ html[data-gt-motion="off"] .arcade-info{animation:none !important}
 html[data-gt-motion="off"] .gt-prefs[open],
 html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
 
-/* RODADA 24: Entrada do chat do Jarvis com transformação e opacidade. */
+/* R24 */
 #gt-chat[open]{animation:jarvisChatIn .38s cubic-bezier(.2,.7,.2,1) backwards}
 #gt-chat[open]::backdrop{animation:jarvisChatFade .3s ease backwards}
 @keyframes jarvisChatIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
@@ -212,12 +212,12 @@ html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
 html[data-gt-motion="off"] #gt-chat[open],
 html[data-gt-motion="off"] #gt-chat[open]::backdrop{animation:none !important}
 
-/* RODADA 26: Revelação do rodapé a partir de 768px, com as duas opções de movimento. */
+/* R26 */
 @media (min-width:768px){.creator-footer{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @media (prefers-reduced-motion:reduce){.creator-footer{animation:none !important}}
 html[data-gt-motion="off"] .creator-footer{animation:none !important}
 
-/* RODADA 27: Feedback dos botões do hero: deslize no hover compatível e escala no toque. */
+/* R27 */
 .hero-actions .btn{transition:transform .2s ease,filter .2s ease}
 .hero-actions .btn.primary{position:relative;overflow:hidden}
 .hero-actions .btn.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .55s ease;pointer-events:none}
@@ -225,23 +225,23 @@ html[data-gt-motion="off"] .creator-footer{animation:none !important}
 .hero-actions .btn:active{transform:translateY(0) scale(.97)}
 @media (prefers-reduced-motion:reduce){.hero-actions .btn{transition:none}.hero-actions .btn.primary::after{display:none}}
 
-/* RODADA 28 (2026-12-09 12:14): feedback de toque nos cards de vida (.life-card) — hoje so tinham :hover (levanta + brilho), entao no celular o toque nao respondia nada e ainda aparecia o flash cinza do tap. Agora o toque/clique afunda leve (translateY -2px + scale .98) com a borda acesa, e -webkit-tap-highlight-color:transparent tira o flash cinza. So transform/border-color, sem pesar o celular. Respeita prefers-reduced-motion (transicao off). */
+/* R28 */
 .life-card{-webkit-tap-highlight-color:transparent}
 .life-card:active{transform:translateY(-2px) scale(.98);border-color:rgba(0,212,255,.6)}
 @media (prefers-reduced-motion:reduce){.life-card{transition:none}}
 
-/* RODADA 29 (2026-12-09 13:44): feedback de toque nos links do mapa do criador (.creator-map) — hoje so tinham :hover (desliza 4px + borda acesa), entao no celular o toque nao respondia nada e ainda aparecia o flash cinza do tap. Agora o toque/clique afunda leve (translateX 2px + scale .98) com a seta avancando um pouco mais, e -webkit-tap-highlight-color:transparent tira o flash cinza. So transform/border-color, sem pesar o celular. Respeita prefers-reduced-motion (transicao off). */
+/* R29 */
 .creator-map li a{-webkit-tap-highlight-color:transparent}
 .creator-map li a:active{transform:translateX(2px) scale(.98);border-color:rgba(0,212,255,.5)}
 .creator-map li a:active .signal-arrow{transform:translateX(8px)}
 @media (prefers-reduced-motion:reduce){.creator-map li a{transition:none}}
 
-/* RODADA 30 (2026-12-09 13:59): reveal de entrada da estacao de memoria (#gt-memory, .memory-station) — era a unica secao principal sem reveal de rolagem e aparecia de repente ao rolar; agora entra com o mesmo jarvisReveal das outras secoes (sem keyframe novo), a partir de 768px. So opacidade/transform, sem pesar o celular. Respeita prefers-reduced-motion e o interruptor data-gt-motion="off" do site. */
+/* R30 */
 @media (min-width:768px){.memory-station{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @media (prefers-reduced-motion:reduce){.memory-station{animation:none !important}}
 html[data-gt-motion="off"] .memory-station{animation:none !important}
 
-/* RODADA 31 (2026-12-09 14:14): feedback de toque nos links do menu principal da home (#creator-nav) — hoje so tinham :hover (muda a cor), entao no celular o toque nao respondia nada e ainda aparecia o flash cinza do tap. Agora o toque/clique acende a cor de destaque com leve opacidade, e -webkit-tap-highlight-color:transparent tira o flash cinza. So cor/opacidade, sem pesar o celular. Respeita prefers-reduced-motion (transicao off). */
+/* R31 */
 #creator-nav a{-webkit-tap-highlight-color:transparent;transition:color .2s ease,opacity .2s ease}
 #creator-nav a:active{color:var(--creator-accent);opacity:.75}
 @media (prefers-reduced-motion:reduce){#creator-nav a{transition:none}}
