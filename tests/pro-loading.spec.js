@@ -114,3 +114,34 @@ test('Pro treats inconsistent counts as unknown and preserves a real zero',async
   await expect(metric('Linguagens nos repositórios listados')).toHaveText('1');
   await expect(metric('Seguidores')).toHaveText('0');
 });
+
+test('Pro search matches selected projects even when the GitHub list is unavailable',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('https://api.github.com/**',route=>route.fulfill({status:503,body:'Unavailable'}));
+  await page.goto('/pro.html#projetos');
+  const panel=page.locator('#panel-projetos');
+  await expect(panel.getByRole('button',{name:'Tentar carregar novamente'})).toBeVisible();
+  const search=panel.getByRole('searchbox',{name:'Buscar projetos'});
+  await search.fill('educacao');
+  await expect(panel.getByRole('heading',{name:'Aprimore 7.0'})).toBeVisible();
+  await expect(panel.getByRole('heading',{name:'LaunchControl',exact:true})).toBeHidden();
+  await expect(panel.getByRole('status')).toHaveText('1 projeto encontrado');
+  await expect(panel.getByRole('button',{name:'Tentar carregar novamente'})).toBeVisible();
+  await search.fill('');
+  await expect(panel.getByRole('heading',{name:'LaunchControl',exact:true})).toBeVisible();
+});
+
+test('Pro search shows a matched repository only once when it is already selected',async({page})=>{
+  await page.route('https://api.github.com/**',route=>
+    new URL(route.request().url()).pathname.endsWith('/repos') ?
+      route.fulfill({json:[{name:'aprimore7.0',description:'Aprimore Educação',language:'Java'}]}) :
+      route.fulfill({json:{public_repos:1,followers:0}})
+  );
+  await page.goto('/pro.html#projetos');
+  const panel=page.locator('#panel-projetos');
+  await expect(panel.locator('#repos article')).toHaveCount(1);
+  await panel.getByRole('searchbox',{name:'Buscar projetos'}).fill('educacao');
+  await expect(panel.getByRole('status')).toHaveText('1 projeto encontrado');
+  await expect(panel.locator('#repos article')).toBeHidden();
+  await expect(panel.getByRole('heading',{name:'Aprimore 7.0'})).toBeVisible();
+});
