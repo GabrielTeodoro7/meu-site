@@ -73,6 +73,51 @@
     start.focus({preventScroll:true});
   });
 
+  // The memory station is below the fold. Load it near the viewport, or immediately when requested.
+  const memory = document.getElementById("gt-memory");
+  if (memory) {
+    const controls = memory.querySelectorAll("#memory-start,#memory-challenge");
+    const notice = memory.querySelector("#memory-status");
+    let pending, loading = false, loaded = false;
+    function loadMemory() {
+      if (loading || loaded) return;
+      loading = true;
+      const script = document.createElement("script");
+      script.src = "./arcade-memory.js?v=2";
+      script.onload = () => {
+        loaded = true;
+        const play = pending;
+        pending = null;
+        if (play) play.click();
+      };
+      script.onerror = () => {
+        loading = false;
+        pending = null;
+        notice.textContent = "A memória não carregou. Escolha um modo para tentar de novo.";
+        script.remove();
+      };
+      document.head.append(script);
+    }
+    controls.forEach(control => {
+      control.addEventListener("click", e => {
+        if (loaded) return;
+        e.stopImmediatePropagation();
+        pending = control;
+        notice.textContent = "Carregando Memória de Sinais…";
+        loadMemory();
+      });
+      control.disabled = false;
+    });
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        loadMemory();
+      }, {rootMargin:"160px"});
+      observer.observe(memory);
+    }
+  }
+
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && phase !== "idle") reset("Rodada cancelada. Volte quando quiser.");
   });

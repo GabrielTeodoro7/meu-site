@@ -79,3 +79,18 @@ test('eight-pair challenge fits mobile, completes, and saves its own best result
   await expect(cards).toHaveCount(12);
   await expect(page.locator('#memory-record')).toHaveText('7');
 });
+
+test('memory resources stay off the cold page and a failed load can be retried',async({page})=>{
+  let loads=0;
+  await page.route('**/arcade-memory.js?*',route=>
+    ++loads===1 ? route.fulfill({status:503,body:'Unavailable'}) : route.continue()
+  );
+  await page.goto('/',{waitUntil:'networkidle'});
+  expect(loads).toBe(0);
+  const start=page.locator('#memory-start');
+  await start.press('Enter');
+  await expect(page.locator('#memory-status')).toContainText('não carregou');
+  await start.press('Enter');
+  await expect(page.locator('.memory-card')).toHaveCount(12);
+  expect(loads).toBe(2);
+});
