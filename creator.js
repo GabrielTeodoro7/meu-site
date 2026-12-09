@@ -187,8 +187,22 @@ function channels(available){
     broadcast.append(node("p","Nenhum canal de transmissão publicado.","muted"));
   schedule();
 }
-async function share(){const href=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:"Universo GT",url:href});return}await navigator.clipboard.writeText(href);$("gt-intro-status").textContent="Link copiado!"}catch(e){if(e.name!=="AbortError")$("gt-intro-status").textContent="Compartilhe o endereço: "+href}}
-$("creator-share").onclick=share;$("community-share").onclick=share;
+async function share(status){
+  const href=location.origin+location.pathname;
+  status.textContent="";
+  if(navigator.share){
+    try{await navigator.share({title:"Universo GT",url:href});return}
+    catch(e){if(e.name==="AbortError")return}
+  }
+  try{
+    await navigator.clipboard.writeText(href);
+    status.textContent="Link do site copiado.";
+  }catch{
+    status.textContent="Não deu para compartilhar. Use o endereço na barra do navegador.";
+  }
+}
+for(const id of ["creator-share","community-share"])
+  $(id).onclick=()=>share($(id+"-status"));
 function noClipOptions(){
   if(!clipsKnown||videos().length||posts.some(isVideo))return null;
   const href=url(config.channels?.tiktok,"tiktok");
