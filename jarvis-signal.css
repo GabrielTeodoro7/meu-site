@@ -193,3 +193,12 @@ html[data-gt-motion="off"] .arcade-info{animation:none !important}
 :root[data-theme=light] .creator-section h2:not(.creator-kicker){
   background-image:linear-gradient(90deg,#142845,#075b96,#142845)
 }
+
+/* RODADA 23 — reaplica a entrada dos diálogos .gt-prefs (#gt-prefs "Seu modo de explorar" e #creator-watch "Assistir vídeo"), pendente desde a RODADA 21 e perdida nos merges seguintes: sobem suaves com leve zoom e o fundo escurece em fade. Só transform/opacity, sem pesar o celular; respeita prefers-reduced-motion e o interruptor do site (data-gt-motion="off"). */
+.gt-prefs[open]{animation:jarvisPrefsIn .45s cubic-bezier(.2,.7,.2,1) backwards}
+.gt-prefs[open]::backdrop{animation:jarvisPrefsFade .3s ease backwards}
+@keyframes jarvisPrefsIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes jarvisPrefsFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gt-prefs[open],.gt-prefs[open]::backdrop{animation:none !important}}
+html[data-gt-motion="off"] .gt-prefs[open],
+html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
