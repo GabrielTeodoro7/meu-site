@@ -82,3 +82,48 @@ test('signal stylesheet is parsed as CSS including the restored design layers',a
   });
   expect(valid).toBe(true);
 });
+
+async function openBriefing(page) {
+  await page.goto('/');
+  await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByText('Painel GT',{exact:true}).click();
+  return dialog;
+}
+
+test('JARVIS counts video links in config and posts once, matching the public feed',async({page})=>{
+  await page.route('**/creator.json',r=>r.fulfill({json:{videos:[
+    {title:'Vídeo A',url:'https://youtu.be/abcdefghijk'},
+    {title:'Não listado',url:'https://youtube.example/abcdefghijk'},
+    {url:'https://youtu.be/aaaaaaaaaaa'}
+  ]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {title:'Repetido',url:'https://youtu.be/abcdefghijk'},
+    {title:'Vídeo B',url:'https://youtu.be/bbbbbbbbbbb'},
+    {title:'Só texto'}
+  ]}));
+  const dialog=await openBriefing(page);
+  await expect(dialog.getByText('2 vídeos na lista.',{exact:false})).toBeVisible();
+  await dialog.getByRole('button',{name:'Ver clipes'}).click();
+  await expect(dialog.locator('#gt-chat-log')).toContainText('toque no filtro Vídeos.');
+  await expect(dialog.getByRole('link',{name:'Abrir Melhores momentos'})).toHaveAttribute('href','#conteudo');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Vídeos',exact:true}).click();
+  await expect(page.locator('#creator-feed article')).toHaveCount(2);
+});
+
+test('JARVIS offers Arcade when videos really are absent, not when the catalog failed',async({page})=>{
+  let status=200;
+  await page.route('**/creator.json',r=>status===200?r.fulfill({json:{videos:[]}}):r.fulfill({status,body:'Unavailable'}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Só texto'}]}));
+  const dialog=await openBriefing(page);
+  await expect(dialog.getByText('Nenhum vídeo listado.',{exact:false})).toBeVisible();
+  await dialog.getByRole('button',{name:'Ver clipes'}).click();
+  await expect(dialog.getByRole('link',{name:'Jogar no Arcade'})).toHaveAttribute('href','#gt-arcade');
+  await page.keyboard.press('Escape');
+  status=503;
+  await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
+  await dialog.getByRole('button',{name:'Ver clipes'}).click();
+  await expect(dialog.locator('#gt-chat-log')).toContainText('Ainda não consegui confirmar a lista.');
+  await expect(dialog.getByRole('link',{name:'Jogar no Arcade'})).toHaveCount(0);
+});
