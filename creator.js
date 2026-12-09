@@ -29,6 +29,16 @@ document.addEventListener("keydown",e=>{
 const stage=$("creator-stage"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 function move(e){if(reduced.matches||document.documentElement.dataset.gtMotion==="off")return;const rect=stage.getBoundingClientRect();stage.style.setProperty("--rx",((e.clientX-rect.left)/rect.width-.5)*38+"deg");stage.style.setProperty("--ry",((e.clientY-rect.top)/rect.height-.5)*-30+"deg")}
 stage.addEventListener("pointermove",move);stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--rx","0deg");stage.style.setProperty("--ry","0deg")});
+const art=document.querySelector(".faith-catholic[data-art]");
+if(art){
+  const load=()=>{const img=new Image(360,360);img.alt="";img.decoding="async";img.src=art.dataset.art;art.append(img)};
+  if("IntersectionObserver" in window){
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();load()}
+    },{rootMargin:"160px"});
+    observer.observe(art);
+  }else load();
+}
 const allowed={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["instagram.com"],tiktok:["tiktok.com"],twitch:["twitch.tv"]};
 function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const hosts=platform?allowed[platform]:Object.values(allowed).flat();return hosts?.some(h=>u.hostname===h||u.hostname.endsWith("."+h))?u.href:null}catch{return null}}
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
