@@ -42,7 +42,7 @@ html,body{overflow-x:hidden}
 @media (max-width:768px){.creator-stage{min-height:320px}
 .lifestyle-grid{grid-template-columns:1fr 1fr}
 .arcade-layout{grid-template-columns:1fr}}
-@media (min-width:1024px){.creator-header{animation:jarvisEnter .6s ease backwards}
+@media (min-width:768px){.creator-header{animation:jarvisEnter .6s ease backwards}
 .creator-hero-copy > *{animation:jarvisEnter .7s cubic-bezier(.2,.7,.2,1) backwards}
 .creator-hero-copy > :nth-child(1){animation-delay:.05s}
 .creator-hero-copy > :nth-child(2){animation-delay:.15s}
@@ -194,7 +194,7 @@ html[data-gt-motion="off"] .arcade-info{animation:none !important}
   background-image:linear-gradient(90deg,#142845,#075b96,#142845)
 }
 
-/* RODADA 23 — reaplica a entrada dos diálogos .gt-prefs (#gt-prefs "Seu modo de explorar" e #creator-watch "Assistir vídeo"), pendente desde a RODADA 21 e perdida nos merges seguintes: sobem suaves com leve zoom e o fundo escurece em fade. Só transform/opacity, sem pesar o celular; respeita prefers-reduced-motion e o interruptor do site (data-gt-motion="off"). */
+/* RODADA 23: Entrada dos diálogos de preferências e vídeo; respeita movimento reduzido. */
 .gt-prefs[open]{animation:jarvisPrefsIn .45s cubic-bezier(.2,.7,.2,1) backwards}
 .gt-prefs[open]::backdrop{animation:jarvisPrefsFade .3s ease backwards}
 @keyframes jarvisPrefsIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
@@ -203,11 +203,7 @@ html[data-gt-motion="off"] .arcade-info{animation:none !important}
 html[data-gt-motion="off"] .gt-prefs[open],
 html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
 
-/* RODADA 24 (2026-12-09 10:29): entrada do chat do J.A.R.V.I.S. (#gt-chat).
-   O painel sobe suave do canto inferior direito com leve zoom e o fundo
-   escurece em fade — mesmo gesto dos diálogos .gt-prefs (RODADA 23), só
-   transform/opacity, sem mudar tamanho nem posição final. Respeita
-   prefers-reduced-motion e o interruptor do site (data-gt-motion="off"). */
+/* RODADA 24: Entrada do chat do Jarvis com transformação e opacidade. */
 #gt-chat[open]{animation:jarvisChatIn .38s cubic-bezier(.2,.7,.2,1) backwards}
 #gt-chat[open]::backdrop{animation:jarvisChatFade .3s ease backwards}
 @keyframes jarvisChatIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
@@ -216,25 +212,12 @@ html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
 html[data-gt-motion="off"] #gt-chat[open],
 html[data-gt-motion="off"] #gt-chat[open]::backdrop{animation:none !important}
 
-/* RODADA 25 (2026-12-09 10:59): entrada no tablet (768-1023px) — a mesma cascata de entrada do PC passa a valer no tablet, que estava estatico: header, hero em cascata, palco e controles na abertura; secoes e cards revelam ao rolar (view-timeline). O celular (<768px) continua sem animacao de entrada, leve como antes. So transform/opacity, reutiliza os keyframes jarvisEnter/jarvisReveal/jarvisStageEnter. As guardas prefers-reduced-motion e data-gt-motion="off" ja existentes cobrem esses seletores em qualquer largura. */
-@media (min-width:768px) and (max-width:1023px){.creator-header{animation:jarvisEnter .6s ease backwards}
-.creator-hero-copy > *{animation:jarvisEnter .7s cubic-bezier(.2,.7,.2,1) backwards}
-.creator-hero-copy > :nth-child(1){animation-delay:.05s}
-.creator-hero-copy > :nth-child(2){animation-delay:.15s}
-.creator-hero-copy > :nth-child(3){animation-delay:.25s}
-.creator-hero-copy > :nth-child(4){animation-delay:.35s}
-.creator-hero-copy > :nth-child(5){animation-delay:.45s}
-.creator-stage{animation:jarvisStageEnter .9s cubic-bezier(.2,.7,.2,1) backwards .3s}
-.creator-controls{animation:jarvisEnter .7s ease backwards .5s}
-.creator-map,.creator-section,.creator-community,.creator-pro{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 25%}
-.life-card,.live-schedule,.arcade-info{animation:jarvisReveal .7s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
-
-/* RODADA 26 (2026-12-09 11:29): reveal do rodape .creator-footer ao rolar — era o unico bloco sem entrada, aparecia seco no fim da pagina. Sobe suave com o jarvisReveal das secoes (view-timeline), so transform/opacity. Vale a partir de 768px, igual aos demais reveals, para o celular continuar leve. Respeita prefers-reduced-motion e o interruptor do site (data-gt-motion="off"). */
+/* RODADA 26: Revelação do rodapé a partir de 768px, com as duas opções de movimento. */
 @media (min-width:768px){.creator-footer{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @media (prefers-reduced-motion:reduce){.creator-footer{animation:none !important}}
 html[data-gt-motion="off"] .creator-footer{animation:none !important}
 
-/* RODADA 27 (2026-12-09 11:59): micro-interacao nos botoes do hero — o botao principal so pulsava (jarvisBtn), sem resposta ao passar o mouse ou ao toque. Agora o hover levanta levemente + brilho e um brilho varre o botao principal; o clique/toque afunda (scale .97), dando feedback tambem no celular. Hover so em (hover:hover), para nao grudar no toque. So transform/filter/opacity, sem pesar o celular. Respeita prefers-reduced-motion. */
+/* RODADA 27: Feedback dos botões do hero: deslize no hover compatível e escala no toque. */
 .hero-actions .btn{transition:transform .2s ease,filter .2s ease}
 .hero-actions .btn.primary{position:relative;overflow:hidden}
 .hero-actions .btn.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .55s ease;pointer-events:none}
