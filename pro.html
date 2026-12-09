@@ -31,7 +31,7 @@
   </a>
   <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   <nav id="site-nav" class="tabs" aria-label="Seções do site">
-    <a class="tab" href="index.html#aovivo">Ao Vivo no Creator</a>
+    <a class="tab" id="pro-live-link" href="index.html#aovivo">Ao Vivo no Creator</a>
     <button class="tab active" data-tab="sobre" type="button">Sobre mim</button>
     <button class="tab" data-tab="projetos" type="button">Projetos</button>
     <button class="tab" data-tab="resenha" type="button">Resenha</button>
@@ -165,7 +165,7 @@
 <form id="terminal-form"><label for="terminal-input">Comando</label><input id="terminal-input" class="search-field" autocomplete="off" spellcheck="false" placeholder="help"><button class="btn primary" type="submit">Executar</button></form>
 <button id="command-open" class="btn ghost" type="button">Navegação rápida · Ctrl + K</button>
 </section>
-<dialog id="command-dialog"><h2>Navegação rápida</h2><label for="command-search">Buscar seção</label><input id="command-search" class="search-field" type="search"><div id="command-items"></div><form method="dialog"><button class="btn ghost">Fechar</button></form></dialog>
+<dialog id="command-dialog" aria-labelledby="command-title"><h2 id="command-title">Navegação rápida</h2><label for="command-search">Buscar seção</label><input id="command-search" class="search-field" type="search"><div id="command-items"></div><form method="dialog"><button class="btn ghost">Fechar</button></form></dialog>
 <section class="contact-block"><p class="eyebrow">VAMOS CONVERSAR</p><h2>Ideias se tornam projetos.</h2><p class="muted">Conheça meu trabalho, acompanhe meus projetos e conecte-se comigo pelo GitHub.</p><a class="btn primary" href="https://github.com/GabrielTeodoro7" target="_blank" rel="noopener">Meu GitHub ↗</a></section></main>
 
 <footer>
@@ -176,7 +176,7 @@
 
 <script src="app.js?v=8"></script>
 <script src="search.js?v=2"></script>
-<script src="hub.js?v=2" defer></script>
+<script src="hub.js?v=3" defer></script>
 
 <script src="motion.js" defer></script>
 <script src="cinematic.js?v=10" defer></script>

@@ -1,0 +1,32 @@
+const {test,expect}=require('@playwright/test');
+
+test('Pro quick search opens the Creator agenda from the keyboard',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.goto('/pro.html');
+  await page.getByRole('button',{name:/Navegação rápida/}).press('Enter');
+  const dialog=page.getByRole('dialog',{name:'Navegação rápida'});
+  const search=dialog.getByRole('searchbox',{name:'Buscar seção'});
+  await expect(search).toBeFocused();
+  await search.fill('Ao vivo');
+  await dialog.getByRole('link',{name:'Ao vivo'}).press('Enter');
+  await expect(page).toHaveURL(/index\.html#aovivo$/,{timeout:1500});
+  await expect(page.locator('#aovivo')).toBeInViewport();
+});
+
+test('the live terminal command opens the same Creator agenda',async({page})=>{
+  await page.goto('/pro.html');
+  const input=page.getByRole('textbox',{name:'Comando'});
+  await input.fill('live');
+  await input.press('Enter');
+  await expect(page).toHaveURL(/index\.html#aovivo$/,{timeout:1500});
+});
+
+test('keyboard selection of a local quick destination focuses its heading',async({page})=>{
+  await page.route('https://api.github.com/users/GabrielTeodoro7/repos?*',r=>r.fulfill({json:[]}));
+  await page.goto('/pro.html');
+  await page.getByRole('button',{name:/Navegação rápida/}).press('Enter');
+  await page.getByRole('searchbox',{name:'Buscar seção'}).fill('Projetos');
+  await page.locator('#command-items').getByRole('button',{name:'Projetos'}).press('Enter');
+  await expect(page).toHaveURL(/pro\.html#projetos$/);
+  await expect(page.locator('#panel-projetos h2').first()).toBeFocused({timeout:1500});
+});
