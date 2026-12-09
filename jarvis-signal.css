@@ -240,3 +240,8 @@ html[data-gt-motion="off"] .creator-footer{animation:none !important}
 @media (min-width:768px){.memory-station{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @media (prefers-reduced-motion:reduce){.memory-station{animation:none !important}}
 html[data-gt-motion="off"] .memory-station{animation:none !important}
+
+/* RODADA 31 (2026-12-09 14:14): feedback de toque nos links do menu principal da home (#creator-nav) — hoje so tinham :hover (muda a cor), entao no celular o toque nao respondia nada e ainda aparecia o flash cinza do tap. Agora o toque/clique acende a cor de destaque com leve opacidade, e -webkit-tap-highlight-color:transparent tira o flash cinza. So cor/opacidade, sem pesar o celular. Respeita prefers-reduced-motion (transicao off). */
+#creator-nav a{-webkit-tap-highlight-color:transparent;transition:color .2s ease,opacity .2s ease}
+#creator-nav a:active{color:var(--creator-accent);opacity:.75}
+@media (prefers-reduced-motion:reduce){#creator-nav a{transition:none}}
