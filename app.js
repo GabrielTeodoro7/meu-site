@@ -45,6 +45,7 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
   function loadProjects(retry=false) {
     if (!reposEl || (projectsState !== "idle" && !(retry && projectsState === "failed"))) return;
     projectsState = "loading";
+    reposEl.dataset.listState = "loading";
     projectsRetry?.setAttribute("aria-disabled","true");
     reposEl.innerHTML = "<p class='muted'>Carregando repositórios do GitHub…</p>";
     const reposPromise = fetch("https://api.github.com/users/GabrielTeodoro7/repos?sort=updated&per_page=100")
@@ -61,6 +62,7 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
       reposEl.innerHTML = repos.map(repoCard).join("") ||
         "<p class='muted'>Nenhum repositório público encontrado.</p>";
       projectsState = "loaded";
+      reposEl.dataset.listState = "loaded";
       if (projectsRetry) {
         if (document.activeElement === projectsRetry) reposEl.focus({preventScroll:true});
         projectsRetry.hidden = true;
@@ -68,6 +70,7 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
       }
     }).catch(function () {
       projectsState = "failed";
+      reposEl.dataset.listState = "failed";
       reposEl.innerHTML = "<p class='muted'>Não consegui carregar os repositórios agora. " +
         "Veja os destaques abaixo ou acesse <a href='https://github.com/GabrielTeodoro7' target='_blank' rel='noopener'>github.com/GabrielTeodoro7</a>.</p>";
       if (projectsRetry) {
@@ -149,6 +152,7 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
   function loadPosts(retry=false) {
     if(!postsEl || postsState!=="idle" && !(retry && postsState==="failed")) return;
     postsState="loading";
+    postsEl.dataset.listState = "loading";
     postsRetry?.setAttribute("aria-disabled","true");
     postsEl.innerHTML="<p class='muted'>Carregando publicações…</p>";
     fetch("posts.json",{cache:"no-cache"})
@@ -159,6 +163,7 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
           "<h3>"+escapeHtml(p.title)+"</h3><p>"+escapeHtml(p.text)+"</p></article>").join("")||
           "<p class='muted'>Nenhuma publicação disponível.</p>";
         postsState="loaded";
+        postsEl.dataset.listState = "loaded";
         if(postsRetry){
           if(document.activeElement===postsRetry)postsEl.focus({preventScroll:true});
           postsRetry.hidden=true;
@@ -167,6 +172,7 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
       })
       .catch(()=>{
         postsState="failed";
+        postsEl.dataset.listState = "failed";
         postsEl.innerHTML="<p class='muted'>Não consegui carregar a Resenha agora.</p>";
         if(postsRetry){postsRetry.hidden=false;postsRetry.removeAttribute("aria-disabled");}
       });

@@ -30,13 +30,22 @@
         if(group===featured)group.hidden=Boolean(q&&!visible);
         count+=visible;
       }
-      const message=!q?"":projects
-        ? (count===1?"1 projeto encontrado":count?count+" projetos encontrados":"Nenhum projeto encontrado na lista disponível.")
-        : (container.querySelector("article")?count+" resultado(s)":"");
+      const state=container.dataset.listState;
+      let message="";
+      if(q && projects){
+        const highlights=count===1?"1 destaque encontrado. ":count?count+" destaques encontrados. ":"";
+        if(state==="loading")message=highlights+"Buscando também na lista do GitHub…";
+        else if(state==="failed")message=(highlights||"Nenhum destaque corresponde. ")+"A lista do GitHub está indisponível.";
+        else message=count===1?"1 projeto encontrado":count?count+" projetos encontrados":"Nenhum projeto encontrado na lista disponível.";
+      }else if(q){
+        if(state==="loading")message="Carregando publicações para a busca…";
+        else if(state==="failed")message="A busca fica indisponível até a Resenha carregar.";
+        else if(state==="loaded")message=count===1?"1 publicação encontrada":count?count+" publicações encontradas":"Nenhuma publicação encontrada.";
+      }
       if(status.textContent!==message)status.textContent=message;
     }
     input.addEventListener("input",filter);
-    new MutationObserver(filter).observe(container,{childList:true});
+    new MutationObserver(filter).observe(container,{childList:true,attributes:true,attributeFilter:["data-list-state"]});
     filter();
   }
   bind("repo-search","repos",true);
