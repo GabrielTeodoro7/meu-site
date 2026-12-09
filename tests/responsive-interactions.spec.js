@@ -37,3 +37,28 @@ for(const [width,height] of [[320,640],[844,390]]){
     expect(await studio.locator('a,button').evaluateAll(items=>Math.min(...items.map(a=>a.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(44);
   });
 }
+
+for(const [path,button,nav,label,role,target,hash] of [
+  ['/', '#creator-menu','#creator-nav','Conteúdo','link','#conteudo h2','#conteudo'],
+  ['/pro.html','#menu-toggle','#site-nav','Conquistas','button','#panel-conquistas h2','#conquistas'],
+]){
+  test(path+' mobile keyboard keeps focus after Escape and after selecting a section',async({page})=>{
+    await page.setViewportSize({width:320,height:640});
+    await page.goto(path);
+    const menu=page.locator(button);
+    const item=page.locator(nav).getByRole(role,{name:label,exact:true});
+    await menu.press('Enter');
+    await expect(menu).toHaveAttribute('aria-expanded','true');
+    await item.focus();
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveAttribute('aria-expanded','false');
+    await expect(menu).toBeFocused({timeout:1200});
+    await menu.press('Enter');
+    await item.press('Enter');
+    await expect(menu).toHaveAttribute('aria-expanded','false');
+    expect(new URL(page.url()).hash).toBe(hash);
+    const heading=page.locator(target);
+    await expect(heading).toBeFocused({timeout:1200});
+    await expect(heading).toBeInViewport();
+  });
+}

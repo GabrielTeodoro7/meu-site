@@ -4,8 +4,20 @@ const tabs=[...document.querySelectorAll("[data-tab]")], panels=[...document.que
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 function closeMenu(){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}
 menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
-function showTab(name,scroll){if(!panels.some(p=>p.id==="panel-"+name))return;tabs.forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));});panels.forEach(p=>{const active=p.id==="panel-"+name;p.classList.toggle("active",active);p.hidden=!active;});closeMenu();const panel=document.getElementById("panel-"+name);if(!reduced.matches&&panel.animate)panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});if(scroll){history.replaceState(null,"","#"+name);}if(scroll)panel.scrollIntoView({behavior:reduced.matches?"instant":"smooth",block:"start"});if(name==="projetos"){loadProjects();animateStats();}if(name==="resenha")loadPosts();}
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape"||!nav.classList.contains("open"))return;
+  const restore=nav.contains(document.activeElement);
+  closeMenu();
+  if(restore)menu.focus({preventScroll:true});
+});
+function showTab(name,scroll){const moveFocus=scroll&&nav.classList.contains("open")&&nav.contains(document.activeElement);if(!panels.some(p=>p.id==="panel-"+name))return;tabs.forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));});panels.forEach(p=>{const active=p.id==="panel-"+name;p.classList.toggle("active",active);p.hidden=!active;});closeMenu();const panel=document.getElementById("panel-"+name);if(!reduced.matches&&panel.animate)panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});if(scroll){history.replaceState(null,"","#"+name);}if(scroll)panel.scrollIntoView({behavior:reduced.matches?"instant":"smooth",block:"start"});if(moveFocus){
+  const heading=panel.querySelector("h2")||panel;
+  if(!heading.hasAttribute("tabindex")){
+    heading.tabIndex=-1;
+    heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
+  }
+  heading.focus({preventScroll:true});
+}if(name==="projetos"){loadProjects();animateStats();}if(name==="resenha")loadPosts();}
 tabs.forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab,true)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.goto,true)));
 document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
