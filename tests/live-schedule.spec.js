@@ -2,11 +2,11 @@ const {test,expect}=require('@playwright/test');
 const {readFile}=require('node:fs/promises');
 
 const now='2026-12-08T18:00:00Z';
-async function setAgenda(page,date) {
+async function setAgenda(page,date,title='Live de teste') {
   await page.clock.install({time:new Date(now)});
   await page.route('**/creator.json',route=>route.fulfill({json:{
     channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'},
-    nextLive:{date,title:'Live de teste'},
+    nextLive:{date,title},
     videos:[]
   }}));
   await page.goto('/#aovivo');
@@ -65,4 +65,25 @@ test('streamer decoration is static when requested; missing channels render a cl
   await page.goto('/#aovivo');
   await expect(page.locator('#live-links')).toHaveText('Nenhum canal de transmissão publicado.');
   await expect(page.locator('.live-screen-icon')).toHaveCSS('animation-name','none');
+});
+
+
+test('calendar download preserves UTF-8 and punctuation with a stable agenda URL',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const title='Animação 🎮, café; estreia \\ resenha: '+ 'ação 🎬 '.repeat(18).trim();
+  await setAgenda(page,'2026-12-08T15:30:00-03:00',title+'\r\nContinuação');
+  const pending=page.waitForEvent('download');
+  await page.locator('#live-calendar').press('Enter');
+  const file=await pending;
+  expect(file.suggestedFilename()).toBe('universo-gt-live.ics');
+  const data=await readFile(await file.path(),'utf8');
+  expect(data).toContain('\r\n ');
+  expect(data).not.toContain('\uFFFD');
+  for(const line of data.split('\r\n'))expect(Buffer.byteLength(line,'utf8')).toBeLessThanOrEqual(75);
+  const unfolded=data.replace(/\r\n[ \t]/g,'').split('\r\n');
+  const escaped=title.replace(/[\\,;]/g,c=>'\\'+c);
+  expect(unfolded).toContain('SUMMARY:'+escaped+'\\nContinuação');
+  expect(unfolded).toContain('DTSTART:20261208T183000Z');
+  expect(unfolded).toContain('URL:https://gabrielteodoro7.github.io/meu-site/#aovivo');
+  expect(unfolded).not.toContain('Continuação');
 });
