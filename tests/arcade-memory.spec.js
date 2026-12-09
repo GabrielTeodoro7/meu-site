@@ -41,3 +41,56 @@ test('memory game keeps the best local result without losing it on restart',asyn
   await page.reload();
   await expect(page.locator('#memory-record')).toHaveText('6');
 });
+
+test('eight-pair challenge fits mobile, completes, and saves its own best result',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.addInitScript(()=>{
+    Math.random=()=>0.999999;
+    if(!sessionStorage.getItem('memory-test-seeded')){
+      localStorage.setItem('gt-memory-best','7');
+      sessionStorage.setItem('memory-test-seeded','yes');
+    }
+  });
+  await page.goto('/#gt-memory');
+  const mode=page.getByRole('button',{name:'Desafio · 8 pares'});
+  await mode.press('Enter');
+  const cards=page.getByRole('group',{name:'Cartas de memória'}).getByRole('button');
+  await expect(cards).toHaveCount(16);
+  await expect(cards.first()).toBeFocused();
+  await expect(page.locator('#memory-record-label')).toHaveText('Melhor no Desafio');
+  await expect(page.locator('#memory-record')).toHaveText('—');
+  const fits=await cards.evaluateAll(els=>els.every(el=>{
+    const r=el.getBoundingClientRect();
+    return r.left>=0&&r.right<=innerWidth&&r.width>=44&&r.height>=44;
+  }));
+  expect(fits).toBe(true);
+  for(let i=0;i<8;i++){
+    await cards.nth(i).click();
+    await cards.nth(i+8).click();
+  }
+  await expect(page.locator('#memory-status')).toContainText('8 jogadas. Novo recorde pessoal');
+  await expect(page.locator('#memory-record')).toHaveText('8');
+  expect(await page.evaluate(()=>localStorage.getItem('gt-memory-best'))).toBe('7');
+  await page.reload();
+  await expect(page.locator('#memory-record')).toHaveText('7');
+  await mode.press('Enter');
+  await expect(page.locator('#memory-record')).toHaveText('8');
+  await page.locator('#memory-start').press('Enter');
+  await expect(cards).toHaveCount(12);
+  await expect(page.locator('#memory-record')).toHaveText('7');
+});
+
+test('memory resources stay off the cold page and a failed load can be retried',async({page})=>{
+  let loads=0;
+  await page.route('**/arcade-memory.js?*',route=>
+    ++loads===1 ? route.fulfill({status:503,body:'Unavailable'}) : route.continue()
+  );
+  await page.goto('/',{waitUntil:'networkidle'});
+  expect(loads).toBe(0);
+  const start=page.locator('#memory-start');
+  await start.press('Enter');
+  await expect(page.locator('#memory-status')).toContainText('não carregou');
+  await start.press('Enter');
+  await expect(page.locator('.memory-card')).toHaveCount(12);
+  expect(loads).toBe(2);
+});
