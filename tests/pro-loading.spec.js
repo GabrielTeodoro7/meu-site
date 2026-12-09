@@ -167,6 +167,12 @@ test('old Pro live bookmarks keep a useful handoff without an outdated promise',
   const panel=page.getByRole('region',{name:'Ao Vivo',exact:true});
   await expect(panel).toBeVisible();
   await expect(panel).not.toContainText('Kick');
-  await expect(panel.getByRole('link',{name:'Abrir Ao Vivo no Creator'})).toHaveAttribute('href','index.html#aovivo');
+  const handoff=panel.getByRole('link',{name:'Abrir Ao Vivo no Creator'});
+  await expect(handoff).toHaveAttribute('href','index.html#aovivo');
+  await expect(handoff).toBeInViewport();
   await expect(page.locator('iframe')).toHaveCount(0);
+  await page.goto('/pro.html#sobre');
+  await expect(panel).toBeHidden();
+  await page.goto('/pro.html#aovivo');
+  await expect(handoff).toBeInViewport();
 });
