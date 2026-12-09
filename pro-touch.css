@@ -1,0 +1,11 @@
+/* RODADA 35 — feedback de toque nos atalhos do Modo Pro.
+   Alvos: os 3 links de projeto em pro.html ("Onde me encontrar" > ul.list):
+   PedeON, Aprimore 7.0 e LaunchControl. Antes não tinham nenhum feedback
+   de hover/toque — agora o toque afunda leve e o hover desliza, no mesmo
+   idioma dos outros links do site. Só transform/cor: nada muda no fluxo,
+   sem estouro nem rolagem horizontal. Arquivo próprio: pro.html não
+   carrega jarvis-signal.css. */
+.list a{display:inline-block;transition:transform .18s ease,color .18s ease;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){.list a:hover{transform:translateX(4px);color:var(--blue)}}
+.list a:active{transform:translateX(2px) scale(.98)}
+@media (prefers-reduced-motion:reduce){.list a{transition:none}}
