@@ -12,6 +12,10 @@
   var editing=null;
   var deleting=false;
   var busy=false;
+  const draftFields=["title","date","post-category","post-video","text"];
+  const draftValues=()=>JSON.stringify(draftFields.map(id=>document.getElementById(id).value));
+  let cleanDraft=draftValues();
+  const maySwitchDraft=()=>!busy&&(draftValues()===cleanDraft||confirm("Descartar as alterações deste rascunho?"));
   function preview(){
     var title=document.getElementById("title").value;
     var text=document.getElementById("text").value;
@@ -24,11 +28,11 @@
     output.textContent="Gere o arquivo para ver a versão atual.";
   }
   form.addEventListener("input",e=>{if(e.target.id!=="token"){deleting=false;preview();}});preview();
-  document.getElementById("cancel-edit").addEventListener("click",()=>{if(busy)return;editing=null;deleting=false;lastFile=null;form.reset();dateInput.value=new Date().toLocaleDateString("sv-SE");preview();output.textContent="Nenhum post gerado ainda.";statusEl.textContent="Nova publicação.";});
+  document.getElementById("cancel-edit").addEventListener("click",()=>{if(!maySwitchDraft())return;editing=null;deleting=false;lastFile=null;form.reset();dateInput.value=new Date().toLocaleDateString("sv-SE");cleanDraft=draftValues();preview();output.textContent="Nenhum post gerado ainda.";statusEl.textContent="Nova publicação.";});
   addEventListener("pagehide",()=>{tokenField.value="";});
   fetch("posts.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(posts=>{
     const root=document.getElementById("studio-posts");root.replaceChildren();
-    posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{editing={title:p.title,date:p.date};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;document.getElementById("post-category").value=p.category||"resenha";document.getElementById("post-video").value=p.url||"";preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date};deleting=true;download.disabled=true;output.textContent="Nenhum arquivo para exportar. A ação atual é uma exclusão.";lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. Informe o token e confirme no botão Publicar.";};row.append(title,date,edit,remove);root.append(row);});
+    posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{if(!maySwitchDraft())return;editing={title:p.title,date:p.date};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;document.getElementById("post-category").value=p.category||"resenha";document.getElementById("post-video").value=p.url||"";cleanDraft=draftValues();preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date};deleting=true;download.disabled=true;output.textContent="Nenhum arquivo para exportar. A ação atual é uma exclusão.";lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. Informe o token e confirme no botão Publicar.";};row.append(title,date,edit,remove);root.append(row);});
     if(!posts.length)root.textContent="Nenhuma publicação.";
   }).catch(()=>{document.getElementById("studio-posts").textContent="Não foi possível carregar as publicações.";});
 
@@ -82,6 +86,7 @@
     var button=document.getElementById("publish");
     button.disabled=true;
     var post=Object.assign({},lastFile); var original=editing&&Object.assign({},editing); var removeOnly=deleting;
+    const submittedDraft=draftValues();
     var base="https://api.github.com/repos/GabrielTeodoro7/meu-site";
     var headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","Content-Type":"application/json"};
     async function api(path,method,body){
