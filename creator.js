@@ -101,46 +101,32 @@ function schedule(){
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
   refresh();
 }
-function channels(){Object.entries(config.channels||{}).forEach(([k,v])=>{const href=url(v,k);if(!href||!labels[k])return;$("creator-social").append(link(labels[k],href));$("community-links").append(link(labels[k],href));if(k==="tiktok"||k==="kick"||k==="twitch"||k==="youtube")$("live-links").append(link(k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true))});schedule()}
+function channels(){
+  const broadcast=$("live-links");
+  Object.entries(config.channels||{}).forEach(([k,v])=>{
+    const href=url(v,k);
+    if(!href||!labels[k])return;
+    $("creator-social").append(link(labels[k],href));
+    $("community-links").append(link(labels[k],href));
+    if(k==="instagram")$("gt-partner-contact").replaceChildren(link("Propor no Instagram",href,true));
+    if(["tiktok","kick","twitch","youtube"].includes(k))
+      broadcast.append(link(k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true));
+  });
+  if(!broadcast.childElementCount)
+    broadcast.append(node("p","Nenhum canal de transmissão publicado.","muted"));
+  schedule();
+}
 async function share(){const href=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:"Universo GT",url:href});return}await navigator.clipboard.writeText(href);$("gt-intro-status").textContent="Link copiado!"}catch(e){if(e.name!=="AbortError")$("gt-intro-status").textContent="Compartilhe o endereço: "+href}}
 $("creator-share").onclick=share;$("community-share").onclick=share;
-function sectionLinks(){
-  document.querySelectorAll(".creator-map a[href^='#']").forEach(route=>{
-    const section=document.getElementById(route.hash.slice(1));
-    const heading=section&&section.querySelector("h2");
-    if(!heading)return;
-    const name=route.querySelector("strong")?.textContent||heading.textContent;
-    const tools=node("div",null,"creator-section-link");
-    const copy=node("button","Copiar link da seção","btn ghost");
-    copy.type="button";
-    copy.setAttribute("aria-label","Copiar link da seção: "+name);
-    const status=node("span",null,"muted");
-    status.setAttribute("role","status");
-    const field=node("input");
-    field.type="url";
-    field.readOnly=true;
-    field.hidden=true;
-    field.setAttribute("aria-label","Endereço da seção: "+name);
-    copy.onclick=async()=>{
-      const address=new URL(location.pathname,location.origin);
-      address.hash=route.hash;
-      try{
-        await navigator.clipboard.writeText(address.href);
-        field.hidden=true;
-        status.textContent="Link copiado.";
-      }catch{
-        status.textContent="Copie o endereço selecionado.";
-        field.value=address.href;
-        field.hidden=false;
-        field.focus();
-        field.select();
-      }
-    };
-    tools.append(copy,status,field);
-    heading.after(tools);
-  });
+const guide=$("creator-guide");
+if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal){
+  guide.setAttribute("aria-haspopup","dialog");
+  guide.onclick=async e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    try{(await import("./creator-guide.js")).open(guide)}
+    catch{location.hash=guide.hash}
+  };
 }
-sectionLinks();
-$("creator-shuffle").onclick=()=>{const options=["aovivo","conteudo","fe","lifestyle","resenha"].filter(x=>"#"+x!==location.hash);location.hash=options[Math.floor(Math.random()*options.length)]};
 Promise.allSettled([fetch("creator.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()}),fetch("posts.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()})]).then(([c,p])=>{if(c.status==="fulfilled"&&c.value&&typeof c.value==="object")config=c.value;if(p.status==="fulfilled"&&Array.isArray(p.value))posts=p.value.filter(v=>v&&typeof v.title==="string");channels();cards();renderPosts();if(p.status==="rejected")$("creator-posts").textContent="Publicações temporariamente indisponíveis."});
 })();

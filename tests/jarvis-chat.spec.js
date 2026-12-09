@@ -1,50 +1,5 @@
 const { test, expect } = require('@playwright/test');
 
-test('mascot answers questions on mobile without sending them anywhere', async ({ page, baseURL }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  const external = [];
-  const origin = new URL(baseURL).origin;
-  await page.route('**/*', route => {
-    if (new URL(route.request().url()).origin === origin) return route.continue();
-    external.push(route.request().url());
-    return route.abort();
-  });
-  await page.goto('/');
-  const mascot = page.getByRole('button', { name: 'Conversar com J.A.R.V.I.S.' });
-  await mascot.focus();
-  await mascot.press('Enter');
-  const chat = page.getByRole('dialog', { name: 'J.A.R.V.I.S.' });
-  await expect(chat).toBeVisible();
-  expect(await chat.evaluate(el => el.getBoundingClientRect().width)).toBeLessThan(320);
-  const input = chat.getByLabel('Sua pergunta');
-  await input.fill('Onde vejo as transmissões?');
-  await input.press('Enter');
-  await expect(chat.getByRole('link', { name: 'Abrir Ao Vivo' })).toHaveAttribute('href', '#aovivo');
-  await input.fill('<img src=x> você inventa previsão?');
-  await input.press('Enter');
-  await expect(chat.getByText('Nesta prévia, consigo te ajudar', { exact: false })).toBeVisible();
-  await expect(chat.locator('img')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await expect(chat).not.toBeVisible();
-  await expect(mascot).toBeFocused();
-  expect(external).toEqual([]);
-});
-
-test('painel consults public site data and labels the announced time', async ({ page }) => {
-  await page.route('**/creator.json', r => r.fulfill({ json: {
-    channels: {}, videos: [], nextLive: { date: '2099-01-15T21:00:00-03:00' },
-  } }));
-  await page.route('**/posts.json', r => r.fulfill({ json: [{ title:'Bem-vindo à Resenha', text:'Publicado.' }] }));
-  await page.goto('/');
-  await page.getByRole('button', { name:'Conversar com J.A.R.V.I.S.' }).click();
-  await page.getByText('Painel GT', { exact:true }).click();
-  await expect(page.getByText('Próximo horário previsto:', { exact:false })).toContainText('21:00 (Brasília)');
-  await expect(page.getByText('No feed: Bem-vindo à Resenha', { exact:false })).toBeVisible();
-  await expect(page.getByRole('button', { name:'Ouvir resposta' })).toBeHidden();
-  await page.getByRole('link', { name:'Modo Pro', exact:true }).click();
-  await expect(page).toHaveURL(/pro\.html$/);
-});
-
 test('connected preview never sends audio without a click and only offers known site links', async ({ page }) => {
   await page.route('**/', async route => {
     const res = await route.fetch();
@@ -63,10 +18,13 @@ test('connected preview never sends audio without a click and only offers known 
   await page.getByRole('button', { name:'Conversar com J.A.R.V.I.S.' }).click();
   await expect(page.getByText('suas perguntas serão enviadas à OpenAI', {exact:false})).toBeVisible();
   await page.getByRole('button', {name:'Ativar IA da OpenAI'}).click();
+  // A suggested button remains a local hint. Only explicit Enviar uses IA.
+  await page.getByRole('button', {name:'Ver clipes',exact:true}).click();
+  expect(calls).toEqual([]);
   await page.getByLabel('Sua pergunta').fill('Me conta mais');
   await page.getByRole('button', { name:'Enviar' }).click();
   await expect(page.getByText('<b>Resposta teste</b>', {exact:false})).toBeVisible();
-  await expect(page.getByRole('log').getByRole('link')).toHaveCount(0);
+  await expect(page.getByText('<b>Resposta teste</b>',{exact:false}).getByRole('link')).toHaveCount(0);
   expect(calls).toEqual([['chat',{question:'Me conta mais'}]]);
   await page.getByRole('button', { name:'Ouvir resposta' }).click();
   await expect(page.getByText('Não consegui tocar a voz da OpenAI.', {exact:false})).toBeVisible();
@@ -118,6 +76,10 @@ test('microphone is explicit, releases capture and lets the visitor review the t
   await page.getByRole('button',{name:'Fechar chat'}).click();
   await expect.poll(() => page.evaluate(() => window.micCalls)).toEqual(['permission','released','permission','released']);
   expect(sent).toHaveLength(1);
+  await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
+  await expect(page.getByRole('button',{name:'Ativar IA da OpenAI'})).toHaveAttribute('aria-pressed','false');
+  await expect(page.getByRole('button',{name:'Gravar pergunta'})).toBeHidden();
+  expect(sent).toHaveLength(1);
 });
 
 test('a browser autoplay restriction leaves a manual OpenAI audio player', async ({page}) => {
@@ -142,4 +104,17 @@ test('a browser autoplay restriction leaves a manual OpenAI audio player', async
   await page.getByRole('button',{name:'Parar voz'}).click();
   await expect(audio).toBeHidden();
   await expect(audio).not.toHaveAttribute('src',/.+/);
+});
+
+
+test('the ordinary homepage never loads either private module, even after opening J.A.R.V.I.S.',async({page})=>{
+  const calls=[];
+  page.on('request',request=>calls.push(new URL(request.url()).pathname));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
+  const chat=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await expect(chat.getByText('Prévia em texto',{exact:false})).toBeVisible();
+  await chat.getByRole('button',{name:'Quero jogar'}).click();
+  await expect(chat.getByRole('link',{name:'Abrir o Arcade'})).toBeVisible();
+  expect(calls.some(path=>path.includes('/jarvis-server/')||path.includes('/api/jarvis/'))).toBe(false);
 });

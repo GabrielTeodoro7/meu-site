@@ -1,12 +1,55 @@
 (() => {
   const button = document.getElementById('gt-bot');
-  if (!document.getElementById('gt-chat')?.showModal) return;
-  let open;
+  const dialog = document.getElementById('gt-chat');
+  if (!dialog?.showModal) return;
+  let open, drag, point, skip;
+  const clamp = (n, limit) => Math.max(8, Math.min(n, limit - 64));
+  const move = (x,y) => {
+    point = [clamp(x,document.documentElement.clientWidth),clamp(y,innerHeight)];
+    button.style.inset = point[1]+'px auto auto '+point[0]+'px';
+  };
   button.hidden = false;
-  button.onclick = async () => {
+  button.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    const {left,top}=button.getBoundingClientRect();
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,left,top};
+    skip=false;
+    button.setPointerCapture(e.pointerId);
+  };
+  button.onpointermove = e => {
+    if (drag?.id !== e.pointerId) return;
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if (!skip && Math.hypot(dx,dy)<7) return;
+    skip=true;
+    button.dataset.drag='';
+    move(drag.left+dx,drag.top+dy);
+  };
+  button.onpointerup = e => {
+    if (drag?.id === e.pointerId && e.pointerType === 'touch' && !skip) {
+      skip=true;
+      launch();
+    }
+  };
+  button.onlostpointercapture = () => {
+    drag=null;
+    delete button.dataset.drag;
+  };
+  button.onkeydown = e => {
+    const delta={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];
+    if (e.key==='Home') { e.preventDefault(); point=null; button.style.inset=''; }
+    else if (delta) {
+      e.preventDefault();
+      const {left,top}=button.getBoundingClientRect();
+      move(left+delta[0],top+delta[1]);
+    }
+  };
+  addEventListener('resize',()=>{if(point)move(...point)});
+  button.onclick = e => { if (!e.detail || !skip) launch(); };
+  async function launch() {
+    if (button.disabled || dialog.open) return;
     button.disabled = true;
     try {
-      open ||= (await import('./jarvis-chat.js')).default();
+      open ||= (await import('./jarvis-chat.js?v=4')).default();
       button.disabled = false;
       button.focus();
       open();
@@ -14,5 +57,5 @@
       button.disabled = false;
       button.setAttribute('aria-label','Tentar abrir J.A.R.V.I.S. novamente');
     }
-  };
+  }
 })();

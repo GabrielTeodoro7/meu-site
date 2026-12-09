@@ -12,7 +12,9 @@ const STATIC = new Set([
   'index.html','pro.html','creator.json','posts.json','favicon.svg','styles.css','responsive.css',
   'creator.css','creator-map.css','arcade-memory.css','jarvis-signal.css','theme.js','creator.js',
   'cinematic.css','cinematic.js','arcade.js','arcade-memory.js','jarvis-launch.js','jarvis-chat.js',
-  'jarvis-mic.js','app.js','motion.css','motion.js','hub.js','search.js',
+  'jarvis-server/client/connected.js','jarvis-server/client/mic.js',
+  'assets/gt-jarvis-hologram.svg','app.js','motion.css','motion.js','hub.js','search.js',
+  'cinematic-intro.js','creator-guide.js',
 ]);
 const TYPES = {html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',svg:'image/svg+xml'};
 const TONE = 'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAASW5mbwAAAA8AAAAJAAADdwBLS0tLS0tLS0tLS2FhYWFhYWFhYWFheHh4eHh4eHh4eHiPj4+Pj4+Pj4+Pj6WlpaWlpaWlpaWlvLy8vLy8vLy8vLzS0tLS0tLS0tLS0unp6enp6enp6enp//////////////8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJAQ4AAAAAAAAA3ea0zlYAAAAAAAAAAAAAAAAAP/zMMQADdBilF9PCAAAp9t+AH79+/fv37+7x4rFYrHlT/HrBUBIBcDoZHgIBkHwfD/BDg+/hiUd38p5/o9/oyAP8CO71YI4S7v//QTMB//zMsQJEMjajAmboADq/KwsEmYDbCjDKxKgzcoA5xkLYhq0DejRORqByxxNqIcOcOd+Yk6TJl/l4mjEul36gaEoS/g0JToNKv///6CR3J7/8zDEBxAweigB30gARcFgBYYACjAAwD8wHIAjC4GaYKAOPGmPDUJh44RYYUKBRGAsgEhgGAC6YCIAQg4AZCoAMJAAV+wqZr0Wa6nKMgD/8zLEBxAAfiAAB7IwBAAaSgPEAIINCKMDQXsxe7lD+RqHMI4bszHxCjDcBtMGUDI8lzXGBRqST5SSM2sf9FX/3f2/T/Xo///9St9JW7iA//MwxAkM2HooANf6gHMMGMyXNkwPDfMDOA1jCoRPs1HEVCOfgfMpjeAIojgPFQB07mMvRE5+i7W/Ov0wJO0kAGGQFxEBkKg3gETAwypQ//MwxBYNkHYoAAewMM5yIfCqKUZNgWJhSghGCMA2f0AapepesH0MqDf////7FT8AbbtvsAB0K03QL5fL+ggRQEdPppvoYAAAIHki4uL2//MyxCAWKZrBv1FAA4Ln2iJ/y73BCSKChlSWLugdi7wiJTiibu//CJTi7wHYfn2goKGFg0MqOH8D8DP/N8BkAMjj4Y/AQhQQm1bYhALhSf/zMMQJECFelAGSkABYBsAWdIxwAYDQhQJiyuLNIgS+vkCKZOF3/JopuamX/mR88YqTS//zE4wMkgN/xICzQWIgFn/5ekxBTUUzLjEwMP/zMMQJAAADSAHAAACqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==';

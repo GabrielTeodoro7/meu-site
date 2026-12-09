@@ -42,3 +42,27 @@ test('data sem fuso não vira um horário confirmado',async({page})=>{
   await expect(page.locator('#live-status')).toHaveText('Agenda a definir');
   await expect(page.locator('#live-calendar')).toBeHidden();
 });
+
+test('mobile broadcast deck only shows configured channels and no fake live status',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',route=>route.fulfill({json:{
+    channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro',kick:'',twitch:'',youtube:''},nextLive:null,videos:[]
+  }}));
+  await page.goto('/#aovivo');
+  const deck=page.locator('#live-links');
+  const twitch=deck.getByRole('link',{name:/twitch/i});
+  const channel=deck.getByRole('link',{name:'Lives no TikTok'});
+  await expect(channel).toBeVisible();
+  await expect(twitch).toHaveCount(0);
+  await expect(page.locator('#live-status')).toHaveText('Agenda a definir');
+  expect((await channel.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await channel.boundingBox()).width).toBeGreaterThan(200);
+});
+
+test('streamer decoration is static when requested; missing channels render a clear state',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.route('**/creator.json',route=>route.fulfill({json:{channels:{},nextLive:null,videos:[]}}));
+  await page.goto('/#aovivo');
+  await expect(page.locator('#live-links')).toHaveText('Nenhum canal de transmissão publicado.');
+  await expect(page.locator('.live-screen-icon')).toHaveCSS('animation-name','none');
+});

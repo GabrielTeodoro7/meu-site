@@ -21,3 +21,10 @@
 @media(max-width:760px){.gt-intro-ui{padding:16px}.gt-intro-title{font-size:clamp(28px,8.5vw,58px);line-height:1.15}.gt-intro-copy{padding-bottom:24px}.gt-intro-sub{font-size:15px}.gt-intro-top{letter-spacing:.06em}.gt-intro-bottom{font-size:10px}.gt-prefs{padding:18px}.gt-controls .btn{flex:1 1 140px}}
 @media(max-height:450px){.gt-intro-copy{padding-bottom:0}.gt-intro-title{font-size:clamp(24px,5vw,46px)}.gt-intro-sub{font-size:13px}.gt-intro-ui{gap:8px;padding:10px 16px}}
 @media(prefers-reduced-motion:reduce){.gt-intro-copy.gt-change{animation:none}}
+.gt-prefs[open]{animation:jarvisPrefsIn .45s cubic-bezier(.2,.7,.2,1) backwards}
+.gt-prefs[open]::backdrop{animation:jarvisPrefsFade .3s ease backwards}
+@keyframes jarvisPrefsIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes jarvisPrefsFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gt-prefs[open],.gt-prefs[open]::backdrop{animation:none !important}}
+html[data-gt-motion="off"] .gt-prefs[open],
+html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}

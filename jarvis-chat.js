@@ -1,12 +1,9 @@
-import {attachMic} from './jarvis-mic.js';
 export default function initChat() {
   const chat = document.getElementById('gt-chat');
   const log = document.getElementById('gt-chat-log');
   const input = document.getElementById('gt-chat-q');
-  const play = chat.querySelector('[data-voice]');
-  const audio = chat.querySelector('[data-audio]');
-  const status = chat.querySelector('[data-status]');
   const intents = [
+    [/\b(parcer\w*|collabs?|patrocin\w*|publi)\b/, 'Em Parcerias e collabs você encontra o contato para propor uma ação, live ou projeto com o Universo GT.', '#parcerias', 'Ver Parcerias'],
     [/\b(lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
     [/\b(arcade|minigames?|jogar|reflexo|memoria|recorde)\b/, 'No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', '#gt-arcade', 'Abrir o Arcade'],
     [/\b(resenha|blog|posts?|publica\w*)\b/, 'A Resenha reúne as publicações do site. Dá para ler por lá mesmo.', '#resenha', 'Abrir a Resenha'],
@@ -18,6 +15,41 @@ export default function initChat() {
   ];
   const dashboard = chat.querySelector('#gt-brief');
   let facts = {};
+  let topic = '', online, connectedLoader;
+  const firstChoices = ['Ver clipes', 'Quero jogar', 'Tem live?'];
+  const followUp = /^(?:(?:e )?(?:onde|como|qual|quais|quantos|tem mais)|me explica|me conta mais|sim|pode ser)(?:[?!. ]*)$/;
+  const threads = {
+    '#aovivo': {
+      ask:'Você quer ver os canais ou saber quando é a próxima live?',
+      options:['Quais canais?', 'Quando é a próxima live?'],
+      detail(key) {
+        if (/\b(canais|onde|como)\b/.test(key)) {
+          return facts.channels?.length ? 'Canais com link no Universo GT: ' + facts.channels.join(', ') + '. Os links ficam em Ao Vivo.' :
+            'Não consegui confirmar os canais agora. Confira os links publicados na área Ao Vivo.';
+        }
+        return facts.agenda || 'Não consegui confirmar um horário agora. Dá pra conferir a agenda em Ao Vivo.';
+      },
+    },
+    '#conteudo': {
+      ask:'Você quer achar clipes ou rever algo que salvou?',
+      options:['Tem clipes?', 'Como acho meus salvos?'],
+      detail(key) {
+        if (/\b(salvos|favoritos|onde|como)\b/.test(key)) return 'Abra Melhores momentos e use o filtro Salvos. Os favoritos ficam no dispositivo em que você salvou.';
+        return facts.clipCount === 0 ? 'Ainda não tem clipe publicado na lista do site.' :
+          Number.isInteger(facts.clipCount) ? 'Tem ' + facts.clipCount + (facts.clipCount === 1 ? ' clipe' : ' clipes') + ' em Melhores momentos.' :
+          'Não consegui carregar a lista. Vale conferir Melhores momentos.';
+      },
+    },
+    '#gt-arcade': {
+      ask:'Você prefere testar seu reflexo ou jogar Memória de Sinais?',
+      options:['Como jogo Reflexo?', 'Como jogo Memória de Sinais?'],
+      detail(key) {
+        if (/\bmemoria\b/.test(key)) return 'Em Memória de Sinais, vire duas cartas por vez e procure os pares. Seu recorde fica salvo neste dispositivo.';
+        if (/\breflexo\b/.test(key)) return 'No desafio de Reflexo, espere o alvo ficar verde antes de tocar. O jogo mede seu tempo de reação.';
+        return 'O Arcade fica nesta página. Pra uma partida rápida, tenta Reflexo; se quiser um desafio de sequência, vai de Memória de Sinais.';
+      },
+    },
+  };
   const read = file => fetch(file, {cache:'no-cache'}).then(r => {
     if (!r.ok) throw new Error();
     return r.json();
@@ -49,7 +81,13 @@ export default function initChat() {
       facts.agenda = at > Date.now()
         ? 'Próximo horário previsto: ' + new Intl.DateTimeFormat('pt-BR', { dateStyle:'short', timeStyle:'short', timeZone:'America/Sao_Paulo' }).format(at) + ' (Brasília).'
         : 'Sem horário futuro anunciado.';
-      if (Array.isArray(d.videos)) facts.clips = d.videos.length + ' na lista de conteúdo.';
+      if (Array.isArray(d.videos)) {
+        facts.clipCount = d.videos.length;
+        facts.clips = d.videos.length + ' na lista de conteúdo.';
+      }
+      facts.channels = Object.entries({tiktok:'TikTok',instagram:'Instagram',kick:'Kick',youtube:'YouTube',twitch:'Twitch'})
+        .filter(([key]) => typeof d.channels?.[key] === 'string' && d.channels[key].startsWith('https://'))
+        .map(([, label]) => label);
     }
     if (p.status === 'fulfilled' && Array.isArray(p.value)) {
       const title = p.value.find(item => typeof item?.title === 'string')?.title;
@@ -57,87 +95,7 @@ export default function initChat() {
     }
     updatePanel();
   }
-  const ready = chat.dataset.connected === 'true';
-  const demo = chat.dataset.demo === 'true';
-  const toggle = chat.querySelector('[data-connect]');
-  let connect = false;
-  toggle.hidden = !ready;
-  const navigation = { '#aovivo':'Abrir Ao Vivo', '#gt-arcade':'Abrir Arcade', '#conteudo':'Abrir Melhores momentos', '#resenha':'Abrir a Resenha', '#fe':'Abrir Fé Católica', '#lifestyle':'Abrir Lifestyle', 'pro.html':'Abrir Modo Pro' };
-  let replyId, sound, soundUrl, active, questionEpoch = 0, voiceEpoch = 0;
-  const idle = () => demo ? 'Simulação local: nenhum áudio sai deste computador; a voz é um sinal de teste.' : connect ? 'IA da OpenAI ativa · não envie dados pessoais.' : ready ? 'Se ativar, suas perguntas serão enviadas à OpenAI. A voz é gerada por IA.' : 'Prévia em texto · usa dados públicos do GT. Sem voz ou microfone. Suas perguntas ficam neste navegador.';
-  function stop() {
-    voiceEpoch++;
-    active?.abort();
-    active = null;
-    if (sound) { sound.pause(); sound.removeAttribute('src'); sound.hidden = true; sound = null; }
-    if (soundUrl) { URL.revokeObjectURL(soundUrl); soundUrl = null; }
-    play.textContent = 'Ouvir resposta';
-  }
-  function request(kind, data, parse) {
-    const controller = new AbortController();
-    active = controller;
-    const timer = setTimeout(() => controller.abort(), 12000);
-    return fetch('./api/jarvis/' + kind, {
-      method:'POST', headers:{'Content-Type':'application/json','X-GT-Jarvis-Consent':'1'},
-      body:JSON.stringify(data), signal:controller.signal, credentials:'same-origin'
-    }).then(r => { if (!r.ok) throw new Error(); return parse(r); })
-      .finally(() => { clearTimeout(timer); if (active === controller) active = null; });
-  }
-  const micButton = chat.querySelector('[data-mic]');
-  const mic = attachMic({
-    button:micButton,
-    send:chat.querySelector('[data-transcribe]'), discard:chat.querySelector('[data-discard]'),
-    allowed:() => connect && chat.open,
-    describe:text => { status.textContent = demo && text.startsWith('Enviando') ? 'Simulando a transcrição local…' : text; },
-    receive:text => { input.value = text.trim().slice(0,input.maxLength); input.focus(); },
-    transcribe:async (blob, signal) => {
-      const r = await fetch('./api/jarvis/transcribe', {
-        method:'POST', headers:{'Content-Type':blob.type,'X-GT-Jarvis-Consent':'1'},
-        credentials:'same-origin', body:blob, signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])
-      });
-      if (!r.ok) throw new Error();
-      return r.json();
-    }
-  });
-  function setConnected(value) {
-    questionEpoch++;
-    stop(); replyId = null; play.hidden = true;
-    connect = value && ready;
-    if (!connect) mic.cancel();
-    micButton.hidden = !connect || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder;
-    toggle.textContent = connect ? 'Desativar IA da OpenAI' : 'Ativar IA da OpenAI';
-    status.textContent = idle();
-  }
-  toggle.onclick = () => setConnected(!connect);
   chat.querySelector('[data-close]').onclick = () => chat.close();
-  chat.addEventListener('close', () => setConnected(false));
-  window.addEventListener('pagehide', () => setConnected(false));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) mic.cancel(); });
-  play.onclick = async () => {
-    if (!replyId) return;
-    if (sound || active) { stop(); status.textContent = idle(); return; }
-    mic.cancel();
-    const expected = replyId, voice = ++voiceEpoch;
-    play.textContent = 'Parar voz';
-    status.textContent = 'Preparando a voz da OpenAI…';
-    try {
-      const blob = await request('voice',{replyId:expected},r => r.blob());
-      if (!/^audio\//.test(blob.type)) throw new Error();
-      if (!chat.open || expected !== replyId || voice !== voiceEpoch) return;
-      soundUrl = URL.createObjectURL(blob);
-      sound = audio;
-      sound.src = soundUrl;
-      sound.onended = () => { stop(); status.textContent = idle(); };
-      status.textContent = demo ? 'Sinal sonoro de teste, não é a voz da OpenAI.' : 'Falando · voz gerada por IA';
-      await sound.play();
-    } catch (e) {
-      if (!chat.open || voice !== voiceEpoch) return;
-      if (e.name === 'NotAllowedError' && sound) {
-        sound.hidden = false; status.textContent = 'Toque no player para ouvir a voz gerada por IA.'; return;
-      }
-      stop(); status.textContent = 'Não consegui tocar a voz da OpenAI. A resposta continua no chat.';
-    }
-  };
   function bubble(text, question) {
     const p = document.createElement('p');
     p.className = question ? 'gt-ask' : '';
@@ -145,52 +103,104 @@ export default function initChat() {
     log.append(p);
     return p;
   }
-  function showReply(text, action) {
-    const reply = bubble(text, false);
-    if (action) {
-      const [label, href] = action;
-      const link = document.createElement('a');
-      link.textContent = label; link.href = href; link.onclick = () => chat.close();
-      reply.append(document.createElement('br'), link);
+  const form = chat.querySelector('form');
+  function choices(host, labels) {
+    if (!labels?.length) return;
+    const group = document.createElement('span');
+    group.className = 'gt-chat-choices';
+    labels.forEach(label => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.onclick = () => { ask(label); input.focus(); };
+      group.append(button);
+    });
+    host.append(group);
+  }
+  function ask(question, typed = false) {
+    if (!chat.open || !question) return;
+    // Only the most recent recognized public topic is kept, and only until close.
+    log.querySelector('.gt-chat-choices')?.remove();
+    while (log.children.length >= 11) log.firstElementChild.remove();
+    bubble(question,true);
+    log.scrollTop = log.scrollHeight;
+    if (typed && online?.active()) {
+      online.sendQuestion(question,() => respondLocal(question));
+      return;
     }
+    online?.resetReply();
+    respondLocal(question);
+  }
+  function respondLocal(question) {
+    const key = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const current = intents.find(row => row[2] === topic);
+    const sameTopic = followUp.test(key) ||
+      (topic === '#aovivo' && /\b(quais canais|quando|que horas|horario|onde assisto)\b/.test(key)) ||
+      (topic === '#conteudo' && /\b(salvos|favoritos|quantos clipes)\b/.test(key));
+    const hit = intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
+    const href = hit?.[2];
+    const thread = threads[href];
+    const requestedDetail = href === '#aovivo' ? /\b(tem|esta|ta|rolando|agora|agenda|quando|horas|horario|canais|onde|quais)\b/.test(key) :
+      href === '#conteudo' ? /\b(tem|salvos|favoritos|quantos)\b/.test(key) :
+      href === '#gt-arcade' && /\b(reflexo|memoria)\b/.test(key);
+    let msg, suggestions;
+    if (thread) {
+      msg = requestedDetail || (sameTopic && href === topic) ? thread.detail(key) : thread.ask;
+      suggestions = requestedDetail ? null : thread.options;
+    } else if (hit) {
+      msg = hit[1];
+    } else {
+      msg = /^(oi|ola|e ai|salve|fala)[?!. ]*$/.test(key) ?
+        'Salve! O que você tá a fim de fazer por aqui?' :
+        'Essa eu ainda não consigo responder. Quer ver clipes, jogar ou dar uma olhada na agenda?';
+      suggestions = firstChoices;
+    }
+    topic = href || '';
+    const reply = bubble(msg,false);
+    if (hit) {
+      const link = document.createElement('a');
+      link.textContent = hit[3]; link.href = href; link.onclick = () => chat.close();
+      reply.append(document.createElement('br'),link);
+    }
+    choices(reply, suggestions);
     log.scrollTop = log.scrollHeight;
   }
-  chat.querySelector('form').onsubmit = async event => {
+  form.onsubmit = event => {
     event.preventDefault();
     const question = input.value.trim();
     if (!question) return;
-    const requestId = ++questionEpoch;
-    mic.cancel();
-    stop(); replyId = null; play.hidden = true;
-    while (log.children.length >= 11) log.firstElementChild.remove();
-    bubble(question, true);
-    log.scrollTop = log.scrollHeight;
     input.value = '';
-    const key = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const hit = intents.find(([pattern]) => pattern.test(key));
-    if (connect) {
-      status.textContent = 'Consultando…';
-      try {
-        const result = await request('chat',{question},r => r.json());
-        if (!chat.open || replyId || requestId !== questionEpoch) return;
-        if (typeof result.text !== 'string' || !result.text.trim()) throw new Error();
-        replyId = typeof result.replyId === 'string' ? result.replyId : null;
-        play.hidden = !replyId;
-        showReply(result.text.slice(0,1000), Object.hasOwn(navigation,result.action) ? [navigation[result.action],result.action] : null);
-        status.textContent = idle();
-        return;
-      } catch (e) {
-        if (!chat.open || requestId !== questionEpoch) return;
-        status.textContent = 'Conexão com a IA indisponível; usando as informações do site.';
-      }
-    } else status.textContent = idle();
-    let latest = hit?.[1] || 'Nesta prévia, consigo te ajudar com lives, clipes, Resenha, Fé Católica, Arcade, lifestyle e o Modo Pro.';
-    if (hit?.[2] === '#aovivo' && facts.agenda) latest = facts.agenda;
-    showReply(latest, hit && [hit[3],hit[2]]);
+    ask(question, true);
   };
+  function reset() {
+    // Do not keep replies, typed drafts or topics between openings.
+    topic = '';
+    input.value = '';
+    log.replaceChildren();
+  }
+  chat.addEventListener('close', () => { if (!chat.open) reset(); });
   return () => {
+    if (chat.open) return;
+    reset();
+    choices(bubble('Salve! O que você tá a fim de fazer por aqui?',false),firstChoices);
     chat.showModal();
-    status.textContent = idle();
-    updatePanel(); sync();
+    const portrait = chat.querySelector('[data-hologram]');
+    if (!portrait.hasAttribute('src')) portrait.src = 'assets/gt-jarvis-hologram.svg?v=3';
+    if (chat.dataset.connected === 'true' && !connectedLoader) {
+      connectedLoader = import('./jarvis-server/client/connected.js').then(({attachConnected}) => {
+        online = attachConnected({chat,input,receive:(text, action) => {
+          const reply = bubble(text,false);
+          if (action) {
+            const link = document.createElement('a');
+            [link.textContent,link.href] = action;
+            link.onclick = () => chat.close();
+            reply.append(document.createElement('br'),link);
+          }
+          log.scrollTop = log.scrollHeight;
+        }});
+      }).catch(() => { connectedLoader = null; });
+    }
+    updatePanel();
+    sync();
   };
 }

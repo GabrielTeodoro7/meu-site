@@ -35,3 +35,5 @@ Antes de ligar a OpenAI, conecte o callback obrigatório do adaptador ao control
 5. Além da cota, o serviço ainda precisa de HTTPS autenticado, controles de abuso do ingress, host escolhido pelo proprietário, sandbox para áudio, secrets do host e limite de gastos da conta API verificado. O Pages não é esse backend. Faça testes com o provedor simulado primeiro e ligue o real apenas no ambiente autorizado.
 
 Referências: [node:sqlite](https://nodejs.org/download/release/latest-jod/docs/api/sqlite.html) e [transações SQLite](https://www.sqlite.org/lang_transaction.html).
+
+O cliente de voz só é importado quando a página autenticada traz `data-connected="true"`. Ele fica em `jarvis-server/client/`, fora do pacote estático do Pages. Perguntas pelo botão Enviar podem ir ao provedor após opt-in; os atalhos de navegação continuam locais. Fechar ou ocultar a página encerra a ativação e a captura de áudio.
