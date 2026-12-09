@@ -215,3 +215,16 @@ html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
 @media (prefers-reduced-motion:reduce){#gt-chat[open],#gt-chat[open]::backdrop{animation:none !important}}
 html[data-gt-motion="off"] #gt-chat[open],
 html[data-gt-motion="off"] #gt-chat[open]::backdrop{animation:none !important}
+
+/* RODADA 25 (2026-12-09 10:59): entrada no tablet (768-1023px) — a mesma cascata de entrada do PC passa a valer no tablet, que estava estatico: header, hero em cascata, palco e controles na abertura; secoes e cards revelam ao rolar (view-timeline). O celular (<768px) continua sem animacao de entrada, leve como antes. So transform/opacity, reutiliza os keyframes jarvisEnter/jarvisReveal/jarvisStageEnter. As guardas prefers-reduced-motion e data-gt-motion="off" ja existentes cobrem esses seletores em qualquer largura. */
+@media (min-width:768px) and (max-width:1023px){.creator-header{animation:jarvisEnter .6s ease backwards}
+.creator-hero-copy > *{animation:jarvisEnter .7s cubic-bezier(.2,.7,.2,1) backwards}
+.creator-hero-copy > :nth-child(1){animation-delay:.05s}
+.creator-hero-copy > :nth-child(2){animation-delay:.15s}
+.creator-hero-copy > :nth-child(3){animation-delay:.25s}
+.creator-hero-copy > :nth-child(4){animation-delay:.35s}
+.creator-hero-copy > :nth-child(5){animation-delay:.45s}
+.creator-stage{animation:jarvisStageEnter .9s cubic-bezier(.2,.7,.2,1) backwards .3s}
+.creator-controls{animation:jarvisEnter .7s ease backwards .5s}
+.creator-map,.creator-section,.creator-community,.creator-pro{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 25%}
+.life-card,.live-schedule,.arcade-info{animation:jarvisReveal .7s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
