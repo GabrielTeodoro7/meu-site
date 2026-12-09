@@ -38,3 +38,47 @@ test('reflex rhythm uses three valid rounds and resets on reload without losing 
   await expect(rhythm).toContainText('0 de 3');
   await expect(page.locator('#arcade-best')).toHaveText('100 ms');
 });
+
+test('reflex waits for an explicit play and reloads after a failed download',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  let requests=0;
+  await page.route('**/arcade-reflex.js?*',route=>{
+    requests++;
+    if(requests===1)return route.abort();
+    return route.continue();
+  });
+  await page.goto('/',{waitUntil:'networkidle'});
+  expect(requests).toBe(0);
+  const start=page.locator('#arcade-start'), status=page.locator('#arcade-status');
+  await page.locator('#gt-arcade').scrollIntoViewIfNeeded();
+  expect(requests).toBe(0);
+  await start.press('Enter');
+  await expect(status).toContainText('tentar novamente',{timeout:2000});
+  expect(requests).toBe(1);
+  await expect(start).toBeFocused();
+  await start.press('Enter');
+  await expect(page.locator('#arcade-target')).toBeFocused();
+  expect(requests).toBe(2);
+});
+
+test('moving away while reflex loads does not start a game or steal focus',async({page})=>{
+  let receive;
+  const response=new Promise(resolve=>{receive=resolve});
+  await page.route('**/arcade-reflex.js?*',async route=>{
+    await response;
+    return route.continue();
+  });
+  await page.goto('/#gt-arcade');
+  const start=page.locator('#arcade-start'), target=page.locator('#arcade-target');
+  try {
+    await start.press('Enter');
+    await expect(start).toHaveAttribute('aria-busy','true');
+    await page.locator('#memory-start').focus();
+    await expect(page.locator('#memory-start')).toBeFocused();
+  }finally{receive()}
+  await expect(start).not.toHaveAttribute('aria-busy','true');
+  await expect(target).toBeDisabled();
+  await expect(page.locator('#memory-start')).toBeFocused();
+  await start.press('Enter');
+  await expect(target).toBeFocused();
+});
