@@ -1,0 +1,42 @@
+const {test,expect}=require('@playwright/test');
+
+for (const route of ['/', '/pro.html']) {
+  test('3D intro is fetched only when requested and skips cleanly on '+route,async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    const paths=[];
+    page.on('request',r=>paths.push(new URL(r.url()).pathname));
+    await page.goto(route,{waitUntil:'networkidle'});
+    const intro=page.locator('#gt-intro'), replay=page.locator('#gt-replay');
+    await expect(intro).not.toBeVisible();
+    expect(paths.some(x=>x.endsWith('/cinematic-intro.js'))).toBe(false);
+    await replay.click();
+    await expect(intro).toBeVisible();
+    expect(paths.filter(x=>x.endsWith('/cinematic-intro.js'))).toHaveLength(1);
+    await page.keyboard.press('Escape');
+    await expect(intro).not.toBeVisible();
+    await expect(replay).toBeFocused();
+  });
+}
+
+test('reduced motion never loads the renderer, even after clicking Replay',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const paths=[];
+  page.on('request',r=>paths.push(new URL(r.url()).pathname));
+  await page.goto('/',{waitUntil:'networkidle'});
+  await page.locator('#gt-replay').click();
+  await expect(page.locator('#gt-intro-status')).toContainText('desativada');
+  expect(paths.some(x=>x.endsWith('/cinematic-intro.js'))).toBe(false);
+  await expect(page.locator('#gt-intro')).not.toBeVisible();
+});
+
+test('opted-in intro does not interrupt arrival at a section',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>localStorage.setItem('gt-auto-intro','on'));
+  const paths=[];
+  page.on('request',r=>paths.push(new URL(r.url()).pathname));
+  await page.goto('/#parcerias',{waitUntil:'networkidle'});
+  expect(paths.some(x=>x.endsWith('/cinematic-intro.js'))).toBe(false);
+  await expect(page.locator('#gt-intro')).not.toBeVisible();
+  await expect(page.getByRole('heading',{name:'Parcerias e collabs.'})).toBeVisible();
+});
