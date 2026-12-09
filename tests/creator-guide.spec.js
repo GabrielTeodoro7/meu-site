@@ -20,6 +20,7 @@ test('visitor guide offers a short, local itinerary and loads only when asked',a
   await expect(page.getByRole('heading',{name:'Memória de Sinais'})).toBeFocused();
   await expect(dialog).not.toBeVisible();
   await launcher.click();
+  await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(launcher).toBeFocused();
