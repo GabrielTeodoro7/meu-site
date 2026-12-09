@@ -94,3 +94,33 @@ test('memory resources stay off the cold page and a failed load can be retried',
   await expect(page.locator('.memory-card')).toHaveCount(12);
   expect(loads).toBe(2);
 });
+
+for(const width of [320,390]){
+  test('memory card stays tappable beside the default JARVIS dock at '+width+'px',async({browser})=>{
+    const page=await browser.newPage({viewport:{width,height:640},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    try{
+      await page.goto('/#gt-memory');
+      await page.locator('#memory-challenge').tap();
+      const card=page.locator('.memory-card').nth(3);
+      const jarvis=page.locator('#gt-bot');
+      await expect(jarvis).toBeVisible();
+      const pos=await card.evaluate(el=>{
+        const bot=document.getElementById('gt-bot');
+        const dock=bot.getBoundingClientRect();
+        const y=dock.top+dock.height/2;
+        const box=el.getBoundingClientRect();
+        window.scrollBy({top:box.top+box.height/2-y,behavior:'instant'});
+        const r=el.getBoundingClientRect();
+        const x=r.right-7;
+        return {x,y,width:r.width,cardAtPoint:el.contains(document.elementFromPoint(x,y)),
+          aligned:y>=r.top&&y<=r.bottom};
+      });
+      expect(pos.aligned).toBe(true);
+      expect(pos.width).toBeGreaterThanOrEqual(44);
+      expect(pos.cardAtPoint).toBe(true);
+      await page.touchscreen.tap(pos.x,pos.y);
+      await expect(card).toHaveAttribute('data-state','shown');
+      await expect(page.locator('#gt-chat')).not.toBeVisible();
+    }finally{await page.close()}
+  });
+}
