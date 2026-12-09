@@ -1,6 +1,43 @@
-(()=>{"use strict";const $=id=>document.getElementById(id),form=$("creator-settings"),button=$("cfg-save"),status=$("cfg-status"),tokenField=$("cfg-token"),download=$("cfg-download");if(!form)return;const hosts={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["instagram.com"],tiktok:["tiktok.com"],twitch:["twitch.tv"]};let loaded=null;function valid(value,key){if(!value)return "";if(/\s/.test(value))throw Error("Informe um link em uma linha, sem espaços: "+key);const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port||!hosts[key].some(h=>u.hostname===h||u.hostname.endsWith("."+h)))throw Error("Link inválido de "+key);return u.href;}function readForm(){let channels={},nextLive=null;Object.keys(hosts).forEach(k=>channels[k]=valid($("cfg-"+k).value.trim(),k));const date=$("cfg-live-date").value;if(date){const d=new Date(date);if(!Number.isFinite(+d))throw Error("Data inválida.");nextLive={date:d.toISOString(),title:$("cfg-live-title").value.trim()||"Próxima live"};}return {channels,nextLive};}
+(()=>{"use strict";const $=id=>document.getElementById(id),form=$("creator-settings"),button=$("cfg-save"),status=$("cfg-status"),tokenField=$("cfg-token"),download=$("cfg-download");if(!form)return;const hosts={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["instagram.com"],tiktok:["tiktok.com"],twitch:["twitch.tv"]};let loaded=null;function valid(value,key){if(!value)return "";if(/\s/.test(value))throw Error("Informe um link em uma linha, sem espaços: "+key);const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port||!hosts[key].some(h=>u.hostname===h||u.hostname.endsWith("."+h)))throw Error("Link inválido de "+key);return u.href;}
+const brasilia = new Intl.DateTimeFormat("en-CA",{
+  timeZone:"America/Sao_Paulo",calendar:"gregory",numberingSystem:"latn",
+  year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+});
+function studioDate(value){
+  if(typeof value!=="string"||!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value))return "";
+  const date=new Date(value);
+  if(!Number.isFinite(+date))return "";
+  const p=Object.fromEntries(brasilia.formatToParts(date).map(part=>[part.type,part.value]));
+  return p.year.padStart(4,"0")+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute;
+}
+function fromStudioDate(value){
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))throw Error("Data inválida.");
+  const wall=Date.parse(value+":00Z");
+  if(!Number.isFinite(wall))throw Error("Data inválida.");
+  // Compare zone offsets around the requested day, then round-trip each candidate.
+  // This rejects a skipped or repeated wall-clock hour rather than guessing.
+  const offsets=new Set([-86400000,0,86400000].map(delta=>{
+    const probe=new Date(wall+delta);
+    return Date.parse(studioDate(probe.toISOString())+":00Z")-Number(probe);
+  }));
+  const matches=Array.from(offsets,offset=>new Date(wall-offset)).filter(date=>
+    Number.isFinite(+date)&&studioDate(date.toISOString())===value
+  );
+  if(matches.length!==1)throw Error("Horário inválido ou ambíguo em Brasília. Escolha outro horário.");
+  return matches[0].toISOString();
+}
+function readForm(){
+  const channels={};
+  Object.keys(hosts).forEach(k=>channels[k]=valid($("cfg-"+k).value.trim(),k));
+  const date=$("cfg-live-date").value, saved=loaded?.nextLive?.date;
+  const nextLive=date?{
+    date:date===studioDate(saved)?new Date(saved).toISOString():fromStudioDate(date),
+    title:$("cfg-live-title").value.trim()||"Próxima live"
+  }:null;
+  return {channels,nextLive};
+}
 function configFile(base,changes){return JSON.stringify({...base,...changes},null,2)+"\n";}
-function localDate(value){const d=new Date(value);if(!Number.isFinite(+d))return "";const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());}fetch("creator.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(c=>{if(!c||typeof c!=="object"||Array.isArray(c))throw Error();loaded=c;Object.keys(hosts).forEach(k=>$("cfg-"+k).value=c.channels?.[k]||"");$("cfg-live-title").value=c.nextLive?.title||"";$("cfg-live-date").value=localDate(c.nextLive?.date);download.disabled=false;button.disabled=false;status.textContent="Configurações carregadas."}).catch(()=>status.textContent="Não foi possível carregar a configuração. Atualize a página.");
+fetch("creator.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(c=>{if(!c||typeof c!=="object"||Array.isArray(c))throw Error();loaded=c;Object.keys(hosts).forEach(k=>$("cfg-"+k).value=c.channels?.[k]||"");$("cfg-live-title").value=c.nextLive?.title||"";$("cfg-live-date").value=studioDate(c.nextLive?.date);download.disabled=false;button.disabled=false;status.textContent="Configurações carregadas."}).catch(()=>status.textContent="Não foi possível carregar a configuração. Atualize a página.");
 download.addEventListener("click",()=>{
   if(!loaded)return;
   let data;
