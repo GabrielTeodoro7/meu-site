@@ -1,0 +1,43 @@
+const {test,expect}=require('@playwright/test');
+
+test('Ao Vivo can recover agenda and channels without reloading or clearing a search',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let attempts=0,navigations=0,other=0;
+  page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++;});
+  await page.route('https://**/*',r=>{other++;return r.abort();});
+  await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Uma resenha',category:'resenha'}]}));
+  await page.route('**/creator.json',r=>++attempts<3?r.fulfill({status:503}):r.fulfill({json:{
+    channels:{tiktok:'https://www.tiktok.com/@example'},videos:[],
+    nextLive:{date:new Date(Date.now()+604800000).toISOString(),title:'Live de teste'}
+  }}));
+  await page.goto('/#aovivo');
+  const retry=page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'});
+  const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+  const live=page.locator('#aovivo');
+  await expect(live.getByRole('status')).toHaveText('Agenda indisponível');
+  await search.fill('uma resenha');
+  await retry.press('Enter');
+  await expect.poll(()=>attempts).toBe(2);
+  await expect(live.getByRole('status')).toHaveText('Agenda indisponível');
+  await expect(retry).toBeFocused();
+  await retry.press('Enter');
+  await expect(live.getByRole('status')).toHaveText('Próxima live agendada');
+  await expect(live.getByRole('link',{name:'Lives no TikTok'})).toBeFocused();
+  await expect(live.getByRole('button',{name:'Adicionar ao calendário'})).toBeVisible();
+  await expect(search).toHaveValue('uma resenha');
+  await expect(page.locator('#creator-feed').getByRole('heading',{name:'Uma resenha'})).toBeVisible();
+  await expect(retry).toBeHidden();
+  expect(navigations).toBe(1);
+  expect(other).toBe(0);
+});
+
+test('recovery without a published date restores the unscheduled agenda',async({page})=>{
+  let attempts=0;
+  await page.route('**/creator.json',r=>++attempts===1?r.fulfill({status:503}):r.fulfill({json:{channels:{},videos:[]}}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  await live.getByRole('button',{name:'Tentar carregar agenda e canais novamente'}).press('Enter');
+  await expect(live.getByRole('status')).toHaveText('Agenda a definir');
+  await expect(live.getByRole('heading',{name:'A definir'})).toBeFocused();
+  await expect(live.getByRole('button',{name:'Adicionar ao calendário'})).toBeHidden();
+});

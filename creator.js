@@ -285,12 +285,27 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
 function fetchJSON(path){
   return fetch(path,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()});
 }
-const creatorReady=fetchJSON("creator.json").then(value=>{
-  if(!value||typeof value!=="object"||Array.isArray(value))throw Error();
-  config=value;
-}).then(()=>channels(true),()=>{channels(false);throw Error()});
 const postRoot=$("creator-posts");
 let postsReady=false,configKnown=false,postRetry;
+async function loadConfig(reset){
+  const value=await fetchJSON("creator.json");
+  if(!value||typeof value!=="object"||Array.isArray(value))throw Error();
+  config=value;
+  configKnown=Array.isArray(config.videos);
+  reset?.();
+  channels(true);
+}
+const creatorReady=loadConfig().catch(()=>{
+  channels(false);
+  import("./live-config-retry.js?v=1").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
+});
+function repaint(){
+  clipsKnown=configKnown&&postsReady;
+  feedReady=true;
+  const insideFeed=$("creator-feed").contains(document.activeElement);
+  cards();
+  if(insideFeed)search.focus({preventScroll:true});
+}
 function loadCreatorPosts(){
   return fetchJSON("posts.json").then(value=>{
     if(!Array.isArray(value))throw Error();
@@ -299,11 +314,7 @@ function loadCreatorPosts(){
   });
 }
 function refreshCreatorPosts(){
-  clipsKnown=configKnown&&postsReady;
-  feedReady=true;
-  const insideFeed=$("creator-feed").contains(document.activeElement);
-  cards();
-  if(insideFeed)search.focus({preventScroll:true});
+  repaint();
   if(postsReady){renderPosts();return}
   postRoot.replaceChildren(node("p","Publicações temporariamente indisponíveis.","muted"));
   if(postRetry)return;
@@ -329,8 +340,5 @@ function refreshCreatorPosts(){
     }
   };
 }
-Promise.allSettled([creatorReady,loadCreatorPosts()]).then(([c])=>{
-  configKnown=c.status==="fulfilled"&&Array.isArray(config.videos);
-  refreshCreatorPosts();
-});
+Promise.allSettled([creatorReady,loadCreatorPosts()]).then(refreshCreatorPosts);
 })();
