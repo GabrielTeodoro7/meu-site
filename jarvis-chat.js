@@ -110,7 +110,7 @@ export default function initChat() {
     }
     if (!href?.startsWith('#')) return;
     const section = document.getElementById(href.slice(1));
-    const heading = section?.querySelector('h1,h2,h3');
+    const heading = section?.matches('h1,h2,h3') ? section : section?.querySelector('h1,h2,h3');
     if (!heading) return;
     // Let the browser update the fragment/history before placing focus at the destination.
     setTimeout(() => {
@@ -205,6 +205,20 @@ export default function initChat() {
     });
     host.append(group);
   }
+  function latestPost() {
+    const posts = document.querySelectorAll('#creator-posts .post');
+    let best, bestDate = '';
+    for (const post of posts) {
+      const heading = post.querySelector('h3[id^="resenha-"]');
+      const date = post.querySelector('time')?.textContent.trim() || '';
+      if (!heading) continue;
+      if (!best || (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > bestDate)) {
+        best = heading;
+        bestDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
+      }
+    }
+    return best;
+  }
   function ask(question) {
     if (!chat.open || !question) return;
     // Only the most recent recognized public topic is kept, and only until close.
@@ -227,12 +241,16 @@ export default function initChat() {
       href === '#conteudo' ? videoIntent.test(key) || savedIntent.test(key) || /\b(tem|quantos)\b/.test(key) :
       href === '#parcerias' ? partnerWhere.test(key) || partnerWhat.test(key) || partnerFollowUp.test(key) :
       href === '#gt-arcade' && (memory || recordIntent.test(key) || /\breflexo\b/.test(key));
+    const latest = href === '#resenha' && /\b(ultim\w*|recent\w*|novo|nova)\b/.test(key);
+    const latestHeading = latest ? latestPost() : null;
     let msg, suggestions;
     if (thread) {
       msg = requestedDetail || (sameTopic && href === topic) ? thread.detail(key,memory) : thread.ask;
       suggestions = requestedDetail ? null : thread.options;
     } else if (hit) {
-      msg = hit[1];
+      msg = latestHeading ? 'A publicação mais recente na Resenha é “' + latestHeading.textContent + '”.' :
+        latest ? 'Ainda não consegui confirmar qual é a publicação mais recente. Confira na Resenha.' : hit[1];
+      if (href === '#resenha' && !latest) suggestions = ['Qual a última publicação?'];
       if (href === 'pro.html') suggestions = ['PedeON', 'Aprimore', 'LaunchControl'];
     } else {
       msg = /^(oi|ola|e ai|salve|fala)[?!. ]*$/.test(key) ?
@@ -247,8 +265,8 @@ export default function initChat() {
         (requestedDetail || (sameTopic && href === topic));
       const saved = href === '#conteudo' && savedIntent.test(key);
       if (saved) link.setAttribute('data-jarvis-saved','');
-      link.textContent = saved ? 'Abrir meus salvos' : memory ? 'Abrir Memória de Sinais' : arcade ? 'Jogar no Arcade' : hit[3];
-      link.href = memory ? '#gt-memory' : arcade ? '#gt-arcade' : href;
+      link.textContent = latestHeading ? 'Ler a publicação' : saved ? 'Abrir meus salvos' : memory ? 'Abrir Memória de Sinais' : arcade ? 'Jogar no Arcade' : hit[3];
+      link.href = latestHeading ? '#' + latestHeading.id : memory ? '#gt-memory' : arcade ? '#gt-arcade' : href;
       link.onclick = followLink;
       reply.append(document.createElement('br'),link);
     }
