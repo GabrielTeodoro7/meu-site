@@ -289,12 +289,48 @@ const creatorReady=fetchJSON("creator.json").then(value=>{
   if(!value||typeof value!=="object"||Array.isArray(value))throw Error();
   config=value;
 }).then(()=>channels(true),()=>{channels(false);throw Error()});
-Promise.allSettled([creatorReady,fetchJSON("posts.json")]).then(([c,p])=>{
-  if(p.status==="fulfilled"&&Array.isArray(p.value))posts=anchorPosts(p.value.filter(v=>v&&typeof v.title==="string"));
-  clipsKnown=c.status==="fulfilled"&&Array.isArray(config.videos)&&p.status==="fulfilled"&&Array.isArray(p.value);
+const postRoot=$("creator-posts");
+let postsReady=false,configKnown=false,postRetry;
+function loadCreatorPosts(){
+  return fetchJSON("posts.json").then(value=>{
+    if(!Array.isArray(value))throw Error();
+    posts=anchorPosts(value.filter(v=>v&&typeof v.title==="string"));
+    postsReady=true;
+  });
+}
+function refreshCreatorPosts(){
+  clipsKnown=configKnown&&postsReady;
   feedReady=true;
+  const insideFeed=$("creator-feed").contains(document.activeElement);
   cards();
-  renderPosts();
-  if(p.status==="rejected")$("creator-posts").textContent="Publicações temporariamente indisponíveis.";
+  if(insideFeed)search.focus({preventScroll:true});
+  if(postsReady){renderPosts();return}
+  postRoot.replaceChildren(node("p","Publicações temporariamente indisponíveis.","muted"));
+  if(postRetry)return;
+  postRetry=node("button","Tentar carregar a Resenha novamente","btn ghost");
+  postRetry.type="button";
+  postRoot.after(postRetry);
+  postRetry.onclick=async()=>{
+    if(postRetry.getAttribute("aria-disabled")==="true")return;
+    postRetry.setAttribute("aria-disabled","true");
+    postRoot.replaceChildren(node("p","Carregando publicações…","muted"));
+    try{
+      await loadCreatorPosts();
+      refreshCreatorPosts();
+      if(document.activeElement===postRetry){
+        const target=postRoot.querySelector("h3")||postRoot;
+        target.tabIndex=-1;
+        target.focus({preventScroll:true});
+      }
+      postRetry.remove();
+    }catch{
+      refreshCreatorPosts();
+      postRetry.removeAttribute("aria-disabled");
+    }
+  };
+}
+Promise.allSettled([creatorReady,loadCreatorPosts()]).then(([c])=>{
+  configKnown=c.status==="fulfilled"&&Array.isArray(config.videos);
+  refreshCreatorPosts();
 });
 })();
