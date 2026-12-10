@@ -159,3 +159,36 @@ test('Reflexo compares a round with your personal record without changing the ti
   await round(290,'290 ms. Você igualou seu recorde pessoal!');
   await expect(best).toHaveText('290 ms');
 });
+
+test('a Reflexo round can be cancelled by touch or Escape without changing the personal record',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.addInitScript(()=>{
+    Math.random=()=>0;
+    localStorage.setItem('gt-reaction-best','243');
+  });
+  const base=new Date('2026-12-10T18:00:00Z');
+  await page.clock.install({time:base});
+  await page.clock.pauseAt(new Date(+base+1000));
+  await page.goto('/#gt-arcade');
+  const start=page.locator('#arcade-start'), target=page.locator('#arcade-target');
+  const resetMessage='Rodada cancelada. Seu recorde foi mantido.';
+  await start.click();
+  await expect(target).toHaveText('Espere…');
+  await expect(start).toHaveAccessibleName('Cancelar rodada');
+  await start.click();
+  await expect(page.locator('#arcade-status')).toHaveText(resetMessage);
+  await page.clock.runFor(1600);
+  await expect(target).toBeDisabled();
+  await expect(start).toBeFocused();
+  await start.press('Enter');
+  await page.clock.runFor(1200);
+  await expect(target).toHaveText('AGORA!');
+  await target.press('Escape');
+  await expect(page.locator('#arcade-status')).toHaveText(resetMessage);
+  await expect(start).toHaveAccessibleName(/Jogar/);
+  await expect(start).toBeFocused();
+  await expect(page.locator('#arcade-score')).toHaveText('—');
+  await expect(page.locator('#arcade-best')).toHaveText('243 ms');
+  await expect(page.locator('#arcade-rhythm')).toContainText('0 de 3');
+  expect(await page.evaluate(()=>localStorage.getItem('gt-reaction-best'))).toBe('243');
+});
