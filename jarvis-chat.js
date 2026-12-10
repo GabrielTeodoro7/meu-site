@@ -78,7 +78,7 @@ export default function initChat() {
       ask:'Você quer achar clipes ou rever algo que salvou?',
       options:['Tem clipes?', 'Como acho meus salvos?'],
       detail(key) {
-        if (savedIntent.test(key)) return 'Abra Melhores momentos e use o filtro Salvos. Os favoritos ficam no dispositivo em que você salvou.';
+        if (savedIntent.test(key)) return 'Posso abrir a sua lista de salvos em Melhores momentos. Os favoritos ficam só neste dispositivo.';
         return facts.clipCount === 0 ? 'Ainda não há vídeos na lista do site. Enquanto isso, que tal uma partida no Arcade?' :
           Number.isInteger(facts.clipCount) ? facts.clips + ' Em Melhores momentos, toque no filtro Vídeos.' :
           'Ainda não consegui confirmar a lista. Dá para conferir em Melhores momentos.';
@@ -103,6 +103,11 @@ export default function initChat() {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const href = event.currentTarget.getAttribute('href');
     chat.close();
+    if (event.currentTarget.hasAttribute('data-jarvis-saved')) {
+      const search = document.getElementById('creator-search');
+      if (search) search.value = '';
+      document.querySelector('#creator-filters [data-filter="salvos"]')?.click();
+    }
     if (!href?.startsWith('#')) return;
     const section = document.getElementById(href.slice(1));
     const heading = section?.querySelector('h1,h2,h3');
@@ -240,7 +245,9 @@ export default function initChat() {
       const link = document.createElement('a');
       const arcade = href === '#conteudo' && facts.clipCount === 0 && !savedIntent.test(key) &&
         (requestedDetail || (sameTopic && href === topic));
-      link.textContent = memory ? 'Abrir Memória de Sinais' : arcade ? 'Jogar no Arcade' : hit[3];
+      const saved = href === '#conteudo' && savedIntent.test(key);
+      if (saved) link.setAttribute('data-jarvis-saved','');
+      link.textContent = saved ? 'Abrir meus salvos' : memory ? 'Abrir Memória de Sinais' : arcade ? 'Jogar no Arcade' : hit[3];
       link.href = memory ? '#gt-memory' : arcade ? '#gt-arcade' : href;
       link.onclick = followLink;
       reply.append(document.createElement('br'),link);
