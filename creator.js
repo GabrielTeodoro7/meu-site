@@ -237,6 +237,13 @@ function channels(available){
     $("live-countdown").textContent="Não foi possível consultar a agenda agora.";
     return;
   }
+  const status=$("live-status");
+  if(status.dataset.livePhase==="unavailable"){
+    status.textContent="Agenda a definir";
+    status.dataset.livePhase="unknown";
+    $("next-live").textContent="A definir";
+    $("live-countdown").textContent="A agenda será atualizada quando houver uma transmissão confirmada.";
+  }
   Object.entries(config.channels||{}).forEach(([k,v])=>{
     const href=url(v,k);
     if(!href||!labels[k])return;
@@ -285,12 +292,47 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
 function fetchJSON(path){
   return fetch(path,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()});
 }
-const creatorReady=fetchJSON("creator.json").then(value=>{
-  if(!value||typeof value!=="object"||Array.isArray(value))throw Error();
-  config=value;
-}).then(()=>channels(true),()=>{channels(false);throw Error()});
 const postRoot=$("creator-posts");
 let postsReady=false,configKnown=false,postRetry;
+async function loadCreatorConfig(){
+  const value=await fetchJSON("creator.json");
+  if(!value||typeof value!=="object"||Array.isArray(value))throw Error();
+  config=value;
+  configKnown=Array.isArray(config.videos);
+  $("live-links").replaceChildren();
+  channels(true);
+}
+const creatorReady=loadCreatorConfig().catch(()=>{
+  channels(false);
+  const broadcast=$("live-links");
+  const retry=node("button","Tentar carregar agenda e canais novamente","btn ghost");
+  retry.type="button";
+  broadcast.after(retry);
+  retry.onclick=async()=>{
+    if(retry.getAttribute("aria-disabled")==="true")return;
+    retry.setAttribute("aria-disabled","true");
+    const status=$("live-status");
+    status.textContent="Carregando agenda…";
+    try{
+      await loadCreatorConfig();
+      if(feedReady){
+        clipsKnown=configKnown&&postsReady;
+        const restore=$("creator-feed").contains(document.activeElement);
+        cards();
+        if(restore)search.focus({preventScroll:true});
+      }
+      if(document.activeElement===retry){
+        const target=broadcast.querySelector("a")||$("next-live");
+        if(!target.matches("a"))target.tabIndex=-1;
+        target.focus({preventScroll:true});
+      }
+      retry.remove();
+    }catch{
+      status.textContent="Agenda indisponível";
+      retry.removeAttribute("aria-disabled");
+    }
+  };
+});
 function loadCreatorPosts(){
   return fetchJSON("posts.json").then(value=>{
     if(!Array.isArray(value))throw Error();
@@ -329,8 +371,5 @@ function refreshCreatorPosts(){
     }
   };
 }
-Promise.allSettled([creatorReady,loadCreatorPosts()]).then(([c])=>{
-  configKnown=c.status==="fulfilled"&&Array.isArray(config.videos);
-  refreshCreatorPosts();
-});
+Promise.allSettled([creatorReady,loadCreatorPosts()]).then(refreshCreatorPosts);
 })();
