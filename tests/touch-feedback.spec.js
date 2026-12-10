@@ -18,3 +18,15 @@ test('mobile touch feedback stays on all Creator sections and respects reduced m
     }
   } finally { await context.close(); }
 });
+
+test('the wide-screen motion sheet does not load for phones before resizing', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const sheet = page.locator('link[href^="desktop-motion.css"]');
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(sheet).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(sheet).toHaveCount(1);
+  await expect.poll(() => sheet.evaluate(link => Boolean(link.sheet))).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.creator-hero-copy')).toHaveCSS('animation-name', 'none');
+});
