@@ -43,6 +43,28 @@ test('direct Pro link loads projects without fetching posts',async({page})=>{
   expect(calls).toEqual({repos:1,profile:1,posts:0});
 });
 
+test('Pro shows portfolio highlights before the live GitHub list on mobile',async({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('https://api.github.com/**',async route=>{
+    await gate;
+    return route.fulfill({status:503,body:'Unavailable'});
+  });
+  try {
+    await page.goto('/pro.html#projetos',{waitUntil:'domcontentloaded'});
+    const panel=page.locator('#panel-projetos');
+    const featured=panel.getByRole('heading',{name:'Projetos selecionados'});
+    const live=panel.getByRole('heading',{name:'Repositórios do GitHub',exact:true});
+    await expect(featured).toBeInViewport();
+    await expect(panel.getByRole('heading',{name:'PedeON by GATEON'})).toBeInViewport();
+    await expect(panel.locator('#repos')).toContainText('Carregando');
+    expect((await featured.boundingBox()).y).toBeLessThan((await live.boundingBox()).y);
+    await expect(panel.getByRole('searchbox',{name:'Buscar projetos'})).toBeInViewport();
+  } finally { release(); }
+});
+
 test('Pro keeps selected projects reachable during an outage and retries only on request',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   let attempts=0, release;
