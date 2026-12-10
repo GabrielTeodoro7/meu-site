@@ -261,3 +261,15 @@ html[data-gt-motion="off"] .memory-station{animation:none !important}
 html[data-gt-motion="off"] .gt-kinetic-row,
 html[data-gt-motion="off"] .creator-stage::after,
 html[data-gt-motion="off"] .creator-stage .stage-logo{animation:none !important}
+/* R46b — cheerful (reel Jorge Guilherme / @jorgedaweb): o hero assume a
+   paleta exata #29E9FD / #FD94BA / #F0FC54 e o clima alegre; o movimento
+   cinético do R46 vira acento. Sem selo nem frase de terceiros: só as
+   palavras do próprio site. Faixa agora com fundo ciano vivo (como o
+   reel), fileira sólida em amarelo-limão e fileira de contorno em rosa;
+   título do hero com gradiente na paleta exata. No tema claro, tons
+   mais escuros da mesma família para manter o contraste. */
+.gt-kinetic{background:linear-gradient(90deg,#29e9fd,#19c8ef 55%,#29e9fd);border-color:rgba(41,233,253,.55);box-shadow:0 12px 32px rgba(41,233,253,.30)}
+.gt-kinetic-row--solid{color:#f0fc54;text-shadow:0 2px 0 rgba(8,60,80,.18)}
+.gt-kinetic-row--outline{-webkit-text-stroke:1.5px #fd94ba}
+.creator-hero h1 em{background:linear-gradient(90deg,#29e9fd,#fd94ba,#f0fc54,#29e9fd);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme=light] .creator-hero h1 em{background-image:linear-gradient(90deg,#0a7ea6,#c24a7c,#7a6d00,#0a7ea6)}
