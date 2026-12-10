@@ -6,14 +6,14 @@ motion.checked=read("gt-motion-pref","on")!=="off";autoplay.checked=read("gt-aut
 function prefs(){document.documentElement.dataset.accent=accent.value;document.documentElement.dataset.gtMotion=motion.checked?"on":"off";save("gt-accent",accent.value);save("gt-motion-pref",motion.checked?"on":"off");save("gt-auto-intro",autoplay.checked?"on":"off");const toggle=document.getElementById("motion-toggle");if(toggle&&toggle.getAttribute("aria-pressed")===String(motion.checked))toggle.click();}
 [accent,motion,autoplay].forEach(e=>e.addEventListener("change",prefs));document.getElementById("gt-customize").onclick=()=>pref.showModal();prefs();
 const replay=document.getElementById("gt-replay"),status=document.getElementById("gt-intro-status");
-let loading=false;
+let loading=false,retries=0;
 async function play(auto=false){
  if(loading||reduced.matches||!motion.checked||(auto&&location.hash))return;
  loading=true;
  try{
-   const {playIntro}=await import("./cinematic-intro.js");
+   const {playIntro}=await import("./cinematic-intro.js?v=2"+(retries?"&retry="+retries:""));
    if(!document.hidden&&!reduced.matches&&motion.checked&&(!auto||!location.hash))playIntro();
- }catch{status.textContent="A abertura não carregou. Tente de novo."}
+ }catch{retries++;status.textContent="A abertura não carregou. Tente de novo."}
  finally{loading=false}
 }
 replay.addEventListener("click",()=>{

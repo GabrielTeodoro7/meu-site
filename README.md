@@ -43,3 +43,14 @@ A verificação não altera arquivos nem substitui os testes no navegador.
 A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **80 KiB e 14 requisições**. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
 
 Linha de base local: **88,8 KiB / 15** no Creator e **63,6 KiB / 11** no Pro. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
+
+### Entradas animadas em telas largas
+
+Edite `desktop-motion.css` para as animações do topo e das seções que entram
+ao rolar no Creator. A Rodada 43 já está nessa folha (inclusive Reflexo e
+Memória), não em `styles.css`. Não copie esses efeitos para uma folha
+compartilhada: mesmo dentro de uma regra de largura, o CSS compartilhado é
+baixado por celulares. O Creator só solicita `desktop-motion.css` a partir
+de 701 px, e os efeitos respeitam a preferência por movimento reduzido.
+Confira `tests/touch-feedback.spec.js` e a margem indicada no teste de
+orçamento antes de enviar o PR.

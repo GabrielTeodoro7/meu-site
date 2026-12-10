@@ -11,7 +11,7 @@ html,body{overflow-x:hidden}
 .stage-orbit.orbit-three{animation:jarvisSpin 26s linear infinite}
 @keyframes jarvisSpin{to{transform:rotate(360deg)}}
 @keyframes jarvisSpinRev{to{transform:rotate(-360deg)}}
-.creator-hero h1 em{background:linear-gradient(90deg,#00d4ff,#2f9bff,#7b5cff,#ff2ea6,#00d4ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal;animation:jarvisHue 6s linear infinite}
+.creator-hero h1 em{background:linear-gradient(90deg,#29e9fd,#fd94ba,#f0fc54,#29e9fd);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-style:normal;animation:jarvisHue 6s linear infinite}
 @keyframes jarvisHue{from{background-position:0% 0} to{background-position:300% 0}}
 .life-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
 .life-card:hover{transform:translateY(-6px);border-color:rgba(0,212,255,.6);box-shadow:0 14px 36px rgba(0,212,255,.22)}
@@ -185,7 +185,7 @@ html[data-gt-motion="off"] .live-schedule,
 html[data-gt-motion="off"] .arcade-info{animation:none !important}
 /* Contraste claro */
 :root[data-theme=light] .creator-hero h1 em{
-  background-image:linear-gradient(90deg,#075b96,#145fa9,#5435a5,#892650,#075b96)
+  background-image:linear-gradient(90deg,#086d90,#a53965,#6d5c00,#086d90)
 }
 :root[data-theme=light] .creator-section h2:not(.creator-kicker){
   background-image:linear-gradient(90deg,#142845,#075b96,#142845)
@@ -239,17 +239,11 @@ html[data-gt-motion="off"] .memory-station{animation:none !important}
 .creator-filters .btn{-webkit-tap-highlight-color:transparent}
 .creator-filters .btn:active{transform:translateY(-1px) scale(.97)}
 @media (prefers-reduced-motion:reduce){.creator-filters .btn{transition:none}}
-/* R46 — estilo do reel "COISA NOVA" (Leandro Silva / Claude): tipografia
-   cinética gigante repetida em fileiras, confetes caindo no palco GT e
-   brilho quente no logo. Sem marca de terceiros, sem hambúrguer: só as
-   palavras do próprio site (UNIVERSO GT / CHEGA MAIS / RESENHA) e a
-   paleta viva pedida pelo Gabriel: #F0FC54, #FD94BA, #29E9FD + vermelho
-   quente como acento. Texto com clamp e nowrap dentro de faixa com
-   overflow:hidden: nada de letra cortada ou sobreposta. */
-.gt-kinetic{overflow:hidden;border-radius:18px;margin:0 0 32px;border:1px solid rgba(240,252,84,.35);background:linear-gradient(90deg,#c2272f,#e5484d 45%,#ff7a1a);box-shadow:0 12px 32px rgba(229,72,77,.28)}
+/* Faixa cinética e brilho do Creator. */
+.gt-kinetic{overflow:hidden;border-radius:18px;margin:0 0 32px;border:1px solid rgba(41,233,253,.55);background:linear-gradient(90deg,#29e9fd,#19c8ef 55%,#29e9fd);box-shadow:0 12px 32px rgba(41,233,253,.30)}
 .gt-kinetic-row{display:flex;width:max-content;white-space:nowrap;font-weight:900;letter-spacing:-.02em;line-height:1.08;text-transform:uppercase;font-size:clamp(28px,5.5vw,58px);animation:gtKineticLeft 18s linear infinite}
-.gt-kinetic-row--solid{color:#f0fc54;padding:8px 0 0}
-.gt-kinetic-row--outline{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.92);padding:0 0 8px;animation:gtKineticRight 24s linear infinite}
+.gt-kinetic-row--solid{color:#f0fc54;padding:8px 0 0;text-shadow:0 2px 0 rgba(8,60,80,.18)}
+.gt-kinetic-row--outline{color:transparent;-webkit-text-stroke:1.5px #fd94ba;padding:0 0 8px;animation:gtKineticRight 24s linear infinite}
 @keyframes gtKineticLeft{to{transform:translateX(-50%)}}
 @keyframes gtKineticRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .creator-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background-image:radial-gradient(circle 3px at 20% 0,#f0fc54 98%,transparent),radial-gradient(circle 2px at 55% 0,#fd94ba 98%,transparent),radial-gradient(circle 3px at 80% 0,#29e9fd 98%,transparent),radial-gradient(circle 2px at 38% 0,#fff 98%,transparent),radial-gradient(circle 2px at 68% 0,#f0fc54 98%,transparent);background-repeat:repeat-y;background-size:100% 140px;opacity:.8;animation:gtConfettiFall 7s linear infinite}
@@ -261,15 +255,3 @@ html[data-gt-motion="off"] .memory-station{animation:none !important}
 html[data-gt-motion="off"] .gt-kinetic-row,
 html[data-gt-motion="off"] .creator-stage::after,
 html[data-gt-motion="off"] .creator-stage .stage-logo{animation:none !important}
-/* R46b — cheerful (reel Jorge Guilherme / @jorgedaweb): o hero assume a
-   paleta exata #29E9FD / #FD94BA / #F0FC54 e o clima alegre; o movimento
-   cinético do R46 vira acento. Sem selo nem frase de terceiros: só as
-   palavras do próprio site. Faixa agora com fundo ciano vivo (como o
-   reel), fileira sólida em amarelo-limão e fileira de contorno em rosa;
-   título do hero com gradiente na paleta exata. No tema claro, tons
-   mais escuros da mesma família para manter o contraste. */
-.gt-kinetic{background:linear-gradient(90deg,#29e9fd,#19c8ef 55%,#29e9fd);border-color:rgba(41,233,253,.55);box-shadow:0 12px 32px rgba(41,233,253,.30)}
-.gt-kinetic-row--solid{color:#f0fc54;text-shadow:0 2px 0 rgba(8,60,80,.18)}
-.gt-kinetic-row--outline{-webkit-text-stroke:1.5px #fd94ba}
-.creator-hero h1 em{background:linear-gradient(90deg,#29e9fd,#fd94ba,#f0fc54,#29e9fd);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
-:root[data-theme=light] .creator-hero h1 em{background-image:linear-gradient(90deg,#0a7ea6,#c24a7c,#7a6d00,#0a7ea6)}
