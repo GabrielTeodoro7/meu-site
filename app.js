@@ -194,7 +194,7 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
     const panel=panels.find(p=>p.id==="panel-"+name);
     if(!panel)return false;
     showTab(name,false);
-    if(name==="aovivo")panel.scrollIntoView({behavior:"instant",block:"start"});
+    if(name==="aovivo"||name==="projetos")panel.scrollIntoView({behavior:"instant",block:"start"});
     return true;
   }
   if(!showHash())showTab("sobre",false);
