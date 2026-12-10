@@ -4,14 +4,38 @@ export default function initChat() {
   const input = document.getElementById('gt-chat-q');
   const memoryIntent = /\b(memoria|modo desafio|modo classico|(?:6|8|seis|oito) pares)\b/;
   const memoryFollowUp = /^(?:e )?(?:(?:o|no|do) )?(?:desafio|classico|qual a diferenca)[?!. ]*$/;
-  const arcadeDetail = /\b(reflexo|recorde)\b/;
+
+  const recordIntent = /\b(recordes?|melhor marca|melhor tempo)\b/;
+  function arcadeRecords(key) {
+    const games = [
+      ['Reflexo','gt-reaction-best',1,'ms'],
+      ['Memória Clássico','gt-memory-best',6,'jogadas'],
+      ['Memória Desafio','gt-memory-challenge-best',8,'jogadas'],
+    ];
+    const specific = /\b(reflexo|melhor tempo)\b/.test(key) ? [0]
+      : /\bdesafio\b/.test(key) ? (/\bclassico\b/.test(key) ? [1,2] : [2])
+      : /\bclassico\b/.test(key) ? [1] : /\bmemoria\b/.test(key) ? [1,2] : [0,1,2];
+    try {
+      const scores = specific.map(i => {
+        const [label,storageKey,min,unit] = games[i];
+        const value = Number(localStorage.getItem(storageKey));
+        return [label,Number.isSafeInteger(value) && value >= min ? value + ' ' + unit : null];
+      });
+      if (!scores.some(([,value]) => value)) return 'Ainda não tem recorde de ' +
+        scores.map(([label]) => label).join(' ou ') + ' neste navegador. Complete uma rodada para marcar o primeiro.';
+      return 'Seus recordes neste navegador: ' +
+        scores.map(([label,value]) => label + ': ' + (value ?? 'sem recorde')).join('; ') + '.';
+    } catch {
+      return 'Não consegui acessar seus recordes neste navegador.';
+    }
+  }
   const intents = [
     [/\b(parcer\w*|collabs?|patrocin\w*|publi)\b/, 'Em Parcerias e collabs você encontra o contato para propor uma ação, live ou projeto com o Universo GT.', '#parcerias', 'Ver Parcerias'],
     [/\b(pede\s?on|gateon|gation)\b/, 'O PedeON by GATEON é um projeto de pedidos para restaurantes. Tem um protótipo demonstrativo e um painel conectado ao Supabase para cardápio e pedidos. Está em desenvolvimento, sem lançamento comercial.', 'pro.html#projeto-pedeon', 'Ver PedeON no Modo Pro'],
     [/\b(launch\s?control)\b/, 'O LaunchControl organiza pedidos de manutenção e orçamentos entre clientes, oficinas e fornecedores. O back-end usa Java e Spring Boot.', 'pro.html#projeto-launchcontrol', 'Ver LaunchControl no Modo Pro'],
     [/\b(aprimore)\b/, 'O Aprimore 7.0 é um projeto de educação. Usa HTML, CSS e JavaScript no front-end e Java com Jakarta Servlet e MySQL no back-end.', 'pro.html#projeto-aprimore', 'Ver Aprimore no Modo Pro'],
     [/\b(lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
-    [/\b(arcade|minigames?|jogar|reflexo|memoria|recorde|modo desafio|modo classico|(?:6|8|seis|oito) pares)\b/, 'No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', '#gt-arcade', 'Abrir o Arcade'],
+    [/\b(arcade|minigames?|jogar|reflexo|memoria|recordes?|melhor marca|melhor tempo|modo desafio|modo classico|(?:6|8|seis|oito) pares)\b/, 'No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', '#gt-arcade', 'Abrir o Arcade'],
     [/\b(resenha|blog|posts?|publica\w*)\b/, 'A Resenha reúne as publicações do site. Dá para ler por lá mesmo.', '#resenha', 'Abrir a Resenha'],
     [/\b(catolic\w*|igreja|fe|rezar|rosario)\b/, 'Na área de Fé Católica você encontra o espaço de oração do site.', '#fe', 'Abrir Fé Católica'],
     [/\b(pro|profiss\w*|curriculo|portfolio|projetos?|recrut\w*|empresa|contato|contratar)\b/, 'O Modo Pro tem os projetos e a trajetória profissional do Gabriel.', 'pro.html', 'Abrir o Modo Pro'],
@@ -62,11 +86,11 @@ export default function initChat() {
     },
     '#gt-arcade': {
       ask:'Você prefere testar seu reflexo ou jogar Memória de Sinais?',
-      options:['Como jogo Reflexo?', 'Como jogo Memória de Sinais?'],
+      options:['Como jogo Reflexo?', 'Como jogo Memória de Sinais?', 'Meus recordes'],
       detail(key, memory) {
+        if (recordIntent.test(key)) return arcadeRecords(key);
         if (memory) return 'Vire duas cartas e encontre os pares. O Clássico tem 6 pares e o Desafio tem 8. Cada modo tem recorde próprio neste dispositivo, sem cronômetro.';
         if (/\breflexo\b/.test(key)) return 'Comece a rodada e espere aparecer AGORA! Toque ou pressione Enter. Se tocar antes do sinal, a rodada não conta.';
-        if (/\brecorde\b/.test(key)) return 'O Reflexo e os dois modos de Memória de Sinais guardam recordes separados neste dispositivo. O Arcade não tem ranking público.';
         return 'O Arcade fica nesta página. Pra uma partida rápida, tenta Reflexo; se quiser encontrar pares, vai de Memória de Sinais.';
       },
     },
@@ -193,11 +217,11 @@ export default function initChat() {
       intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
     const href = hit?.[2];
     const thread = threads[href];
-    const memory = href === '#gt-arcade' && (memoryIntent.test(key) || (topic === href && memoryFollowUp.test(key)));
+    const memory = href === '#gt-arcade' && (memoryIntent.test(key) || (recordIntent.test(key) && /\b(classico|desafio)\b/.test(key)) || (topic === href && memoryFollowUp.test(key)));
     const requestedDetail = href === '#aovivo' ? /\b(tem|esta|ta|rolando|agora|agenda|quando|horas|horario|canais|onde|quais)\b/.test(key) :
       href === '#conteudo' ? videoIntent.test(key) || savedIntent.test(key) || /\b(tem|quantos)\b/.test(key) :
       href === '#parcerias' ? partnerWhere.test(key) || partnerWhat.test(key) || partnerFollowUp.test(key) :
-      href === '#gt-arcade' && (memory || arcadeDetail.test(key));
+      href === '#gt-arcade' && (memory || recordIntent.test(key) || /\breflexo\b/.test(key));
     let msg, suggestions;
     if (thread) {
       msg = requestedDetail || (sameTopic && href === topic) ? thread.detail(key,memory) : thread.ask;
