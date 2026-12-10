@@ -77,3 +77,14 @@ test('the unscheduled live indicator animates only with motion allowed', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(animation).toBe('none');
 });
+
+test('section markers retain their shapes and underline after sharing CSS rules', async ({ page }) => {
+  await page.goto('/');
+  const shape = (selector, pseudo) => page.locator(selector).evaluate((el, part) => {
+    const css = getComputedStyle(el, part);
+    return { width:css.width, radius:css.borderTopLeftRadius };
+  }, pseudo);
+  expect(await shape('#fe .creator-kicker', '::before')).toEqual({ width:'8px', radius:'50%' });
+  expect(await shape('#gt-memory .creator-kicker', '::before')).toEqual({ width:'8px', radius:'2px' });
+  expect(await shape('#parcerias-title', '::after')).toEqual({ width:'72px', radius:'4px' });
+});
