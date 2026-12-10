@@ -14,13 +14,15 @@
     };
     function filter(){
       const q=normalize(input.value.trim()), selected=new Set();
+      const terms=q?q.split(/\s+/):[];
       let count=0;
       for(const group of [featured,container]){
         if(!group)continue;
         let visible=0;
         for(const item of group.querySelectorAll("article")){
           const key=featured?repoKey(item):null;
-          const match=!q||(normalize(item.textContent).includes(q)&&(!key||!selected.has(key)));
+          const haystack=q?normalize(item.textContent):"";
+          const match=!q||(terms.every(term=>haystack.includes(term))&&(!key||!selected.has(key)));
           item.hidden=!match;
           if(match){
             if(key)selected.add(key);
