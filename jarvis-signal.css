@@ -239,3 +239,25 @@ html[data-gt-motion="off"] .memory-station{animation:none !important}
 .creator-filters .btn{-webkit-tap-highlight-color:transparent}
 .creator-filters .btn:active{transform:translateY(-1px) scale(.97)}
 @media (prefers-reduced-motion:reduce){.creator-filters .btn{transition:none}}
+/* R46 — estilo do reel "COISA NOVA" (Leandro Silva / Claude): tipografia
+   cinética gigante repetida em fileiras, confetes caindo no palco GT e
+   brilho quente no logo. Sem marca de terceiros, sem hambúrguer: só as
+   palavras do próprio site (UNIVERSO GT / CHEGA MAIS / RESENHA) e a
+   paleta viva pedida pelo Gabriel: #F0FC54, #FD94BA, #29E9FD + vermelho
+   quente como acento. Texto com clamp e nowrap dentro de faixa com
+   overflow:hidden: nada de letra cortada ou sobreposta. */
+.gt-kinetic{overflow:hidden;border-radius:18px;margin:0 0 32px;border:1px solid rgba(240,252,84,.35);background:linear-gradient(90deg,#c2272f,#e5484d 45%,#ff7a1a);box-shadow:0 12px 32px rgba(229,72,77,.28)}
+.gt-kinetic-row{display:flex;width:max-content;white-space:nowrap;font-weight:900;letter-spacing:-.02em;line-height:1.08;text-transform:uppercase;font-size:clamp(28px,5.5vw,58px);animation:gtKineticLeft 18s linear infinite}
+.gt-kinetic-row--solid{color:#f0fc54;padding:8px 0 0}
+.gt-kinetic-row--outline{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.92);padding:0 0 8px;animation:gtKineticRight 24s linear infinite}
+@keyframes gtKineticLeft{to{transform:translateX(-50%)}}
+@keyframes gtKineticRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.creator-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background-image:radial-gradient(circle 3px at 20% 0,#f0fc54 98%,transparent),radial-gradient(circle 2px at 55% 0,#fd94ba 98%,transparent),radial-gradient(circle 3px at 80% 0,#29e9fd 98%,transparent),radial-gradient(circle 2px at 38% 0,#fff 98%,transparent),radial-gradient(circle 2px at 68% 0,#f0fc54 98%,transparent);background-repeat:repeat-y;background-size:100% 140px;opacity:.8;animation:gtConfettiFall 7s linear infinite}
+@keyframes gtConfettiFall{from{background-position:0 0}to{background-position:0 140px}}
+.creator-stage .stage-logo{animation:jarvisFloat 4s ease-in-out infinite,gtLogoGlow 3.2s ease-in-out infinite}
+@keyframes gtLogoGlow{0%,100%{text-shadow:0 0 24px rgba(0,212,255,.55),0 0 60px rgba(47,155,255,.25)}50%{text-shadow:0 0 34px rgba(240,252,84,.55),0 0 80px rgba(253,148,186,.35)}}
+@media (max-width:480px){.gt-kinetic{border-radius:14px;margin-bottom:24px}.gt-kinetic-row{font-size:clamp(24px,8vw,34px)}}
+@media (prefers-reduced-motion:reduce){.gt-kinetic-row,.creator-stage::after,.creator-stage .stage-logo{animation:none !important}}
+html[data-gt-motion="off"] .gt-kinetic-row,
+html[data-gt-motion="off"] .creator-stage::after,
+html[data-gt-motion="off"] .creator-stage .stage-logo{animation:none !important}
