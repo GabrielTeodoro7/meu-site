@@ -95,11 +95,36 @@
     }
   });
   addEventListener("pagehide",()=>{tokenField.value="";});
-  fetch("posts.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(posts=>{
-    const root=document.getElementById("studio-posts");root.replaceChildren();
+  const libraryRoot=document.getElementById("studio-posts");
+  const libraryRetry=document.getElementById("studio-posts-retry");
+  const libraryButton=libraryRetry.querySelector("button");
+  let libraryLoading=false;
+  async function loadLibrary(){
+    if(libraryLoading)return;
+    libraryLoading=true;
+    libraryRoot.textContent="Carregando…";
+    libraryButton.setAttribute("aria-disabled","true");
+    try{
+      const response=await fetch("posts.json",{cache:"no-store"});
+      if(!response.ok)throw Error();
+      const posts=await response.json();
+      if(!Array.isArray(posts))throw Error();
+      const root=libraryRoot;
+      root.replaceChildren();
     posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{if(!maySwitchDraft())return;editing={title:p.title,date:p.date,state:postState(p)};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;document.getElementById("post-category").value=p.category||"resenha";document.getElementById("post-video").value=p.url||"";cleanDraft=draftValues();syncLeaveGuard();preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date,state:postState(p)};deleting=true;download.disabled=true;output.textContent="Nenhum arquivo para exportar. A ação atual é uma exclusão.";lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. Informe o token e confirme no botão Publicar.";};row.append(title,date,edit,remove);root.append(row);});
-    if(!posts.length)root.textContent="Nenhuma publicação.";
-  }).catch(()=>{document.getElementById("studio-posts").textContent="Não foi possível carregar as publicações.";});
+      if(!posts.length)root.textContent="Nenhuma publicação.";
+      if(document.activeElement===libraryButton)document.getElementById("studio-posts-title").focus();
+      libraryRetry.hidden=true;
+    }catch{
+      libraryRoot.textContent="Não foi possível carregar as publicações.";
+      libraryRetry.hidden=false;
+    }finally{
+      libraryLoading=false;
+      libraryButton.removeAttribute("aria-disabled");
+    }
+  }
+  libraryButton.addEventListener("click",loadLibrary);
+  loadLibrary();
 
 
   function slugify(s) {
