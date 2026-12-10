@@ -44,6 +44,7 @@ export default function initChat() {
     }
   }
   const intents = [
+    [/\b(animac\w*|movimento|efeitos visuais|preferencias|personalizar|cor de destaque)\b/, 'Em Personalizar experiência você pode desligar as animações e escolher a cor do site. A escolha fica só neste dispositivo.', '#gt-customize', 'Abrir preferências'],
     [/\b(parcer\w*|collabs?|patrocin\w*|publi)\b/, 'Em Parcerias e collabs você encontra o contato para propor uma ação, live ou projeto com o Universo GT.', '#parcerias', 'Ver Parcerias'],
     [/\b(pede\s?on|gateon|gation)\b/, 'O PedeON by GATEON é um projeto de pedidos para restaurantes. Tem um protótipo demonstrativo e um painel conectado ao Supabase para cardápio e pedidos. Está em desenvolvimento, sem lançamento comercial.', 'pro.html#projeto-pedeon', 'Ver PedeON no Modo Pro'],
     [/\b(launch\s?control)\b/, 'O LaunchControl organiza pedidos de manutenção e orçamentos entre clientes, oficinas e fornecedores. O back-end usa Java e Spring Boot.', 'pro.html#projeto-launchcontrol', 'Ver LaunchControl no Modo Pro'],
@@ -267,7 +268,22 @@ export default function initChat() {
       suggestions = firstChoices;
     }
     const reply = bubble(msg,false);
-    if (hit) {
+    if (href === '#gt-customize') {
+      const group = document.createElement('span');
+      group.className = 'gt-chat-choices';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = hit[3];
+      button.onclick = () => {
+        const launch = document.getElementById('gt-customize');
+        chat.close();
+        launch.focus({preventScroll:true});
+        launch.click();
+        document.getElementById('gt-motion-pref').focus({preventScroll:true});
+      };
+      group.append(button);
+      reply.append(group);
+    } else if (hit) {
       const link = document.createElement('a');
       const arcade = href === '#conteudo' && facts.clipCount === 0 && !savedIntent.test(key) &&
         (requestedDetail || (sameTopic && href === topic));
