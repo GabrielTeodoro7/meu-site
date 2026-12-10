@@ -11,6 +11,9 @@ const paths = [
   {choice:'Quero explorar a fé', heading:'Fé católica no GT', stops:[
     ['Visitar a seção Fé católica','#fe'], ['Ver conteúdos de fé','#conteudo','fe']
   ]},
+  {choice:'Quero propor uma collab', heading:'Bora colaborar?', directOnly:true, stops:[
+    ['Veja como mandar uma proposta','#parcerias'], ['Conheça os canais do Ao Vivo','#aovivo']
+  ]},
 ];
 const visited=new Set();
 const routeButtons=new Map();
@@ -82,11 +85,12 @@ function build() {
   const random = node('button','Me surpreenda','btn ghost');
   random.type = 'button';
   random.onclick = () => {
-    let choices=paths.filter(path=>!visited.has(path));
+    const discovery=paths.filter(path=>!path.directOnly);
+    let choices=discovery.filter(path=>!visited.has(path));
     if (!choices.length) {
       visited.clear();
       visited.add(current);
-      choices=paths.filter(path=>path!==current);
+      choices=discovery.filter(path=>path!==current);
     }
     show(choices[Math.floor(Math.random()*choices.length)]);
   };
