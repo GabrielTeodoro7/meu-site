@@ -48,3 +48,15 @@ test('when share and clipboard are both denied, the button shows an honest fallb
   expect(await page.evaluate(()=>window.shareCalls.clipboard.length)).toBe(1);
   await expect(page.locator('#gt-intro-status')).toBeEmpty();
 });
+
+test('the share confirmation remains visible with reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await installShareMock(page, 'copy');
+  await page.goto('/');
+  await page.locator('#creator-share').press('Enter');
+  const status = page.locator('#creator-share-status');
+  await expect(status).toHaveText('Link do site copiado.');
+  await expect(status).toHaveCSS('border-left-width', '3px');
+  await expect(status).toHaveCSS('animation-name', 'none');
+});

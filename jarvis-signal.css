@@ -59,11 +59,11 @@ html,body{overflow-x:hidden}
 .creator-map,.creator-section,.creator-community,.creator-pro,
 .life-card,.live-schedule,.arcade-info{animation:none !important}}
 #resenha .creator-kicker{position:relative;padding-left:14px}
-#resenha .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#ff2ea6;box-shadow:0 0 0 0 rgba(255,46,166,.7);animation:jarvisResenhaPing 1.8s ease-out infinite}
+#resenha .creator-kicker::before{border-radius:50%;background:#ff2ea6;box-shadow:0 0 0 0 rgba(255,46,166,.7);animation:jarvisResenhaPing 1.8s ease-out infinite}
 @keyframes jarvisResenhaPing{0%{box-shadow:0 0 0 0 rgba(255,46,166,.7)}
 70%{box-shadow:0 0 0 9px rgba(255,46,166,0)}
 100%{box-shadow:0 0 0 0 rgba(255,46,166,0)}}
-#resenha h2::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+
 @keyframes jarvisResenhaLine{from{transform:scaleX(0)} to{transform:scaleX(1)}}
 #creator-posts .post{animation:jarvisPostIn .55s ease backwards}
 #creator-posts .post:nth-child(2){animation-delay:.08s}
@@ -100,54 +100,54 @@ to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#creator-feed .card{animation:none !important}
 .creator-filters .btn{transition:none}}
 #conteudo .creator-kicker{position:relative;padding-left:14px}
-#conteudo .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
+#conteudo .creator-kicker::before{border-radius:50%;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
 @keyframes jarvisConteudoPing{0%{box-shadow:0 0 0 0 rgba(0,212,255,.7)}
 70%{box-shadow:0 0 0 9px rgba(0,212,255,0)}
 100%{box-shadow:0 0 0 0 rgba(0,212,255,0)}}
-#conteudo h2::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+
 @media (prefers-reduced-motion:reduce){#conteudo .creator-kicker::before,#conteudo h2::after{animation:none !important}}
 #aovivo .section-head .creator-kicker{position:relative;padding-left:14px}
-#aovivo .section-head .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
-#aovivo .section-head h2::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+#aovivo .section-head .creator-kicker::before{border-radius:50%;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
+
 @media (prefers-reduced-motion:reduce){#aovivo .section-head .creator-kicker::before,#aovivo .section-head h2::after{animation:none !important}}
 #fe .faith-banner .creator-kicker{position:relative;padding-left:14px}
-#fe .faith-banner .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#e4cf97;box-shadow:0 0 0 0 rgba(228,207,151,.7);animation:jarvisFePing 1.8s ease-out infinite}
+#fe .faith-banner .creator-kicker::before{border-radius:50%;background:#e4cf97;box-shadow:0 0 0 0 rgba(228,207,151,.7);animation:jarvisFePing 1.8s ease-out infinite}
 @keyframes jarvisFePing{0%{box-shadow:0 0 0 0 rgba(228,207,151,.7)}
 70%{box-shadow:0 0 0 9px rgba(228,207,151,0)}
 100%{box-shadow:0 0 0 0 rgba(228,207,151,0)}}
-#fe .faith-banner h2::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+
 @media (prefers-reduced-motion:reduce){#fe .faith-banner .creator-kicker::before,#fe .faith-banner h2::after{animation:none !important}}
 #lifestyle .section-head .creator-kicker{position:relative;padding-left:14px}
-#lifestyle .section-head .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#bbfc77;box-shadow:0 0 0 0 rgba(187,252,119,.7);animation:jarvisLifestylePing 1.8s ease-out infinite}
+#lifestyle .section-head .creator-kicker::before{border-radius:50%;background:#bbfc77;box-shadow:0 0 0 0 rgba(187,252,119,.7);animation:jarvisLifestylePing 1.8s ease-out infinite}
 @keyframes jarvisLifestylePing{0%{box-shadow:0 0 0 0 rgba(187,252,119,.7)}
 70%{box-shadow:0 0 0 9px rgba(187,252,119,0)}
 100%{box-shadow:0 0 0 0 rgba(187,252,119,0)}}
-#lifestyle .section-head h2::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+
 @media (prefers-reduced-motion:reduce){#lifestyle .section-head .creator-kicker::before,#lifestyle .section-head h2::after{animation:none !important}}
 #gt-arcade .section-head .creator-kicker{position:relative;padding-left:14px}
-#gt-arcade .section-head .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#7b5cff;box-shadow:0 0 0 0 rgba(123,92,255,.7);animation:jarvisArcadePing 1.8s ease-out infinite}
+#gt-arcade .section-head .creator-kicker::before{border-radius:50%;background:#7b5cff;box-shadow:0 0 0 0 rgba(123,92,255,.7);animation:jarvisArcadePing 1.8s ease-out infinite}
 @keyframes jarvisArcadePing{0%{box-shadow:0 0 0 0 rgba(123,92,255,.7)}
 70%{box-shadow:0 0 0 9px rgba(123,92,255,0)}
 100%{box-shadow:0 0 0 0 rgba(123,92,255,0)}}
-#gt-arcade .section-head h2::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+
 @media (prefers-reduced-motion:reduce){#gt-arcade .section-head .creator-kicker::before,#gt-arcade .section-head h2::after{animation:none !important}}
 .creator-community > .creator-kicker{position:relative;padding-left:14px}
-.creator-community > .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 0 rgba(255,138,92,.7);animation:jarvisCommunityPing 1.8s ease-out infinite}
+.creator-community > .creator-kicker::before{border-radius:50%;background:#ff8a5c;box-shadow:0 0 0 0 rgba(255,138,92,.7);animation:jarvisCommunityPing 1.8s ease-out infinite}
 @keyframes jarvisCommunityPing{0%{box-shadow:0 0 0 0 rgba(255,138,92,.7)}
 70%{box-shadow:0 0 0 9px rgba(255,138,92,0)}
 100%{box-shadow:0 0 0 0 rgba(255,138,92,0)}}
-.creator-community h2::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+
 @media (prefers-reduced-motion:reduce){.creator-community > .creator-kicker::before,.creator-community h2::after{animation:none !important}}
 .creator-pro > div > .creator-kicker{position:relative;padding-left:14px}
-.creator-pro > div > .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#2f9bff;box-shadow:0 0 0 0 rgba(47,155,255,.7);animation:jarvisProPing 1.8s ease-out infinite}
+.creator-pro > div > .creator-kicker::before{border-radius:50%;background:#2f9bff;box-shadow:0 0 0 0 rgba(47,155,255,.7);animation:jarvisProPing 1.8s ease-out infinite}
 @keyframes jarvisProPing{0%{box-shadow:0 0 0 0 rgba(47,155,255,.7)}
 70%{box-shadow:0 0 0 9px rgba(47,155,255,0)}
 100%{box-shadow:0 0 0 0 rgba(47,155,255,0)}}
-.creator-pro h2::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+
 @media (prefers-reduced-motion:reduce){.creator-pro > div > .creator-kicker::before,.creator-pro h2::after{animation:none !important}}
 .creator-map-head .creator-kicker{position:relative;padding-left:14px}
-.creator-map-head .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
-.creator-map-head h2::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+.creator-map-head .creator-kicker::before{border-radius:50%;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
+
 .creator-map .signal-code{animation:jarvisMapCode 3.6s ease-in-out infinite}
 .creator-map li:nth-child(2) .signal-code{animation-delay:.3s}
 .creator-map li:nth-child(3) .signal-code{animation-delay:.6s}
@@ -165,12 +165,12 @@ to{opacity:1;transform:none}}
 html[data-gt-motion="off"] .live-stage::after,
 html[data-gt-motion="off"] .live-screen-icon{animation:none !important}
 #gt-memory .memory-head .creator-kicker{position:relative;padding-left:14px}
-#gt-memory .memory-head .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:2px;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
-#memory-title::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+#gt-memory .memory-head .creator-kicker::before{border-radius:2px;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
+
 @media (prefers-reduced-motion:reduce){#gt-memory .memory-head .creator-kicker::before,#memory-title::after{animation:none !important}}
 html[data-gt-motion="off"] #gt-memory .memory-head .creator-kicker::before,
 html[data-gt-motion="off"] #memory-title::after{animation:none !important}
-#parcerias .creator-kicker{position:relative;padding-left:14px}#parcerias .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#ffb020;box-shadow:0 0 0 0 rgba(255,176,32,.7);animation:jarvisParceriasPing 1.8s ease-out infinite}@keyframes jarvisParceriasPing{0%{box-shadow:0 0 0 0 rgba(255,176,32,.7)}70%{box-shadow:0 0 0 9px rgba(255,176,32,0)}100%{box-shadow:0 0 0 0 rgba(255,176,32,0)}}#parcerias-title::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}@media (prefers-reduced-motion:reduce){#parcerias .creator-kicker::before,#parcerias-title::after{animation:none!important}}html[data-gt-motion="off"] #parcerias .creator-kicker::before,html[data-gt-motion="off"] #parcerias-title::after{animation:none!important}
+#parcerias .creator-kicker{position:relative;padding-left:14px}#parcerias .creator-kicker::before{border-radius:50%;background:#ffb020;box-shadow:0 0 0 0 rgba(255,176,32,.7);animation:jarvisParceriasPing 1.8s ease-out infinite}@keyframes jarvisParceriasPing{0%{box-shadow:0 0 0 0 rgba(255,176,32,.7)}70%{box-shadow:0 0 0 9px rgba(255,176,32,0)}100%{box-shadow:0 0 0 0 rgba(255,176,32,0)}}@media (prefers-reduced-motion:reduce){#parcerias .creator-kicker::before,#parcerias-title::after{animation:none!important}}html[data-gt-motion="off"] #parcerias .creator-kicker::before,html[data-gt-motion="off"] #parcerias-title::after{animation:none!important}
 /* R22 */
 html[data-gt-motion="off"] .creator-header,
 html[data-gt-motion="off"] .creator-hero-copy > *,
@@ -265,3 +265,27 @@ html[data-gt-motion="off"] .creator-stage .stage-logo{animation:none !important}
 @keyframes jarvisShareStatus{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#creator-share-status:not(:empty),#community-share-status:not(:empty){animation:none !important}}
 html[data-gt-motion="off"] #creator-share-status:not(:empty),html[data-gt-motion="off"] #community-share-status:not(:empty){animation:none !important}
+
+/* Geometria compartilhada dos indicadores e traços de seção. */
+#resenha .creator-kicker::before,
+#conteudo .creator-kicker::before,
+#aovivo .section-head .creator-kicker::before,
+#fe .faith-banner .creator-kicker::before,
+#lifestyle .section-head .creator-kicker::before,
+#gt-arcade .section-head .creator-kicker::before,
+.creator-community > .creator-kicker::before,
+.creator-pro > div > .creator-kicker::before,
+.creator-map-head .creator-kicker::before,
+#gt-memory .memory-head .creator-kicker::before,
+#parcerias .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;}
+#resenha h2::after,
+#conteudo h2::after,
+#aovivo .section-head h2::after,
+#fe .faith-banner h2::after,
+#lifestyle .section-head h2::after,
+#gt-arcade .section-head h2::after,
+.creator-community h2::after,
+.creator-pro h2::after,
+.creator-map-head h2::after,
+#memory-title::after,
+#parcerias-title::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
