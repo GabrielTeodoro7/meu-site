@@ -8,7 +8,7 @@ const routes = [
 ];
 
 for (const { path, name, maxKiB, maxRequests } of routes) {
-  test(name + ' respects the cold first-load budget before interaction', async ({ page, baseURL }) => {
+  test(name + ' respects the cold first-load budget before interaction', async ({ page, baseURL }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const origin = new URL(baseURL).origin;
     const requested = [];
@@ -26,12 +26,25 @@ for (const { path, name, maxKiB, maxRequests } of routes) {
     await expect(page.locator('iframe')).toHaveCount(0);
     expect(requested.length, 'initial request count').toBeLessThanOrEqual(maxRequests);
 
-    const decoded = await page.evaluate(() => [
+    const sizes = await page.evaluate(() => [
       ...performance.getEntriesByType('navigation'),
       ...performance.getEntriesByType('resource'),
     ].filter(entry => new URL(entry.name).origin === location.origin)
-      .reduce((total, entry) => total + entry.decodedBodySize, 0));
+      .map(entry => ({ file: new URL(entry.name).pathname, bytes: entry.decodedBodySize }))
+      .sort((left, right) => right.bytes - left.bytes));
+
+    const decoded = sizes.reduce((total, entry) => total + entry.bytes, 0);
+    const limit = maxKiB * 1024;
+    const remaining = limit - decoded;
+    const biggest = sizes.slice(0, 5).map(({ file, bytes }) => `${file} ${bytes} B`).join(', ');
+    const summary = `${name}: ${decoded}/${limit} B; ${remaining} B de margem; ${requested.length}/${maxRequests} requisições.`;
+    console.log(`[Orçamento inicial] ${summary} Maiores recursos: ${biggest}`);
+    await testInfo.attach('orcamento-inicial.json', {
+      body: JSON.stringify({ page: name, decoded, limit, remaining, requests: requested.length, maxRequests, sizes }, null, 2),
+      contentType: 'application/json',
+    });
     expect(decoded, 'resource sizes should be observable').toBeGreaterThan(0);
-    expect(decoded, 'initial same-origin KiB, before compression').toBeLessThanOrEqual(maxKiB * 1024);
+    expect(decoded, `initial same-origin KiB, before compression. ${summary} Maiores recursos: ${biggest}`)
+      .toBeLessThanOrEqual(limit);
   });
 }
