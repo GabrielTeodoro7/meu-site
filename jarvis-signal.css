@@ -9,12 +9,9 @@ html,body{overflow-x:hidden}
 @keyframes jarvisHue{from{background-position:0% 0} to{background-position:300% 0}}
 .life-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
 .life-card:hover{transform:translateY(-6px);border-color:rgba(0,212,255,.6);box-shadow:0 14px 36px rgba(0,212,255,.22)}
-.creator-map a .signal-arrow{display:inline-block;transition:transform .25s ease}
-.creator-map a:hover .signal-arrow{transform:translateX(6px)}
 @media (max-width:480px){.creator-hero h1{font-size:clamp(34px,11vw,44px);line-height:1.05}
 .hero-actions .btn{flex:1 1 auto;text-align:center}
-.live-layout{grid-template-columns:1fr}
-.creator-map ol{grid-template-columns:1fr}}
+.live-layout{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.live-status::before,.creator-dot,
 .creator-hero h1 em,.hero-actions .btn.primary{animation:none !important}}
 #fe .faith-art{animation:jarvisFloat 6s ease-in-out infinite}
@@ -24,8 +21,6 @@ html,body{overflow-x:hidden}
 .arcade-target:not([disabled]):hover{transform:scale(1.06);box-shadow:0 0 24px rgba(0,212,255,.5)}
 .memory-grid button,.memory-grid [role="button"]{transition:transform .2s ease}
 .memory-grid button:hover{transform:translateY(-3px) scale(1.03)}
-.creator-map li a{transition:transform .25s ease,border-color .25s ease}
-.creator-map li a:hover{transform:translateX(4px);border-color:rgba(0,212,255,.5)}
 .creator-section h2{animation:jarvisHue 8s linear infinite;background:linear-gradient(90deg,#f2f5fa,#00d4ff,#f2f5fa);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (max-width:768px){
 .lifestyle-grid{grid-template-columns:1fr 1fr}
@@ -38,12 +33,12 @@ html,body{overflow-x:hidden}
 .creator-hero-copy > :nth-child(4){animation-delay:.35s}
 .creator-hero-copy > :nth-child(5){animation-delay:.45s}
 .creator-controls{animation:jarvisEnter .7s ease backwards .5s}
-.creator-map,.creator-section,.creator-community,.creator-pro{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 25%}
+.creator-section,.creator-community,.creator-pro{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 25%}
 .life-card,.live-schedule,.arcade-info{animation:jarvisReveal .7s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @keyframes jarvisEnter{from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none}}
 @keyframes jarvisReveal{from{opacity:0;transform:translateY(26px)} to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.creator-header,.creator-hero-copy > *,.creator-controls,
-.creator-map,.creator-section,.creator-community,.creator-pro,
+.creator-section,.creator-community,.creator-pro,
 .life-card,.live-schedule,.arcade-info{animation:none !important}}
 #resenha .creator-kicker{position:relative;padding-left:14px}
 #resenha .creator-kicker::before{border-radius:50%;background:#ff2ea6;box-shadow:0 0 0 0 rgba(255,46,166,.7);animation:jarvisResenhaPing 1.8s ease-out infinite}
@@ -132,18 +127,6 @@ to{opacity:1;transform:none}}
 100%{box-shadow:0 0 0 0 rgba(47,155,255,0)}}
 
 @media (prefers-reduced-motion:reduce){.creator-pro > div > .creator-kicker::before,.creator-pro h2::after{animation:none !important}}
-.creator-map-head .creator-kicker{position:relative;padding-left:14px}
-.creator-map-head .creator-kicker::before{border-radius:50%;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
-
-.creator-map .signal-code{animation:jarvisMapCode 3.6s ease-in-out infinite}
-.creator-map li:nth-child(2) .signal-code{animation-delay:.3s}
-.creator-map li:nth-child(3) .signal-code{animation-delay:.6s}
-.creator-map li:nth-child(4) .signal-code{animation-delay:.9s}
-.creator-map li:nth-child(5) .signal-code{animation-delay:1.2s}
-.creator-map li:nth-child(6) .signal-code{animation-delay:1.5s}
-@keyframes jarvisMapCode{0%,100%{opacity:.55;text-shadow:0 0 0 rgba(0,212,255,0)}
-50%{opacity:1;text-shadow:0 0 10px rgba(0,212,255,.8)}}
-@media (prefers-reduced-motion:reduce){.creator-map-head .creator-kicker::before,.creator-map-head h2::after,.creator-map .signal-code{animation:none !important}}
 .live-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 42%,rgba(0,212,255,.10) 48%,rgba(120,221,255,.16) 50%,rgba(0,212,255,.10) 52%,transparent 58%);transform:translateY(-100%);animation:jarvisScan 8s linear infinite}
 @keyframes jarvisScan{from{transform:translateY(-100%)} to{transform:translateY(100%)}}
 .live-screen-icon{animation:jarvisLiveGlow 3.2s ease-in-out infinite}
@@ -162,7 +145,6 @@ html[data-gt-motion="off"] #memory-title::after{animation:none !important}
 html[data-gt-motion="off"] .creator-header,
 html[data-gt-motion="off"] .creator-hero-copy > *,
 html[data-gt-motion="off"] .creator-controls,
-html[data-gt-motion="off"] .creator-map,
 html[data-gt-motion="off"] .creator-section,
 html[data-gt-motion="off"] .creator-community,
 html[data-gt-motion="off"] .creator-pro,
@@ -200,10 +182,6 @@ html[data-gt-motion="off"] .creator-footer{animation:none !important}
 .life-card:active{transform:translateY(-2px) scale(.98);border-color:rgba(0,212,255,.6)}
 @media (prefers-reduced-motion:reduce){.life-card{transition:none}}
 /* R29 */
-.creator-map li a{-webkit-tap-highlight-color:transparent}
-.creator-map li a:active{transform:translateX(2px) scale(.98);border-color:rgba(0,212,255,.5)}
-.creator-map li a:active .signal-arrow{transform:translateX(8px)}
-@media (prefers-reduced-motion:reduce){.creator-map li a{transition:none}}
 /* R30 */
 @media (min-width:768px){.memory-station{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
 @media (prefers-reduced-motion:reduce){.memory-station{animation:none !important}}
@@ -245,7 +223,6 @@ html[data-gt-motion="off"] #creator-share-status:not(:empty),html[data-gt-motion
 #gt-arcade .section-head .creator-kicker::before,
 .creator-community > .creator-kicker::before,
 .creator-pro > div > .creator-kicker::before,
-.creator-map-head .creator-kicker::before,
 #gt-memory .memory-head .creator-kicker::before,
 #parcerias .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;}
 #resenha h2::after,
@@ -256,6 +233,5 @@ html[data-gt-motion="off"] #creator-share-status:not(:empty),html[data-gt-motion
 #gt-arcade .section-head h2::after,
 .creator-community h2::after,
 .creator-pro h2::after,
-.creator-map-head h2::after,
 #memory-title::after,
 #parcerias-title::after{content:"";display:block;width:72px;height:4px;margin-top:10px;border-radius:4px;background:linear-gradient(90deg,#00d4ff,#7b5cff,#ff2ea6);transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
