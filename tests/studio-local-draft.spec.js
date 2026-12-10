@@ -25,6 +25,7 @@ test('Studio backs up an incomplete draft and reopens it without saving a token'
   const raw=await readFile(await file.path(),'utf8');
   expect(raw).not.toContain('github_pat_');
   expect(JSON.parse(raw)).toEqual({format:'universo-gt-draft-v1',...current});
+  page.once('dialog',d=>d.accept());
   await page.reload();
   await page.getByText('Rascunho local',{exact:true}).click();
   const chooser=page.waitForEvent('filechooser');
