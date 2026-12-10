@@ -43,19 +43,26 @@ test('the wide-screen motion sheet does not load for phones before resizing', as
   await expect(page.locator('.creator-hero-copy')).toHaveCSS('animation-name', 'none');
 });
 
-test('the Creator ribbon keeps its mobile style and respects reduced motion', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
-  const ribbon=page.locator('.gt-kinetic');
-  await expect(ribbon).toHaveAttribute('aria-hidden','true');
-  await expect(ribbon).toBeVisible();
-  await expect(ribbon).toHaveCSS('overflow','hidden');
-  await expect(ribbon).toHaveCSS('background-image',/rgb\(41, 233, 253\)/);
-  await expect(ribbon.locator('.gt-kinetic-row--solid')).toHaveCSS('animation-name','gtKineticLeft');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(ribbon.locator('.gt-kinetic-row--solid')).toHaveCSS('animation-name','none');
-});
+for (const width of [320,390,1280]) {
+  test('Creator masthead stays readable and still at ' + width, async ({ page }) => {
+    await page.setViewportSize({width,height:844});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto('/');
+    const stage=page.locator('#creator-stage');
+    await expect(stage).toBeVisible();
+    await expect(stage).toContainText('JOGOS / RESENHA / VIDA REAL');
+    await expect(stage).toHaveCSS('animation-name','none');
+    await expect(stage.locator('.stage-logo')).toHaveCSS('animation-name','none');
+    await expect(stage).toHaveCSS('transform','none');
+    await stage.hover();
+    await expect(stage.locator('.stage-logo')).toHaveCSS('transform','none');
+    await expect(page.locator('.gt-kinetic,.stage-orbit')).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'Ver abertura cinematográfica'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    if (width < 400) expect((await stage.boundingBox()).height).toBeLessThan(205);
+  });
+}
 
 test('Studio desktop motion respects reduced motion without credentials', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
