@@ -64,3 +64,45 @@ test('arrows move the face, Home resets and keyboard activation remains intact',
   await face.press('Enter');
   await expect(page.getByRole('dialog',{name:'J.A.R.V.I.S.'})).toBeVisible();
 });
+
+test('the launcher restores its place only in this tab, and Home forgets it',async({page,context})=>{
+  await page.setViewportSize({width:390,height:780});
+  await page.goto('/');
+  const face=page.getByRole('button',{name});
+  await expect(face).toBeVisible();
+  const dock=await face.boundingBox();
+  await page.mouse.move(dock.x+dock.width/2,dock.y+dock.height/2);
+  await page.mouse.down();
+  await page.mouse.move(110,240,{steps:4});
+  await page.mouse.up();
+  const chosen=await face.boundingBox();
+  expect(chosen.x).toBeLessThan(dock.x);
+  await expect(page.getByRole('dialog',{name:'J.A.R.V.I.S.'})).not.toBeVisible();
+  await page.reload();
+  await expect.poll(()=>face.boundingBox()).toEqual(chosen);
+  const fresh=await context.newPage();
+  await fresh.setViewportSize({width:390,height:780});
+  await fresh.goto('/');
+  await expect.poll(()=>fresh.getByRole('button',{name}).boundingBox()).toEqual(dock);
+  await fresh.close();
+  await face.press('ArrowDown');
+  const moved=await face.boundingBox();
+  expect(moved.y).toBeGreaterThan(chosen.y);
+  await page.reload();
+  await expect.poll(()=>face.boundingBox()).toEqual(moved);
+  await face.press('Home');
+  await page.reload();
+  await expect.poll(()=>face.boundingBox()).toEqual(dock);
+});
+
+test('unavailable session storage does not break the launcher',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw new DOMException('Blocked','SecurityError');}}));
+  await page.goto('/');
+  const face=page.getByRole('button',{name});
+  await expect(face).toBeVisible();
+  const initial=await face.boundingBox();
+  await face.press('ArrowLeft');
+  expect((await face.boundingBox()).x).toBeLessThan(initial.x);
+  await face.press('Enter');
+  await expect(page.getByRole('dialog',{name:'J.A.R.V.I.S.'})).toBeVisible();
+});
