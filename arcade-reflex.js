@@ -7,7 +7,7 @@
   const score = find("#arcade-score"), best = find("#arcade-best"), rhythm = find("#arcade-rhythm");
   const status = find("#arcade-status"), arena = find(".arcade-arena");
   let phase = "idle", points = null, record = null, timer, shown = 0;
-  const recent = [];
+  const recent = [], startLabel = start.textContent;
   try {
     const n = Number(localStorage.getItem("gt-reaction-best"));
     if (Number.isSafeInteger(n) && n > 0) record = n;
@@ -29,7 +29,7 @@
     arena.dataset.phase = phase;
     button.textContent = "Aguardando";
     button.disabled = true;
-    start.disabled = false;
+    start.textContent = startLabel;
     status.textContent = message;
   }
 
@@ -46,11 +46,23 @@
     if (event.repeat && event.key === "Enter") event.preventDefault();
   });
 
+  function cancel() {
+    reset("Rodada cancelada. Seu recorde foi mantido.");
+    start.focus({preventScroll:true});
+  }
+
+  root.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || phase === "idle" || (event.target !== button && event.target !== start)) return;
+    event.preventDefault();
+    cancel();
+  });
+
   start.addEventListener("click", () => {
+    if (phase !== "idle") { cancel(); return; }
     clearTimeout(timer);
     phase = "wait";
     arena.dataset.phase = phase;
-    start.disabled = true;
+    start.textContent = "Cancelar rodada";
     button.disabled = false;
     button.textContent = "Espere…";
     status.textContent = "Aguarde o sinal AGORA!";
