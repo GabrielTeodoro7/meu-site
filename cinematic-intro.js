@@ -1,3 +1,6 @@
+const styles=document.createElement("link");
+styles.rel="stylesheet";styles.href="./cinematic-intro.css"+new URL(import.meta.url).search;
+await new Promise((ok,fail)=>{styles.onload=ok;styles.onerror=()=>{styles.remove();fail(Error("CSS da abertura"));};document.head.append(styles);});
 const dlg=document.getElementById("gt-intro"),canvas=dlg.querySelector("canvas"),skip=dlg.querySelector("[data-skip]"),copy=dlg.querySelector(".gt-intro-copy"),title=dlg.querySelector(".gt-intro-title"),kicker=dlg.querySelector(".gt-intro-kicker"),sub=dlg.querySelector(".gt-intro-sub"),progress=dlg.querySelector(".gt-intro-progress span"),counter=dlg.querySelector("#gt-scene");
 const motion=document.getElementById("gt-motion-pref"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let active=false,raf=0,timeout=0,start=0,scene=-1,previousFocus=null,W=0,H=0,ctx=null,oldOverflow="";

@@ -31,10 +31,49 @@ test('the wide-screen motion sheet does not load for phones before resizing', as
   await expect(page.locator('.lifestyle-grid .life-card').first()).toHaveCSS('animation-name', 'r43-enter');
   await expect(page.locator('.arcade-arena')).toHaveCSS('animation-name', 'r43-enter');
   await expect(page.locator('#gt-memory .memory-actions')).toHaveCSS('animation-name', 'r43-enter');
+  for (const selector of ['#conteudo .section-head', '#parcerias .gt-partners', '.creator-pro']) {
+    await expect(page.locator(selector)).toHaveCSS('animation-name', 'r43-enter');
+  }
+
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.arcade-arena')).toHaveCSS('animation-name', 'none');
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.arcade-arena')).toHaveCSS('animation-name', 'none');
   await expect(page.locator('.creator-hero-copy')).toHaveCSS('animation-name', 'none');
+});
+
+test('the Creator ribbon keeps its mobile style and respects reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const ribbon=page.locator('.gt-kinetic');
+  await expect(ribbon).toHaveAttribute('aria-hidden','true');
+  await expect(ribbon).toBeVisible();
+  await expect(ribbon).toHaveCSS('overflow','hidden');
+  await expect(ribbon).toHaveCSS('background-image',/rgb\(41, 233, 253\)/);
+  await expect(ribbon.locator('.gt-kinetic-row--solid')).toHaveCSS('animation-name','gtKineticLeft');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(ribbon.locator('.gt-kinetic-row--solid')).toHaveCSS('animation-name','none');
+});
+
+test('Studio desktop motion respects reduced motion without credentials', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/admin.html');
+  await expect(page.locator('.studio-head')).toHaveCSS('animation-name','studio-enter');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.studio-head')).toHaveCSS('animation-name','none');
+});
+
+test('the unscheduled live indicator animates only with motion allowed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/creator.json', route => route.fulfill({ json: { channels: {}, videos: [] } }));
+  await page.goto('/');
+  const status=page.locator('.live-status');
+  await expect(status).toHaveAttribute('data-live-phase','unknown');
+  const animation=()=>status.evaluate(el=>getComputedStyle(el,'::before').animationName);
+  await expect.poll(animation).toBe('liveStandby');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(animation).toBe('none');
 });

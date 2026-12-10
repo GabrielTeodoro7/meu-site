@@ -13,5 +13,11 @@
     .arcade-layout .arcade-arena,#gt-memory .memory-head{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
     .arcade-layout .arcade-info,#gt-memory .memory-grid{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 8% entry 68%}
     #gt-memory .memory-actions{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 16% entry 76%}
+    .section-head{animation:r43-enter .55s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 50%}
+    #parcerias .gt-partners,section.creator-pro{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
   }
+}
+@media (min-width:701px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  .creator-footer a{display:inline-block;transition:transform .2s,opacity .2s}
+  .creator-footer a:hover{transform:translateY(-2px);opacity:.85}
 }
