@@ -15,6 +15,7 @@ test('Arcade keeps touch feedback on Creator without loading the Studio styleshe
 });
 test('Studio keeps its narrow single-column layout and touch response',async({page})=>{
   await page.setViewportSize({width:320,height:640});
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/admin.html');
   await expect(page.locator('.studio-grid')).toHaveCSS('grid-template-columns',/^\d+(?:\.\d+)?px$/);
   await expect(page.locator('#theme-toggle')).toHaveCSS('-webkit-tap-highlight-color','rgba(0, 0, 0, 0)');
