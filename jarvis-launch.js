@@ -9,7 +9,7 @@
   function restorePosition() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(positionKey));
-      if (Array.isArray(saved) && saved.length === 2 && saved.every(Number.isFinite)) move(...saved);
+      if (Array.isArray(saved) && saved.length === 2 && saved.every(Number.isFinite)) {point=saved;draw();}
     } catch { /* The launcher also works when site storage is unavailable. */ }
   }
   function rememberPosition() {
@@ -20,9 +20,14 @@
   }
   const defaultLabel=button.getAttribute("aria-label");
   const clamp = (n, limit) => Math.max(8, Math.min(n, limit - 64));
+  const fit = (x,y) => [clamp(x,document.documentElement.clientWidth),clamp(y,innerHeight)];
+  const draw = () => {
+    const [x,y]=fit(...point);
+    button.style.inset=y+'px auto auto '+x+'px';
+  };
   const move = (x,y) => {
-    point = [clamp(x,document.documentElement.clientWidth),clamp(y,innerHeight)];
-    button.style.inset = point[1]+'px auto auto '+point[0]+'px';
+    point=fit(x,y);
+    draw();
   };
   function resetPosition() {
     point=null;
@@ -73,7 +78,7 @@
       rememberPosition();
     }
   };
-  addEventListener('resize',()=>{if(point)move(...point)});
+  addEventListener('resize',()=>{if(point)draw()});
   button.onclick = e => { if (!e.detail || !skip) launch(); };
   let style;
   function loadStyle() {
