@@ -3,6 +3,8 @@
   const dialog = document.getElementById('gt-chat');
   if (!dialog?.showModal) return;
   let open, drag, point, skip, failures=0, loading=false;
+  const dockControls = document.getElementById('gt-bot-dock-control');
+  const dockStatus = document.getElementById('gt-bot-dock-status');
   const positionKey = 'gt:jarvis:position';
   function restorePosition() {
     try {
@@ -21,6 +23,17 @@
   const move = (x,y) => {
     point = [clamp(x,document.documentElement.clientWidth),clamp(y,innerHeight)];
     button.style.inset = point[1]+'px auto auto '+point[0]+'px';
+  };
+  function resetPosition() {
+    point=null;
+    button.style.inset='';
+    rememberPosition();
+  }
+  dockControls.querySelector('button').onclick = () => {
+    resetPosition();
+    dialog.querySelector('[data-close]').focus();
+    dockControls.hidden=true;
+    dockStatus.textContent='Rosto de volta ao canto.';
   };
   restorePosition();
   button.hidden = false;
@@ -52,7 +65,7 @@
   };
   button.onkeydown = e => {
     const delta={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];
-    if (e.key==='Home') { e.preventDefault(); point=null; button.style.inset=''; rememberPosition(); }
+    if (e.key==='Home') { e.preventDefault(); resetPosition(); }
     else if (delta) {
       e.preventDefault();
       const {left,top}=button.getBoundingClientRect();
@@ -83,6 +96,8 @@
       const [,module]=await Promise.all([loadStyle(),open?null:import(moduleUrl)]);
       open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);
+      dockControls.hidden=!point;
+      dockStatus.textContent='';
       button.focus();
       open();
     } catch {
