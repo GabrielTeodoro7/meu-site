@@ -93,7 +93,14 @@
       if(id===importId)localStatus.textContent="Arquivo de rascunho inválido. Seu texto atual não foi alterado.";
     }
   });
-  addEventListener("pagehide",()=>{tokenField.value="";});
+  function clearTokens(){
+    tokenField.value="";
+    document.getElementById("cfg-token").value="";
+  }
+  addEventListener("pagehide",clearTokens);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)clearTokens();
+  });
   const libraryRoot=document.getElementById("studio-posts");
   const libraryRetry=document.getElementById("studio-posts-retry");
   const libraryButton=libraryRetry.querySelector("button");
