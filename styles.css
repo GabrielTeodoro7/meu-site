@@ -4,3 +4,12 @@
 .studio .btn{-webkit-tap-highlight-color:transparent}
 .studio .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
 @media (prefers-reduced-motion:reduce){.studio .btn{transition:none}}
+
+/* R37: toque nos botoes do GT Arcade (home) */
+.arcade-arena .arcade-target,.memory-station .memory-card,.arcade-info .btn,.memory-actions .btn{-webkit-tap-highlight-color:transparent}
+.arcade-arena .arcade-target{transition:background .15s,transform .12s}
+.memory-station .memory-card{transition:transform .12s}
+.arcade-arena .arcade-target:active{transform:scale(.97)}
+.memory-station .memory-card:active{transform:scale(.96)}
+.arcade-info .btn:active,.memory-actions .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
+@media (prefers-reduced-motion:reduce){.arcade-arena .arcade-target,.memory-station .memory-card,.arcade-info .btn,.memory-actions .btn{transition:none}}
