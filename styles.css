@@ -8,3 +8,7 @@
 .memory-station .memory-card:active{transform:scale(.96)}
 .arcade-info .btn:active,.memory-actions .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
 @media (prefers-reduced-motion:reduce){.arcade-arena .arcade-target,.memory-station .memory-card,.arcade-info .btn,.memory-actions .btn{transition:none}}
+/* R38: toque nos botoes do topo — tira o flash cinza e afunda leve no :active (Menu, Tema e Modo Pro) */
+.creator-header .btn{-webkit-tap-highlight-color:transparent}
+.creator-header .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
+@media (prefers-reduced-motion:reduce){.creator-header .btn{transition:none}}
