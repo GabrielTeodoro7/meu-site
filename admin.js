@@ -14,19 +14,16 @@
   var busy=false;
   const draftFields=["title","date","post-category","post-video","text"];
   const draftValues=()=>JSON.stringify(draftFields.map(id=>document.getElementById(id).value));
-  let cleanDraft=draftValues(), preparedBackup=null;
-  const hasUnbackedChanges=()=>{
-    const current=draftValues();
-    return current!==cleanDraft&&current!==preparedBackup;
-  };
+  let cleanDraft=draftValues();
+  const hasUnsavedChanges=()=>draftValues()!==cleanDraft;
   function warnOnLeave(event){
-    if(!hasUnbackedChanges())return;
+    if(!hasUnsavedChanges())return;
     event.preventDefault();
     event.returnValue=true;
   }
   function syncLeaveGuard(){
     removeEventListener("beforeunload",warnOnLeave);
-    if(hasUnbackedChanges())addEventListener("beforeunload",warnOnLeave);
+    if(hasUnsavedChanges())addEventListener("beforeunload",warnOnLeave);
   }
   const postState=p=>JSON.stringify([p.text??"",p.category||"resenha",p.url||""]);
   const maySwitchDraft=()=>!busy&&(draftValues()===cleanDraft||confirm("Descartar as alterações deste rascunho?"));
@@ -58,9 +55,8 @@
     link.download="gt-rascunho.json";
     link.click();
     setTimeout(()=>URL.revokeObjectURL(object),1000);
-    preparedBackup=draftValues();
-    syncLeaveGuard();
-    localStatus.textContent="Download preparado neste dispositivo. Nada foi publicado.";
+    // A página não recebe confirmação de que o navegador salvou o arquivo.
+    localStatus.textContent="Download solicitado. Confira se o arquivo foi salvo antes de sair. Nada foi publicado.";
   });
   document.getElementById("choose-draft").addEventListener("click",()=>{if(!busy)importDraft.click();});
   importDraft.addEventListener("change",async()=>{

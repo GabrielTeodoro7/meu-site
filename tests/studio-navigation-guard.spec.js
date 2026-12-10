@@ -17,6 +17,13 @@ test('Studio warns before leaving unbacked changes without storing or publishing
   const saved=page.waitForEvent('download');
   await page.locator('#export-draft').click();
   expect((await saved).suggestedFilename()).toBe('gt-rascunho.json');
+  await expect(page.locator('#draft-status')).toContainText('Confira se o arquivo foi salvo');
+  const afterDownload=page.waitForEvent('dialog',{timeout:2500});
+  page.once('dialog',d=>d.dismiss());
+  await page.evaluate(()=>{setTimeout(()=>location.assign('./index.html'),0);});
+  expect((await afterDownload).type()).toBe('beforeunload');
+  await expect(title).toHaveValue('Mudança não salva');
+  page.once('dialog',d=>d.accept());
   await page.evaluate(()=>{setTimeout(()=>location.assign('./index.html'),0);});
   await expect(page).toHaveURL(/index\.html$/);
   expect(github).toEqual([]);
