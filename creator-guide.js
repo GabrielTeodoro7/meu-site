@@ -3,15 +3,18 @@ const paths = [
     ['Teste seu reflexo','#gt-arcade'], ['Encontre os pares em Memória de Sinais','#gt-memory']
   ]},
   {choice:'Quero ver clipes', heading:'Clipes e canais', stops:[
-    ['Ver só os vídeos','#conteudo'], ['Confira a agenda e os canais','#aovivo']
+    ['Ver só os vídeos','#conteudo','videos'], ['Confira a agenda e os canais','#aovivo']
   ]},
   {choice:'Quero conhecer o GT', heading:'Um pouco além da tela', stops:[
     ['Passe na Resenha','#resenha'], ['Conheça a seção Vida Real','#lifestyle']
   ]},
+  {choice:'Quero explorar a fé', heading:'Fé católica no GT', stops:[
+    ['Visitar a seção Fé católica','#fe'], ['Ver conteúdos de fé','#conteudo','fe']
+  ]},
 ];
 const visited=new Set();
 const routeButtons=new Map();
-let dialog, options, itinerary, close, show, destination, noClipOptions, showVideos, current;
+let dialog, options, itinerary, close, show, destination, noClipOptions, showCategory, current;
 
 function node(tag, label, className) {
   const el = document.createElement(tag);
@@ -21,7 +24,7 @@ function node(tag, label, className) {
 }
 
 function build() {
-  document.head.append(node('style','#gt-guide header{display:flex;gap:8px;align-items:center;justify-content:space-between}#gt-guide h2{margin:0}#gt-guide header button{min-width:44px;padding:7px;font-size:22px}#gt-guide .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}#gt-guide :is(a,button){min-height:44px}#gt-guide .hero-actions button{padding:6px;white-space:normal;font-size:14px}#gt-guide button[aria-pressed=true]{border-color:var(--creator-accent);box-shadow:inset 0 0 0 1px var(--creator-accent)}#gt-guide li+li{margin-top:6px}'));
+  document.head.append(node('style','#gt-guide header{display:flex;gap:8px;align-items:center;justify-content:space-between}#gt-guide h2{margin:0}#gt-guide header button{min-width:44px;padding:7px;font-size:22px}#gt-guide .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}#gt-guide :is(a,button){min-height:44px}#gt-guide .hero-actions button{padding:6px;white-space:normal;font-size:14px}#gt-guide .hero-actions button:last-child:nth-child(odd){grid-column:1/-1}#gt-guide button[aria-pressed=true]{border-color:var(--creator-accent);box-shadow:inset 0 0 0 1px var(--creator-accent)}#gt-guide li+li{margin-top:6px}'));
   dialog = node('dialog','','gt-prefs');
   dialog.id = 'gt-guide';
   dialog.setAttribute('aria-labelledby','gt-guide-title');
@@ -47,17 +50,17 @@ function build() {
       fallback.profile ? ['Ver perfil no TikTok ↗',fallback.profile,true] : ['Passar na Resenha','#resenha'],
       ['Jogar no GT Arcade','#gt-arcade']
     ] : route.stops;
-    for (const [text,href,external] of stops) {
+    for (const [text,href,action] of stops) {
       const li = node('li');
       const a = node('a',text,'btn ghost');
       a.href = href;
-      if (external) {
+      if (action === true) {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
       } else {
         a.onclick = event => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          if (href === '#conteudo') showVideos?.();
+          if (action) showCategory?.(action);
           destination = href;
           dialog.close();
         };
@@ -92,11 +95,11 @@ function build() {
   document.body.append(dialog);
 }
 
-export function open(trigger,clipOptions,openVideos) {
+export function open(trigger,clipOptions,openCategory) {
   if (!dialog) build();
   if (dialog.open) return;
   noClipOptions = clipOptions;
-  showVideos = openVideos;
+  showCategory = openCategory;
   for (const button of options.querySelectorAll('button[aria-pressed]')) button.setAttribute('aria-pressed','false');
   itinerary.replaceChildren();
   visited.clear();
