@@ -27,7 +27,18 @@ export default function initChat() {
   const savedIntent = /\b(salvos|favoritos)\b/;
   const firstChoices = ['Ver clipes', 'Quero jogar', 'Tem live?'];
   const followUp = /^(?:(?:e )?(?:onde|como|qual|quais|quantos|tem mais)|me explica|me conta mais|sim|pode ser)(?:[?!. ]*)$/;
+  const partnerWhere = /\b(onde|contato|canal|perfil|enviar|mandar)\b/;
+  const partnerWhat = /\b(o que|quais dados|quais informacoes|como preparar)\b/;
+  const partnerFollowUp = /^(?:e )?(?:onde (?:eu )?(?:mando|envio)|qual (?:o )?(?:contato|perfil|canal)|o que (?:eu )?(?:mando|envio)|como preparar(?: a proposta)?)[?!. ]*$/;
   const threads = {
+    '#parcerias': {
+      ask:'Quer achar o canal oficial ou saber o que mandar na proposta?',
+      options:['Onde mando?', 'O que mando?'],
+      detail(key) {
+        if (partnerWhat.test(key)) return 'Na primeira mensagem, coloque seu nome e o perfil da marca ou canal, a ideia da collab e o papel de cada lado. Se já tiver, inclua uma previsão de data.';
+        return 'Use o canal oficial em Parcerias e collabs. A proposta é enviada por lá, não pelo chat nem por formulário deste site.';
+      },
+    },
     '#aovivo': {
       ask:'Você quer ver os canais ou saber quando é a próxima live?',
       options:['Quais canais?', 'Quando é a próxima live?'],
@@ -176,13 +187,16 @@ export default function initChat() {
     const sameTopic = followUp.test(key) ||
       (topic === '#aovivo' && /\b(quais canais|quando|que horas|horario|onde assisto)\b/.test(key)) ||
       (topic === '#conteudo' && /\b(salvos|favoritos|quantos clipes)\b/.test(key)) ||
-      (topic === '#gt-arcade' && memoryFollowUp.test(key));
-    const hit = intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
+      (topic === '#gt-arcade' && memoryFollowUp.test(key)) ||
+      (topic === '#parcerias' && partnerFollowUp.test(key));
+    const hit = (topic === '#parcerias' && partnerFollowUp.test(key) ? current : null) ||
+      intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
     const href = hit?.[2];
     const thread = threads[href];
     const memory = href === '#gt-arcade' && (memoryIntent.test(key) || (topic === href && memoryFollowUp.test(key)));
     const requestedDetail = href === '#aovivo' ? /\b(tem|esta|ta|rolando|agora|agenda|quando|horas|horario|canais|onde|quais)\b/.test(key) :
       href === '#conteudo' ? videoIntent.test(key) || savedIntent.test(key) || /\b(tem|quantos)\b/.test(key) :
+      href === '#parcerias' ? partnerWhere.test(key) || partnerWhat.test(key) || partnerFollowUp.test(key) :
       href === '#gt-arcade' && (memory || arcadeDetail.test(key));
     let msg, suggestions;
     if (thread) {

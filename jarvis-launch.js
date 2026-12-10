@@ -63,7 +63,7 @@
     button.setAttribute("aria-busy","true");
     try {
       // An unsuccessful import is cached by the document. Retry at a fresh URL.
-      const moduleUrl='./jarvis-chat.js?v=9'+(failures?'&retry='+failures:'');
+      const moduleUrl='./jarvis-chat.js?v=10'+(failures?'&retry='+failures:'');
       const [,module]=await Promise.all([loadStyle(),open?null:import(moduleUrl)]);
       open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);
