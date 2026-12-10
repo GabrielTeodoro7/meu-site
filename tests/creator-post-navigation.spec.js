@@ -57,3 +57,26 @@ test('a late post response does not steal focus from a control the visitor is al
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('José');
 });
+
+test('a direct Resenha link opens while the live configuration is still delayed',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let release, requested=false;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/creator.json',async route=>{
+    requested=true;
+    await gate;
+    return route.fulfill({json:{channels:{},videos:[]}});
+  });
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {date:'2026-12-08',title:'José na Resenha',text:'Leitura independente da agenda.'},
+  ]}));
+  try {
+    await page.goto('/#resenha-2026-12-08-jose-na-resenha',{waitUntil:'domcontentloaded'});
+    const heading=page.locator('#creator-posts').getByRole('heading',{name:'José na Resenha'});
+    await expect(heading).toBeFocused({timeout:2500});
+    await expect(heading).toBeInViewport();
+    expect(requested).toBe(true);
+  } finally { release(); }
+  await expect(page.locator('#creator-feed').getByRole('heading',{name:'José na Resenha'})).toBeVisible();
+  await expect(page.locator('#creator-posts').getByRole('heading',{name:'José na Resenha'})).toBeFocused();
+});
