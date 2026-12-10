@@ -27,6 +27,14 @@ test('the wide-screen motion sheet does not load for phones before resizing', as
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(sheet).toHaveCount(1);
   await expect.poll(() => sheet.evaluate(link => Boolean(link.sheet))).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.lifestyle-grid .life-card').first()).toHaveCSS('animation-name', 'r43-enter');
+  await expect(page.locator('.arcade-arena')).toHaveCSS('animation-name', 'r43-enter');
+  await expect(page.locator('#gt-memory .memory-actions')).toHaveCSS('animation-name', 'r43-enter');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.arcade-arena')).toHaveCSS('animation-name', 'none');
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.arcade-arena')).toHaveCSS('animation-name', 'none');
   await expect(page.locator('.creator-hero-copy')).toHaveCSS('animation-name', 'none');
 });
