@@ -255,3 +255,6 @@ html[data-gt-motion="off"] .memory-station{animation:none !important}
 html[data-gt-motion="off"] .gt-kinetic-row,
 html[data-gt-motion="off"] .creator-stage::after,
 html[data-gt-motion="off"] .creator-stage .stage-logo{animation:none !important}
+.live-status[data-live-phase=unknown]::before{animation:liveStandby 2.4s ease-in-out infinite}
+@keyframes liveStandby{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.creator-footer a:focus-visible{outline:2px solid currentColor;outline-offset:3px}

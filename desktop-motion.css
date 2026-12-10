@@ -17,3 +17,7 @@
     #parcerias .gt-partners,section.creator-pro{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
   }
 }
+@media (min-width:701px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  .creator-footer a{display:inline-block;transition:transform .2s,opacity .2s}
+  .creator-footer a:hover{transform:translateY(-2px);opacity:.85}
+}

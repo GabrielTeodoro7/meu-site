@@ -65,3 +65,15 @@ test('Studio desktop motion respects reduced motion without credentials', async 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.studio-head')).toHaveCSS('animation-name','none');
 });
+
+test('the unscheduled live indicator animates only with motion allowed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/creator.json', route => route.fulfill({ json: { channels: {}, videos: [] } }));
+  await page.goto('/');
+  const status=page.locator('.live-status');
+  await expect(status).toHaveAttribute('data-live-phase','unknown');
+  const animation=()=>status.evaluate(el=>getComputedStyle(el,'::before').animationName);
+  await expect.poll(animation).toBe('liveStandby');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(animation).toBe('none');
+});
