@@ -50,7 +50,7 @@
       if (loading || loaded) return;
       loading = true;
       const script = document.createElement("script");
-      script.src = "./arcade-memory.js?v=2";
+      script.src = "./arcade-memory.js?v=3";
       script.onload = () => {
         loaded = true;
         const play = pending;

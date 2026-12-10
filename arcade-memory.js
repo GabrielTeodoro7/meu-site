@@ -87,7 +87,30 @@
     nextFocus.focus();
   });
 
+  const keyboardHint = document.createElement('p');
+  keyboardHint.id = 'memory-keys';
+  keyboardHint.className = 'muted';
+  keyboardHint.textContent = 'Use as setas para navegar e Enter ou Espaço para virar.';
+  grid.setAttribute('aria-describedby', keyboardHint.id);
+  grid.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const key = event.key;
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
+    const index = deck.findIndex(card => card.button === event.target);
+    if (index < 0) return;
+    // CSS exposes the resolved track widths, including breakpoint changes.
+    const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length;
+    const column = index % columns;
+    const next = key === 'ArrowUp' ? index - columns
+      : key === 'ArrowDown' ? index + columns
+      : key === 'ArrowLeft' && column > 0 ? index - 1
+      : key === 'ArrowRight' && column + 1 < columns ? index + 1 : index;
+    event.preventDefault();
+    deck[next]?.button.focus();
+  });
+
   function play(nextMode) {
+    if (!keyboardHint.isConnected) grid.before(keyboardHint);
     mode = nextMode;
     const shuffled = [...mode.pairs, ...mode.pairs];
     for (let i = shuffled.length - 1; i > 0; i--) {
