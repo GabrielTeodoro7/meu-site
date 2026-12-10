@@ -3,12 +3,26 @@
   const dialog = document.getElementById('gt-chat');
   if (!dialog?.showModal) return;
   let open, drag, point, skip, failures=0, loading=false;
+  const positionKey = 'gt:jarvis:position';
+  function restorePosition() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(positionKey));
+      if (Array.isArray(saved) && saved.length === 2 && saved.every(Number.isFinite)) move(...saved);
+    } catch { /* The launcher also works when site storage is unavailable. */ }
+  }
+  function rememberPosition() {
+    try {
+      if (point) sessionStorage.setItem(positionKey,JSON.stringify(point));
+      else sessionStorage.removeItem(positionKey);
+    } catch { /* Moving the launcher remains independent of storage. */ }
+  }
   const defaultLabel=button.getAttribute("aria-label");
   const clamp = (n, limit) => Math.max(8, Math.min(n, limit - 64));
   const move = (x,y) => {
     point = [clamp(x,document.documentElement.clientWidth),clamp(y,innerHeight)];
     button.style.inset = point[1]+'px auto auto '+point[0]+'px';
   };
+  restorePosition();
   button.hidden = false;
   button.onpointerdown = e => {
     if (!e.isPrimary || e.button !== 0) return;
@@ -32,16 +46,18 @@
     }
   };
   button.onlostpointercapture = () => {
+    if (button.hasAttribute('data-drag')) rememberPosition();
     drag=null;
     delete button.dataset.drag;
   };
   button.onkeydown = e => {
     const delta={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];
-    if (e.key==='Home') { e.preventDefault(); point=null; button.style.inset=''; }
+    if (e.key==='Home') { e.preventDefault(); point=null; button.style.inset=''; rememberPosition(); }
     else if (delta) {
       e.preventDefault();
       const {left,top}=button.getBoundingClientRect();
       move(left+delta[0],top+delta[1]);
+      rememberPosition();
     }
   };
   addEventListener('resize',()=>{if(point)move(...point)});
