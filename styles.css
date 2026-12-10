@@ -17,3 +17,8 @@
 .hero-actions .btn,.creator-controls .btn{-webkit-tap-highlight-color:transparent}
 .hero-actions .btn:active,.creator-controls .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
 @media (prefers-reduced-motion:reduce){.hero-actions .btn,.creator-controls .btn{transition:none}}
+
+/* R40: toque nos botoes de filtro de conteudo e no compartilhar da comunidade — tira o flash cinza e afunda leve no :active (Filtros Tudo/Videos/Games/Fe/Lifestyle/Resenha/Salvos e Compartilhar o Universo GT) */
+.creator-filters .btn,.creator-community .btn{-webkit-tap-highlight-color:transparent}
+.creator-filters .btn:active,.creator-community .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
+@media (prefers-reduced-motion:reduce){.creator-filters .btn,.creator-community .btn{transition:none}}
