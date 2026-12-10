@@ -12,3 +12,8 @@
 .creator-header .btn{-webkit-tap-highlight-color:transparent}
 .creator-header .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
 @media (prefers-reduced-motion:reduce){.creator-header .btn{transition:none}}
+
+/* R39: toque nos botoes de acao do hero — tira o flash cinza e afunda leve no :active (CTAs do hero, canais ao vivo, controles e compartilhar) */
+.hero-actions .btn,.creator-controls .btn{-webkit-tap-highlight-color:transparent}
+.hero-actions .btn:active,.creator-controls .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
+@media (prefers-reduced-motion:reduce){.hero-actions .btn,.creator-controls .btn{transition:none}}
