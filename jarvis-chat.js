@@ -2,6 +2,20 @@ export default function initChat() {
   const chat = document.getElementById('gt-chat');
   const log = document.getElementById('gt-chat-log');
   const input = document.getElementById('gt-chat-q');
+  const latestIntent = /\b(ultim\w*|recent\w*|novo|nova)\b/;
+  function knownDate(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+    const date = new Date(value);
+    return Number.isFinite(+date) && date.toISOString().slice(0,10) === value ? value : '';
+  }
+  function newest(items, dateOf) {
+    let best, bestDate = '';
+    for (const item of items) {
+      const date = knownDate(dateOf(item));
+      if (date > bestDate) { best = item; bestDate = date; }
+    }
+    return best;
+  }
   const memoryIntent = /\b(memoria|modo desafio|modo classico|(?:6|8|seis|oito) pares)\b/;
   const memoryFollowUp = /^(?:e )?(?:(?:o|no|do) )?(?:desafio|classico|qual a diferenca)[?!. ]*$/;
 
@@ -178,7 +192,8 @@ export default function initChat() {
         .map(([, label]) => label);
     }
     if (p.status === 'fulfilled' && Array.isArray(p.value)) {
-      const title = p.value.find(item => typeof item?.title === 'string')?.title;
+      const entries = p.value.filter(item => typeof item?.title === 'string' && item.title.trim());
+      const title = (newest(entries, item => item.date) || entries[0])?.title;
       facts.resenha = title ? 'No feed: ' + title : 'Nenhuma publicação no feed.';
     }
     updatePanel();
@@ -206,18 +221,10 @@ export default function initChat() {
     host.append(group);
   }
   function latestPost() {
-    const posts = document.querySelectorAll('#creator-posts .post');
-    let best, bestDate = '';
-    for (const post of posts) {
-      const heading = post.querySelector('h3[id^="resenha-"]');
-      const date = post.querySelector('time')?.textContent.trim() || '';
-      if (!heading) continue;
-      if (!best || (/^\d{4}-\d{2}-\d{2}$/.test(date) && date > bestDate)) {
-        best = heading;
-        bestDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
-      }
-    }
-    return best;
+    const posts = [...document.querySelectorAll('#creator-posts .post')]
+      .filter(post => post.querySelector('h3[id^="resenha-"]')?.textContent.trim());
+    return newest(posts, post => post.querySelector('time')?.textContent.trim())
+      ?.querySelector('h3[id^="resenha-"]');
   }
   function ask(question) {
     if (!chat.open || !question) return;
@@ -231,7 +238,8 @@ export default function initChat() {
       (topic === '#aovivo' && /\b(quais canais|quando|que horas|horario|onde assisto)\b/.test(key)) ||
       (topic === '#conteudo' && /\b(salvos|favoritos|quantos clipes)\b/.test(key)) ||
       (topic === '#gt-arcade' && memoryFollowUp.test(key)) ||
-      (topic === '#parcerias' && partnerFollowUp.test(key));
+      (topic === '#parcerias' && partnerFollowUp.test(key)) ||
+      (topic === '#resenha' && latestIntent.test(key));
     const hit = (topic === '#parcerias' && partnerFollowUp.test(key) ? current : null) ||
       intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
     const href = hit?.[2];
@@ -241,7 +249,7 @@ export default function initChat() {
       href === '#conteudo' ? videoIntent.test(key) || savedIntent.test(key) || /\b(tem|quantos)\b/.test(key) :
       href === '#parcerias' ? partnerWhere.test(key) || partnerWhat.test(key) || partnerFollowUp.test(key) :
       href === '#gt-arcade' && (memory || recordIntent.test(key) || /\breflexo\b/.test(key));
-    const latest = href === '#resenha' && /\b(ultim\w*|recent\w*|novo|nova)\b/.test(key);
+    const latest = href === '#resenha' && latestIntent.test(key);
     const latestHeading = latest ? latestPost() : null;
     let msg, suggestions;
     if (thread) {
