@@ -16,8 +16,16 @@ test('Studio prepares and downloads a post without GitHub credentials or writes'
   const file=await waiting;
   expect(file.suggestedFilename()).toBe('2026-12-08-teste-de-exportacao.md');
   expect(await readFile(await file.path(),'utf8')).toBe('# Teste de exportação\n\n2026-12-08\n\nConteúdo em revisão.\n');
+  const entryWaiting=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Baixar entrada JSON'}).click();
+  const entry=await entryWaiting;
+  expect(entry.suggestedFilename()).toBe('2026-12-08-teste-de-exportacao-entrada.json');
+  expect(JSON.parse(await readFile(await entry.path(),'utf8'))).toEqual({
+    date:'2026-12-08',title:'Teste de exportação',text:'Conteúdo em revisão.',category:'resenha',url:'',
+  });
   await page.locator('#text').fill('A versão anterior não deve mais estar disponível.');
   await expect(page.locator('#download-post')).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Baixar entrada JSON'})).toBeDisabled();
   expect(apiCalls).toBe(0);
 });
 
