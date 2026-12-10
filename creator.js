@@ -314,7 +314,6 @@ function loadCreatorPosts(){
   });
 }
 function refreshCreatorPosts(){
-  repaint();
   if(postsReady){renderPosts();return}
   postRoot.replaceChildren(node("p","Publicações temporariamente indisponíveis.","muted"));
   if(postRetry)return;
@@ -327,6 +326,7 @@ function refreshCreatorPosts(){
     postRoot.replaceChildren(node("p","Carregando publicações…","muted"));
     try{
       await loadCreatorPosts();
+      repaint();
       refreshCreatorPosts();
       if(document.activeElement===postRetry){
         const target=postRoot.querySelector("h3")||postRoot;
@@ -340,5 +340,5 @@ function refreshCreatorPosts(){
     }
   };
 }
-Promise.allSettled([creatorReady,loadCreatorPosts()]).then(refreshCreatorPosts);
+Promise.allSettled([creatorReady,loadCreatorPosts().then(refreshCreatorPosts,refreshCreatorPosts)]).then(repaint);
 })();
