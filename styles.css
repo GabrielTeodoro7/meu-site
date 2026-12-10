@@ -7,3 +7,27 @@
 .memory-station .memory-card:active{transform:scale(.96)}
 :is(.arcade-info,.memory-actions,.creator-header,.hero-actions,.creator-controls,.creator-filters,.creator-community) .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
 @media(prefers-reduced-motion:reduce){:is(.arcade-arena .arcade-target,.memory-station .memory-card,:is(.arcade-info,.memory-actions,.creator-header,.hero-actions,.creator-controls,.creator-filters,.creator-community) .btn){transition:none}}
+
+/* R43: animacao de entrada no PC, REBASEADA sobre a base pos-PR #101.
+   Restaura a R41 (hero + cards) e a R42 (GT Arcade), perdidas no merge
+   8c6db216 — que resolveu o conflito ficando com a versao pre-R41 da
+   branch ux/orcamento-toque. Nada aqui pesa carregamento: so
+   transform/opacity, sem fetch novo, sem JS, sem tocar no bloco de
+   toque consolidado do PR #101. So no PC/tablet (min-width:701px);
+   o prefers-reduced-motion global da base ja zera tudo. */
+@media (min-width:701px){
+  .creator-hero-copy{animation:enter .65s cubic-bezier(.2,.8,.2,1) .15s both}
+  .creator-stage{animation:enter .8s cubic-bezier(.2,.8,.2,1) .3s both}
+}
+@keyframes r43-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){
+  @media (min-width:701px){
+    .lifestyle-grid .life-card,.creator-feed .card,.live-layout .live-stage,.live-layout .live-schedule,.feature-banner,.creator-community{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
+    .lifestyle-grid .life-card:nth-child(2),.creator-feed .card:nth-child(2){animation-range:entry 8% entry 68%}
+    .lifestyle-grid .life-card:nth-child(3),.creator-feed .card:nth-child(3){animation-range:entry 16% entry 76%}
+    .lifestyle-grid .life-card:nth-child(4),.creator-feed .card:nth-child(4){animation-range:entry 24% entry 84%}
+    .arcade-layout .arcade-arena,#gt-memory .memory-head{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
+    .arcade-layout .arcade-info,#gt-memory .memory-grid{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 8% entry 68%}
+    #gt-memory .memory-actions{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 16% entry 76%}
+  }
+}
