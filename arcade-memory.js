@@ -9,6 +9,7 @@
   const closePair = root.querySelector('#memory-close-pair');
   const status = root.querySelector('#memory-status');
   const attemptsOutput = root.querySelector('#memory-attempts');
+  const pairsOutput = root.querySelector('#memory-pairs');
   const recordOutput = root.querySelector('#memory-record');
   const recordLabel = root.querySelector('#memory-record-label');
   const classicPairs = [
@@ -31,6 +32,7 @@
 
   function renderCounter() {
     attemptsOutput.textContent = String(attempts);
+    pairsOutput.textContent = matched + ' / ' + mode.pairs.length;
     recordLabel.textContent = 'Melhor no ' + mode.label;
     recordOutput.textContent = records.get(mode) ?? '—';
   }
@@ -67,7 +69,13 @@
           records.set(mode, attempts);
           try { localStorage.setItem(mode.recordKey, String(attempts)); } catch {}
         }
-        status.textContent = 'Você encontrou todos os pares em ' + attempts + ' jogadas.' + (newRecord ? ' Novo recorde pessoal!' : '');
+        const gap = attempts - record;
+        const comparison = record === undefined ? ''
+          : gap === 0 ? ' Você igualou seu recorde.'
+          : ' ' + Math.abs(gap) + (Math.abs(gap) === 1 ? ' jogada' : ' jogadas')
+            + (gap < 0 ? ' a menos que o recorde anterior.' : ' a mais que seu recorde.');
+        status.textContent = 'Você encontrou todos os pares em ' + attempts + ' jogadas.'
+          + (newRecord ? ' Novo recorde pessoal!' : '') + comparison;
       }
     } else {
       status.textContent = deck[open[0]].name + ' e ' + selected.name + '. Não formam um par.';
