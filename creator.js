@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=3">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
+const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=4">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
 const menu=$("creator-menu"),nav=$("creator-nav");
 menu.onclick=()=>menu.setAttribute("aria-expanded",String(nav.classList.toggle("open")));
 function closeMenu(restoreFocus=false){
@@ -27,9 +27,6 @@ nav.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeMenu(nav.contains(document.activeElement));
 });
-const stage=$("creator-stage"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
-function move(e){if(reduced.matches||document.documentElement.dataset.gtMotion==="off")return;const rect=stage.getBoundingClientRect();stage.style.setProperty("--rx",((e.clientX-rect.left)/rect.width-.5)*38+"deg");stage.style.setProperty("--ry",((e.clientY-rect.top)/rect.height-.5)*-30+"deg")}
-stage.addEventListener("pointermove",move);stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--rx","0deg");stage.style.setProperty("--ry","0deg")});
 const art=document.querySelector(".faith-catholic[data-art]");
 if(art){
   const load=()=>{const img=new Image(360,360);img.alt="";img.decoding="async";img.src=art.dataset.art;art.append(img)};
