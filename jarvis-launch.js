@@ -85,7 +85,7 @@
     return style ||= new Promise((resolve,reject)=>{
       const link=document.createElement('link');
       link.rel='stylesheet';
-      link.href='./jarvis-dialog.css?v=1'+(failures?'&retry='+failures:'');
+      link.href='./jarvis-dialog.css?v=2'+(failures?'&retry='+failures:'');
       link.onload=resolve;
       link.onerror=()=>{link.remove();style=null;reject(Error('Jarvis CSS'));};
       document.head.append(link);
@@ -97,7 +97,7 @@
     button.setAttribute("aria-busy","true");
     try {
       // An unsuccessful import is cached by the document. Retry at a fresh URL.
-      const moduleUrl='./jarvis-chat.js?v=14'+(failures?'&retry='+failures:'');
+      const moduleUrl='./jarvis-chat.js?v=15'+(failures?'&retry='+failures:'');
       const [,module]=await Promise.all([loadStyle(),open?null:import(moduleUrl)]);
       open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);

@@ -45,3 +45,12 @@
 @media (prefers-reduced-motion:reduce){#gt-chat[open],#gt-chat[open]::backdrop{animation:none !important}}
 html[data-gt-motion="off"] #gt-chat[open],
 html[data-gt-motion="off"] #gt-chat[open]::backdrop{animation:none !important}
+
+/* A single quick reaction per reply; the face stays still during reading. */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-gt-motion="off"]) #gt-chat[open] .gt-hologram[data-reply="a"] img{animation:gt-reply-a .65s ease-out}
+  html:not([data-gt-motion="off"]) #gt-chat[open] .gt-hologram[data-reply="b"] img{animation:gt-reply-b .65s ease-out}
+}
+html[data-gt-motion="off"] #gt-chat[open] .gt-hologram img{animation:none}
+@keyframes gt-reply-a{34%{transform:translateY(-3px) scale(1.045);filter:brightness(1.2)}}
+@keyframes gt-reply-b{34%{transform:translateY(-3px) scale(1.045);filter:brightness(1.2)}}

@@ -2,6 +2,7 @@ export default function initChat() {
   const chat = document.getElementById('gt-chat');
   const log = document.getElementById('gt-chat-log');
   const input = document.getElementById('gt-chat-q');
+  const portrait = chat.querySelector('.gt-hologram');
   const latestIntent = /\b(ultim\w*|recent\w*|novo|nova)\b/;
   function knownDate(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
@@ -267,6 +268,8 @@ export default function initChat() {
       suggestions = firstChoices;
     }
     const reply = bubble(msg,false);
+    // Alternate animation names so rapid replies can restart without a forced reflow.
+    portrait.dataset.reply = portrait.dataset.reply === 'a' ? 'b' : 'a';
     if (hit) {
       const link = document.createElement('a');
       const arcade = href === '#conteudo' && facts.clipCount === 0 && !savedIntent.test(key) &&
@@ -294,6 +297,7 @@ export default function initChat() {
     topic = '';
     input.value = '';
     log.replaceChildren();
+    delete portrait.dataset.reply;
   }
   chat.addEventListener('close', () => { if (!chat.open) reset(); });
   return () => {
@@ -302,8 +306,8 @@ export default function initChat() {
     facts = {};
     choices(bubble('Salve! O que você tá a fim de fazer por aqui?',false),firstChoices);
     chat.showModal();
-    const portrait = chat.querySelector('[data-hologram]');
-    if (!portrait.hasAttribute('src')) portrait.src = 'assets/gt-jarvis-hologram.svg?v=3';
+    const image = portrait.querySelector('[data-hologram]');
+    if (!image.hasAttribute('src')) image.src = 'assets/gt-jarvis-hologram.svg?v=3';
     updatePanel();
     sync();
   };
