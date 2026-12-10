@@ -137,6 +137,9 @@ test('Me surpreenda avoids repeating the current route and marks the selected bu
   await expect(dialog.getByRole('button',{name:'Quero conhecer o GT'})).toHaveAttribute('aria-pressed','true');
   await expect(dialog.getByRole('heading',{name:'Um pouco além da tela'})).toBeFocused();
   await random.press('Enter');
+  await expect(dialog.getByRole('button',{name:'Quero explorar a fé'})).toHaveAttribute('aria-pressed','true');
+  await expect(dialog.getByRole('heading',{name:'Fé católica no GT'})).toBeFocused();
+  await random.press('Enter');
   await expect(games).toHaveAttribute('aria-pressed','true');
   await page.keyboard.press('Escape');
   await expect(launch).toBeFocused();
