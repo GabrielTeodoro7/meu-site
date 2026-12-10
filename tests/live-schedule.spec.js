@@ -151,3 +151,16 @@ test('agenda sem canal usa o título como destino ao expirar',async({page})=>{
   await expect(page.locator('#next-live')).toBeFocused();
   await expect(button).toBeHidden();
 });
+
+for(const width of [320,1280]){
+  test(`Ao Vivo stays still by default at ${width}px without hiding the official channel`,async({page})=>{
+    await page.setViewportSize({width,height:720});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await setAgenda(page,'2026-12-08T15:02:00-03:00');
+    await expect(page.locator('.live-screen-icon')).toHaveCSS('animation-name','none');
+    const stage=page.locator('.live-stage');
+    expect(await stage.evaluate(el=>getComputedStyle(el,'::after').content)).toBe('none');
+    await expect(stage.getByRole('link',{name:'Lives no TikTok'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Adicionar ao calendário'})).toBeVisible();
+  });
+}
