@@ -1,11 +1,11 @@
 const { test, expect } = require('@playwright/test');
 
 for (const width of [320, 1280]) {
-  test.describe('Creator signal map at ' + width + ' px', () => {
+  test.describe('Creator navigation at ' + width + ' px', () => {
     test.use({ viewport: { width, height: 800 }, javaScriptEnabled: false });
     test('six visible native routes fit the viewport and work by keyboard', async ({ page }) => {
       await page.goto('/');
-      const map = page.getByRole('navigation', { name: 'Sintonize seu próximo rolê.' });
+      const map = page.getByRole('navigation', { name: 'O que tem por aqui' });
       const routes = map.getByRole('link');
       await expect(routes).toHaveCount(6);
       expect(await routes.evaluateAll(links => links.every(link => {
@@ -29,9 +29,24 @@ test('section headings have no copy buttons; direct links and general Share stil
   await expect(page.getByRole('button',{name:/Copiar link da seção/i})).toHaveCount(0);
   await expect(page.getByRole('textbox',{name:/Endereço da seção/i})).toHaveCount(0);
   await expect(page.locator('#community-share')).toBeVisible();
-  const map=page.getByRole('navigation',{name:'Sintonize seu próximo rolê.'});
+  const map=page.getByRole('navigation',{name:'O que tem por aqui'});
   await expect(map.getByRole('link')).toHaveCount(6);
   await map.getByRole('link',{name:/Arcade/}).click();
   await expect(page).toHaveURL(/#gt-arcade$/);
   await expect(page.getByRole('heading',{name:'Teste seu reflexo.'})).toBeInViewport();
+});
+
+test('the mobile guide stays still, uses full rows and exposes the Catholic route', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  const map=page.getByRole('navigation',{name:'O que tem por aqui'});
+  const faith=map.getByRole('link',{name:/Fé católica/});
+  await expect(map).toHaveCSS('animation-name','none');
+  await expect(map.locator('ol')).toHaveCSS('grid-template-columns',/^\d+(?:\.\d+)?px$/);
+  await expect(map.locator('.signal-code')).toHaveCount(0);
+  await faith.hover();
+  await expect(faith).toHaveCSS('transform','none');
+  await faith.press('Enter');
+  await expect(page).toHaveURL(/#fe$/);
 });
