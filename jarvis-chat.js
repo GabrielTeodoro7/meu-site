@@ -100,14 +100,20 @@ export default function initChat() {
       return li;
     }));
   }
-  function videoUrl(item) {
-    if (typeof item?.title !== 'string' || typeof item.url !== 'string') return null;
+  const platformHosts = {
+    kick:['kick.com'], youtube:['youtube.com','youtu.be'], instagram:['instagram.com'],
+    tiktok:['tiktok.com'], twitch:['twitch.tv']
+  };
+  function platformUrl(value, hosts) {
+    if (typeof value !== 'string') return null;
     try {
-      const u = new URL(item.url);
-      const allowed = ['kick.com','youtube.com','youtu.be','instagram.com','tiktok.com','twitch.tv'];
+      const u = new URL(value);
       return u.protocol === 'https:' && !u.username && !u.password && !u.port &&
-        allowed.some(host => u.hostname === host || u.hostname.endsWith('.' + host)) ? u.href : null;
+        hosts.some(host => u.hostname === host || u.hostname.endsWith('.' + host)) ? u.href : null;
     } catch { return null; }
+  }
+  function videoUrl(item) {
+    return typeof item?.title === 'string' ? platformUrl(item.url,Object.values(platformHosts).flat()) : null;
   }
   async function sync() {
     const id = ++refreshId;
@@ -120,15 +126,15 @@ export default function initChat() {
       facts.clips = facts.clipCount === 0 ? 'Nenhum vídeo listado.' :
         facts.clipCount + (facts.clipCount === 1 ? ' vídeo na lista.' : ' vídeos na lista.');
     }
-    if (c.status === 'fulfilled' && c.value && typeof c.value === 'object') {
+    if (c.status === 'fulfilled' && c.value && typeof c.value === 'object' && !Array.isArray(c.value)) {
       const d = c.value;
       const raw = d.nextLive?.date;
       const at = typeof raw === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/.test(raw) ? Date.parse(raw) : NaN;
       facts.agenda = at > Date.now()
         ? 'Próximo horário previsto: ' + new Intl.DateTimeFormat('pt-BR', { dateStyle:'short', timeStyle:'short', timeZone:'America/Sao_Paulo' }).format(at) + ' (Brasília).'
         : 'Sem horário futuro anunciado.';
-      facts.channels = Object.entries({tiktok:'TikTok',instagram:'Instagram',kick:'Kick',youtube:'YouTube',twitch:'Twitch'})
-        .filter(([key]) => typeof d.channels?.[key] === 'string' && d.channels[key].startsWith('https://'))
+      facts.channels = Object.entries({tiktok:'TikTok',kick:'Kick',youtube:'YouTube',twitch:'Twitch'})
+        .filter(([key]) => platformUrl(d.channels?.[key],platformHosts[key]))
         .map(([, label]) => label);
     }
     if (p.status === 'fulfilled' && Array.isArray(p.value)) {
