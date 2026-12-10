@@ -106,3 +106,23 @@ test('unavailable session storage does not break the launcher',async({page})=>{
   await face.press('Enter');
   await expect(page.getByRole('dialog',{name:'J.A.R.V.I.S.'})).toBeVisible();
 });
+
+test('a temporarily narrow window does not forget the chosen launcher position',async({page})=>{
+  await page.setViewportSize({width:840,height:720});
+  await page.goto('/');
+  const face=page.getByRole('button',{name});
+  await face.press('ArrowUp');
+  const chosen=await face.boundingBox();
+  await page.setViewportSize({width:320,height:350});
+  await expect.poll(async()=>{
+    const {x,y,width,height}=await face.boundingBox();
+    return x>=0 && y>=0 && x+width<=320 && y+height<=350;
+  }).toBe(true);
+  await page.setViewportSize({width:840,height:720});
+  await expect.poll(()=>face.boundingBox()).toEqual(chosen);
+  await page.setViewportSize({width:320,height:350});
+  await page.reload();
+  await expect(face).toBeVisible();
+  await page.setViewportSize({width:840,height:720});
+  await expect.poll(()=>face.boundingBox()).toEqual(chosen);
+});
