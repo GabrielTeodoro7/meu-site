@@ -98,15 +98,10 @@
   <!-- PROJETOS -->
   <section class="panel" id="panel-projetos" aria-label="Projetos">
     <h2>Projetos</h2>
-    <p class="muted">Atualizado automaticamente a partir do meu GitHub. Quando eu crio um repositório novo, ele aparece aqui — sem eu precisar postar de novo.</p>
+    <p class="muted">Projetos selecionados e repositórios públicos. A busca cobre as duas listas.</p>
     <label for="repo-search">Buscar projetos</label>
     <input id="repo-search" aria-controls="repos featured-projects" class="search-field" type="search" placeholder="Ex.: Spring oficinas">
 
-    <div id="github-stats" class="repo-grid" aria-live="polite"></div>
-    <div id="repos" class="repo-grid" aria-live="polite" tabindex="-1">
-      <p class="muted">Carregando repositórios do GitHub…</p>
-    </div>
-    <button id="projects-retry" type="button" class="btn ghost" hidden>Tentar carregar novamente</button>
     <div id="featured-projects">
     <h3>Projetos selecionados</h3>
     <div class="repo-grid">
@@ -127,6 +122,13 @@
       </article>
     </div>
     </div>
+    <h3>Repositórios do GitHub</h3>
+    <p class="muted">Lista atualizada automaticamente a partir dos repositórios públicos.</p>
+    <div id="github-stats" class="repo-grid" aria-live="polite"></div>
+    <div id="repos" class="repo-grid" aria-live="polite" tabindex="-1">
+      <p class="muted">Carregando repositórios do GitHub…</p>
+    </div>
+    <button id="projects-retry" type="button" class="btn ghost" hidden>Tentar carregar novamente</button>
   </section>
 
   <!-- RESENHA -->
@@ -176,7 +178,7 @@
   <p class="muted">Site estático e gratuito (GitHub Pages). Sem banco de dados, sem cadastro de visitantes, sem comentários. Só leitura — o Gabriel é o único admin.</p>
 </footer>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <script src="search.js?v=4"></script>
 <script src="hub.js?v=3" defer></script>
 

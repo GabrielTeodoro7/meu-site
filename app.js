@@ -72,7 +72,7 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
       projectsState = "failed";
       reposEl.dataset.listState = "failed";
       reposEl.innerHTML = "<p class='muted'>Não consegui carregar os repositórios agora. " +
-        "Veja os destaques abaixo ou acesse <a href='https://github.com/GabrielTeodoro7' target='_blank' rel='noopener'>github.com/GabrielTeodoro7</a>.</p>";
+        "Veja os projetos selecionados ou acesse <a href='https://github.com/GabrielTeodoro7' target='_blank' rel='noopener'>github.com/GabrielTeodoro7</a>.</p>";
       if (projectsRetry) {
         projectsRetry.hidden = false;
         projectsRetry.removeAttribute("aria-disabled");
