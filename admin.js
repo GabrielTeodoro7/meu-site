@@ -7,6 +7,9 @@
   dateInput.value = new Date().toLocaleDateString("sv-SE");
   var lastFile = null;
   var download = document.getElementById("download-post");
+  const entryDownload = document.getElementById("download-entry");
+  const enableDownloads = ready => { download.disabled = entryDownload.disabled = !ready; };
+  const indexEntry = ({date,title,text,category,url}) => ({date,title,text,category,url});
   var exportPanel = document.getElementById("post-export");
   var tokenField = document.getElementById("token");
   var editing=null;
@@ -35,7 +38,7 @@
     document.getElementById("preview-date").textContent=dateInput.value;
     document.getElementById("word-count").textContent=(text.trim()?text.trim().split(/\s+/).length:0)+" palavras";
     lastFile=null;
-    download.disabled=true;
+    enableDownloads(false);
     output.textContent="Gere o arquivo para ver a versão atual.";
   }
   form.addEventListener("input",e=>{if(e.target.id!=="token"){deleting=false;preview();syncLeaveGuard();}});preview();
@@ -107,7 +110,7 @@
       if(!Array.isArray(posts))throw Error();
       const root=libraryRoot;
       root.replaceChildren();
-    posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{if(!maySwitchDraft())return;editing={title:p.title,date:p.date,state:postState(p)};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;document.getElementById("post-category").value=p.category||"resenha";document.getElementById("post-video").value=p.url||"";cleanDraft=draftValues();syncLeaveGuard();preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date,state:postState(p)};deleting=true;download.disabled=true;output.textContent="Nenhum arquivo para exportar. A ação atual é uma exclusão.";lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. Informe o token e confirme no botão Publicar.";};row.append(title,date,edit,remove);root.append(row);});
+    posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{if(!maySwitchDraft())return;editing={title:p.title,date:p.date,state:postState(p)};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;document.getElementById("post-category").value=p.category||"resenha";document.getElementById("post-video").value=p.url||"";cleanDraft=draftValues();syncLeaveGuard();preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date,state:postState(p)};deleting=true;enableDownloads(false);output.textContent="Nenhum arquivo para exportar. A ação atual é uma exclusão.";lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. Informe o token e confirme no botão Publicar.";};row.append(title,date,edit,remove);root.append(row);});
       if(!posts.length)root.textContent="Nenhuma publicação.";
       if(document.activeElement===libraryButton)document.getElementById("studio-posts-title").focus();
       libraryRetry.hidden=true;
@@ -143,20 +146,29 @@
     lastFile = { path: path, content: content, title: title, date: date, text: text, category:category, url:url };
     output.textContent = "Arquivo: " + path + "\n\n" + content +
       "\n--- posts.json (adicione esta entrada no início da lista) ---\n" +
-      JSON.stringify({ date: date, title: title, text: text, category:category,url:url }, null, 2);
+      JSON.stringify(indexEntry(lastFile), null, 2);
     statusEl.textContent = "Arquivo gerado. Você pode baixá-lo sem informar um token.";
-    download.disabled=false;
+    enableDownloads(true);
     exportPanel.open=true;
   });
 
-  download.addEventListener("click", function () {
-    if(!lastFile||deleting)return;
-    const object=URL.createObjectURL(new Blob([lastFile.content],{type:"text/markdown;charset=utf-8"}));
+  function saveLocal(filename, content, type) {
+    const object=URL.createObjectURL(new Blob([content],{type}));
     const link=document.createElement("a");
     link.href=object;
-    link.download=lastFile.path.split("/").pop();
+    link.download=filename;
     link.click();
     setTimeout(()=>URL.revokeObjectURL(object),1000);
+  }
+
+  download.addEventListener("click", function () {
+    if(!lastFile||deleting)return;
+    saveLocal(lastFile.path.split("/").pop(),lastFile.content,"text/markdown;charset=utf-8");
+  });
+  entryDownload.addEventListener("click", function () {
+    if(!lastFile||deleting)return;
+    const filename=lastFile.path.split("/").pop().replace(/\.md$/,"-entrada.json");
+    saveLocal(filename,JSON.stringify(indexEntry(lastFile),null,2)+"\n","application/json;charset=utf-8");
   });
 
   document.getElementById("publish").addEventListener("click", function () {
@@ -220,7 +232,7 @@
       statusEl.textContent="Alteração salva! Aguarde o deploy do GitHub Pages e atualize a página."; editing=null; deleting=false;
       document.getElementById("token").value="";
       lastFile=null;
-      download.disabled=true;
+      enableDownloads(false);
     })().catch(function(err){statusEl.textContent="Não foi possível publicar: "+err.message+". Confira as permissões ou tente novamente.";}).finally(function(){document.getElementById("token").value="";token="";headers.Authorization="";busy=false;button.disabled=false;});
   });
 })();
