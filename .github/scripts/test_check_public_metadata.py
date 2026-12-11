@@ -16,6 +16,8 @@ class PublicMetadataTests(unittest.TestCase):
         for name in ("index.html", "pro.html", "admin.html", "sitemap.xml",
                      "assets/share-creator.png", "assets/share-pro.png"):
             shutil.copyfile(checkout / name, self.root / name)
+        for dependency in [*checkout.glob("*.css"), *checkout.glob("*.js")]:
+            shutil.copyfile(dependency, self.root / dependency.name)
 
     def change(self, name, before, after):
         path = self.root / name
@@ -44,3 +46,20 @@ class PublicMetadataTests(unittest.TestCase):
     def test_declared_share_dimensions_match_png(self):
         self.change("pro.html", 'property="og:image:width" content="1200"', 'property="og:image:width" content="600"')
         self.assertTrue(any(error.startswith("assets/share-pro.png:") for error in check(self.root)))
+
+    def test_versioned_script_must_be_packaged(self):
+        (self.root / "creator.js").unlink()
+        errors = check(self.root)
+        self.assertTrue(any(e.startswith("index.html: recurso ausente") and "creator.js?v=" in e
+                            for e in errors))
+
+    def test_same_site_project_path_with_query_uses_a_local_file(self):
+        self.change("admin.html", '</head>', f'<link rel="stylesheet" href="{SITE}studio.css?v=test#styles"></head>')
+        self.assertEqual(check(self.root), [])
+        (self.root / "studio.css").unlink()
+        self.assertTrue(any(e.startswith("admin.html: recurso ausente") and "studio.css" in e
+                            for e in check(self.root)))
+
+    def test_external_stylesheets_are_not_checked_on_disk(self):
+        self.change("pro.html", '</head>', '<link rel="stylesheet" href="https://example.org/external.css"></head>')
+        self.assertEqual(check(self.root), [])
