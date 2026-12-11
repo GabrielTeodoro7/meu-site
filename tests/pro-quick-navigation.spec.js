@@ -63,3 +63,25 @@ test('Modo Pro Back and Forward restore the previously opened sections',async({p
   await page.goForward();
   await expect(page.locator('#panel-projetos')).toBeVisible();
 });
+
+test('Modo Pro shows sections immediately and honors the site motion setting',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
+  await page.addInitScript(()=>{
+    localStorage.setItem('gt-motion-pref','off');
+    window.panelScrolls=[];
+    const scroll=Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView=function(options){
+      if(this.matches('.panel'))window.panelScrolls.push(options.behavior);
+      return scroll.call(this,options);
+    };
+  });
+  await page.goto('/pro.html');
+  await expect(page.locator('html')).toHaveAttribute('data-gt-motion','off');
+  const nav=page.locator('#site-nav');
+  await nav.getByRole('button',{name:'Conquistas',exact:true}).press('Enter');
+  const panel=page.locator('#panel-conquistas');
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveCSS('opacity','1');
+  expect(await page.evaluate(()=>window.panelScrolls)).toEqual(['instant']);
+});
