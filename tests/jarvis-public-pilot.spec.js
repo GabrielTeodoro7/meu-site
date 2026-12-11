@@ -105,10 +105,11 @@ test('JARVIS counts video links in config and posts once, matching the public fe
   const dialog=await openBriefing(page);
   await expect(dialog.getByText('2 vídeos na lista.',{exact:false})).toBeVisible();
   await dialog.getByRole('button',{name:'Ver clipes'}).click();
-  await expect(dialog.locator('#gt-chat-log')).toContainText('toque no filtro Vídeos.');
-  await expect(dialog.getByRole('link',{name:'Abrir Melhores momentos'})).toHaveAttribute('href','#conteudo');
-  await page.keyboard.press('Escape');
-  await page.getByRole('button',{name:'Vídeos',exact:true}).click();
+  await expect(dialog.locator('#gt-chat-log')).toContainText('Posso abrir a lista de vídeos');
+  await dialog.getByRole('link',{name:'Abrir Vídeos'}).press('Enter');
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator('#conteudo h2')).toBeFocused();
+  await expect(page.locator('[data-filter=videos]')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#creator-feed article')).toHaveCount(2);
 });
 
@@ -120,12 +121,14 @@ test('JARVIS offers Arcade when videos really are absent, not when the catalog f
   await expect(dialog.getByText('Nenhum vídeo listado.',{exact:false})).toBeVisible();
   await dialog.getByRole('button',{name:'Ver clipes'}).click();
   await expect(dialog.getByRole('link',{name:'Jogar no Arcade'})).toHaveAttribute('href','#gt-arcade');
+  await expect(dialog.getByRole('link',{name:'Abrir Vídeos'})).toHaveAttribute('href','#conteudo');
   await page.keyboard.press('Escape');
   status=503;
   await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
   await dialog.getByRole('button',{name:'Ver clipes'}).click();
   await expect(dialog.locator('#gt-chat-log')).toContainText('Ainda não consegui confirmar a lista.');
   await expect(dialog.getByRole('link',{name:'Jogar no Arcade'})).toHaveCount(0);
+  await expect(dialog.getByRole('link',{name:'Abrir Vídeos'})).toHaveAttribute('href','#conteudo');
 });
 
 test('JARVIS explains Arcade modes and opens the actual memory station',async({page})=>{
