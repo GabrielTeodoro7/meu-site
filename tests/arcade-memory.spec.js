@@ -124,3 +124,31 @@ for(const width of [320,390]){
     }finally{await page.close()}
   });
 }
+
+test('a delayed memory round does not steal keyboard focus after the visitor moves on',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let release, finished;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const delivered=new Promise(resolve=>{finished=resolve;});
+  await page.route('**/arcade-memory.js?*',async route=>{
+    await gate;
+    await route.continue();
+    finished();
+  });
+  await page.goto('/#gt-memory');
+  const quick=page.locator('#memory-quick');
+  const next=page.locator('#memory-challenge');
+  const cards=page.locator('.memory-card');
+  await quick.press('Enter');
+  await expect(page.locator('#memory-status')).toContainText('Carregando');
+  await page.keyboard.press('Tab');
+  await expect(next).toBeFocused();
+  release();
+  await delivered;
+  await expect(page.locator('#memory-status')).toHaveText('Pronto. Escolha um modo para jogar.');
+  await expect(next).toBeFocused();
+  await expect(cards).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(cards).toHaveCount(16);
+  await expect(cards.first()).toBeFocused();
+});

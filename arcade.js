@@ -55,7 +55,12 @@
         loaded = true;
         const play = pending;
         pending = null;
-        if (play) play.click();
+        if (!play) return;
+        if (document.hidden || document.activeElement !== play.focus) {
+          notice.textContent = "Pronto. Escolha um modo para jogar.";
+          return;
+        }
+        play.control.click();
       };
       script.onerror = () => {
         loading = false;
@@ -69,7 +74,7 @@
       control.addEventListener("click", e => {
         if (loaded) return;
         e.stopImmediatePropagation();
-        pending = control;
+        pending = {control, focus: document.activeElement};
         notice.textContent = "Carregando Memória de Sinais…";
         loadMemory();
       });
