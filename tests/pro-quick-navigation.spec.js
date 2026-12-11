@@ -108,3 +108,19 @@ for(const [width,source] of [[320,'hero'],[1280,'header']]){
     await expect(section.getByRole('searchbox')).toBeFocused();
   });
 }
+
+for(const width of [320,1280]){
+  test(`Pro has a static, fully visible masthead at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto('/pro.html');
+    const hero=page.locator('.hero');
+    await expect(hero.getByRole('heading',{level:1})).toBeVisible();
+    await expect(hero.locator('.hero-copy')).toHaveCSS('opacity','1');
+    await expect(hero.locator('.hero-copy')).toHaveCSS('animation-name','none');
+    await expect(hero.locator('.pro-signature')).toHaveCSS('animation-name','none');
+    await expect(hero.locator('.ring')).toHaveCount(0);
+    await expect(page.locator('#gt-intro')).not.toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  });
+}
