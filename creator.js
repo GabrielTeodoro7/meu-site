@@ -9,6 +9,10 @@ function closeMenu(restoreFocus=false){
   menu.setAttribute("aria-expanded","false");
   if(restoreFocus)menu.focus({preventScroll:true});
 }
+document.addEventListener("click",e=>{
+  if(nav.contains(e.target)||menu.contains(e.target))return;
+  closeMenu(nav.contains(document.activeElement));
+});
 nav.addEventListener("click",e=>{
   const link=e.target.closest("a");
   if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!nav.classList.contains("open"))return;

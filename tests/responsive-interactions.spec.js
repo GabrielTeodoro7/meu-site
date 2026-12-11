@@ -62,3 +62,24 @@ for(const [path,button,nav,label,role,target,hash] of [
     await expect(heading).toBeInViewport();
   });
 }
+
+test.describe('Creator touch menu',()=>{
+  test.use({hasTouch:true,isMobile:true,colorScheme:'dark',viewport:{width:390,height:844}});
+
+  test('tapping outside dismisses it without stealing control focus',async({page})=>{
+    await page.goto('/');
+    const menu=page.locator('#creator-menu');
+    await menu.tap();
+    await expect(menu).toHaveAttribute('aria-expanded','true');
+    await page.locator('.creator-hero h1').tap();
+    await expect(menu).toHaveAttribute('aria-expanded','false',{timeout:1500});
+    await expect(page.locator('#creator-nav')).toBeHidden();
+    await menu.tap();
+    const theme=page.locator('#theme-toggle');
+    await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+    await theme.tap();
+    await expect(menu).toHaveAttribute('aria-expanded','false');
+    await expect(theme).toBeFocused();
+    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  });
+});
