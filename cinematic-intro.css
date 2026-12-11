@@ -14,3 +14,25 @@
 @media(max-width:760px){.gt-intro-ui{padding:16px}.gt-intro-title{font-size:clamp(28px,8.5vw,58px);line-height:1.15}.gt-intro-copy{padding-bottom:24px}.gt-intro-sub{font-size:15px}.gt-intro-top{letter-spacing:.06em}.gt-intro-bottom{font-size:10px}}
 @media(max-height:450px){.gt-intro-copy{padding-bottom:0}.gt-intro-title{font-size:clamp(24px,5vw,46px)}.gt-intro-sub{font-size:13px}.gt-intro-ui{gap:8px;padding:10px 16px}}
 @media(prefers-reduced-motion:reduce){.gt-intro-copy.gt-change{animation:none}}
+
+/* The Creator cut is typographic. Only the optional Pro opening draws to canvas. */
+body[data-experience="creator"] #gt-intro{--gt-reel-accent:#becb9d;background:#17151a;color:#fff8ef}
+body[data-experience="creator"] #gt-intro::backdrop{background:#17151a}
+.gt-reel-art{position:absolute;inset:clamp(70px,12%,124px) clamp(16px,6vw,90px) clamp(54px,10%,90px);border:1px solid #fff8ef48;overflow:hidden;pointer-events:none}
+.gt-reel-art::before,.gt-reel-art::after{content:"";position:absolute;inset-inline:0;height:6px;background:repeating-linear-gradient(90deg,#fff8ef42 0 9px,transparent 9px 18px)}
+.gt-reel-art::before{top:0}.gt-reel-art::after{bottom:0}
+.gt-reel-frame{position:absolute;right:clamp(12px,5vw,90px);top:clamp(7px,3vh,30px);color:var(--gt-reel-accent);opacity:.29;font:900 clamp(105px,30vmin,350px)/1 system-ui,sans-serif;letter-spacing:-.09em;font-variant-numeric:tabular-nums}
+body[data-experience="creator"] .gt-intro-ui{padding-inline:clamp(20px,9vw,142px)}
+body[data-experience="creator"] .gt-intro-top{color:#fff8ef;font:750 16px/1.2 system-ui;letter-spacing:0}
+body[data-experience="creator"] .gt-intro-ui button{background:#211f25;border-color:#fff8ef7d}
+body[data-experience="creator"] .gt-intro-kicker{color:var(--gt-reel-accent)}
+body[data-experience="creator"] .gt-intro-sub{color:#eee3d6}
+body[data-experience="creator"] .gt-intro-bottom{color:#eee3d6}
+body[data-experience="creator"] .gt-intro-progress span{background:var(--gt-reel-accent)}
+.gt-reel-strip{display:flex;gap:4px}
+.gt-reel-strip span{width:clamp(7px,2vw,14px);height:9px;border:1px solid #fff8ef7d}
+.gt-reel-strip span[data-current]{background:var(--gt-reel-accent);border-color:var(--gt-reel-accent)}
+body[data-experience="creator"] .gt-intro-copy.gt-change{animation:gt-reel-cut .34s ease-out both}
+@keyframes gt-reel-cut{from{opacity:.68;clip-path:inset(0 7% 0 0)}to{opacity:1;clip-path:inset(0)}}
+@media(max-height:390px){.gt-reel-art{inset-block:62px 29px}.gt-reel-frame{font-size:clamp(86px,26vmin,142px)}}
+@media(prefers-reduced-motion:reduce){body[data-experience="creator"] .gt-intro-copy.gt-change{animation:none}}
