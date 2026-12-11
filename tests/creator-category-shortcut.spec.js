@@ -30,3 +30,41 @@ test('the Fé shortcut starts a fresh category view rather than carrying an unre
   await expect(heading).toBeInViewport();
   await expect(page.locator('iframe')).toHaveCount(0);
 });
+
+test('Clipes in the Creator map opens the video list rather than the text feed',async({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  await page.route('**/creator.json',r=>r.fulfill({json:{videos:[
+    {title:'Clipe de teste',category:'games',url:'https://youtu.be/abcdefghijk'}
+  ]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {title:'Resenha em texto',date:'2026-12-08',category:'resenha',text:'Conteúdo de teste.'}
+  ]}));
+  await page.goto('/');
+  const feed=page.locator('#creator-feed');
+  const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+  await expect(feed.getByRole('heading',{name:'Resenha em texto'})).toBeVisible();
+  await search.fill('Resenha');
+  const map=page.getByRole('navigation',{name:'O que tem por aqui'});
+  await map.getByRole('link',{name:/Clipes/}).press('Enter');
+  await expect(page).toHaveURL(/#conteudo$/);
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#conteudo h2')).toBeFocused();
+  await expect(page.locator('[data-filter=videos]')).toHaveAttribute('aria-pressed','true');
+  await expect(feed.getByRole('heading',{name:'Clipe de teste'})).toBeVisible();
+  await expect(feed.getByRole('heading',{name:'Resenha em texto'})).toHaveCount(0);
+  await expect(page.locator('iframe')).toHaveCount(0);
+});
+
+test('Clipes in an empty catalog offers TikTok without opening an embed',async({page})=>{
+  await page.route('**/creator.json',r=>r.fulfill({json:{
+    channels:{tiktok:'https://www.tiktok.com/@exemplo'},videos:[]
+  }}));
+  await page.goto('/');
+  await page.getByRole('navigation',{name:'O que tem por aqui'}).getByRole('link',{name:/Clipes/}).click();
+  const feed=page.locator('#creator-feed');
+  await expect(feed.getByRole('heading',{name:'Ainda não há vídeos aqui.'})).toBeVisible();
+  await expect(feed.getByRole('link',{name:'Abrir perfil no TikTok'})).toHaveAttribute('href','https://www.tiktok.com/@exemplo');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await feed.getByRole('button',{name:'Ver todos os conteúdos'}).press('Enter');
+  await expect(page.locator('[data-filter=todos]')).toBeFocused();
+});
