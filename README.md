@@ -16,7 +16,7 @@ Para evitar digitar uma credencial no site, gere e revise o conteúdo localmente
 ### Publicar sem colar um token no Studio
 
 1. Para uma publicação nova, confira a prévia, clique em **Gerar arquivo do post** e use **Baixar Markdown** e **Baixar entrada JSON**. O rascunho JSON é uma cópia para continuar editando; não faz parte do site.
-2. Na sua sessão autenticada no GitHub, crie uma branch. Adicione o Markdown em `posts/` e insira o objeto JSON no array existente de `posts.json`, sem sobrescrever o índice inteiro. Para editar uma publicação existente, confira o arquivo e a entrada originais antes de alterar.
+2. Na sua sessão autenticada no GitHub, crie uma branch. Adicione o Markdown em `posts/` e insira o objeto JSON no array existente de `posts.json`, sem sobrescrever o índice inteiro. Para editar uma publicação existente, confira o arquivo e a entrada originais antes de alterar. Antes de enviar, rode `python3 .github/scripts/check_public_posts.py` para validar o índice.
 3. Para mudar canais ou agenda, use **Baixar configuração JSON** e revise as diferenças com o `creator.json` atual antes de incluir a mudança no PR. Deixe campos sem confirmação vazios.
 4. Abra o pull request e confirme que **Responsive QA** passou. Depois de integrar na `main`, acompanhe **Deploy GitHub Pages** em [Actions](https://github.com/GabrielTeodoro7/meu-site/actions) e confira o resultado no site. Um PR aprovado ainda não é publicação.
 
