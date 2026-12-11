@@ -1,8 +1,9 @@
 # Universo GT
 
-[Site no ar](https://gabrielteodoro7.github.io/meu-site/) · [Modo Pro](https://gabrielteodoro7.github.io/meu-site/pro.html)
+[Site no ar](https://gabrielteodoro7.github.io/meu-site/) · [Modo Pro](https://gabrielteodoro7.github.io/meu-site/pro.html) · [GT Studio (página pública)](https://gabrielteodoro7.github.io/meu-site/admin.html)
 
 - **Creator** é a entrada principal: transmissões, melhores momentos, fé, lifestyle, resenha e GT Arcade. A abertura cinematográfica pode ser iniciada manualmente; a reprodução automática fica nas preferências. Preferências, favoritos e recordes ficam no dispositivo.
+- **J.A.R.V.I.S.** funciona por texto e ajuda a encontrar seções e conteúdos do próprio site. Não usa microfone nem oferece voz na versão publicada.
 - **Modo Pro** mantém o portfólio profissional separado. Os projetos públicos são consultados pela API do GitHub ao abrir a aba Projetos.
 - **GT Studio** permite preparar publicações, visualizar o texto e editar a configuração de canais e agenda. Dados publicados estão em `posts/`, `posts.json` e `creator.json`.
 
@@ -12,7 +13,14 @@ O site no GitHub Pages é estático. **O endereço do GT Studio é público; ele
 
 Para evitar digitar uma credencial no site, gere e revise o conteúdo localmente e publique pela interface autenticada do GitHub, de preferência por uma branch e um pull request. Se usar a publicação direta do Studio, use um token fine-grained de curta duração, limitado a este repositório e a `Contents: Read and write`, e mantenha 2FA na sua conta GitHub. Nunca coloque tokens no código, em arquivos do repositório ou em mensagens.
 
-Canais e agenda só aparecem como confirmados quando configurados. Sem integração oficial, o site não confirma se uma transmissão está no ar e não importa vídeos automaticamente.
+### Publicar sem colar um token no Studio
+
+1. Para uma publicação nova, confira a prévia, clique em **Gerar arquivo do post** e use **Baixar Markdown** e **Baixar entrada JSON**. O rascunho JSON é uma cópia para continuar editando; não faz parte do site.
+2. Na sua sessão autenticada no GitHub, crie uma branch. Adicione o Markdown em `posts/` e insira o objeto JSON no array existente de `posts.json`, sem sobrescrever o índice inteiro. Para editar uma publicação existente, confira o arquivo e a entrada originais antes de alterar.
+3. Para mudar canais ou agenda, use **Baixar configuração JSON** e revise as diferenças com o `creator.json` atual antes de incluir a mudança no PR. Deixe campos sem confirmação vazios.
+4. Abra o pull request e confirme que **Responsive QA** passou. Depois de integrar na `main`, acompanhe **Deploy GitHub Pages** em [Actions](https://github.com/GabrielTeodoro7/meu-site/actions) e confira o resultado no site. Um PR aprovado ainda não é publicação.
+
+Canais e agenda só aparecem como confirmados quando configurados. Sem integração oficial, o site não confirma se uma transmissão está no ar e não importa vídeos automaticamente. Quando há um clipe do YouTube no catálogo, o player carrega só depois de escolher assistir; o mesmo vídeo também pode ser aberto diretamente no YouTube.
 
 ## Desenvolvimento e verificação
 
