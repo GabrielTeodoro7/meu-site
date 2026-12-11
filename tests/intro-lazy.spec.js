@@ -57,3 +57,28 @@ test('opening styles recover if the first download fails', async ({ page }) => {
   await expect(page.locator('#gt-intro')).toHaveCSS('position','fixed');
   expect(count).toBe(2);
 });
+
+for(const width of [320,1280]){
+  test('Creator opening cuts between reel frames without a wireframe canvas at '+width+'px',async({page})=>{
+    await page.setViewportSize({width,height:640});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto('/');
+    const trigger=page.locator('#gt-replay');
+    const dialog=page.locator('#gt-intro');
+    const strip=dialog.locator('.gt-reel-strip');
+    await trigger.press('Enter');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('canvas')).toHaveCount(0);
+    await expect(strip.locator('span')).toHaveCount(6);
+    await expect(strip.locator('[data-current]')).toHaveCount(1);
+    await expect(dialog.locator('.gt-reel-frame')).toHaveText('01');
+    const title=await dialog.locator('.gt-intro-title').boundingBox();
+    expect(title.x).toBeGreaterThanOrEqual(0);
+    expect(title.x+title.width).toBeLessThanOrEqual(width);
+    await expect(dialog.locator('.gt-reel-frame')).toHaveText('02');
+    await expect(strip.locator('span').nth(1)).toHaveAttribute('data-current','');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+}

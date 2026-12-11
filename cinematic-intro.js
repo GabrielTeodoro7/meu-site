@@ -5,13 +5,14 @@ const dlg=document.getElementById("gt-intro"),canvas=dlg.querySelector("canvas")
 const motion=document.getElementById("gt-motion-pref"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let active=false,raf=0,timeout=0,start=0,scene=-1,previousFocus=null,W=0,H=0,ctx=null,oldOverflow="";
 const isCreator=document.body.dataset.experience==="creator";
+const reel=dlg.querySelector(".gt-reel-frame"),frames=dlg.querySelectorAll(".gt-reel-strip span");
 const scenes=isCreator?[
-["01 / ORIGEM","Bem-vindo ao Universo GT.","Gameplay. Resenha. Vida real.","#aaf55a","core"],
-["02 / PLAY","É sobre viver momentos.","Games, amigos e desafios.","#aaf55a","controller"],
+["01 / ORIGEM","Bem-vindo ao Universo GT.","Gameplay. Resenha. Vida real.","#becb9d","core"],
+["02 / PLAY","É sobre viver momentos.","Games, amigos e desafios.","#becb9d","controller"],
 ["03 / PROPÓSITO","Fé Católica.","Minha caminhada católica.","#e3cc92","cross"],
 ["04 / DISCIPLINA","Evolua todos os dias.","Academia · Muay Thai · Jiu-jitsu","#ffab69","bar"],
 ["05 / RESENHA","O melhor é estar junto.","Histórias, experiências e criatividade.","#c5a6ff","grid"],
-["06 / IDENTIDADE","Gabriel Teodoro.","PLAY. LIVE. EVOLVE.","#aaf55a","core"]]:[
+["06 / IDENTIDADE","Gabriel Teodoro.","PLAY. LIVE. EVOLVE.","#becb9d","core"]]:[
 ["01 / ORIGEM","GT. Inicializando.","Tecnologia. Identidade. Propósito.","#78caff","core"],
 ["02 / ENGENHARIA","Ideias ganham código.","Java · Software · Desenvolvimento","#5be0da","cube"],
 ["03 / CYBERSECURITY","Construir. Proteger.","Segurança e conhecimento em evolução.","#9eb8ff","shield"],
@@ -28,9 +29,13 @@ else if(kind==="bar"){box(0,0,0,1,.07,.07);for(let x of [-.9,-.68,.68,.9])box(x,
 else{for(let i=0;i<4;i++)box((i%2-.5)*.95,(Math.floor(i/2)-.5)*.95,0,.36,.36,.3);}
 return {vertices,edges};}
 let models;
-function resize(){const r=dlg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,innerWidth<760?1.35:1.75);W=r.width;H=r.height;canvas.width=Math.max(1,Math.round(W*d));canvas.height=Math.max(1,Math.round(H*d));ctx?.setTransform(d,0,0,d,0,0);}
-function render(now){if(!active)return;const duration=10500,t=Math.max(0,Math.min(1,(now-start)/duration)),i=Math.min(5,Math.floor(t*6)),local=t*6-i,sc=scenes[i];if(i!==scene){scene=i;kicker.textContent=sc[0];title.textContent=sc[1];sub.textContent=sc[2];counter.textContent=String(i+1).padStart(2,"0")+" / 06";copy.classList.remove("gt-change");void copy.offsetWidth;copy.classList.add("gt-change");}
-progress.style.transform="scaleX("+t+")";const cx=W*(W<760?.5:.65),cy=H*(W<760?.36:.42),s=Math.min(W,H)*.25,col=sc[3];
+function resize(){if(!canvas)return;const r=dlg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,innerWidth<760?1.35:1.75);W=r.width;H=r.height;canvas.width=Math.max(1,Math.round(W*d));canvas.height=Math.max(1,Math.round(H*d));ctx?.setTransform(d,0,0,d,0,0);}
+function render(now){if(!active)return;const duration=10500,t=Math.max(0,Math.min(1,(now-start)/duration)),i=Math.min(5,Math.floor(t*6)),local=t*6-i,sc=scenes[i];if(i!==scene){scene=i;kicker.textContent=sc[0];title.textContent=sc[1];sub.textContent=sc[2];const n=String(i+1).padStart(2,"0");counter.textContent=n+" / 06";
+if(reel){reel.textContent=n;dlg.style.setProperty("--gt-reel-accent",sc[3]);frames.forEach((frame,index)=>frame.toggleAttribute("data-current",index===i));}
+copy.classList.remove("gt-change");void copy.offsetWidth;copy.classList.add("gt-change");}
+progress.style.transform="scaleX("+t+")";
+if(isCreator){if(t>=1)finish();else raf=requestAnimationFrame(render);return;}
+const cx=W*(W<760?.5:.65),cy=H*(W<760?.36:.42),s=Math.min(W,H)*.25,col=sc[3];
 ctx.clearRect(0,0,W,H);const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.7);bg.addColorStop(0,"#182d49");bg.addColorStop(.55,"#0a1220");bg.addColorStop(1,"#04060d");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 const count=W<760?65:140;for(let n=0;n<count;n++){const z=((n*17.31+t*2.3)%1)+.08,angle=n*2.39996,x=cx+Math.cos(angle)*s/z*.82,y=cy+Math.sin(angle)*s/z*.82;ctx.fillStyle=col;ctx.globalAlpha=.12+(1-z)*.28;ctx.fillRect(x,y,1.2/z,1.2/z);}ctx.globalAlpha=1;
 const model=models[i],a=t*8,b=.26+Math.sin(t*4)*.3,zoom=.86+.3*Math.sin(Math.PI*local),ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
@@ -39,5 +44,5 @@ ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=W<760?5:14;ctx.lineWidth=
 ctx.strokeStyle=col+"44";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,s*1.5,s*.46,-.3,0,Math.PI*2);ctx.stroke();if(i===5){ctx.fillStyle="#f4f9ff";ctx.textAlign="center";ctx.font="800 "+Math.round(s*.46)+"px system-ui";ctx.fillText("GT.",cx,cy+s*.15);}
 if(t>=1){finish();return;}raf=requestAnimationFrame(render);}
 function finish(){if(!active)return;active=false;cancelAnimationFrame(raf);clearTimeout(timeout);if(dlg.open)dlg.close();document.body.style.overflow=oldOverflow;try{sessionStorage.setItem("gt-intro-seen","1")}catch{}if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});}
-export function playIntro(){if(active||reduced.matches||!motion.checked)return;if(!dlg.showModal)return;ctx=canvas.getContext("2d");if(!ctx)return;models??=scenes.map(s=>shape(s[4]));previousFocus=document.activeElement;oldOverflow=document.body.style.overflow;active=true;scene=-1;dlg.showModal();document.body.style.overflow="hidden";skip.focus();resize();start=performance.now();timeout=setTimeout(finish,11500);raf=requestAnimationFrame(render);}
+export function playIntro(){if(active||reduced.matches||!motion.checked)return;if(!dlg.showModal)return;if(!isCreator){ctx=canvas?.getContext("2d");if(!ctx)return;models??=scenes.map(s=>shape(s[4]));}previousFocus=document.activeElement;oldOverflow=document.body.style.overflow;active=true;scene=-1;dlg.showModal();document.body.style.overflow="hidden";skip.focus();resize();start=performance.now();timeout=setTimeout(finish,11500);raf=requestAnimationFrame(render);}
 skip.addEventListener("click",finish);dlg.addEventListener("cancel",e=>{e.preventDefault();finish();});addEventListener("resize",()=>{if(active)resize()});addEventListener("pagehide",finish);reduced.addEventListener?.("change",e=>{if(e.matches)finish()});
