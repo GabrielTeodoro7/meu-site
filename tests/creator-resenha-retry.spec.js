@@ -51,3 +51,42 @@ test('Creator keeps Resenha retry operable after another network failure',async(
   await expect(retry).toBeHidden();
   expect(posts).toBe(3);
 });
+
+test('a direct post link offers retry and recovers to the same post, not the first one',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let requests=0;
+  const articleHash='#resenha-2026-12-08-segundo-relato';
+  await page.route('**/posts.json', route=>{
+    if(++requests===1)return route.fulfill({status:503});
+    return route.fulfill({json:[
+      {date:'2026-12-09',title:'Primeiro relato',text:'Outro post.'},
+      {date:'2026-12-08',title:'Segundo relato',text:'O post do link original.'},
+    ]});
+  });
+  await page.goto('/'+articleHash);
+  const section=page.locator('#resenha');
+  const retry=section.getByRole('button',{name:'Tentar carregar a Resenha novamente'});
+  await expect(retry).toBeFocused({timeout:2000});
+  await expect(retry).toBeInViewport();
+  await page.keyboard.press('Enter');
+  const heading=section.getByRole('heading',{name:'Segundo relato',exact:true});
+  await expect(heading).toBeFocused({timeout:2500});
+  await expect(heading).toBeInViewport();
+  expect(new URL(page.url()).hash).toBe(articleHash);
+  const header=await page.locator('.creator-header').boundingBox();
+  expect((await heading.boundingBox()).y).toBeGreaterThanOrEqual(header.y+header.height);
+  await expect(retry).toBeHidden();
+  expect(requests).toBe(2);
+});
+
+test('a late error on a direct post link does not steal focus from search',async({page})=>{
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/posts.json',async route=>{await gate;return route.fulfill({status:503})});
+  await page.goto('/#resenha-2026-12-08-segundo-relato',{waitUntil:'domcontentloaded'});
+  const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+  try{await search.fill('jogos')}finally{release()}
+  await expect(page.getByRole('button',{name:'Tentar carregar a Resenha novamente'})).toBeVisible();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('jogos');
+});
