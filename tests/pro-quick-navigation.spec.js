@@ -41,3 +41,25 @@ test('Modo Pro applies the touch stylesheet to project links, including reduced 
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(shortcut).toHaveCSS('transition-duration','0s');
 });
+
+test('Modo Pro Back and Forward restore the previously opened sections',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
+  await page.goto('/pro.html');
+  const menu=page.locator('#menu-toggle'),nav=page.locator('#site-nav');
+  await menu.press('Enter');
+  await nav.getByRole('button',{name:'Projetos',exact:true}).press('Enter');
+  await expect(page).toHaveURL(/pro\.html#projetos$/);
+  await expect(page.locator('#panel-projetos')).toBeVisible();
+  await menu.press('Enter');
+  await nav.getByRole('button',{name:'Conquistas',exact:true}).press('Enter');
+  await expect(page.locator('#panel-conquistas')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/pro\.html#projetos$/);
+  await expect(page.locator('#panel-projetos')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/pro\.html$/);
+  await expect(page.locator('#panel-sobre')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#panel-projetos')).toBeVisible();
+});
