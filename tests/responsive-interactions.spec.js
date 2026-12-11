@@ -83,3 +83,23 @@ test.describe('Creator touch menu',()=>{
     await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   });
 });
+
+test('Creator mobile menu stays closed when returning from the wide layout',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const menu=page.locator('#creator-menu');
+  const nav=page.locator('#creator-nav');
+  await menu.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded','true');
+
+  await page.setViewportSize({width:1101,height:844});
+  await expect(menu).toBeHidden();
+  await expect(nav.getByRole('link',{name:'Conteúdo',exact:true})).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-expanded','false');
+
+  await page.setViewportSize({width:1100,height:844});
+  await expect(menu).toBeVisible();
+  await expect(nav).toBeHidden();
+  await menu.press('Enter');
+  await expect(nav).toBeVisible();
+});

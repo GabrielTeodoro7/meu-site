@@ -9,6 +9,10 @@ function closeMenu(restoreFocus=false){
   menu.setAttribute("aria-expanded","false");
   if(restoreFocus)menu.focus({preventScroll:true});
 }
+// Keep this breakpoint aligned with the collapsed navigation in creator.css.
+matchMedia("(width > 1100px)").addEventListener("change",({matches})=>{
+  if(matches)closeMenu();
+});
 document.addEventListener("click",e=>{
   if(nav.contains(e.target)||menu.contains(e.target))return;
   closeMenu(nav.contains(document.activeElement));
