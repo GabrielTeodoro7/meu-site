@@ -58,3 +58,13 @@
 .gt-partner-brief>p:last-child{margin:10px 0 0;font-size:.875rem}
 
 #creator-posts h3[id]{scroll-margin-top:120px}
+
+/* A static game shelf: all three destinations stay available without scripts. */
+.arcade-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}
+.arcade-menu a{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:9px 32px 9px 12px;background:var(--creator-surface);border:1px solid var(--line);border-radius:12px;color:var(--text);text-decoration:none}
+.arcade-menu a::after{content:"";width:8px;height:8px;position:absolute;right:15px;top:calc(50% - 4px);border-right:2px solid var(--blue);border-top:2px solid var(--blue);transform:rotate(45deg)}
+.arcade-menu a:hover strong{text-decoration:underline;text-underline-offset:3px}
+.arcade-menu a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.arcade-menu span{font-size:.85rem;color:var(--muted)}
+#gt-reflex-title,#gt-memory{scroll-margin-top:105px}
+@media(max-width:600px){.arcade-menu{grid-template-columns:minmax(0,1fr)}.arcade-menu a{min-height:54px}}

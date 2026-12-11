@@ -16,7 +16,7 @@ for (const width of [320, 1280]) {
       await map.getByRole('link', { name: /Arcade/ }).focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(/#gt-arcade$/);
-      await expect(page.getByRole('heading', { name: 'Teste seu reflexo.' })).toBeInViewport();
+      await expect(page.getByRole('heading', { name: 'Arcade do Universo GT' })).toBeInViewport();
     });
   });
 }
@@ -33,7 +33,7 @@ test('section headings have no copy buttons; direct links and general Share stil
   await expect(map.getByRole('link')).toHaveCount(6);
   await map.getByRole('link',{name:/Arcade/}).click();
   await expect(page).toHaveURL(/#gt-arcade$/);
-  await expect(page.getByRole('heading',{name:'Teste seu reflexo.'})).toBeInViewport();
+  await expect(page.getByRole('heading',{name:'Arcade do Universo GT'})).toBeInViewport();
 });
 
 test('the mobile guide stays still, uses full rows and exposes the Catholic route', async ({page}) => {
