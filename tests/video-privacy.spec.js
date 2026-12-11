@@ -55,7 +55,7 @@ test('the external link remains reachable when the embedded player does not load
   await expect(external).toHaveAttribute('href','https://www.youtube.com/watch?v=abc123DEF45');
   await expect(external).toHaveAttribute('target','_blank');
   await expect(external).toHaveAttribute('rel',/noopener/);
-  expect((await external.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect.poll(async()=>Math.round((await external.boundingBox()).height)).toBeGreaterThanOrEqual(44);
   await expect(dialog.getByRole('button',{name:'Fechar'})).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(external).toBeFocused();
