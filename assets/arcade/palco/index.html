@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Acenda as nove luzes do palco em um quebra-cabeça de lógica do Universo GT.">
+  <title>Acende o Palco | Universo GT</title>
+  <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="palco.css?v=1">
+  <script src="palco.js?v=1" defer></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="../../../#gt-arcade">← Voltar ao Arcade</a>
+    <header>
+      <p class="label">Arcade do Universo GT</p>
+      <h1>Acende o Palco</h1>
+      <p>Toque numa luz: ela e as vizinhas de cima, de baixo e dos lados mudam juntas. Acenda as nove. Sem cronômetro.</p>
+    </header>
+    <div class="layout">
+      <div class="stage">
+        <p id="outcome" role="status" aria-atomic="true"></p>
+        <div class="board" id="board" role="group" aria-label="Luzes do palco"></div>
+      </div>
+      <aside class="console" aria-label="Controles do jogo">
+        <p class="label">Escolha um desafio</p>
+        <div class="modes" id="modes" role="group" aria-label="Desafios">
+          <button type="button" aria-pressed="true" disabled>Aquecimento</button>
+          <button type="button" aria-pressed="false" disabled>Ensaio</button>
+          <button type="button" aria-pressed="false" disabled>Show</button>
+        </div>
+        <button id="reset" type="button" disabled>Recomeçar</button>
+        <p class="hint">No teclado, use as setas para ir de uma luz à outra e Enter ou Espaço para jogar.</p>
+      </aside>
+    </div>
+    <noscript><p>Ative o JavaScript para jogar.</p></noscript>
+  </main>
+</body>
+</html>
