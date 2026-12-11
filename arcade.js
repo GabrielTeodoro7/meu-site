@@ -43,14 +43,14 @@
   // The memory station is below the fold. Load it near the viewport, or immediately when requested.
   const memory = document.getElementById("gt-memory");
   if (memory) {
-    const controls = memory.querySelectorAll("#memory-start,#memory-challenge");
+    const controls = memory.querySelectorAll("#memory-quick,#memory-start,#memory-challenge");
     const notice = memory.querySelector("#memory-status");
     let pending, loading = false, loaded = false;
     function loadMemory() {
       if (loading || loaded) return;
       loading = true;
       const script = document.createElement("script");
-      script.src = "./arcade-memory.js?v=4";
+      script.src = "./arcade-memory.js?v=5";
       script.onload = () => {
         loaded = true;
         const play = pending;

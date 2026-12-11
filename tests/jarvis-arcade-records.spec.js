@@ -43,3 +43,12 @@ test('JARVIS never invents a score or displays invalid stored records',async({pa
   await expect(await ask(dialog,'Meus recordes de memória')).toContainText('Ainda não tem recorde de Memória Clássico ou Memória Desafio');
   await expect(dialog.locator('#gt-chat-log')).not.toContainText('Infinity');
 });
+
+test('JARVIS knows the short memory mode and its own record',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('gt-memory-quick-best','5'));
+  const dialog=await open(page);
+  await expect(await ask(dialog,'Como jogo o modo rápido?')).toContainText('Rápido tem 4 pares');
+  const reply=await ask(dialog,'Qual é meu recorde no modo rápido?');
+  await expect(reply).toContainText('Memória Rápido: 5 jogadas');
+  await expect(reply.getByRole('link')).toHaveAttribute('href','#gt-memory');
+});
