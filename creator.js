@@ -97,8 +97,9 @@ function showAllButton(label="Ver todos os conteúdos"){
 if(!count&&configPending)return;
 if(!combined.length&&filter==="videos"&&!term){
   const e=node("div",null,"card");
-  const actions=node("div",null,"creator-card-actions"),profile=noClipOptions()?.profile;
+  const actions=node("div",null,"creator-card-actions"),profile=tiktokProfile();
   e.append(node("h3",clipsKnown?"Ainda não há vídeos aqui.":"Nenhum vídeo disponível no momento."));
+  if(!clipsKnown&&profile)e.append(node("p","Parte do catálogo não carregou. Você ainda pode ver os vídeos no TikTok.","muted"));
   if(profile)actions.append(link("Abrir perfil no TikTok",profile,true));
   actions.append(showAllButton());
   e.append(actions);
@@ -297,11 +298,13 @@ async function share(status){
 }
 for(const id of ["creator-share","community-share"])
   $(id).onclick=()=>share($(id+"-status"));
+function tiktokProfile(){
+  const href=url(config.channels?.tiktok,"tiktok");
+  return href&&/^https:\/\/(?:www\.)?tiktok\.com\/@[\w.]+\/?$/.test(href)?href:null;
+}
 function noClipOptions(){
   if(!clipsKnown||videos().length||posts.some(isVideo))return null;
-  const href=url(config.channels?.tiktok,"tiktok");
-  const profile=href&&/^https:\/\/(?:www\.)?tiktok\.com\/@[\w.]+\/?$/.test(href)?href:null;
-  return {profile};
+  return {profile:tiktokProfile()};
 }
 const guide=$("creator-guide");
 if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal){

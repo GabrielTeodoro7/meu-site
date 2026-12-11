@@ -105,14 +105,15 @@ test('a clip URL is not advertised as the official TikTok profile',async({page})
   await expect(feed.getByRole('link',{name:'Abrir perfil no TikTok'})).toHaveCount(0);
 });
 
-test('an unavailable posts feed does not show the known-empty TikTok fallback',async({page})=>{
+test('an unavailable posts feed does not describe the video catalog as empty',async({page})=>{
   await page.route('**/creator.json',r=>r.fulfill({json:{channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'},videos:[]}}));
   await page.route('**/posts.json',r=>r.fulfill({status:503,body:'Unavailable'}));
   await page.goto('/#conteudo');
   await page.getByRole('button',{name:'Vídeos',exact:true}).press('Enter');
   const feed=page.locator('#creator-feed');
   await expect(feed.getByRole('heading',{name:'Nenhum vídeo disponível no momento.'})).toBeVisible();
-  await expect(feed.getByRole('link',{name:'Abrir perfil no TikTok'})).toHaveCount(0);
+  await expect(feed.getByRole('heading',{name:'Ainda não há vídeos aqui.'})).toHaveCount(0);
+  await expect(feed.getByRole('link',{name:'Abrir perfil no TikTok'})).toHaveAttribute('href','https://www.tiktok.com/@gabrielteoodoro');
 });
 
 test('a match outside the active filter can be found without retyping the search',async({page})=>{
