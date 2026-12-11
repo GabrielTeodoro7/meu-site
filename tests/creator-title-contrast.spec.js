@@ -25,7 +25,7 @@ for(const width of [320,1280]){
       expect(stops.length,title).toBeGreaterThan(1);
       expect(background,title).toBeTruthy();
       const bg=luminance(background);
-      // Keep every animated stop darker than its surface, with a margin above the large-text floor.
+      // Keep every color stop darker than its surface, with a margin above the large-text floor.
       for(const stop of stops){
         const ink=luminance(stop);
         expect((bg+0.05)/(ink+0.05),title+' · '+stop).toBeGreaterThanOrEqual(4.5);
@@ -43,3 +43,23 @@ test('Creator headings keep visible system text when forced colors strip gradien
     await expect(heading).not.toHaveCSS('color','rgba(0, 0, 0, 0)');
   }
 });
+
+
+for(const [width,theme] of [[320,'dark'],[1280,'light']]){
+  test(`Creator section title colors stay still at ${width}px in ${theme} mode`,async({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.addInitScript(theme=>localStorage.setItem('gt-theme',theme),theme);
+    await page.goto('/#aovivo');
+    const titles=page.locator('#aovivo h2,#conteudo h2,#resenha h2');
+    await expect(titles).toHaveCount(3);
+    const styles=await titles.evaluateAll(headings=>headings.map(heading=>{
+      const style=getComputedStyle(heading);
+      return [style.animationName,style.backgroundImage];
+    }));
+    for(const [animation,background] of styles){
+      expect(animation).toBe('none');
+      expect(background).toContain('linear-gradient');
+    }
+  });
+}
