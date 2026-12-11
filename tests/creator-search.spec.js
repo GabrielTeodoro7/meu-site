@@ -159,3 +159,27 @@ test('the content feed shows available posts while the video catalog is still lo
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('ainda sem resultado');
 });
+
+test('arriving videos do not move keyboard focus away from a publication control',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/creator.json',async r=>{await gate;return r.fulfill({json:{channels:{},videos:[
+    {title:'Vídeo que chegou depois',date:'2026-12-10',url:'https://youtu.be/abcdefghijk',category:'games'}
+  ]}})});
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {title:'Minha resenha',date:'2026-12-09',category:'resenha'}
+  ]}));
+  await page.goto('/#conteudo',{waitUntil:'domcontentloaded'});
+  const feed=page.locator('#creator-feed');
+  const save=feed.getByRole('button',{name:'Salvar: Minha resenha'});
+  try{
+    await expect(save).toBeVisible();
+    await save.focus();
+    await expect(save).toBeFocused();
+  }finally{release()}
+  await expect(feed.getByRole('heading',{name:'Vídeo que chegou depois'})).toBeVisible();
+  await expect(save).toBeFocused();
+  await save.press('Enter');
+  await expect(save).toHaveAttribute('aria-pressed','true');
+});
