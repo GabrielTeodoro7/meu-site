@@ -139,3 +139,23 @@ test('a match outside the active filter can be found without retyping the search
   await search.fill('não existe');
   await expect(broaden).toHaveCount(0);
 });
+
+test('the content feed shows available posts while the video catalog is still loading',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/creator.json',async r=>{await gate;return r.fulfill({json:{channels:{},videos:[]}})});
+  await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Resenha que já chegou',category:'resenha'}]}));
+  await page.goto('/#conteudo',{waitUntil:'domcontentloaded'});
+  const section=page.locator('#conteudo'),status=section.getByRole('status'),search=section.getByRole('searchbox');
+  try{
+    await expect(section.getByRole('heading',{name:'Resenha que já chegou'})).toBeVisible({timeout:2000});
+    await expect(status).toHaveText('1 resultado · Carregando vídeos…');
+    await search.fill('ainda sem resultado');
+    await expect(status).toHaveText('Carregando vídeos…');
+    await expect(section.getByRole('heading',{name:'Nada encontrado.'})).toHaveCount(0);
+  }finally{release()}
+  await expect(status).toHaveText('Nenhum resultado para a busca.');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('ainda sem resultado');
+});
