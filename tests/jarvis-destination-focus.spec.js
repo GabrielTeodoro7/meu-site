@@ -34,3 +34,20 @@ test('JARVIS briefing keeps modified links native and focuses a direct destinati
   await expect(page.locator('#aovivo h2')).toBeFocused();
   await expect(page.locator('#aovivo h2')).toBeInViewport();
 });
+
+test('JARVIS panel opens the video filter and points to TikTok when the list is empty',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{tiktok:'https://www.tiktok.com/@exemplo'},videos:[]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Só texto',category:'resenha'}]}));
+  await page.goto('/');
+  const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+  await search.fill('Termo que não deveria continuar');
+  await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByText('Painel GT',{exact:true}).click();
+  await dialog.getByRole('link',{name:'Clipes',exact:true}).press('Enter');
+  await expect(page.locator('#conteudo h2')).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#creator-feed').getByRole('link',{name:'Abrir perfil no TikTok'})).toHaveAttribute('href','https://www.tiktok.com/@exemplo');
+  await expect(page.locator('iframe')).toHaveCount(0);
+});

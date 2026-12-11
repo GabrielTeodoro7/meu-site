@@ -100,9 +100,9 @@ export default function initChat() {
       options:['Tem clipes?', 'Como acho meus salvos?'],
       detail(key) {
         if (savedIntent.test(key)) return 'Posso abrir a sua lista de salvos em Melhores momentos. Os favoritos ficam só neste dispositivo.';
-        return facts.clipCount === 0 ? 'Ainda não há vídeos na lista do site. Enquanto isso, que tal uma partida no Arcade?' :
-          Number.isInteger(facts.clipCount) ? facts.clips + ' Em Melhores momentos, toque no filtro Vídeos.' :
-          'Ainda não consegui confirmar a lista. Dá para conferir em Melhores momentos.';
+        return facts.clipCount === 0 ? 'Ainda não há vídeos na lista do site. Abra Vídeos para conferir os canais disponíveis, ou jogue uma partida no Arcade.' :
+          Number.isInteger(facts.clipCount) ? facts.clips + ' Posso abrir a lista de vídeos pra você.' :
+          'Ainda não consegui confirmar a lista. Você pode abrir a área de vídeos mesmo assim.';
       },
     },
     '#gt-arcade': {
@@ -124,10 +124,11 @@ export default function initChat() {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const href = event.currentTarget.getAttribute('href');
     chat.close();
-    if (event.currentTarget.hasAttribute('data-jarvis-saved')) {
+    const filter = event.currentTarget.dataset.jarvisFilter;
+    if (filter === 'salvos' || filter === 'videos') {
       const search = document.getElementById('creator-search');
       if (search) search.value = '';
-      document.querySelector('#creator-filters [data-filter="salvos"]')?.click();
+      document.querySelector('#creator-filters [data-filter="' + filter + '"]')?.click();
     }
     if (!href?.startsWith('#')) return;
     const section = document.getElementById(href.slice(1));
@@ -148,14 +149,15 @@ export default function initChat() {
     const list = dashboard.querySelector('ul');
     const rows = [
       ['Agenda GT', facts.agenda || 'Dados da agenda não disponíveis.', '#aovivo'],
-      ['Clipes', facts.clips || 'Dados dos clipes não disponíveis.', '#conteudo'],
+      ['Clipes', facts.clips || 'Dados dos clipes não disponíveis.', '#conteudo', 'videos'],
       ['Resenha', facts.resenha || 'Publicações não disponíveis.', '#resenha'],
       ['Modo Pro', 'Projetos e currículo.', 'pro.html'],
       ['Arcade', 'Reflexo, Memória de Sinais e Acende o Palco.', '#gt-arcade'],
     ];
-    list.replaceChildren(...rows.map(([name, value, href]) => {
+    list.replaceChildren(...rows.map(([name, value, href, filter]) => {
       const li = document.createElement('li'), link = document.createElement('a');
       link.textContent = name; link.href = href;
+      if (filter) link.dataset.jarvisFilter = filter;
       link.onclick = followLink;
       li.append(link, document.createTextNode(' · ' + value));
       return li;
@@ -294,14 +296,20 @@ export default function initChat() {
       reply.append(group);
     } else if (hit) {
       const link = document.createElement('a');
-      const arcade = href === '#conteudo' && facts.clipCount === 0 && !savedIntent.test(key) &&
-        (requestedDetail || (sameTopic && href === topic));
       const saved = href === '#conteudo' && savedIntent.test(key);
-      if (saved) link.setAttribute('data-jarvis-saved','');
-      link.textContent = latestHeading ? 'Ler a publicação' : saved ? 'Abrir meus salvos' : memory ? 'Abrir Memória de Sinais' : arcade ? 'Jogar no Arcade' : hit[3];
-      link.href = latestHeading ? '#' + latestHeading.id : memory ? '#gt-memory' : arcade ? '#gt-arcade' : href;
+      const clips = href === '#conteudo' && !saved && (requestedDetail || (sameTopic && href === topic));
+      if (saved || clips) link.dataset.jarvisFilter = saved ? 'salvos' : 'videos';
+      link.textContent = latestHeading ? 'Ler a publicação' : saved ? 'Abrir meus salvos' : memory ? 'Abrir Memória de Sinais' : clips ? 'Abrir Vídeos' : hit[3];
+      link.href = latestHeading ? '#' + latestHeading.id : memory ? '#gt-memory' : href;
       link.onclick = followLink;
       reply.append(document.createElement('br'),link);
+      if (clips && facts.clipCount === 0) {
+        const arcade = document.createElement('a');
+        arcade.textContent = 'Jogar no Arcade';
+        arcade.href = '#gt-arcade';
+        arcade.onclick = followLink;
+        reply.append(document.createElement('br'),arcade);
+      }
     }
     topic = href || '';
     choices(reply, suggestions);
