@@ -52,3 +52,20 @@ test('JARVIS knows the short memory mode and its own record',async({page})=>{
   await expect(reply).toContainText('Memória Rápido: 5 jogadas');
   await expect(reply.getByRole('link')).toHaveAttribute('href','#gt-memory');
 });
+
+test('JARVIS explains Acende o Palco and opens the playable game without revealing a solution',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  const dialog=await open(page);
+  await ask(dialog,'Quero jogar');
+  await dialog.getByRole('button',{name:'Como jogo Acende o Palco?'}).press('Enter');
+  const reply=dialog.locator('#gt-chat-log > p').last();
+  await expect(reply).toContainText('acender as nove luzes');
+  await expect(reply).not.toContainText('Luz 5');
+  const record=await ask(dialog,'Tem recorde?');
+  await expect(record).toContainText('não guarda recordes');
+  const link=record.getByRole('link',{name:'Jogar Acende o Palco'});
+  await expect(link).toHaveAttribute('href','assets/arcade/palco/');
+  await link.press('Enter');
+  await expect(page.getByRole('heading',{name:'Acende o Palco'})).toBeVisible();
+  await expect(page.getByRole('group',{name:'Luzes do palco'}).getByRole('button')).toHaveCount(9);
+});

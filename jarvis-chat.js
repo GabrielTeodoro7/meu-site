@@ -19,6 +19,9 @@ export default function initChat() {
   const memoryIntent = /\b(memoria|modo desafio|modo classico|modo rapido|(?:4|6|8|quatro|seis|oito) pares)\b/;
   const memoryFollowUp = /^(?:e )?(?:(?:o|no|do) )?(?:desafio|classico|rapido|qual a diferenca)[?!. ]*$/;
 
+  const stageHref = 'assets/arcade/palco/';
+  const stageRules = 'No Acende o Palco, você precisa acender as nove luzes. Cada toque muda a luz escolhida e as vizinhas de cima, de baixo e dos lados. São três desafios, sem cronômetro.';
+  const stageRecord = /^(?:e )?(?:tem |meu |qual o )?recordes?[?!. ]*$/;
   const recordIntent = /\b(recordes?|melhor marca|melhor tempo)\b/;
   function arcadeRecords(key) {
     const games = [
@@ -51,8 +54,9 @@ export default function initChat() {
     [/\b(pede\s?on|gateon|gation)\b/, 'O PedeON by GATEON é um projeto de pedidos para restaurantes. Tem um protótipo demonstrativo e um painel conectado ao Supabase para cardápio e pedidos. Está em desenvolvimento, sem lançamento comercial.', 'pro.html#projeto-pedeon', 'Ver PedeON no Modo Pro'],
     [/\b(launch\s?control)\b/, 'O LaunchControl organiza pedidos de manutenção e orçamentos entre clientes, oficinas e fornecedores. O back-end usa Java e Spring Boot.', 'pro.html#projeto-launchcontrol', 'Ver LaunchControl no Modo Pro'],
     [/\b(aprimore)\b/, 'O Aprimore 7.0 é um projeto de educação. Usa HTML, CSS e JavaScript no front-end e Java com Jakarta Servlet e MySQL no back-end.', 'pro.html#projeto-aprimore', 'Ver Aprimore no Modo Pro'],
+    [/\b(acend[ea]r? o palco|jogo do palco|quebra-cabeca do palco)\b|^palco[?!. ]*$/, stageRules, stageHref, 'Jogar Acende o Palco'],
     [/\b(lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
-    [/\b(arcade|minigames?|jogar|reflexo|memoria|recordes?|melhor marca|melhor tempo|modo desafio|modo classico|modo rapido|(?:4|6|8|quatro|seis|oito) pares)\b/, 'No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', '#gt-arcade', 'Abrir o Arcade'],
+    [/\b(arcade|minigames?|jogar|reflexo|memoria|recordes?|melhor marca|melhor tempo|modo desafio|modo classico|modo rapido|(?:4|6|8|quatro|seis|oito) pares)\b/, 'No Arcade tem Reflexo, Memória de Sinais e Acende o Palco.', '#gt-arcade', 'Abrir o Arcade'],
     [/\b(resenha|blog|posts?|publica\w*)\b/, 'A Resenha reúne as publicações do site. Dá para ler por lá mesmo.', '#resenha', 'Abrir a Resenha'],
     [/\b(catolic\w*|igreja|fe|rezar|rosario)\b/, 'Na área de Fé Católica você encontra o espaço de oração do site.', '#fe', 'Abrir Fé Católica'],
     [/\b(pro|profiss\w*|curriculo|portfolio|projetos?|recrut\w*|empresa|contato|contratar)\b/, 'O Modo Pro tem os projetos e a trajetória profissional do Gabriel.', 'pro.html', 'Abrir o Modo Pro'],
@@ -102,13 +106,13 @@ export default function initChat() {
       },
     },
     '#gt-arcade': {
-      ask:'Você prefere testar seu reflexo ou jogar Memória de Sinais?',
-      options:['Como jogo Reflexo?', 'Como jogo Memória de Sinais?', 'Meus recordes'],
+      ask:'Você prefere testar seu reflexo, encontrar pares ou acender as luzes do palco?',
+      options:['Como jogo Reflexo?', 'Como jogo Memória de Sinais?', 'Como jogo Acende o Palco?', 'Meus recordes'],
       detail(key, memory) {
         if (recordIntent.test(key)) return arcadeRecords(key);
         if (memory) return 'Vire duas cartas e encontre os pares. O Rápido tem 4 pares, o Clássico tem 6 pares e o Desafio tem 8. Cada modo tem recorde próprio neste dispositivo, sem cronômetro.';
         if (/\breflexo\b/.test(key)) return 'Comece a rodada e espere aparecer AGORA! Toque ou pressione Enter. Se tocar antes do sinal, a rodada não conta.';
-        return 'O Arcade fica nesta página. Pra uma partida rápida, tenta Reflexo; se quiser encontrar pares, vai de Memória de Sinais.';
+        return 'Pra uma partida rápida, tenta Reflexo. Pra encontrar pares, tem Memória de Sinais. Se prefere um quebra-cabeça de lógica, joga Acende o Palco.';
       },
     },
   };
@@ -147,7 +151,7 @@ export default function initChat() {
       ['Clipes', facts.clips || 'Dados dos clipes não disponíveis.', '#conteudo'],
       ['Resenha', facts.resenha || 'Publicações não disponíveis.', '#resenha'],
       ['Modo Pro', 'Projetos e currículo.', 'pro.html'],
-      ['Arcade', 'Reflexo e Memória de Sinais.', '#gt-arcade'],
+      ['Arcade', 'Reflexo, Memória de Sinais e Acende o Palco.', '#gt-arcade'],
     ];
     list.replaceChildren(...rows.map(([name, value, href]) => {
       const li = document.createElement('li'), link = document.createElement('a');
@@ -243,7 +247,8 @@ export default function initChat() {
       (topic === '#gt-arcade' && memoryFollowUp.test(key)) ||
       (topic === '#parcerias' && partnerFollowUp.test(key)) ||
       (topic === '#resenha' && latestIntent.test(key));
-    const hit = (topic === '#parcerias' && partnerFollowUp.test(key) ? current : null) ||
+    const topicShortcut = (topic === '#parcerias' && partnerFollowUp.test(key)) || (topic === stageHref && stageRecord.test(key));
+    const hit = (topicShortcut ? current : null) ||
       intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
     const href = hit?.[2];
     const thread = threads[href];
@@ -258,6 +263,8 @@ export default function initChat() {
     if (thread) {
       msg = requestedDetail || (sameTopic && href === topic) ? thread.detail(key,memory) : thread.ask;
       suggestions = requestedDetail ? null : thread.options;
+    } else if (href === stageHref && recordIntent.test(key)) {
+      msg = 'Acende o Palco conta as jogadas da rodada, mas não guarda recordes.';
     } else if (hit) {
       msg = latestHeading ? 'A publicação mais recente na Resenha é “' + latestHeading.textContent + '”.' :
         latest ? 'Ainda não consegui confirmar qual é a publicação mais recente. Confira na Resenha.' : hit[1];
