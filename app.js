@@ -10,7 +10,7 @@ document.addEventListener("keydown",e=>{
   closeMenu();
   if(restore)menu.focus({preventScroll:true});
 });
-function showTab(name,scroll){const moveFocus=scroll&&nav.classList.contains("open")&&nav.contains(document.activeElement);if(!panels.some(p=>p.id==="panel-"+name))return;tabs.forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));});panels.forEach(p=>{const active=p.id==="panel-"+name;p.classList.toggle("active",active);p.hidden=!active;});closeMenu();const panel=document.getElementById("panel-"+name);if(!reduced.matches&&panel.animate)panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});if(scroll){history.replaceState(null,"","#"+name);}if(scroll)panel.scrollIntoView({behavior:reduced.matches?"instant":"smooth",block:"start"});if(moveFocus){
+function showTab(name,scroll){const moveFocus=scroll&&nav.classList.contains("open")&&nav.contains(document.activeElement);if(!panels.some(p=>p.id==="panel-"+name))return;tabs.forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));});panels.forEach(p=>{const active=p.id==="panel-"+name;p.classList.toggle("active",active);p.hidden=!active;});closeMenu();const panel=document.getElementById("panel-"+name);if(!reduced.matches&&panel.animate)panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});if(scroll&&location.hash!=="#"+name){history.pushState(null,"","#"+name);}if(scroll)panel.scrollIntoView({behavior:reduced.matches?"instant":"smooth",block:"start"});if(moveFocus){
   const heading=panel.querySelector("h2")||panel;
   if(!heading.hasAttribute("tabindex")){
     heading.tabIndex=-1;
@@ -198,5 +198,5 @@ document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains
     return true;
   }
   if(!showHash())showTab("sobre",false);
-  addEventListener("hashchange",showHash);
+  addEventListener("hashchange",()=>{if(!showHash()&&!location.hash)showTab("sobre",false)});
 })();
