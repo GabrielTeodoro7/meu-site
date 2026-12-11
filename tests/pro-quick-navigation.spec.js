@@ -124,3 +124,27 @@ for(const width of [320,1280]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+for(const width of [320,1280]){
+  test(`Pro presents its active section before the optional scroll artwork at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
+    await page.goto('/pro.html#projetos');
+    const projects=page.locator('#panel-projetos');
+    const story=page.locator('.motion-story');
+    const summary=story.locator('summary');
+    const canvas=story.locator('canvas');
+    await expect(projects).toBeVisible();
+    expect(await projects.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.motion-story'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    await expect(canvas).not.toBeVisible();
+    expect(await canvas.evaluate(el=>[el.width,el.height])).toEqual([300,150]);
+    await summary.press('Enter');
+    await expect(canvas).toBeVisible();
+    await expect.poll(()=>canvas.evaluate(el=>el.getContext('2d').getImageData(0,0,1,1).data[3])).toBe(255);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await summary.press('Enter');
+    await expect(summary).toBeFocused();
+    await expect(canvas).not.toBeVisible();
+  });
+}

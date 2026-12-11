@@ -12,3 +12,9 @@
 @media(max-height:480px){.motion-stage{position:relative;top:auto;height:230px}.motion-step{min-height:220px}}
 .motion-off .motion-stage{position:relative;top:auto}.motion-off .motion-step{min-height:0;padding:24px 4px}
 @media(prefers-reduced-motion:reduce){.motion-stage{position:relative;top:auto}.motion-step{min-height:0;padding:24px 4px}}
+
+/* A apresentação decorativa não ocupa a navegação principal. */
+details.motion-story{margin:24px 0}
+.motion-story>summary{min-height:48px;padding:14px clamp(14px,3vw,22px);cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.motion-story>summary::marker{color:var(--blue2)}
+.motion-story[open]>summary{border-bottom:1px solid var(--line)}
