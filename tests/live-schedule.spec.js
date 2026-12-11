@@ -164,3 +164,22 @@ for(const width of [320,1280]){
     await expect(page.getByRole('button',{name:'Adicionar ao calendário'})).toBeVisible();
   });
 }
+
+test.describe('agenda em outro fuso',()=>{
+  test.use({timezoneId:'Asia/Tokyo'});
+  test('o horário de Brasília não muda antes nem depois de expirar',async({page})=>{
+    await page.setViewportSize({width:320,height:640});
+    await setAgenda(page,'2026-12-08T15:02:00-03:00');
+    const time=page.locator('#next-live time');
+    await expect(time).toHaveText(/8 de dez\. de 2026,?\s+15:02 \(Brasília\)/);
+    await expect(time).toHaveAttribute('datetime','2026-12-08T18:02:00.000Z');
+    const pending=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Adicionar ao calendário'}).press('Enter');
+    const file=await pending;
+    expect(await readFile(await file.path(),'utf8')).toContain('DTSTART:20261208T180200Z');
+    const initial=await time.textContent();
+    await page.clock.fastForward(125000);
+    await expect(page.locator('#live-status')).toHaveText('Horário previsto passou');
+    await expect(time).toHaveText(initial);
+  });
+});

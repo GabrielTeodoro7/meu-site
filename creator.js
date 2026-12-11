@@ -194,7 +194,7 @@ function schedule(){
   if(!Number.isFinite(+date))return;
   const status=$("live-status"), countdown=$("live-countdown"), cal=$("live-calendar");
   const title=typeof next.title==="string"&&next.title.trim()?next.title.trim():"Próxima transmissão";
-  const time=node("time",date.toLocaleString("pt-BR",{dateStyle:"medium",timeStyle:"short"}));
+  const time=node("time",date.toLocaleString("pt-BR",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Sao_Paulo"})+" (Brasília)");
   time.dateTime=date.toISOString();
   $("next-live").replaceChildren(time);
   $("live-title").textContent=title;
@@ -225,7 +225,7 @@ function schedule(){
     }
     cal.hidden=false;
     const mins=Math.ceil(remaining/60000);
-    countdown.textContent=remaining<60000?"Falta menos de 1 minuto.":Math.floor(mins/1440)+"d "+Math.floor(mins%1440/60)+"h "+mins%60+"min • horário local";
+    countdown.textContent=remaining<60000?"Falta menos de 1 minuto.":Math.floor(mins/1440)+"d "+Math.floor(mins%1440/60)+"h "+mins%60+"min";
     timer=setTimeout(refresh,Math.min(remaining,30000));
   }
   cal.onclick=()=>{
