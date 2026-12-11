@@ -13,6 +13,7 @@ test('Studio backs up an incomplete draft and reopens it without saving a token'
   let calls=0;
   await page.route('https://api.github.com/**',r=>{calls++;return r.abort()});
   await page.goto('/admin.html');
+  await page.locator('#post-direct summary').click();
   await page.locator('#token').fill('github_pat_TESTE_NUNCA_EXPORTAR');
   await page.locator('#title').fill(current.title);
   await page.locator('#date').fill(current.date);

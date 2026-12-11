@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="styles.css?v=7">
-<link rel="stylesheet" href="studio.css?v=2">
+<link rel="stylesheet" href="studio.css?v=3">
 <link rel="stylesheet" href="responsive.css?v=5">
 <script src="theme.js"></script>
 </head>
@@ -17,13 +17,6 @@
 <main class="studio">
   <header class="studio-head"><div><p class="eyebrow">GT / CONTENT STUDIO</p><h1>GT Studio<span class="accent">.</span></h1><p class="muted">Prepare publicações e atualize a agenda. Esta página é pública; só uma conta autorizada no GitHub pode publicar.</p></div><div class="studio-actions"><a class="btn ghost" href="index.html">Ver site ↗</a><button id="theme-toggle" class="btn ghost" type="button">Tema</button></div></header><div class="studio-grid"><section class="card studio-editor"><h2>Nova publicação</h2>
   <form class="admin" id="post-form">
-    <label>Token do GitHub (só nesta aba, nunca salvo no repositório)
-      <input type="password" id="token" maxlength="256" autocomplete="new-password" autocapitalize="off" spellcheck="false"
-        placeholder="Cole um token com permissão de escrita em conteúdos (Contents: write) neste repositório">
-    </label>
-    <p class="muted">Crie o token em GitHub → Settings → Developer settings → Personal access tokens →
-      Fine-grained tokens, com acesso somente a <code>GabrielTeodoro7/meu-site</code> e permissão
-      <code>Contents: Read and write</code>. Use validade curta, ative a verificação em duas etapas no GitHub e não compartilhe seu token. Cada campo é limpo após uma tentativa de envio. Ao trocar de aba ou sair da página, os dois campos de token são limpos. Trocar de aba não apaga seu rascunho.</p>
     <label>Título do post
       <input type="text" id="title" maxlength="160" required placeholder="Ex.: Comecei um projeto novo">
     </label>
@@ -43,18 +36,30 @@
       </div>
       <p id="draft-status" class="muted" role="status"></p>
     </details>
-    <button class="btn primary" type="submit">Gerar arquivo do post</button><button class="btn ghost" id="cancel-edit" type="button">Nova publicação / cancelar edição</button>
+    <button class="btn primary" type="submit">Gerar arquivos para baixar</button><button class="btn ghost" id="cancel-edit" type="button">Nova publicação / cancelar edição</button>
+    <details class="studio-direct" id="post-direct">
+      <summary>Publicação direta com token (opcional)</summary>
+      <p class="muted">Prefira baixar os arquivos e publicar pela sua conta no GitHub. Use esta opção apenas se precisar enviar o post sem sair do Studio.</p>
+      <label>Token do GitHub (só nesta aba, nunca salvo no repositório)
+      <input type="password" id="token" maxlength="256" autocomplete="new-password" autocapitalize="off" spellcheck="false"
+        placeholder="Cole um token com permissão de escrita em conteúdos (Contents: write) neste repositório">
+    </label>
+    <p class="muted">Crie o token em GitHub → Settings → Developer settings → Personal access tokens →
+      Fine-grained tokens, com acesso somente a <code>GabrielTeodoro7/meu-site</code> e permissão
+      <code>Contents: Read and write</code>. Use validade curta, ative a verificação em duas etapas no GitHub e não compartilhe seu token. Fechar este painel limpa o token. Cada campo é limpo após uma tentativa de envio. Ao trocar de aba ou sair da página, os dois campos de token são limpos. Trocar de aba não apaga seu rascunho.</p>
+      <button class="btn ghost" id="publish" type="button">Publicar direto no GitHub</button>
+    </details>
+    <p id="status" class="muted" role="status"></p>
   </form>
 
   </section><section class="card studio-preview"><h2>Prévia</h2><article class="post"><time id="preview-date"></time><h3 id="preview-title">Título da publicação</h3><p id="preview-text">Seu texto aparecerá aqui.</p></article><p id="word-count" class="muted">0 palavras</p><details id="post-export"><summary>Arquivo gerado</summary>
-  <p class="muted">Para publicar manualmente, cole o conteúdo em <code>posts/&lt;data&gt;-&lt;slug&gt;.md</code> e adicione o objeto JSON baixado à lista do <code>posts.json</code> que já existe — ou use o botão “Publicar direto no GitHub” quando o token estiver preenchido.</p>
+  <p class="muted">Para publicar manualmente, cole o conteúdo em <code>posts/&lt;data&gt;-&lt;slug&gt;.md</code> e adicione o objeto JSON baixado à lista do <code>posts.json</code> que já existe.</p>
   <pre id="output">Nenhum post gerado ainda.</pre>
   <div class="studio-actions"><button class="btn ghost" id="download-post" type="button" disabled>Baixar Markdown</button><button class="btn ghost" id="download-entry" type="button" disabled>Baixar entrada JSON</button><a class="btn ghost" href="https://github.com/GabrielTeodoro7/meu-site/tree/main" target="_blank" rel="noopener noreferrer">Abrir repositório no GitHub</a></div>
   <p class="muted">A entrada JSON é só um post: não substitua todo o <code>posts.json</code> por ela. Revise os arquivos e publique pela sua sessão autenticada no GitHub, sem informar token no Studio. Para editar uma publicação existente, substitua a entrada anterior em vez de duplicá-la.</p>
-  </details><p><button class="btn primary" id="publish" type="button">Publicar direto no GitHub</button>
-  <span id="status" class="muted" role="status"></span></p>
+  </details>
 
-  </section></div><section class="card studio-library"><h2 id="studio-posts-title" tabindex="-1">Publicações existentes</h2><div id="studio-posts" aria-live="polite">Carregando…</div><div id="studio-posts-retry" hidden><button class="btn ghost" type="button">Tentar carregar publicações novamente</button></div></section><section class="card studio-library"><h2>Central Creator</h2><p class="muted">Configure os canais oficiais e a próxima live. As alterações publicadas atualizam automaticamente a home.</p><form class="admin" id="creator-settings"><label>Kick<textarea id="cfg-kick" disabled placeholder="https://kick.com/..." maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>YouTube<textarea id="cfg-youtube" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>Instagram<textarea id="cfg-instagram" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>TikTok<textarea id="cfg-tiktok" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>Twitch<textarea id="cfg-twitch" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>Título da próxima live<input id="cfg-live-title" disabled maxlength="160"></label><label>Data e hora da live (horário de Brasília)<input type="datetime-local" id="cfg-live-date" disabled></label><label>Token fine-grained do GitHub<input type="password" id="cfg-token" maxlength="256" autocomplete="new-password" spellcheck="false"></label><div class="studio-actions"><button class="btn ghost" type="button" id="cfg-retry" hidden>Tentar carregar configuração novamente</button><button class="btn ghost" type="button" id="cfg-resolve" hidden>Carregar versão encontrada no GitHub</button><button class="btn ghost" type="button" id="cfg-download" disabled>Baixar configuração JSON</button><button class="btn primary" type="submit" id="cfg-save" disabled>Salvar canais e agenda</button></div><p class="muted">Baixe a configuração sem token. Para publicar, confira se o <code>creator.json</code> no GitHub não mudou desde que você abriu o Studio e envie o arquivo pela sua sessão autenticada.</p><p id="cfg-status" role="status" class="muted">Carregando configurações…</p></form></section></main>
-<script src="admin.js?v=10" defer></script><script src="creator-admin.js?v=7" defer></script>
+  </section></div><section class="card studio-library"><h2 id="studio-posts-title" tabindex="-1">Publicações existentes</h2><div id="studio-posts" aria-live="polite">Carregando…</div><div id="studio-posts-retry" hidden><button class="btn ghost" type="button">Tentar carregar publicações novamente</button></div></section><section class="card studio-library"><h2>Central Creator</h2><p class="muted">Configure os canais oficiais e a próxima live. As alterações publicadas atualizam automaticamente a home.</p><form class="admin" id="creator-settings"><label>Kick<textarea id="cfg-kick" disabled placeholder="https://kick.com/..." maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>YouTube<textarea id="cfg-youtube" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>Instagram<textarea id="cfg-instagram" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>TikTok<textarea id="cfg-tiktok" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>Twitch<textarea id="cfg-twitch" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>Título da próxima live<input id="cfg-live-title" disabled maxlength="160"></label><label>Data e hora da live (horário de Brasília)<input type="datetime-local" id="cfg-live-date" disabled></label><div class="studio-actions"><button class="btn ghost" type="button" id="cfg-retry" hidden>Tentar carregar configuração novamente</button><button class="btn ghost" type="button" id="cfg-resolve" hidden>Carregar versão encontrada no GitHub</button><button class="btn ghost" type="button" id="cfg-download" disabled>Baixar configuração JSON</button></div><p class="muted">Baixe a configuração sem token. Para publicar, confira se o <code>creator.json</code> no GitHub não mudou desde que você abriu o Studio e envie o arquivo pela sua sessão autenticada.</p><details class="studio-direct" id="config-direct"><summary>Publicação direta com token (opcional)</summary><p class="muted">Prefira baixar a configuração e publicar pelo GitHub. Fechar este painel limpa o token.</p><label>Token fine-grained do GitHub<input type="password" id="cfg-token" maxlength="256" autocomplete="new-password" spellcheck="false"></label><button class="btn ghost" type="submit" id="cfg-save" disabled>Salvar canais e agenda</button></details><p id="cfg-status" role="status" class="muted">Carregando configurações…</p></form></section></main>
+<script src="admin.js?v=11" defer></script><script src="creator-admin.js?v=7" defer></script>
 </body>
 </html>
