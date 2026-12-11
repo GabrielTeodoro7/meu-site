@@ -3,6 +3,7 @@ import argparse
 from html.parser import HTMLParser
 from pathlib import Path
 import struct
+from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 SITE = "https://gabrielteodoro7.github.io/meu-site/"
@@ -16,11 +17,16 @@ class Head(HTMLParser):
         self.open = False
         self.canonicals = []
         self.meta = {}
+        self.dependencies = []
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "script" and values.get("src"):
+            self.dependencies.append(values["src"])
+        if tag == "link" and "stylesheet" in (values.get("rel") or "").lower().split():
+            self.dependencies.append(values.get("href") or "")
         if tag == "head":
             self.open = True
         if not self.open:
@@ -45,11 +51,32 @@ class Head(HTMLParser):
                 for rule in value.lower().replace(",", " ").split()}
 
 
+def missing_dependencies(root, name, head):
+    """Resolve same-site HTML references as GitHub Pages serves the project."""
+    base = urlsplit(SITE)
+    problems = []
+    for ref in sorted(set(head.dependencies)):
+        target = urlsplit(urljoin(SITE + name, ref))
+        if (target.scheme, target.netloc) != (base.scheme, base.netloc):
+            continue
+        path = unquote(target.path)
+        if not ref or not path.startswith(base.path):
+            problems.append(f"{name}: recurso fora do endereço do site: {ref!r}.")
+            continue
+        relative = path[len(base.path):]
+        resource = root / relative
+        if (not resource.resolve().is_relative_to(root.resolve())
+                or not resource.is_file() or resource.is_symlink()):
+            problems.append(f"{name}: recurso ausente no pacote público: {ref!r}.")
+    return problems
+
+
 def check(root):
     problems = []
     descriptions = []
     for name, (route, card) in PAGES.items():
         head = Head(root / name)
+        problems.extend(missing_dependencies(root, name, head))
         url = SITE + route
         image = f"assets/share-{card}.png"
         if head.canonicals != [url] or head.one("og:url") != url:
@@ -77,7 +104,9 @@ def check(root):
             problems.append(f"{image}: ausente, formato inesperado ou dimensões incorretas.")
     if len(set(descriptions)) != len(PAGES):
         problems.append("Creator e Pro devem ter descrições diferentes.")
-    if "noindex" not in Head(root / "admin.html").robot_rules():
+    studio = Head(root / "admin.html")
+    problems.extend(missing_dependencies(root, "admin.html", studio))
+    if "noindex" not in studio.robot_rules():
         problems.append("admin.html: o GT Studio deve manter noindex.")
     sitemap = ElementTree.parse(root / "sitemap.xml").getroot()
     links = [node.text for node in sitemap.findall(f"{NS}url/{NS}loc")]
@@ -92,12 +121,12 @@ def main():
     args = parser.parse_args()
     try:
         problems = check(args.root)
-    except (OSError, UnicodeError, ElementTree.ParseError):
+    except (OSError, UnicodeError, ValueError, RuntimeError, ElementTree.ParseError):
         problems = ["Não foi possível ler HTML ou sitemap no pacote público."]
     if problems:
         print("\n".join(problems))
         return 1
-    print("Metadados das páginas públicas, imagens, sitemap e noindex do Studio conferidos.")
+    print("Metadados, imagens, sitemap, noindex do Studio e recursos HTML locais conferidos.")
     return 0
 
 
