@@ -114,3 +114,28 @@ test('an unavailable posts feed does not show the known-empty TikTok fallback',a
   await expect(feed.getByRole('heading',{name:'Nenhum vídeo disponível no momento.'})).toBeVisible();
   await expect(feed.getByRole('link',{name:'Abrir perfil no TikTok'})).toHaveCount(0);
 });
+
+test('a match outside the active filter can be found without retyping the search',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {title:'Resenha entre amigos',category:'resenha'},{title:'Um jogo',category:'games'}
+  ]}));
+  await page.goto('/#conteudo');
+  const section=page.locator('#conteudo'),search=section.getByRole('searchbox'),feed=section.locator('#creator-feed');
+  await section.getByRole('button',{name:'Games',exact:true}).press('Enter');
+  await search.fill('  AMIGOS  ');
+  const broaden=feed.getByRole('button',{name:'Buscar em todos os conteúdos'});
+  await expect(broaden).toBeVisible();
+  const box=await broaden.boundingBox();
+  expect(box.x+box.width).toBeLessThanOrEqual(320);
+  await broaden.press('Enter');
+  const all=section.getByRole('button',{name:'Tudo',exact:true});
+  await expect(all).toBeFocused();
+  await expect(all).toHaveAttribute('aria-pressed','true');
+  await expect(search).toHaveValue('  AMIGOS  ');
+  await expect(feed.getByRole('heading',{name:'Resenha entre amigos'})).toBeVisible();
+  await expect(feed.getByRole('heading',{name:'Um jogo'})).toHaveCount(0);
+  await search.fill('não existe');
+  await expect(broaden).toHaveCount(0);
+});

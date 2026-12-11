@@ -73,7 +73,12 @@ function videos(){return (Array.isArray(config.videos)?config.videos:[]).filter(
 function isVideo(p){return Boolean(url(p.url))}
 function cards(){if(!feedReady)return;const root=$("creator-feed");root.replaceChildren();
 const term=searchKey(search.value);
-const seen=new Set();const combined=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,kind:"video"}))].filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true}).filter(p=>(filter==="todos"||filter==="salvos"&&saved.has(key(p))||filter==="videos"&&isVideo(p)||(p.category||"resenha")===filter)&&(!term||searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ")).includes(term))).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+const seen=new Set();
+const matches=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,kind:"video"}))]
+  .filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true})
+  .filter(p=>!term||searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ")).includes(term));
+const combined=matches.filter(p=>filter==="todos"||filter==="salvos"&&saved.has(key(p))||filter==="videos"&&isVideo(p)||(p.category||"resenha")===filter)
+  .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 const status=$("creator-results");
 const count=combined.length;
 const scope=filter==="videos"?"Vídeos":filter==="salvos"?"Salvos":cats[filter];
@@ -81,8 +86,8 @@ const summary=count?" "+count+" "+(count===1?"resultado":"resultados"):
   !clipsKnown?" Não foi possível carregar o catálogo completo.":term?" Nenhum resultado para a busca.":" Nenhum conteúdo nesta lista.";
 const label=(scope?scope+":":"")+summary;
 if(status.textContent!==label.trim())status.textContent=label.trim();
-function showAllButton(){
-  const all=node("button","Ver todos os conteúdos","btn ghost");
+function showAllButton(label="Ver todos os conteúdos"){
+  const all=node("button",label,"btn ghost");
   all.type="button";
   all.onclick=()=>{select("todos");document.querySelector('[data-filter="todos"]').focus()};
   return all;
@@ -104,7 +109,10 @@ if(!combined.length){
     const clear=node("button","Limpar busca","btn ghost");
     clear.type="button";
     clear.onclick=()=>{search.value="";cards();search.focus()};
-    e.append(clear);
+    const actions=node("div",null,"creator-card-actions");
+    actions.append(clear);
+    if(clipsKnown&&filter!=="todos"&&matches.length)actions.append(showAllButton("Buscar em todos os conteúdos"));
+    e.append(actions);
   }else if(clipsKnown&&filter==="salvos"){
     const actions=node("div",null,"creator-card-actions");
     actions.append(showAllButton());
