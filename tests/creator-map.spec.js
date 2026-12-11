@@ -50,3 +50,24 @@ test('the mobile guide stays still, uses full rows and exposes the Catholic rout
   await faith.press('Enter');
   await expect(page).toHaveURL(/#fe$/);
 });
+
+for(const width of [320,1280]){
+  test.describe(`Native Creator anchor focus at ${width}px`,()=>{
+    test.use({ viewport:{width,height:800},javaScriptEnabled:false });
+    test('keyboard reaches the destination before continuing into its controls',async({page})=>{
+      await page.goto('/');
+      const skip=page.getByRole('link',{name:'Pular para conteúdo'});
+      await skip.press('Enter');
+      await expect(page.getByRole('main')).toBeFocused();
+      const map=page.getByRole('navigation',{name:'O que tem por aqui'});
+      for(const route of await map.getByRole('link').all()){
+        const target=await route.getAttribute('href');
+        await route.press('Enter');
+        await expect(page.locator(target)).toBeFocused();
+        await expect(page.locator(target).getByRole('heading',{level:2})).toBeInViewport();
+      }
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('navigation',{name:'Jogos do Arcade'}).getByRole('link').first()).toBeFocused();
+    });
+  });
+}
