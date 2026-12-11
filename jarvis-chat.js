@@ -16,8 +16,8 @@ export default function initChat() {
     }
     return best;
   }
-  const memoryIntent = /\b(memoria|modo desafio|modo classico|(?:6|8|seis|oito) pares)\b/;
-  const memoryFollowUp = /^(?:e )?(?:(?:o|no|do) )?(?:desafio|classico|qual a diferenca)[?!. ]*$/;
+  const memoryIntent = /\b(memoria|modo desafio|modo classico|modo rapido|(?:4|6|8|quatro|seis|oito) pares)\b/;
+  const memoryFollowUp = /^(?:e )?(?:(?:o|no|do) )?(?:desafio|classico|rapido|qual a diferenca)[?!. ]*$/;
 
   const recordIntent = /\b(recordes?|melhor marca|melhor tempo)\b/;
   function arcadeRecords(key) {
@@ -25,10 +25,12 @@ export default function initChat() {
       ['Reflexo','gt-reaction-best',1,'ms'],
       ['Memória Clássico','gt-memory-best',6,'jogadas'],
       ['Memória Desafio','gt-memory-challenge-best',8,'jogadas'],
+      ['Memória Rápido','gt-memory-quick-best',4,'jogadas'],
     ];
+    const chosen = [[1,/\bclassico\b/],[2,/\bdesafio\b/],[3,/\brapido\b/]]
+      .filter(([,intent]) => intent.test(key)).map(([i]) => i);
     const specific = /\b(reflexo|melhor tempo)\b/.test(key) ? [0]
-      : /\bdesafio\b/.test(key) ? (/\bclassico\b/.test(key) ? [1,2] : [2])
-      : /\bclassico\b/.test(key) ? [1] : /\bmemoria\b/.test(key) ? [1,2] : [0,1,2];
+      : chosen.length ? chosen : /\bmemoria\b/.test(key) ? [1,2,3] : [0,1,2,3];
     try {
       const scores = specific.map(i => {
         const [label,storageKey,min,unit] = games[i];
@@ -50,7 +52,7 @@ export default function initChat() {
     [/\b(launch\s?control)\b/, 'O LaunchControl organiza pedidos de manutenção e orçamentos entre clientes, oficinas e fornecedores. O back-end usa Java e Spring Boot.', 'pro.html#projeto-launchcontrol', 'Ver LaunchControl no Modo Pro'],
     [/\b(aprimore)\b/, 'O Aprimore 7.0 é um projeto de educação. Usa HTML, CSS e JavaScript no front-end e Java com Jakarta Servlet e MySQL no back-end.', 'pro.html#projeto-aprimore', 'Ver Aprimore no Modo Pro'],
     [/\b(lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
-    [/\b(arcade|minigames?|jogar|reflexo|memoria|recordes?|melhor marca|melhor tempo|modo desafio|modo classico|(?:6|8|seis|oito) pares)\b/, 'No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', '#gt-arcade', 'Abrir o Arcade'],
+    [/\b(arcade|minigames?|jogar|reflexo|memoria|recordes?|melhor marca|melhor tempo|modo desafio|modo classico|modo rapido|(?:4|6|8|quatro|seis|oito) pares)\b/, 'No Arcade você pode testar seu reflexo ou jogar Memória de Sinais.', '#gt-arcade', 'Abrir o Arcade'],
     [/\b(resenha|blog|posts?|publica\w*)\b/, 'A Resenha reúne as publicações do site. Dá para ler por lá mesmo.', '#resenha', 'Abrir a Resenha'],
     [/\b(catolic\w*|igreja|fe|rezar|rosario)\b/, 'Na área de Fé Católica você encontra o espaço de oração do site.', '#fe', 'Abrir Fé Católica'],
     [/\b(pro|profiss\w*|curriculo|portfolio|projetos?|recrut\w*|empresa|contato|contratar)\b/, 'O Modo Pro tem os projetos e a trajetória profissional do Gabriel.', 'pro.html', 'Abrir o Modo Pro'],
@@ -104,7 +106,7 @@ export default function initChat() {
       options:['Como jogo Reflexo?', 'Como jogo Memória de Sinais?', 'Meus recordes'],
       detail(key, memory) {
         if (recordIntent.test(key)) return arcadeRecords(key);
-        if (memory) return 'Vire duas cartas e encontre os pares. O Clássico tem 6 pares e o Desafio tem 8. Cada modo tem recorde próprio neste dispositivo, sem cronômetro.';
+        if (memory) return 'Vire duas cartas e encontre os pares. O Rápido tem 4 pares, o Clássico tem 6 pares e o Desafio tem 8. Cada modo tem recorde próprio neste dispositivo, sem cronômetro.';
         if (/\breflexo\b/.test(key)) return 'Comece a rodada e espere aparecer AGORA! Toque ou pressione Enter. Se tocar antes do sinal, a rodada não conta.';
         return 'O Arcade fica nesta página. Pra uma partida rápida, tenta Reflexo; se quiser encontrar pares, vai de Memória de Sinais.';
       },
@@ -245,7 +247,7 @@ export default function initChat() {
       intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
     const href = hit?.[2];
     const thread = threads[href];
-    const memory = href === '#gt-arcade' && (memoryIntent.test(key) || (recordIntent.test(key) && /\b(classico|desafio)\b/.test(key)) || (topic === href && memoryFollowUp.test(key)));
+    const memory = href === '#gt-arcade' && (memoryIntent.test(key) || (recordIntent.test(key) && /\b(classico|desafio|rapido)\b/.test(key)) || (topic === href && memoryFollowUp.test(key)));
     const requestedDetail = href === '#aovivo' ? /\b(tem|esta|ta|rolando|agora|agenda|quando|horas|horario|canais|onde|quais)\b/.test(key) :
       href === '#conteudo' ? videoIntent.test(key) || savedIntent.test(key) || /\b(tem|quantos)\b/.test(key) :
       href === '#parcerias' ? partnerWhere.test(key) || partnerWhat.test(key) || partnerFollowUp.test(key) :

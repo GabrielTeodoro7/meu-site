@@ -4,6 +4,7 @@
   if (!root) return;
 
   const grid = root.querySelector('.memory-grid');
+  const quick = root.querySelector('#memory-quick');
   const start = root.querySelector('#memory-start');
   const challenge = root.querySelector('#memory-challenge');
   const closePair = root.querySelector('#memory-close-pair');
@@ -17,6 +18,7 @@
     {mark:'▲', name:'Treino'}, {mark:'●', name:'Resenha'}, {mark:'◆', name:'Arcade'}
   ];
   const modes = {
+    quick: {label:'Rápido', pairs:classicPairs.slice(0,4), recordKey:'gt-memory-quick-best'},
     classic: {label:'Clássico', pairs:classicPairs, recordKey:'gt-memory-best'},
     challenge: {label:'Desafio', pairs:[...classicPairs, {mark:'◎', name:'Parcerias'}, {mark:'☰', name:'Portfólio'}], recordKey:'gt-memory-challenge-best'}
   };
@@ -145,9 +147,11 @@
     renderCounter();
     deck[0].button.focus();
   }
+  quick.addEventListener('click', () => play(modes.quick));
   start.addEventListener('click', () => play(modes.classic));
   challenge.addEventListener('click', () => play(modes.challenge));
   renderCounter();
+  quick.disabled = false;
   start.disabled = false;
   challenge.disabled = false;
 })();
