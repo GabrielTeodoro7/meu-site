@@ -85,3 +85,26 @@ test('Modo Pro shows sections immediately and honors the site motion setting',as
   await expect(panel).toHaveCSS('opacity','1');
   expect(await page.evaluate(()=>window.panelScrolls)).toEqual(['instant']);
 });
+
+for(const [width,source] of [[320,'hero'],[1280,'header']]){
+  test(`Pro keyboard follows the ${source} shortcut to project search at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
+    await page.goto('/pro.html');
+    const main=page.getByRole('main');
+    const skip=page.getByRole('link',{name:'Pular para conteúdo'});
+    await skip.press('Enter');
+    await expect(main).toBeFocused();
+    const button=source==='hero'
+      ? main.locator('.hero').getByRole('button',{name:/Explorar projetos/})
+      : page.getByRole('navigation',{name:'Seções do site'}).getByRole('button',{name:'Projetos',exact:true});
+    await button.press('Enter');
+    await expect(page).toHaveURL(/pro\.html#projetos$/);
+    const section=page.getByRole('region',{name:'Projetos',exact:true});
+    const heading=section.getByRole('heading',{level:2}).first();
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+    await page.keyboard.press('Tab');
+    await expect(section.getByRole('searchbox')).toBeFocused();
+  });
+}

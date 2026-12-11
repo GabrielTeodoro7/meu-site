@@ -10,7 +10,7 @@ document.addEventListener("keydown",e=>{
   closeMenu();
   if(restore)menu.focus({preventScroll:true});
 });
-function showTab(name,scroll){const moveFocus=scroll&&nav.classList.contains("open")&&nav.contains(document.activeElement);if(!panels.some(p=>p.id==="panel-"+name))return;tabs.forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));});panels.forEach(p=>{const active=p.id==="panel-"+name;p.classList.toggle("active",active);p.hidden=!active;});closeMenu();const panel=document.getElementById("panel-"+name);if(scroll&&location.hash!=="#"+name){history.pushState(null,"","#"+name);}if(scroll)panel.scrollIntoView({behavior:reduced.matches||document.documentElement.dataset.gtMotion==="off"?"instant":"smooth",block:"start"});if(moveFocus){
+function showTab(name,scroll){if(!panels.some(p=>p.id==="panel-"+name))return;tabs.forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));});panels.forEach(p=>{const active=p.id==="panel-"+name;p.classList.toggle("active",active);p.hidden=!active;});closeMenu();const panel=document.getElementById("panel-"+name);if(scroll&&location.hash!=="#"+name){history.pushState(null,"","#"+name);}if(scroll)panel.scrollIntoView({behavior:reduced.matches||document.documentElement.dataset.gtMotion==="off"?"instant":"smooth",block:"start"});if(scroll){
   const heading=panel.querySelector("h2")||panel;
   if(!heading.hasAttribute("tabindex")){
     heading.tabIndex=-1;
