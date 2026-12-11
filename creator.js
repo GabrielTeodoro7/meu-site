@@ -148,6 +148,11 @@ document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dat
     },0);
   };
 });
+function isResenhaPostLink(){return location.hash.startsWith("#resenha-")}
+function linkedResenhaPost(root){
+  const target=isResenhaPostLink()&&$(location.hash.slice(1));
+  return target&&root.contains(target)?target:null;
+}
 function renderPosts(){
   const root=$("creator-posts");
   root.replaceChildren();
@@ -160,8 +165,8 @@ function renderPosts(){
     if(href)e.append(link("Assistir vídeo",href));
     root.append(e);
   });
-  const target=location.hash.startsWith("#resenha-")&&$(location.hash.slice(1));
-  if(target&&root.contains(target)&&document.activeElement===document.body){target.scrollIntoView();target.focus({preventScroll:true})}
+  const target=linkedResenhaPost(root);
+  if(target&&document.activeElement===document.body){target.scrollIntoView();target.focus({preventScroll:true})}
 }
 function schedule(){
   clearTimeout(timer);
@@ -330,6 +335,10 @@ function refreshCreatorPosts(){
   postRetry=node("button","Tentar carregar a Resenha novamente","btn ghost");
   postRetry.type="button";
   postRoot.after(postRetry);
+  if(isResenhaPostLink()&&document.activeElement===document.body){
+    postRetry.scrollIntoView({behavior:"instant",block:"center"});
+    postRetry.focus({preventScroll:true});
+  }
   postRetry.onclick=async()=>{
     if(postRetry.getAttribute("aria-disabled")==="true")return;
     postRetry.setAttribute("aria-disabled","true");
@@ -339,7 +348,9 @@ function refreshCreatorPosts(){
       repaint();
       refreshCreatorPosts();
       if(document.activeElement===postRetry){
-        const target=postRoot.querySelector("h3")||postRoot;
+        const linked=linkedResenhaPost(postRoot);
+        const target=linked||postRoot.querySelector("h3")||postRoot;
+        if(linked)linked.scrollIntoView({behavior:"instant",block:"start"});
         target.tabIndex=-1;
         target.focus({preventScroll:true});
       }
