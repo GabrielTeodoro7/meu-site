@@ -24,20 +24,10 @@ html,body{overflow-x:hidden}
 @media (max-width:768px){
 .lifestyle-grid{grid-template-columns:1fr 1fr}
 .arcade-layout{grid-template-columns:1fr}}
-@media (min-width:768px){.creator-header{animation:jarvisEnter .6s ease backwards}
-.creator-hero-copy > *{animation:jarvisEnter .7s cubic-bezier(.2,.7,.2,1) backwards}
-.creator-hero-copy > :nth-child(1){animation-delay:.05s}
-.creator-hero-copy > :nth-child(2){animation-delay:.15s}
-.creator-hero-copy > :nth-child(3){animation-delay:.25s}
-.creator-hero-copy > :nth-child(4){animation-delay:.35s}
-.creator-hero-copy > :nth-child(5){animation-delay:.45s}
-.creator-controls{animation:jarvisEnter .7s ease backwards .5s}
-.creator-section,.creator-community,.creator-pro{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 25%}
+@media (min-width:768px){.creator-section,.creator-community,.creator-pro{animation:jarvisReveal .8s ease backwards;animation-timeline:view();animation-range:cover 0% cover 25%}
 .life-card,.live-schedule,.arcade-info{animation:jarvisReveal .7s ease backwards;animation-timeline:view();animation-range:cover 0% cover 30%}}
-@keyframes jarvisEnter{from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none}}
 @keyframes jarvisReveal{from{opacity:0;transform:translateY(26px)} to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.creator-header,.creator-hero-copy > *,.creator-controls,
-.creator-section,.creator-community,.creator-pro,
+@media (prefers-reduced-motion:reduce){.creator-section,.creator-community,.creator-pro,
 .life-card,.live-schedule,.arcade-info{animation:none !important}}
 #resenha .creator-kicker{position:relative;padding-left:14px}
 #resenha .creator-kicker::before{border-radius:50%;background:#ff2ea6;box-shadow:0 0 0 0 rgba(255,46,166,.7);animation:jarvisResenhaPing 1.8s ease-out infinite}
@@ -134,9 +124,6 @@ html[data-gt-motion="off"] #gt-memory .memory-head .creator-kicker::before,
 html[data-gt-motion="off"] #memory-title::after{animation:none !important}
 #parcerias .creator-kicker{position:relative;padding-left:14px}#parcerias .creator-kicker::before{border-radius:50%;background:#ffb020;box-shadow:0 0 0 0 rgba(255,176,32,.7);animation:jarvisParceriasPing 1.8s ease-out infinite}@keyframes jarvisParceriasPing{0%{box-shadow:0 0 0 0 rgba(255,176,32,.7)}70%{box-shadow:0 0 0 9px rgba(255,176,32,0)}100%{box-shadow:0 0 0 0 rgba(255,176,32,0)}}@media (prefers-reduced-motion:reduce){#parcerias .creator-kicker::before,#parcerias-title::after{animation:none!important}}html[data-gt-motion="off"] #parcerias .creator-kicker::before,html[data-gt-motion="off"] #parcerias-title::after{animation:none!important}
 /* R22 */
-html[data-gt-motion="off"] .creator-header,
-html[data-gt-motion="off"] .creator-hero-copy > *,
-html[data-gt-motion="off"] .creator-controls,
 html[data-gt-motion="off"] .creator-section,
 html[data-gt-motion="off"] .creator-community,
 html[data-gt-motion="off"] .creator-pro,

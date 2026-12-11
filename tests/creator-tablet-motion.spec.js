@@ -1,23 +1,20 @@
 const {test,expect}=require('@playwright/test');
-async function entrance(page){
-  return page.locator('.creator-header').evaluate(e=>getComputedStyle(e).animationName);
-}
-for(const [width,animation] of [[767,'none'],[768,'jarvisEnter'],[1023,'jarvisEnter'],[1024,'jarvisEnter']]){
-  test('creator entrance at '+width+'px respects motion preference',async({page})=>{
+
+for(const width of [390,767,768,1023,1280]){
+  test('Creator top starts visible without an entrance delay at '+width+'px',async({page})=>{
     await page.setViewportSize({width,height:900});
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.goto('/');
-    expect(await entrance(page)).toBe(animation);
-    await page.emulateMedia({reducedMotion:'reduce'});
-    expect(await entrance(page)).toBe('none');
+    const wideSheet=page.locator('link[href^="desktop-motion.css"]');
+    if(width>=701)await expect.poll(()=>wideSheet.evaluate(link=>Boolean(link.sheet))).toBe(true);
+    for(const selector of ['.creator-header','.creator-hero-copy','.creator-hero-copy h1','.creator-hero-copy .hero-actions','.creator-controls']){
+      await expect(page.locator(selector)).toHaveCSS('animation-name','none',{timeout:1000});
+      await expect(page.locator(selector)).toHaveCSS('opacity','1',{timeout:1000});
+    }
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link',{name:'Pular para conteúdo'})).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link',{name:/Acompanhar as lives/})).toBeFocused();
   });
 }
-test('the site switch also suppresses the shared tablet entrance',async({page})=>{
-  await page.setViewportSize({width:900,height:900});
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.goto('/');
-  expect(await entrance(page)).toBe('jarvisEnter');
-  await page.evaluate(()=>{document.documentElement.dataset.gtMotion='off'});
-  expect(await entrance(page)).toBe('none');
-  expect(await page.locator('.creator-controls').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
-});
