@@ -33,3 +33,9 @@
 @media (prefers-reduced-motion:reduce){
   .studio-head,.studio-grid .studio-editor,.studio-grid .studio-preview,.studio-library,.studio-post-row{animation:none}
 }
+
+/* Keep optional credential controls visually secondary to local preparation. */
+.studio-direct{border-top:1px solid var(--line);padding-top:6px}
+.studio .studio-direct summary{display:list-item;align-content:center;min-height:44px;font-weight:600}
+.studio-direct summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.studio .studio-direct .btn{min-height:44px;margin-top:12px}

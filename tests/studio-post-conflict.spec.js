@@ -29,6 +29,7 @@ async function editAgainst(page,published){
   await page.getByRole('button',{name:'Editar',exact:true}).click();
   await page.locator('#text').fill('Minha nova versão em rascunho.');
   await page.locator('#post-form button[type=submit]').click();
+  await page.locator('#post-direct summary').click();
   await page.locator('#token').fill('github_pat_mock_only');
   page.once('dialog',d=>d.accept());
   await page.locator('#publish').click();

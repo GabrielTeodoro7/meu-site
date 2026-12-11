@@ -23,6 +23,7 @@ async function setUp(page,remote,allowDialogs=()=>true){
   await page.goto('/admin.html');
   await page.locator('#cfg-tiktok').fill(nextChannel);
   await page.locator('#title').fill('Rascunho da Resenha de teste');
+  await page.locator('#config-direct summary').click();
   await page.locator('#cfg-token').fill('github_pat_exclusivo_para_o_teste_simulado');
   await page.locator('#cfg-save').click();
   return writes;

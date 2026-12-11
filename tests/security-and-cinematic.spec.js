@@ -13,6 +13,7 @@ test('unauthorized account cannot publish through Studio',async({page})=>{
  await page.locator('#title').fill('Publicação de teste');
  await page.locator('#text').fill('Conteúdo de teste sem publicação real.');
  await page.locator('#post-form button[type=submit]').click();
+ await page.locator('#post-direct summary').click();
  await page.locator('#token').fill('github_pat_TEST_ONLY_NOT_A_REAL_TOKEN');
  await page.locator('#publish').click();
  await expect(page.locator('#status')).toContainText('Conta não autorizada');
@@ -31,6 +32,7 @@ test('revoked token fails without write',async({page})=>{
  await page.locator('#title').fill('Teste de token');
  await page.locator('#text').fill('Teste local.');
  await page.locator('#post-form button[type=submit]').click();
+ await page.locator('#post-direct summary').click();
  await page.locator('#token').fill('github_pat_TEST_ONLY_REVOKED');
  await page.locator('#publish').click();
  await expect(page.locator('#status')).toContainText('Token inválido');

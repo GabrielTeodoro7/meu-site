@@ -33,6 +33,7 @@ test('the token field is cleared even when publication stops before API access',
   let apiCalls=0;
   await page.route('https://api.github.com/**',route=>{apiCalls++;return route.abort();});
   await page.goto('/admin.html');
+  await page.locator('#post-direct summary').click();
   await page.locator('#token').fill('github_pat_VALUE_ONLY_FOR_LOCAL_TEST');
   await page.locator('#publish').click();
   await expect(page.locator('#status')).toContainText('Gere o arquivo');
