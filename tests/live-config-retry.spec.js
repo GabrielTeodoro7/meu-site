@@ -41,3 +41,35 @@ test('recovery without a published date restores the unscheduled agenda',async({
   await expect(live.getByRole('heading',{name:'A definir'})).toBeFocused();
   await expect(live.getByRole('button',{name:'Adicionar ao calendário'})).toBeHidden();
 });
+
+test('Melhores momentos retries a failed video catalog in place and retains the search',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let attempts=0,navigations=0;
+  page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++;});
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.route('**/creator.json',r=>++attempts<3?r.fulfill({status:503}):r.fulfill({json:{
+    channels:{tiktok:'https://www.tiktok.com/@example'},
+    videos:[{title:'Clipe de teste',category:'games',url:'https://www.tiktok.com/@example/video/1234'}]
+  }}));
+  await page.goto('/#conteudo');
+  const feed=page.locator('#creator-feed');
+  const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+  const retry=page.getByRole('button',{name:'Tentar carregar vídeos novamente'});
+  await search.fill('Clipe');
+  await expect(retry).toBeVisible();
+  const box=await retry.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x+box.width).toBeLessThanOrEqual(320);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  await retry.press('Enter');
+  await expect.poll(()=>attempts).toBe(2);
+  await expect(retry).not.toHaveAttribute('aria-disabled','true');
+  await expect(retry).toBeFocused();
+  await retry.press('Enter');
+  await expect(feed.getByRole('heading',{name:'Clipe de teste'})).toBeVisible();
+  await expect(search).toHaveValue('Clipe');
+  await expect(search).toBeFocused();
+  await expect(retry).toBeHidden();
+  await expect(page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'})).toBeHidden();
+  expect(navigations).toBe(1);
+});

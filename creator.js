@@ -328,7 +328,7 @@ async function loadConfig(reset){
 }
 const creatorReady=loadConfig().catch(()=>{
   channels(false);
-  import("./live-config-retry.js?v=1").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
+  import("./live-config-retry.js?v=2").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
 }).finally(()=>{configPending=false});
 function repaint(){
   clipsKnown=configKnown&&postsReady;
