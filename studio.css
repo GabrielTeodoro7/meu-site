@@ -39,3 +39,10 @@
 .studio .studio-direct summary{display:list-item;align-content:center;min-height:44px;font-weight:600}
 .studio-direct summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .studio .studio-direct .btn{min-height:44px;margin-top:12px}
+
+/* File actions stay beside their trigger, including in the phone layout. */
+.studio .admin select{display:block;width:100%;min-height:48px;margin:8px 0 16px;padding:10px 12px;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px}
+.studio-downloads{min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg2)}
+.studio-downloads h3{font-size:1rem;margin:0}
+.studio-downloads p{margin:4px 0 12px}
+@media(max-width:420px){.studio-downloads .btn{flex:1 1 100%}}
