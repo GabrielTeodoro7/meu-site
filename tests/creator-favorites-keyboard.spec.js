@@ -30,3 +30,22 @@ test('keyboard focus stays in the Creator feed when saving and removing favorite
   await expect(all.getByText('Sua lista está vazia.')).toBeVisible();
   await expect(showSaved).toBeFocused();
 });
+
+
+test('an empty favorites list takes readers back to content using the keyboard',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',route=>route.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/posts.json',route=>route.fulfill({json:[{title:'Uma história',category:'resenha'}]}));
+  await page.goto('/#conteudo');
+  const feed=page.locator('#creator-feed'), all=page.locator('[data-filter=todos]');
+  await page.locator('[data-filter=salvos]').press('Enter');
+  await expect(feed.getByRole('heading',{name:'Sua lista está vazia.'})).toBeVisible();
+  const browse=feed.getByRole('button',{name:'Ver todos os conteúdos'});
+  await expect(browse).toBeVisible();
+  expect((await browse.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await browse.press('Enter');
+  await expect(all).toBeFocused();
+  await expect(all).toHaveAttribute('aria-pressed','true');
+  await expect(feed.getByRole('heading',{name:'Uma história'})).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('#conteudo');
+});
