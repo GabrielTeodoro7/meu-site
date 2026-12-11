@@ -18,6 +18,8 @@ jobs:
         run: python3 .github/scripts/check_public_css.py
       - name: Verificar metadados das páginas públicas
         run: python3 .github/scripts/check_public_metadata.py
+      - name: Conferir o índice da Resenha
+        run: python3 .github/scripts/check_public_posts.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
