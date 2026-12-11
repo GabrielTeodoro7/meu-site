@@ -63,7 +63,13 @@ for(const width of [320,1280]){
     await expect(markdown).toBeInViewport();
     await expect(panel).toContainText('Nada foi enviado');
     await markdown.press('Tab');
-    await expect(page.getByRole('button',{name:'Baixar entrada JSON'})).toBeFocused();
+    const entry=page.getByRole('button',{name:'Baixar entrada JSON'});
+    await expect(entry).toBeFocused();
+    await entry.press('Tab');
+    const guide=panel.getByRole('link',{name:/Como publicar pelo GitHub/});
+    await expect(guide).toBeFocused();
+    await expect(guide).toHaveAttribute('href','https://github.com/GabrielTeodoro7/meu-site#publicar-sem-colar-um-token-no-studio');
+    expect((await guide.boundingBox()).height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await draft.fill('Nova revisão');
     await expect(panel).toBeHidden();
