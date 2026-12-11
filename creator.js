@@ -73,14 +73,18 @@ const summary=count?" "+count+" "+(count===1?"resultado":"resultados"):
   !clipsKnown?" Não foi possível carregar o catálogo completo.":term?" Nenhum resultado para a busca.":" Nenhum conteúdo nesta lista.";
 const label=(scope?scope+":":"")+summary;
 if(status.textContent!==label.trim())status.textContent=label.trim();
-if(!combined.length&&filter==="videos"&&!term){
-  const e=node("div",null,"card"),all=node("button","Ver todos os conteúdos","btn ghost");
+function showAllButton(){
+  const all=node("button","Ver todos os conteúdos","btn ghost");
   all.type="button";
   all.onclick=()=>{select("todos");document.querySelector('[data-filter="todos"]').focus()};
+  return all;
+}
+if(!combined.length&&filter==="videos"&&!term){
+  const e=node("div",null,"card");
   const actions=node("div",null,"creator-card-actions"),profile=noClipOptions()?.profile;
   e.append(node("h3",clipsKnown?"Ainda não há vídeos aqui.":"Nenhum vídeo disponível no momento."));
   if(profile)actions.append(link("Abrir perfil no TikTok",profile,true));
-  actions.append(all);
+  actions.append(showAllButton());
   e.append(actions);
   root.append(e);return
 }
@@ -93,6 +97,10 @@ if(!combined.length){
     clear.type="button";
     clear.onclick=()=>{search.value="";cards();search.focus()};
     e.append(clear);
+  }else if(clipsKnown&&filter==="salvos"){
+    const actions=node("div",null,"creator-card-actions");
+    actions.append(showAllButton());
+    e.append(actions);
   }
   root.append(e);return
 }
