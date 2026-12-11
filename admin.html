@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="styles.css?v=7">
-<link rel="stylesheet" href="studio.css?v=3">
+<link rel="stylesheet" href="studio.css?v=4">
 <link rel="stylesheet" href="responsive.css?v=5">
 <script src="theme.js"></script>
 </head>
@@ -36,7 +36,13 @@
       </div>
       <p id="draft-status" class="muted" role="status"></p>
     </details>
-    <button class="btn primary" type="submit">Gerar arquivos para baixar</button><button class="btn ghost" id="cancel-edit" type="button">Nova publicação / cancelar edição</button>
+    <button class="btn primary" type="submit">Gerar arquivos para baixar</button>
+    <section id="post-downloads" class="studio-downloads" aria-labelledby="post-downloads-title" hidden>
+      <h3 id="post-downloads-title">Arquivos prontos para baixar</h3>
+      <p class="muted">Nada foi enviado. Para publicar pelo GitHub, revise o Markdown e a entrada JSON.</p>
+      <div class="studio-actions"><button class="btn ghost" id="download-post" type="button" disabled>Baixar Markdown</button><button class="btn ghost" id="download-entry" type="button" disabled>Baixar entrada JSON</button></div>
+    </section>
+    <button class="btn ghost" id="cancel-edit" type="button">Nova publicação / cancelar edição</button>
     <details class="studio-direct" id="post-direct">
       <summary>Publicação direta com token (opcional)</summary>
       <p class="muted">Prefira baixar os arquivos e publicar pela sua conta no GitHub. Use esta opção apenas se precisar enviar o post sem sair do Studio.</p>
@@ -55,11 +61,11 @@
   </section><section class="card studio-preview"><h2>Prévia</h2><article class="post"><time id="preview-date"></time><h3 id="preview-title">Título da publicação</h3><p id="preview-text">Seu texto aparecerá aqui.</p></article><p id="word-count" class="muted">0 palavras</p><details id="post-export"><summary>Arquivo gerado</summary>
   <p class="muted">Para publicar manualmente, cole o conteúdo em <code>posts/&lt;data&gt;-&lt;slug&gt;.md</code> e adicione o objeto JSON baixado à lista do <code>posts.json</code> que já existe.</p>
   <pre id="output">Nenhum post gerado ainda.</pre>
-  <div class="studio-actions"><button class="btn ghost" id="download-post" type="button" disabled>Baixar Markdown</button><button class="btn ghost" id="download-entry" type="button" disabled>Baixar entrada JSON</button><a class="btn ghost" href="https://github.com/GabrielTeodoro7/meu-site/tree/main" target="_blank" rel="noopener noreferrer">Abrir repositório no GitHub</a></div>
+  <div class="studio-actions"><a class="btn ghost" href="https://github.com/GabrielTeodoro7/meu-site/tree/main" target="_blank" rel="noopener noreferrer">Abrir repositório no GitHub</a></div>
   <p class="muted">A entrada JSON é só um post: não substitua todo o <code>posts.json</code> por ela. Revise os arquivos e publique pela sua sessão autenticada no GitHub, sem informar token no Studio. Para editar uma publicação existente, substitua a entrada anterior em vez de duplicá-la.</p>
   </details>
 
   </section></div><section class="card studio-library"><h2 id="studio-posts-title" tabindex="-1">Publicações existentes</h2><div id="studio-posts" aria-live="polite">Carregando…</div><div id="studio-posts-retry" hidden><button class="btn ghost" type="button">Tentar carregar publicações novamente</button></div></section><section class="card studio-library"><h2>Central Creator</h2><p class="muted">Configure os canais oficiais e a próxima live. As alterações publicadas atualizam automaticamente a home.</p><form class="admin" id="creator-settings"><label>Kick<textarea id="cfg-kick" disabled placeholder="https://kick.com/..." maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>YouTube<textarea id="cfg-youtube" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>Instagram<textarea id="cfg-instagram" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>TikTok<textarea id="cfg-tiktok" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>Twitch<textarea id="cfg-twitch" disabled maxlength="1000" class="studio-channel-url" rows="2" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"></textarea></label><label>Título da próxima live<input id="cfg-live-title" disabled maxlength="160"></label><label>Data e hora da live (horário de Brasília)<input type="datetime-local" id="cfg-live-date" disabled></label><div class="studio-actions"><button class="btn ghost" type="button" id="cfg-retry" hidden>Tentar carregar configuração novamente</button><button class="btn ghost" type="button" id="cfg-resolve" hidden>Carregar versão encontrada no GitHub</button><button class="btn ghost" type="button" id="cfg-download" disabled>Baixar configuração JSON</button></div><p class="muted">Baixe a configuração sem token. Para publicar, confira se o <code>creator.json</code> no GitHub não mudou desde que você abriu o Studio e envie o arquivo pela sua sessão autenticada.</p><details class="studio-direct" id="config-direct"><summary>Publicação direta com token (opcional)</summary><p class="muted">Prefira baixar a configuração e publicar pelo GitHub. Fechar este painel limpa o token.</p><label>Token fine-grained do GitHub<input type="password" id="cfg-token" maxlength="256" autocomplete="new-password" spellcheck="false"></label><button class="btn ghost" type="submit" id="cfg-save" disabled>Salvar canais e agenda</button></details><p id="cfg-status" role="status" class="muted">Carregando configurações…</p></form></section></main>
-<script src="admin.js?v=11" defer></script><script src="creator-admin.js?v=7" defer></script>
+<script src="admin.js?v=12" defer></script><script src="creator-admin.js?v=7" defer></script>
 </body>
 </html>

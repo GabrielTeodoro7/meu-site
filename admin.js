@@ -8,7 +8,11 @@
   var lastFile = null;
   var download = document.getElementById("download-post");
   const entryDownload = document.getElementById("download-entry");
-  const enableDownloads = ready => { download.disabled = entryDownload.disabled = !ready; };
+  const downloadArea=document.getElementById("post-downloads");
+  const enableDownloads = ready => {
+    download.disabled = entryDownload.disabled = !ready;
+    downloadArea.hidden=!ready;
+  };
   const indexEntry = ({date,title,text,category,url}) => ({date,title,text,category,url});
   var exportPanel = document.getElementById("post-export");
   var tokenField = document.getElementById("token");
@@ -163,6 +167,7 @@
     statusEl.textContent = "Arquivo gerado. Você pode baixá-lo sem informar um token.";
     enableDownloads(true);
     exportPanel.open=true;
+    download.focus();
   });
 
   function saveLocal(filename, content, type) {

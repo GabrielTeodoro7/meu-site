@@ -25,7 +25,7 @@ test('Studio prepares and downloads a post without GitHub credentials or writes'
   });
   await page.locator('#text').fill('A versão anterior não deve mais estar disponível.');
   await expect(page.locator('#download-post')).toBeDisabled();
-  await expect(page.getByRole('button',{name:'Baixar entrada JSON'})).toBeDisabled();
+  await expect(page.locator('#download-entry')).toBeDisabled();
   expect(apiCalls).toBe(0);
 });
 
@@ -40,3 +40,33 @@ test('the token field is cleared even when publication stops before API access',
   await expect(page.locator('#token')).toHaveValue('');
   expect(apiCalls).toBe(0);
 });
+
+for(const width of [320,1280]){
+  test(`Studio reveals nearby downloads and sends keyboard focus there at ${width}px`,async({page})=>{
+    let calls=0;
+    await page.route('https://api.github.com/**',route=>{calls++;return route.abort();});
+    await page.setViewportSize({width,height:700});
+    await page.goto('/admin.html');
+    const category=page.getByLabel('Categoria');
+    const panel=page.getByRole('region',{name:'Arquivos prontos para baixar'});
+    const generate=page.getByRole('button',{name:'Gerar arquivos para baixar'});
+    const markdown=page.getByRole('button',{name:'Baixar Markdown'});
+    expect((await category.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(panel).toBeHidden();
+    await category.selectOption('games');
+    await page.getByLabel('Título do post').fill('Post de teste');
+    const draft=page.getByLabel('Texto do post');
+    await draft.fill('Rascunho para teste de teclado.');
+    await generate.focus();
+    await generate.press('Enter');
+    await expect(markdown).toBeFocused();
+    await expect(markdown).toBeInViewport();
+    await expect(panel).toContainText('Nada foi enviado');
+    await markdown.press('Tab');
+    await expect(page.getByRole('button',{name:'Baixar entrada JSON'})).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await draft.fill('Nova revisão');
+    await expect(panel).toBeHidden();
+    expect(calls).toBe(0);
+  });
+}
