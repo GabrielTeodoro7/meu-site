@@ -124,6 +124,7 @@ if(!combined.length){
   root.append(e);return
 }
 combined.forEach(p=>{const e=node("article",null,"card creator-content-card"),href=url(p.url),id=href&&ytId(href),k=key(p);
+e.dataset.contentKey=k;
 if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.type="button";cover.setAttribute("aria-label","Assistir "+p.title);const provider=node("span","YouTube · player externo","video-provider");provider.setAttribute("aria-hidden","true");cover.append(node("span","▶","play-overlay"),provider);cover.onclick=()=>watchVideo(p,id);e.append(cover)}
 else if(href)e.append(node("div","▶","creator-video-cover"));
 e.append(node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title||"Publicação"),node("p",String(p.description||p.text||"").slice(0,240),"muted"));
@@ -332,9 +333,18 @@ const creatorReady=loadConfig().catch(()=>{
 function repaint(){
   clipsKnown=configKnown&&postsReady;
   feedReady=true;
-  const insideFeed=$("creator-feed").contains(document.activeElement);
+  const feed=$("creator-feed"),active=document.activeElement;
+  const insideFeed=feed.contains(active);
+  const card=insideFeed&&active.closest("[data-content-key]");
+  const controls="a,button";
+  const controlIndex=card?Array.from(card.querySelectorAll(controls)).indexOf(active):-1;
   cards();
-  if(insideFeed)search.focus({preventScroll:true});
+  if(insideFeed){
+    const updated=controlIndex<0?null:Array.from(feed.children).find(e=>e.dataset.contentKey===card.dataset.contentKey);
+    const control=updated?.querySelectorAll(controls)[controlIndex];
+    if(control)control.focus();
+    else search.focus({preventScroll:true});
+  }
 }
 function loadCreatorPosts(){
   return fetchJSON("posts.json").then(value=>{
