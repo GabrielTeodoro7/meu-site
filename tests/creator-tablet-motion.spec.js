@@ -7,7 +7,7 @@ for(const width of [390,767,768,1023,1280]){
     await page.goto('/');
     const wideSheet=page.locator('link[href^="desktop-motion.css"]');
     if(width>=701)await expect.poll(()=>wideSheet.evaluate(link=>Boolean(link.sheet))).toBe(true);
-    for(const selector of ['.creator-header','.creator-hero-copy','.creator-hero-copy h1','.hero-actions','.creator-controls']){
+    for(const selector of ['.creator-header','.creator-hero-copy','.creator-hero-copy h1','.creator-hero-copy .hero-actions','.creator-controls']){
       await expect(page.locator(selector)).toHaveCSS('animation-name','none',{timeout:1000});
       await expect(page.locator(selector)).toHaveCSS('opacity','1',{timeout:1000});
     }
