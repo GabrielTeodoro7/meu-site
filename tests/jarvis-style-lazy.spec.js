@@ -39,3 +39,31 @@ test('Jarvis defers its dialog stylesheet and retries when that download fails',
   await expect(dialog).toBeVisible();
   expect(attempts).toBe(2);
 });
+
+test('a slow JARVIS launch does not interrupt someone who moves on',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  let moduleRequests=0;
+  await page.route('**/jarvis-chat.js?*',route=>{moduleRequests++;return route.continue()});
+  await page.route('**/jarvis-dialog.css?*',async route=>{await gate;return route.continue()});
+  try{
+    await page.goto('/');
+    const button=page.locator('#gt-bot');
+    const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+    const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+    await button.press('Enter');
+    await expect(button).toHaveAttribute('aria-busy','true');
+    await search.fill('resenha');
+    release();
+    await expect(button).not.toHaveAttribute('aria-busy','true');
+    await expect(dialog).toBeHidden();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('resenha');
+    await button.press('Enter');
+    await expect(dialog).toBeVisible();
+    expect(moduleRequests).toBe(1);
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+  }finally{release()}
+});
