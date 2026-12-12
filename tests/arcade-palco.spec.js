@@ -41,3 +41,39 @@ for(const [name,steps] of [['Ensaio',[0,4,8]],['Show',[0,2,4,6,8]]]){
     await expect(page.getByRole('status')).toHaveText('Palco aceso em '+steps.length+' jogadas.');
   });
 }
+
+test('Acende o Palco can undo moves without resetting the challenge',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.goto('/assets/arcade/palco/');
+  const undo=page.getByRole('button',{name:'Desfazer jogada'});
+  const status=page.getByRole('status');
+  const lamps=page.getByRole('group',{name:'Luzes do palco'}).getByRole('button');
+  await expect(undo).toBeDisabled();
+  await expect(undo).toHaveCSS('min-height','44px');
+  const rect=await undo.boundingBox();
+  expect(rect.x>=0&&rect.x+rect.width<=320).toBe(true);
+  const board=()=>lamps.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-pressed')));
+  const initial=await board();
+  await lamps.nth(4).press('Enter');
+  await expect(status).toHaveText('Palco aceso em 1 jogada.');
+  await expect(undo).toBeEnabled();
+  await undo.press('Enter');
+  await expect(undo).toBeFocused();
+  await expect(undo).toBeDisabled();
+  await expect(status).toContainText('Jogada desfeita.');
+  expect(await board()).toEqual(initial);
+  await page.getByRole('button',{name:'Ensaio',exact:true}).press('Enter');
+  const ensaio=await board();
+  await lamps.nth(0).press('Space');
+  const oneMove=await board();
+  await lamps.nth(2).press('Enter');
+  await undo.press('Enter');
+  expect(await board()).toEqual(oneMove);
+  await expect(status).toContainText('1 jogada.');
+  await undo.press('Enter');
+  expect(await board()).toEqual(ensaio);
+  await expect(status).toContainText('0 jogadas.');
+  await page.keyboard.press('Enter');
+  expect(await board()).toEqual(ensaio);
+  await expect(page.getByRole('button',{name:'Ensaio',exact:true})).toHaveAttribute('aria-pressed','true');
+});

@@ -24,6 +24,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff3e5;outline-offset:2p
 .console button{padding:8px 12px}
 .modes button[aria-pressed="true"]{background:#f6c187;color:#271713;border-color:#f6c187;font-weight:700}
 #outcome{min-height:1.5em;margin:0 0 10px;font-variant-numeric:tabular-nums}
-#reset{margin-top:14px}
+.round-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#undo[aria-disabled="true"]{opacity:.65}
 .hint{color:#dfcec0;font-size:.9rem;margin-bottom:0}
 @media(max-width:670px){.layout{grid-template-columns:minmax(0,1fr);gap:14px}.console{padding:0}header{margin:16px 0}}
