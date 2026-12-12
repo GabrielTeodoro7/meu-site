@@ -159,3 +159,25 @@ test('The daily best works for the current session when saving is blocked',async
   await page.getByRole('button',{name:'Recomeçar'}).press('Enter');
   await expect(page.locator('#daily-best')).toHaveText('Melhor resultado nesta data: 4 jogadas.');
 });
+
+test('holding Enter does not repeat a lamp move or undo in Acende o Palco',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.goto('/assets/arcade/palco/');
+  await page.getByRole('button',{name:'Ensaio',exact:true}).press('Enter');
+  const lamp=page.getByRole('button',{name:'Luz 1',exact:true});
+  const undo=page.getByRole('button',{name:'Desfazer'});
+  const status=page.getByRole('status');
+  await lamp.focus();
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(status).toContainText('1 jogada.');
+  await lamp.press('Enter');
+  await expect(status).toContainText('2 jogadas.');
+  await undo.focus();
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(status).toContainText('1 jogada.');
+  await expect(undo).toBeFocused();
+});
