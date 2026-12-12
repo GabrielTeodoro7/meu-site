@@ -181,3 +181,34 @@ for(const [width,height] of [[568,320],[780,290]]){
     await expect(dialog.locator('.gt-intro-bottom')).toBeInViewport();
   });
 }
+
+test('a stalled opening stylesheet times out and can be retried',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.clock.install();
+  let release,requested,count=0;
+  const unblock=new Promise(resolve=>release=resolve);
+  const started=new Promise(resolve=>requested=resolve);
+  await page.route('**/cinematic-intro.css?*',async route=>{
+    if(++count!==1)return route.continue();
+    requested();
+    await unblock;
+    await route.abort().catch(()=>{});
+  });
+  try{
+    await page.goto('/');
+    const replay=page.locator('#gt-replay'),status=page.locator('#gt-intro-status');
+    await replay.press('Enter');
+    await started;
+    await expect(status).toHaveText('Carregando abertura…');
+    await page.clock.fastForward(9000);
+    await expect(status).toContainText('Tente de novo',{timeout:1500});
+    await expect(replay).toBeFocused();
+    await replay.press('Enter');
+    await expect(page.locator('#gt-intro')).toBeVisible();
+    expect(count).toBe(2);
+    await expect(page.locator('link[href*="cinematic-intro.css"]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(replay).toBeFocused();
+  }finally{release()}
+});
