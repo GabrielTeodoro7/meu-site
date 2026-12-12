@@ -97,7 +97,7 @@ const status=$("creator-results");
 const count=combined.length;
 const scope=filter==="videos"?"Vídeos":filter==="salvos"?"Salvos":cats[filter];
 const pending=configPending?"Carregando vídeos…":postsPending?"Carregando publicações…":"";
-const summary=count?" "+count+" "+(count===1?"resultado":"resultados")+(pending?" · "+pending:""):
+const summary=count?" "+count+" "+(count===1?"resultado":"resultados")+(pending?" · "+pending:!clipsKnown?" · Catálogo incompleto.":""):
   pending?" "+pending:
   !clipsKnown?" Não foi possível carregar o catálogo completo.":term?" Nenhum resultado para a busca.":" Nenhum conteúdo nesta lista.";
 const label=(scope?scope+":":"")+summary;
@@ -129,7 +129,7 @@ if(!combined.length){
     clear.onclick=()=>{search.value="";cards();search.focus()};
     const actions=node("div",null,"creator-card-actions");
     actions.append(clear);
-    if(clipsKnown&&filter!=="todos"&&matches.length)actions.append(showAllButton("Buscar em todos os conteúdos"));
+    if(filter!=="todos"&&matches.length)actions.append(showAllButton("Buscar em todos os conteúdos"));
     e.append(actions);
   }else if(clipsKnown&&filter==="salvos"){
     const actions=node("div",null,"creator-card-actions");

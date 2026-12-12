@@ -233,3 +233,21 @@ test('Creator shows videos and keeps keyboard focus while the Resenha is delayed
     await expect(save).toBeFocused();
   }finally{release()}
 });
+
+test('search keeps available matches reachable and flags partial results',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',r=>r.fulfill({status:503,body:'Unavailable'}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Resenha entre amigos',category:'resenha'}]}));
+  await page.goto('/#conteudo');
+  const section=page.locator('#conteudo'),search=section.getByRole('searchbox'),status=section.getByRole('status');
+  await expect(status).toHaveText('1 resultado · Catálogo incompleto.');
+  await section.getByRole('button',{name:'Games',exact:true}).press('Enter');
+  await search.fill('amigos');
+  const broaden=section.getByRole('button',{name:'Buscar em todos os conteúdos'});
+  await expect(broaden).toBeVisible();
+  await broaden.press('Enter');
+  await expect(section.getByRole('button',{name:'Tudo',exact:true})).toBeFocused();
+  await expect(search).toHaveValue('amigos');
+  await expect(section.getByRole('heading',{name:'Resenha entre amigos'})).toBeVisible();
+  await expect(status).toHaveText('1 resultado · Catálogo incompleto.');
+});
