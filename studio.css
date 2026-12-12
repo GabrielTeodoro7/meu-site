@@ -6,34 +6,6 @@
 .studio .btn:active{transform:translateY(-1px) scale(.97);border-color:var(--blue)}
 @media (prefers-reduced-motion:reduce){.studio .btn{transition:none}}
 
-/* R46: movimento no GT Studio — o Studio (admin.html) era a unica area
-   do Universo GT ainda estatica: cabecalho, editor, previa, biblioteca
-   e linhas de publicacao entravam de uma vez, sem vida. Mesmo padrao
-   das rodadas R43/R45 da home: so transform/opacity, sem fetch, sem JS,
-   so no PC/tablet (min-width:701px). O cabecalho e os dois cards do
-   grid entram ao carregar; biblioteca e linhas entram ao rolar
-   (animation-timeline:view(), so onde o navegador suporta), com
-   cascata leve. Keyframes proprio (studio-enter) para o studio.css
-   seguir autocontido. prefers-reduced-motion global do styles.css
-   (carregado no admin.html) ja zera tudo; guarda local incluida. */
-@keyframes studio-enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-@media (min-width:701px){
-  .studio-head{animation:studio-enter .6s cubic-bezier(.2,.8,.2,1) both}
-  .studio-grid .studio-editor{animation:studio-enter .6s cubic-bezier(.2,.8,.2,1) .12s both}
-  .studio-grid .studio-preview{animation:studio-enter .6s cubic-bezier(.2,.8,.2,1) .24s both}
-}
-@supports (animation-timeline:view()){
-  @media (min-width:701px){
-    .studio-library{animation:studio-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
-    .studio-post-row{animation:studio-enter .5s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 70%}
-    .studio-post-row:nth-child(2){animation-range:entry 10% entry 80%}
-    .studio-post-row:nth-child(3){animation-range:entry 20% entry 90%}
-  }
-}
-@media (prefers-reduced-motion:reduce){
-  .studio-head,.studio-grid .studio-editor,.studio-grid .studio-preview,.studio-library,.studio-post-row{animation:none}
-}
-
 /* Keep optional credential controls visually secondary to local preparation. */
 .studio-direct{border-top:1px solid var(--line);padding-top:6px}
 .studio .studio-direct summary{display:list-item;align-content:center;min-height:44px;font-weight:600}

@@ -64,13 +64,20 @@ for (const width of [320,390,1280]) {
   });
 }
 
-test('Studio desktop motion respects reduced motion without credentials', async ({ page }) => {
+test('Studio editor and publication list are readable without waiting for motion', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/admin.html');
-  await expect(page.locator('.studio-head')).toHaveCSS('animation-name','studio-enter');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('.studio-head')).toHaveCSS('animation-name','none');
+  await page.goto('/admin.html', {waitUntil:'domcontentloaded'});
+  const content=page.locator('.studio-head,.studio-editor,.studio-preview,.studio-library');
+  await expect(content).toHaveCount(5);
+  const styles=await content.evaluateAll(nodes=>nodes.map(node=>{
+    const style=getComputedStyle(node);
+    return [style.opacity,style.animationName];
+  }));
+  expect(styles).toEqual(Array.from({length:5},()=>['1','none']));
+  const title=page.getByRole('textbox',{name:'Título do post'});
+  await title.press('Tab');
+  await expect(page.getByLabel('Data',{exact:true})).toBeFocused();
 });
 
 test('the unscheduled live indicator animates only with motion allowed', async ({ page }) => {
