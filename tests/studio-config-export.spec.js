@@ -113,3 +113,32 @@ test('Studio retries loading the public config without losing a post draft or us
   expect(reads).toBe(2);
   expect(github).toBe(0);
 });
+
+test('Studio does not silently discard a live title when no time was entered',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let count=0;
+  page.on('download',()=>count++);
+  await page.route('https://api.github.com/**',route=>route.abort());
+  await page.route('**/creator.json',route=>route.fulfill({json:{channels:{},videos:[],nextLive:null}}));
+  await page.goto('/admin.html');
+  const title=page.locator('#cfg-live-title');
+  const time=page.locator('#cfg-live-date');
+  const exportButton=page.getByRole('button',{name:'Baixar configuração JSON'});
+  await expect(exportButton).toBeEnabled();
+  await title.fill('Live de teste');
+  await exportButton.press('Enter');
+  await expect(page.locator('#cfg-status')).toContainText('Informe o horário em Brasília',{timeout:1200});
+  await expect(time).toBeFocused();
+  await expect(title).toHaveValue('Live de teste');
+  expect(count).toBe(0);
+  await time.fill('2026-12-16T19:00');
+  const file=page.waitForEvent('download');
+  await exportButton.press('Enter');
+  const result=JSON.parse(await fs.readFile(await (await file).path(),'utf8'));
+  expect(result.nextLive).toEqual({date:'2026-12-16T22:00:00.000Z',title:'Live de teste'});
+  await title.fill('');
+  await time.fill('');
+  const cleared=page.waitForEvent('download');
+  await exportButton.press('Enter');
+  expect(JSON.parse(await fs.readFile(await (await cleared).path(),'utf8')).nextLive).toBeNull();
+});

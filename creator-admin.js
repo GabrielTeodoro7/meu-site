@@ -29,10 +29,15 @@ function fromStudioDate(value){
 function readForm(){
   const channels={};
   Object.keys(hosts).forEach(k=>channels[k]=valid($("cfg-"+k).value.trim(),k));
-  const date=$("cfg-live-date").value, saved=loaded?.nextLive?.date;
+  const dateField=$("cfg-live-date"),date=dateField.value,saved=loaded?.nextLive?.date;
+  const title=$("cfg-live-title").value.trim();
+  if(title&&!date){
+    dateField.focus();
+    throw Error("Informe o horário em Brasília. Para remover a live da agenda, limpe também o título.");
+  }
   const nextLive=date?{
     date:date===studioDate(saved)?new Date(saved).toISOString():fromStudioDate(date),
-    title:$("cfg-live-title").value.trim()||"Próxima live"
+    title:title||"Próxima live"
   }:null;
   return {channels,nextLive};
 }
