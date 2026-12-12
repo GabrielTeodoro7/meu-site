@@ -342,8 +342,16 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
   guide.onclick=async e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    try{(await import("./creator-guide.js?v=6")).open(guide,noClipOptions,category=>{search.value="";select(category)})}
-    catch{location.hash=guide.hash}
+    guide.focus({preventScroll:true});
+    if(guide.hasAttribute("aria-busy"))return;
+    guide.setAttribute("aria-busy","true");
+    try{
+      const module=await import("./creator-guide.js?v=6");
+      if(!document.hidden&&document.activeElement===guide)
+        module.open(guide,noClipOptions,category=>{search.value="";select(category)});
+    }catch{
+      if(!document.hidden&&document.activeElement===guide)location.hash=guide.hash;
+    }finally{guide.removeAttribute("aria-busy")}
   };
 }
 function fetchJSON(path){
