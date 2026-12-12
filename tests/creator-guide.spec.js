@@ -146,3 +146,31 @@ test('Me surpreenda avoids repeating the current route and marks the selected bu
   await launch.press('Enter');
   await expect(dialog.locator('[aria-pressed="true"]')).toHaveCount(0);
 });
+
+test('the guide stays closed if the reader moves on while it loads',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  let requested=0;
+  await page.route('**/creator-guide.js?*',async route=>{requested++;await gate;return route.continue()});
+  try{
+    await page.goto('/#conteudo');
+    const launcher=page.getByRole('link',{name:'Por onde começar?'});
+    const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+    const dialog=page.getByRole('dialog',{name:'Seu rolê no GT'});
+    await launcher.press('Enter');
+    await expect.poll(()=>requested).toBe(1);
+    await search.fill('resenha');
+    const response=page.waitForResponse(r=>r.url().includes('/creator-guide.js?')&&r.ok());
+    release();
+    await response;
+    await expect(launcher).not.toHaveAttribute('aria-busy','true');
+    await expect(dialog).toBeHidden();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('resenha');
+    await expect(page).toHaveURL(/#conteudo$/);
+    await launcher.press('Enter');
+    await expect(dialog).toBeVisible();
+    expect(requested).toBe(1);
+  }finally{release()}
+});
