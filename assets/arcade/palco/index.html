@@ -6,8 +6,8 @@
   <meta name="description" content="Acenda as nove luzes do palco em um quebra-cabeça de lógica do Universo GT.">
   <title>Acende o Palco | Universo GT</title>
   <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="palco.css?v=1">
-  <script src="palco.js?v=1" defer></script>
+  <link rel="stylesheet" href="palco.css?v=2">
+  <script src="palco.js?v=2" defer></script>
 </head>
 <body>
   <main>
@@ -29,7 +29,10 @@
           <button type="button" aria-pressed="false" disabled>Ensaio</button>
           <button type="button" aria-pressed="false" disabled>Show</button>
         </div>
-        <button id="reset" type="button" disabled>Recomeçar</button>
+        <div class="round-actions" role="group" aria-label="Jogadas">
+          <button id="undo" type="button" disabled>Desfazer jogada</button>
+          <button id="reset" type="button" disabled>Recomeçar</button>
+        </div>
         <p class="hint">No teclado, use as setas para ir de uma luz à outra e Enter ou Espaço para jogar.</p>
       </aside>
     </div>
