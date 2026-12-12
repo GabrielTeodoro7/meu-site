@@ -103,3 +103,28 @@ test('Creator mobile menu stays closed when returning from the wide layout',asyn
   await menu.press('Enter');
   await expect(nav).toBeVisible();
 });
+
+test('Modo Pro does not reopen the mobile menu after a wide layout',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/pro.html');
+  const menu=page.locator('#menu-toggle');
+  const nav=page.locator('#site-nav');
+  await menu.press('Enter');
+  const item=nav.getByRole('button',{name:'Conquistas',exact:true});
+  await page.keyboard.press('Tab');
+  await expect(item).toBeVisible();
+  await item.focus();
+
+  await page.setViewportSize({width:1201,height:844});
+  await expect(menu).toBeHidden();
+  await expect(item).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded','false',{timeout:1200});
+
+  await page.setViewportSize({width:1200,height:844});
+  await expect(menu).toBeVisible();
+  await expect(nav).toBeHidden();
+  await menu.press('Enter');
+  await item.press('Enter');
+  await expect(page.locator('#panel-conquistas h2')).toBeFocused();
+  await expect(nav).toBeHidden();
+});
