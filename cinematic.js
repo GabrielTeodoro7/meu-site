@@ -10,10 +10,13 @@ let loading=false,retries=0;
 async function play(auto=false){
  if(loading||reduced.matches||!motion.checked||(auto&&location.hash))return;
  loading=true;
+ const startFocus=document.activeElement,startURL=location.href;
+ const stillHere=()=>!document.hidden&&document.activeElement===startFocus&&location.href===startURL;
+ status.textContent="";
  try{
    const {playIntro}=await import("./cinematic-intro.js?v=3"+(retries?"&retry="+retries:""));
-   if(!document.hidden&&!reduced.matches&&motion.checked&&(!auto||!location.hash))playIntro();
- }catch{retries++;status.textContent="A abertura não carregou. Tente de novo."}
+   if(stillHere()&&!reduced.matches&&motion.checked)playIntro();
+ }catch{retries++;if(stillHere())status.textContent="A abertura não carregou. Tente de novo."}
  finally{loading=false}
 }
 replay.addEventListener("click",()=>{

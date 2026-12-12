@@ -82,3 +82,34 @@ for(const width of [320,1280]){
     await expect(trigger).toBeFocused();
   });
 }
+
+for(const path of ['/', '/pro.html']){
+  test('a delayed opening does not interrupt a visitor who moved on: '+path,async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    let release,requested;
+    const unblock=new Promise(resolve=>release=resolve);
+    const started=new Promise(resolve=>requested=resolve);
+    await page.route('**/cinematic-intro.css?*',async route=>{
+      requested();
+      await unblock;
+      await route.continue();
+    });
+    await page.goto(path);
+    const replay=page.locator('#gt-replay');
+    const dialog=page.locator('#gt-intro');
+    await replay.press('Enter');
+    await started;
+    const theme=page.locator('#theme-toggle');
+    await theme.focus();
+    release();
+    await page.evaluate(async()=>{
+      const path=performance.getEntriesByType('resource').find(entry=>new URL(entry.name).pathname.endsWith('/cinematic-intro.js')).name;
+      await import(path);
+    });
+    await expect(theme).toBeFocused();
+    await expect(dialog).toBeHidden();
+    await replay.press('Enter');
+    await expect(dialog).toBeVisible();
+  });
+}
