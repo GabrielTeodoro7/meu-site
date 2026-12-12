@@ -15,7 +15,13 @@ async function play(auto=false){
  const stillHere=()=>!document.hidden&&document.activeElement===startFocus&&location.href===startURL;
  status.textContent=auto?"":loadingMessage;
  try{
-   const {playIntro}=await import("./cinematic-intro.js?v=6"+(retries?"&retry="+retries:""));
+   let deadline;
+   const module=await Promise.race([
+     import("./cinematic-intro.js?v=7"+(retries?"&retry="+retries:"")),
+     new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error("Script da abertura")),8000);})
+   ]).finally(()=>clearTimeout(deadline));
+   if(!stillHere()||reduced.matches||!motion.checked)return;
+   const playIntro=await module.prepareIntro();
    if(stillHere()&&!reduced.matches&&motion.checked)playIntro();
  }catch{retries++;if(stillHere())status.textContent="A abertura não carregou. Tente de novo."}
  finally{loading=false;if(status.textContent===loadingMessage)status.textContent="";}
