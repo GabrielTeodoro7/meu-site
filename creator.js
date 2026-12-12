@@ -49,7 +49,7 @@ const allowed={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["
 function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const hosts=platform?allowed[platform]:Object.values(allowed).flat();return hosts?.some(h=>u.hostname===h||u.hostname.endsWith("."+h))?u.href:null}catch{return null}}
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
 const labels={kick:"Kick",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
-let config={},posts=[],filter="todos",timer,clipsKnown=false,feedReady=false,configPending=true;
+let config={},posts=[],filter="todos",timer,clipsKnown=false,feedReady=false,configPending=true,postsPending=true;
 let saved=new Set();try{const value=JSON.parse(localStorage.getItem("gt-saved-v1")||"[]");if(Array.isArray(value))saved=new Set(value.filter(v=>typeof v==="string").slice(0,500));}catch{}
 const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player"),watchAlternative=$("watch-alternative");
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
@@ -87,9 +87,9 @@ const combined=matches.filter(p=>filter==="todos"||filter==="salvos"&&saved.has(
 const status=$("creator-results");
 const count=combined.length;
 const scope=filter==="videos"?"Vídeos":filter==="salvos"?"Salvos":cats[filter];
-const loading=configPending?" · Carregando vídeos…":"";
-const summary=count?" "+count+" "+(count===1?"resultado":"resultados")+loading:
-  configPending?" Carregando vídeos…":
+const pending=configPending?"Carregando vídeos…":postsPending?"Carregando publicações…":"";
+const summary=count?" "+count+" "+(count===1?"resultado":"resultados")+(pending?" · "+pending:""):
+  pending?" "+pending:
   !clipsKnown?" Não foi possível carregar o catálogo completo.":term?" Nenhum resultado para a busca.":" Nenhum conteúdo nesta lista.";
 const label=(scope?scope+":":"")+summary;
 if(status.textContent!==label.trim())status.textContent=label.trim();
@@ -99,7 +99,7 @@ function showAllButton(label="Ver todos os conteúdos"){
   all.onclick=()=>{select("todos");document.querySelector('[data-filter="todos"]').focus()};
   return all;
 }
-if(!count&&configPending)return;
+if(!count&&pending)return;
 if(!combined.length&&filter==="videos"&&!term){
   const e=node("div",null,"card");
   const actions=node("div",null,"creator-card-actions"),profile=tiktokProfile();
@@ -334,10 +334,10 @@ async function loadConfig(reset){
   reset?.();
   channels(true);
 }
-const creatorReady=loadConfig().catch(()=>{
+loadConfig().catch(()=>{
   channels(false);
   import("./live-config-retry.js?v=2").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
-}).finally(()=>{configPending=false});
+}).finally(()=>{configPending=false;repaint()});
 function repaint(){
   clipsKnown=configKnown&&postsReady;
   feedReady=true;
@@ -394,8 +394,9 @@ function refreshCreatorPosts(){
     }
   };
 }
-Promise.allSettled([creatorReady,loadCreatorPosts().then(()=>{
+loadCreatorPosts().catch(()=>{}).finally(()=>{
+  postsPending=false;
   refreshCreatorPosts();
-  if(configPending)repaint();
-},refreshCreatorPosts)]).then(repaint);
+  repaint();
+});
 })();
