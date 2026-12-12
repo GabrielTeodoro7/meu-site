@@ -128,3 +128,17 @@ test('Modo Pro does not reopen the mobile menu after a wide layout',async({page}
   await expect(page.locator('#panel-conquistas h2')).toBeFocused();
   await expect(nav).toBeHidden();
 });
+
+test('Creator closes its mobile menu when Tab moves to the next control',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.goto('/');
+  const menu=page.locator('#creator-menu');
+  const nav=page.locator('#creator-nav');
+  await menu.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded','true');
+  await nav.locator('a').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#theme-toggle')).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded','false',{timeout:1500});
+  await expect(nav).toBeHidden();
+});

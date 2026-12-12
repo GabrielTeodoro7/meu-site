@@ -17,6 +17,9 @@ document.addEventListener("click",e=>{
   if(nav.contains(e.target)||menu.contains(e.target))return;
   closeMenu(nav.contains(document.activeElement));
 });
+document.addEventListener("focusin",e=>{
+  if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();
+});
 nav.addEventListener("click",e=>{
   const link=e.target.closest("a");
   if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!nav.classList.contains("open"))return;
