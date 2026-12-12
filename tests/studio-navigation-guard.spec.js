@@ -28,3 +28,24 @@ test('Studio warns before leaving unbacked changes without storing or publishing
   await expect(page).toHaveURL(/index\.html$/);
   expect(github).toEqual([]);
 });
+
+test('Studio warns before leaving edited channels, independently of the post draft',async({page})=>{
+  const github=[];
+  await page.route('https://api.github.com/**',r=>{github.push(r.request().url());return r.abort()});
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{tiktok:'https://www.tiktok.com/@original'},videos:[],nextLive:null}}));
+  await page.goto('/admin.html');
+  const channel=page.locator('#cfg-tiktok');
+  await expect(channel).toHaveValue('https://www.tiktok.com/@original');
+  await channel.click();
+  await channel.fill('https://www.tiktok.com/@novo');
+  const prompt=page.waitForEvent('dialog',{timeout:2500});
+  page.once('dialog',d=>d.dismiss());
+  await page.evaluate(()=>{setTimeout(()=>location.assign('./index.html'),0);});
+  expect((await prompt).type()).toBe('beforeunload');
+  await expect(channel).toHaveValue('https://www.tiktok.com/@novo');
+  await channel.fill('https://www.tiktok.com/@original');
+  page.once('dialog',d=>d.dismiss());
+  await page.evaluate(()=>{setTimeout(()=>location.assign('./index.html'),0);});
+  await expect(page).toHaveURL(/index\.html$/);
+  expect(github).toEqual([]);
+});
