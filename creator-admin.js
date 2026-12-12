@@ -55,6 +55,21 @@ function settingsSnapshot(config){
 const retry=$("cfg-retry"),resolve=$("cfg-resolve");
 let pendingConfig=null;
 const configFields=[...Object.keys(hosts).map(k=>$("cfg-"+k)),$("cfg-live-title"),$("cfg-live-date")];
+let lastConfigForm;
+const configFormValues=()=>JSON.stringify(configFields.map(field=>field.value));
+function warnOnConfigLeave(event){
+  event.preventDefault();
+  event.returnValue="";
+}
+function syncConfigLeaveGuard(){
+  const changed=lastConfigForm!==undefined&&configFormValues()!==lastConfigForm;
+  if(changed)addEventListener("beforeunload",warnOnConfigLeave);
+  else removeEventListener("beforeunload",warnOnConfigLeave);
+}
+configFields.forEach(field=>{
+  field.addEventListener("input",syncConfigLeaveGuard);
+  field.addEventListener("change",syncConfigLeaveGuard);
+});
 let loading=false;
 function isConfig(value){return value&&typeof value==="object"&&!Array.isArray(value)}
 function fillConfig(config){
@@ -62,6 +77,8 @@ function fillConfig(config){
   $("cfg-live-title").value=config.nextLive?.title||"";
   $("cfg-live-date").value=studioDate(config.nextLive?.date);
   loaded=config;
+  lastConfigForm=configFormValues();
+  syncConfigLeaveGuard();
 }
 resolve.addEventListener("click",()=>{
   if(!pendingConfig||!confirm("Trocar os campos dos canais e da agenda pela versão encontrada no GitHub? O rascunho de publicação continuará aberto."))return;
@@ -112,10 +129,10 @@ download.addEventListener("click",()=>{
   setTimeout(()=>URL.revokeObjectURL(href),1000);
   status.textContent="Configuração preparada para download. Nada foi publicado.";
 });
-form.addEventListener("submit",async e=>{e.preventDefault();if(!loaded||pendingConfig||button.disabled)return;let token=tokenField.value.trim();tokenField.value="";if(!token.startsWith("github_pat_")){status.textContent="Informe um token fine-grained válido.";return;}let changes;try{changes=readForm();}catch(err){status.textContent=err.message;return;}if(!confirm("Publicar os canais e a agenda no site?"))return;button.disabled=true;const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json","Content-Type":"application/json"};const api=async(path,method="GET",body)=>{const r=await fetch("https://api.github.com"+path,{headers,method,cache:"no-store",credentials:"omit",redirect:"error",body:body?JSON.stringify(body):undefined});if(!r.ok)throw Error("GitHub: "+r.status);return r.json()};try{status.textContent="Verificando conta…";const user=await api("/user");if(Number(user.id)!==237246274||String(user.login).toLowerCase()!=="gabrielteodoro7")throw Error("Conta não autorizada.");const path="/repos/GabrielTeodoro7/meu-site/contents/creator.json";const file=await api(path+"?ref=main");const old=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,"")),c=>c.charCodeAt(0))));if(!isConfig(old))throw Error("Configuração atual inválida no GitHub.");if(settingsSnapshot(old)!==settingsSnapshot(loaded)){
+form.addEventListener("submit",async e=>{e.preventDefault();if(!loaded||pendingConfig||button.disabled)return;let token=tokenField.value.trim();tokenField.value="";if(!token.startsWith("github_pat_")){status.textContent="Informe um token fine-grained válido.";return;}let changes;try{changes=readForm();}catch(err){status.textContent=err.message;return;}if(!confirm("Publicar os canais e a agenda no site?"))return;const submittedForm=configFormValues();button.disabled=true;const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json","Content-Type":"application/json"};const api=async(path,method="GET",body)=>{const r=await fetch("https://api.github.com"+path,{headers,method,cache:"no-store",credentials:"omit",redirect:"error",body:body?JSON.stringify(body):undefined});if(!r.ok)throw Error("GitHub: "+r.status);return r.json()};try{status.textContent="Verificando conta…";const user=await api("/user");if(Number(user.id)!==237246274||String(user.login).toLowerCase()!=="gabrielteodoro7")throw Error("Conta não autorizada.");const path="/repos/GabrielTeodoro7/meu-site/contents/creator.json";const file=await api(path+"?ref=main");const old=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,"")),c=>c.charCodeAt(0))));if(!isConfig(old))throw Error("Configuração atual inválida no GitHub.");if(settingsSnapshot(old)!==settingsSnapshot(loaded)){
   pendingConfig=old;
   resolve.hidden=false;
   status.textContent="Os canais ou a agenda mudaram no GitHub. Baixe suas alterações e, quando quiser, carregue a versão encontrada para revisar. Nada foi publicado.";
   resolve.focus({preventScroll:true});
   return;
-}const data=configFile(old,changes);const content=btoa(Array.from(new TextEncoder().encode(data),b=>String.fromCharCode(b)).join(""));await api(path,"PUT",{message:"Atualizar canais e agenda Creator",content,sha:file.sha,branch:"main"});loaded=JSON.parse(data);status.textContent="Configuração salva. A página pública será atualizada pelo deploy.";}catch(err){status.textContent="Não foi possível salvar: "+err.message;}finally{token="";headers.Authorization="";button.disabled=Boolean(pendingConfig);}});})();
+}const data=configFile(old,changes);const content=btoa(Array.from(new TextEncoder().encode(data),b=>String.fromCharCode(b)).join(""));await api(path,"PUT",{message:"Atualizar canais e agenda Creator",content,sha:file.sha,branch:"main"});loaded=JSON.parse(data);lastConfigForm=submittedForm;syncConfigLeaveGuard();status.textContent="Configuração salva. A página pública será atualizada pelo deploy.";}catch(err){status.textContent="Não foi possível salvar: "+err.message;}finally{token="";headers.Authorization="";button.disabled=Boolean(pendingConfig);}});})();
