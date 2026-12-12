@@ -113,3 +113,33 @@ for(const path of ['/', '/pro.html']){
     await expect(dialog).toBeVisible();
   });
 }
+
+test('Creator gives feedback during a slow opening and clears it after retry',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  let release,requested,requests=0;
+  const unblock=new Promise(resolve=>release=resolve);
+  const started=new Promise(resolve=>requested=resolve);
+  await page.route('**/cinematic-intro.css?*',async route=>{
+    if(++requests!==1)return route.continue();
+    requested();
+    await unblock;
+    await route.fulfill({status:503,body:''});
+  });
+  await page.goto('/');
+  const replay=page.locator('#gt-replay');
+  const status=page.locator('#gt-intro-status'),dialog=page.locator('#gt-intro');
+  await replay.press('Enter');
+  await started;
+  await expect(status).toHaveText('Carregando abertura…',{timeout:1200});
+  await expect(replay).toBeFocused();
+  await expect(dialog).toBeHidden();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  release();
+  await expect(status).toContainText('Tente de novo');
+  await replay.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(status).toBeEmpty();
+  await page.keyboard.press('Escape');
+  await expect(replay).toBeFocused();
+});
