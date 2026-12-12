@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run from the repository root. New public root assets must be listed here.
+site_dir=${1:-_site}
+mkdir -p "$site_dir"
+cp \
+  index.html pro.html admin.html posts.json creator.json favicon.svg robots.txt sitemap.xml .nojekyll \
+  arcade-memory.css cinematic-intro.css cinematic.css creator-map.css creator.css desktop-motion.css \
+  jarvis-dialog.css jarvis-signal.css motion.css pro-touch.css responsive.css studio.css styles.css \
+  admin.js app.js arcade-memory.js arcade-reflex.js arcade.js cinematic-intro.js cinematic.js \
+  creator-admin.js creator-guide.js creator.js github-stats.js hub.js jarvis-chat.js jarvis-launch.js \
+  live-config-retry.js motion.js prefs-motion.js search.js theme.js \
+  "$site_dir/"
+cp -r posts "$site_dir/"
+for dir in assets images media certificates; do
+  if [ -d "$dir" ]; then cp -r "$dir" "$site_dir/"; fi
+done
