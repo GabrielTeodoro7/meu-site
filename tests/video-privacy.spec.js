@@ -29,8 +29,9 @@ test('a real video entry only contacts YouTube after an explicit play action', a
 
   await cover.focus();
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Assistir vídeo' });
+  const dialog = page.getByRole('dialog', { name: 'Clipe de teste' });
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleDescription('Player externo carregado apenas quando você escolhe assistir.');
   await expect(dialog.frameLocator('iframe').getByText('Player de teste')).toBeVisible();
   expect(external).toEqual(['https://www.youtube-nocookie.com/embed/abc123DEF45?autoplay=1&rel=0']);
   await page.keyboard.press('Escape');
@@ -49,7 +50,7 @@ test('the external link remains reachable when the embedded player does not load
   await page.goto('/#conteudo');
   const cover=page.getByRole('button',{name:'Assistir Clipe de teste'});
   await cover.press('Enter');
-  const dialog=page.getByRole('dialog',{name:'Assistir vídeo'});
+  const dialog=page.getByRole('dialog',{name:'Clipe de teste'});
   const external=dialog.getByRole('link',{name:'Abrir no YouTube'});
   await expect(external).toBeVisible();
   await expect(external).toHaveAttribute('href','https://www.youtube.com/watch?v=abc123DEF45');
