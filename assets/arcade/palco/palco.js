@@ -97,6 +97,12 @@
     display();
   }
 
+  function ignoreRepeatedActivation(event) {
+    if (event.repeat && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+    }
+  }
+
   for (let i = 0; i < total; i++) {
     const lamp = document.createElement("button");
     lamp.type = "button";
@@ -108,6 +114,7 @@
       if (on === full) recordDailyWin();
       display();
     });
+    lamp.addEventListener("keydown", ignoreRepeatedActivation);
     lamp.addEventListener("keydown", event => {
       const direction = arrows[event.key];
       if (!direction) return;
@@ -123,6 +130,7 @@
     mode.addEventListener("click", () => restart(i, mode === dailyButton));
   });
   undo.disabled = false;
+  undo.addEventListener("keydown", ignoreRepeatedActivation);
   undo.addEventListener("click", () => {
     if (!history.length) return;
     on ^= flip(history.pop());
