@@ -94,6 +94,8 @@
   async function launch() {
     if (loading || dialog.open) return;
     loading=true;
+    // Touch can send its compatibility focus event after pointerup.
+    button.focus({preventScroll:true});
     button.setAttribute("aria-busy","true");
     try {
       // An unsuccessful import is cached by the document. Retry at a fresh URL.
@@ -101,9 +103,10 @@
       const [,module]=await Promise.all([loadStyle(),open?null:import(moduleUrl)]);
       open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);
+      // Keep the module ready without opening a modal over a new task.
+      if(document.hidden||document.activeElement!==button)return;
       dockControls.hidden=!point;
       dockStatus.textContent='';
-      button.focus();
       open();
     } catch {
       failures++;
