@@ -84,6 +84,7 @@ test('Acende o Palco changes the daily board at midnight in Brasília',async({pa
   await page.goto('/assets/arcade/palco/');
   const daily=page.getByRole('button',{name:'Desafio do dia'});
   const label=page.locator('#daily-date');
+  const best=page.locator('#daily-best');
   const lamps=page.getByRole('group',{name:'Luzes do palco'}).getByRole('button');
   const board=()=>lamps.evaluateAll(nodes=>nodes.reduce((bits,node,index)=>bits|(node.getAttribute('aria-pressed')==='true'?1<<index:0),0));
   await daily.press('Enter');
@@ -101,17 +102,60 @@ test('Acende o Palco changes the daily board at midnight in Brasília',async({pa
   await expect(label).toContainText('12/12/2026');
   await daily.press('Enter');
   await expect(label).toContainText('13/12/2026');
+  await expect(best).toBeHidden();
   const tomorrow=await board();
   expect(tomorrow).not.toBe(today);
-  const flips=[11,23,38,89,186,308,200,464,416];
-  let solution;
-  for(let pick=1;pick<512&&!solution;pick++){
-    const choices=flips.map((_,index)=>index).filter(index=>pick&(1<<index));
-    if(choices.length===4&&choices.reduce((bits,index)=>bits^flips[index],tomorrow)===511)solution=choices;
-  }
-  expect(solution).toBeDefined();
-  for(const index of solution)await lamps.nth(index).press('Enter');
+  const solution=solveDailyBoard(tomorrow);
+  const play=async(extra)=>{
+    if(extra)for(let i=0;i<2;i++)await lamps.first().press('Enter');
+    for(const index of solution)await lamps.nth(index).press('Enter');
+  };
+  const reset=page.getByRole('button',{name:'Recomeçar'});
+  await play(true);
+  await expect(best).toHaveText('Melhor resultado nesta data: 6 jogadas.');
+  await reset.press('Enter');
+  await play(false);
   await expect(page.getByRole('status')).toContainText('Palco aceso em 4 jogadas.');
+  await expect(best).toHaveText('Melhor resultado nesta data: 4 jogadas.');
+  await reset.press('Enter');
+  await play(true);
+  await expect(page.getByRole('status')).toContainText('Palco aceso em 6 jogadas.');
+  await expect(best).toHaveText('Melhor resultado nesta data: 4 jogadas.');
+  await page.reload();
+  await daily.press('Enter');
+  await expect(best).toHaveText('Melhor resultado nesta data: 4 jogadas.');
+  await page.clock.setFixedTime(new Date('2026-12-14T03:01:00Z'));
+  await daily.press('Enter');
+  await expect(best).toBeHidden();
   await page.getByRole('button',{name:'Show',exact:true}).press('Enter');
   await expect(label).toBeHidden();
+  await expect(best).toBeHidden();
+});
+
+function solveDailyBoard(board){
+  const flips=[11,23,38,89,186,308,200,464,416];
+  for(let pick=1;pick<512;pick++){
+    const choices=flips.map((_,index)=>index).filter(index=>pick&(1<<index));
+    if(choices.length===4&&choices.reduce((bits,index)=>bits^flips[index],board)===511)return choices;
+  }
+  throw new Error('Missing solution to daily challenge');
+}
+
+test('The daily best works for the current session when saving is blocked',async({page})=>{
+  await page.addInitScript(()=>{
+    const original=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='gt-palco-daily-best-v1')throw new DOMException('Blocked','QuotaExceededError');
+      return original.call(this,key,value);
+    };
+  });
+  await page.clock.setFixedTime(new Date('2026-12-13T14:00:00Z'));
+  await page.goto('/assets/arcade/palco/');
+  await page.getByRole('button',{name:'Desafio do dia'}).press('Enter');
+  const lamps=page.getByRole('group',{name:'Luzes do palco'}).getByRole('button');
+  const board=await lamps.evaluateAll(nodes=>nodes.reduce((bits,node,index)=>bits|(node.getAttribute('aria-pressed')==='true'?1<<index:0),0));
+  for(const index of solveDailyBoard(board))await lamps.nth(index).press('Enter');
+  await expect(page.getByRole('status')).toContainText('Palco aceso em 4 jogadas.');
+  await page.getByRole('button',{name:'Recomeçar'}).press('Enter');
+  await expect(page.locator('#daily-best')).toHaveText('Melhor resultado nesta data: 4 jogadas.');
 });

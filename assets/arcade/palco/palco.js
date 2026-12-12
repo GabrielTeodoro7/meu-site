@@ -8,6 +8,9 @@
   const undo = document.getElementById("undo");
   const dailyButton = document.getElementById("daily");
   const dailyDate = document.getElementById("daily-date");
+  const dailyBest = document.getElementById("daily-best");
+  const recordKey = "gt-palco-daily-best-v1";
+  let sessionRecord;
   const dayFormat = new Intl.DateTimeFormat("en-GB", {
     timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit", day:"2-digit"
   });
@@ -49,7 +52,36 @@
       for (let c=b+1;c<8;c++) for (let d=c+1;d<9;d++) choices.push([a,b,c,d]);
     const n = choices.length;
     const flips = choices[((ordinal*47 % n)+n)%n];
-    return {flips, label: parts.day + "/" + parts.month + "/" + parts.year + " (Brasília)"};
+    return {flips, ordinal, label: parts.day + "/" + parts.month + "/" + parts.year + " (Brasília)"};
+  }
+
+  function readRecord() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(recordKey));
+      if (Number.isSafeInteger(stored?.day) && Number.isSafeInteger(stored?.moves) && stored.moves > 0) {
+        if (!sessionRecord || stored.day > sessionRecord.day ||
+            (stored.day === sessionRecord.day && stored.moves < sessionRecord.moves)) sessionRecord = stored;
+      }
+    } catch { /* Playing does not depend on storage. */ }
+    return sessionRecord;
+  }
+
+  function showRecord() {
+    const record = modes[layout] === dailyButton ? readRecord() : null;
+    const show = Boolean(record && record.day === dailyRound.ordinal);
+    dailyBest.hidden = !show;
+    dailyBest.textContent = show ? "Melhor resultado nesta data: " + record.moves +
+      (record.moves === 1 ? " jogada." : " jogadas.") : "";
+  }
+
+  function recordDailyWin() {
+    if (modes[layout] !== dailyButton) return;
+    const record = readRecord(), day = dailyRound.ordinal, moves = history.length;
+    if (!record || day > record.day || (day === record.day && moves < record.moves)) {
+      sessionRecord = {day, moves};
+      try { localStorage.setItem(recordKey, JSON.stringify(sessionRecord)); } catch { /* Session fallback. */ }
+    }
+    showRecord();
   }
 
   function restart(next = layout, chooseToday = false) {
@@ -61,6 +93,7 @@
     on = (daily ? dailyRound.flips : variants[layout]).reduce((mask, i) => mask ^ flip(i), full);
     modes.forEach((mode, i) => mode.setAttribute("aria-pressed", String(i === layout)));
     history.length = 0;
+    showRecord();
     display();
   }
 
@@ -72,6 +105,7 @@
       if (on === full) return;
       on ^= flip(i);
       history.push(i);
+      if (on === full) recordDailyWin();
       display();
     });
     lamp.addEventListener("keydown", event => {
