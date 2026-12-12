@@ -6,18 +6,19 @@ motion.checked=read("gt-motion-pref","on")!=="off";autoplay.checked=read("gt-aut
 function prefs(){document.documentElement.dataset.accent=accent.value;document.documentElement.dataset.gtMotion=motion.checked?"on":"off";save("gt-accent",accent.value);save("gt-motion-pref",motion.checked?"on":"off");save("gt-auto-intro",autoplay.checked?"on":"off");const toggle=document.getElementById("motion-toggle");if(toggle&&toggle.getAttribute("aria-pressed")===String(motion.checked))toggle.click();}
 [accent,motion,autoplay].forEach(e=>e.addEventListener("change",prefs));document.getElementById("gt-customize").onclick=()=>pref.showModal();prefs();
 const replay=document.getElementById("gt-replay"),status=document.getElementById("gt-intro-status");
+const loadingMessage="Carregando abertura…";
 let loading=false,retries=0;
 async function play(auto=false){
  if(loading||reduced.matches||!motion.checked||(auto&&location.hash))return;
  loading=true;
  const startFocus=document.activeElement,startURL=location.href;
  const stillHere=()=>!document.hidden&&document.activeElement===startFocus&&location.href===startURL;
- status.textContent="";
+ status.textContent=auto?"":loadingMessage;
  try{
    const {playIntro}=await import("./cinematic-intro.js?v=3"+(retries?"&retry="+retries:""));
    if(stillHere()&&!reduced.matches&&motion.checked)playIntro();
  }catch{retries++;if(stillHere())status.textContent="A abertura não carregou. Tente de novo."}
- finally{loading=false}
+ finally{loading=false;if(status.textContent===loadingMessage)status.textContent="";}
 }
 replay.addEventListener("click",()=>{
  if(reduced.matches||!motion.checked){status.textContent="A animação está desativada pelas preferências de movimento.";return}
