@@ -24,6 +24,11 @@ for (const { path, name, maxKiB, maxRequests } of routes) {
     await page.goto(path, { waitUntil: 'networkidle' });
     expect(requested.filter(url => new URL(url).origin !== origin), 'premature third-party calls').toEqual([]);
     expect(unhealthy, 'initial HTTP errors').toEqual([]);
+    if (name === 'Creator') {
+      const legacy = ['/creator-map.css', '/arcade-memory.css'];
+      expect(requested.filter(url => legacy.includes(new URL(url).pathname)),
+        'guide and memory styles should not need separate first-load requests').toEqual([]);
+    }
     await expect(page.locator('iframe')).toHaveCount(0);
     expect(requested.length, 'initial request count').toBeLessThanOrEqual(maxRequests);
 
