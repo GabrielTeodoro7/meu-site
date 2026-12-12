@@ -203,3 +203,33 @@ test('Creator search finds every word across fields in any order',async({page})=
   await search.fill('oracao inexistente');
   await expect(feed.getByRole('heading',{name:'Nada encontrado.'})).toBeVisible();
 });
+
+test('Creator shows videos and keeps keyboard focus while the Resenha is delayed',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/posts.json',async route=>{
+    await gate;
+    return route.fulfill({json:[{title:'Resenha de teste',text:'Texto de teste',category:'resenha'}]});
+  });
+  await page.route('**/creator.json',route=>route.fulfill({json:{channels:{},videos:[
+    {title:'Clipe de teste',description:'Vídeo de teste',category:'games',url:'https://youtu.be/abcDEF12345',date:'2026-01-01'}
+  ]}}));
+  try{
+    await page.goto('/#conteudo');
+    const feed=page.locator('#creator-feed'),status=page.locator('#creator-results');
+    await expect(feed.getByRole('heading',{name:'Clipe de teste'})).toBeVisible();
+    await expect(status).toHaveText('1 resultado · Carregando publicações…');
+    const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+    await search.fill('resenha');
+    await expect(status).toHaveText('Carregando publicações…');
+    await expect(feed.getByRole('heading',{name:'Nada encontrado.'})).toHaveCount(0);
+    await search.clear();
+    const save=feed.getByRole('button',{name:'Salvar: Clipe de teste'});
+    await save.focus();
+    release();
+    await expect(status).toHaveText('2 resultados');
+    await expect(feed.getByRole('heading',{name:'Resenha de teste'})).toBeVisible();
+    await expect(save).toBeFocused();
+  }finally{release()}
+});
