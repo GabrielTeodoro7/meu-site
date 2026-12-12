@@ -173,7 +173,8 @@ document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dat
     search.value="";
     select(link.dataset.categoryLink);
     setTimeout(()=>{
-      const section=$("conteudo");
+      const section=$("conteudo"),active=document.activeElement;
+      if(location.hash!==link.hash||(active!==link&&active!==section&&active!==document.body))return;
       section.scrollIntoView({behavior:"instant"});
       section.querySelector("h2").focus({preventScroll:true});
     },0);
