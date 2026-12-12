@@ -6,11 +6,16 @@
   const outcome = document.getElementById("outcome");
   const reset = document.getElementById("reset");
   const undo = document.getElementById("undo");
+  const dailyButton = document.getElementById("daily");
+  const dailyDate = document.getElementById("daily-date");
+  const dayFormat = new Intl.DateTimeFormat("en-GB", {
+    timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit", day:"2-digit"
+  });
   const modes = Array.from(document.querySelectorAll("#modes button"));
   const arrows = {ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1]};
   const offsets = [[0,0], ...Object.values(arrows)];
   const lamps = [], history = [];
-  let on = 0, layout = 0;
+  let on = 0, layout = 0, dailyRound;
   const row = i => Math.floor(i / size), col = i => i % size;
   const within = (r, c) => r >= 0 && r < size && c >= 0 && c < size;
   const flip = i => offsets.reduce((mask, [dr, dc]) => {
@@ -35,9 +40,25 @@
       (undone ? "Jogada desfeita. " : "") + lit + " de 9 luzes acesas. " + plays + ".";
   }
 
-  function restart(next = layout) {
+  // Each seed reverses four legal moves from the solved board.
+  function challengeForToday() {
+    const parts = Object.fromEntries(dayFormat.formatToParts(new Date()).map(part => [part.type, part.value]));
+    const ordinal = Math.floor(Date.UTC(Number(parts.year), Number(parts.month)-1, Number(parts.day)) / 86400000);
+    const choices = [];
+    for (let a=0;a<6;a++) for (let b=a+1;b<7;b++)
+      for (let c=b+1;c<8;c++) for (let d=c+1;d<9;d++) choices.push([a,b,c,d]);
+    const n = choices.length;
+    const flips = choices[((ordinal*47 % n)+n)%n];
+    return {flips, label: parts.day + "/" + parts.month + "/" + parts.year + " (Brasília)"};
+  }
+
+  function restart(next = layout, chooseToday = false) {
     layout = next;
-    on = variants[layout].reduce((mask, i) => mask ^ flip(i), full);
+    const daily = modes[layout] === dailyButton;
+    if (daily && (chooseToday || !dailyRound)) dailyRound = challengeForToday();
+    dailyDate.hidden = !daily;
+    dailyDate.textContent = daily ? dailyRound.label : "";
+    on = (daily ? dailyRound.flips : variants[layout]).reduce((mask, i) => mask ^ flip(i), full);
     modes.forEach((mode, i) => mode.setAttribute("aria-pressed", String(i === layout)));
     history.length = 0;
     display();
@@ -65,7 +86,7 @@
   }
   modes.forEach((mode, i) => {
     mode.disabled = false;
-    mode.addEventListener("click", () => restart(i));
+    mode.addEventListener("click", () => restart(i, mode === dailyButton));
   });
   undo.disabled = false;
   undo.addEventListener("click", () => {

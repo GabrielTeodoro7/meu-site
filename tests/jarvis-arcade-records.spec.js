@@ -60,6 +60,7 @@ test('JARVIS explains Acende o Palco and opens the playable game without reveali
   await dialog.getByRole('button',{name:'Como jogo Acende o Palco?'}).press('Enter');
   const reply=dialog.locator('#gt-chat-log > p').last();
   await expect(reply).toContainText('acender as nove luzes');
+  await expect(reply).toContainText('desafio do dia');
   await expect(reply).not.toContainText('Luz 5');
   const record=await ask(dialog,'Tem recorde?');
   await expect(record).toContainText('não guarda recordes');

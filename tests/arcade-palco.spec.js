@@ -77,3 +77,41 @@ test('Acende o Palco can undo moves without resetting the challenge',async({page
   expect(await board()).toEqual(ensaio);
   await expect(page.getByRole('button',{name:'Ensaio',exact:true})).toHaveAttribute('aria-pressed','true');
 });
+
+test('Acende o Palco changes the daily board at midnight in Brasília',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.clock.setFixedTime(new Date('2026-12-13T02:59:00Z'));
+  await page.goto('/assets/arcade/palco/');
+  const daily=page.getByRole('button',{name:'Desafio do dia'});
+  const label=page.locator('#daily-date');
+  const lamps=page.getByRole('group',{name:'Luzes do palco'}).getByRole('button');
+  const board=()=>lamps.evaluateAll(nodes=>nodes.reduce((bits,node,index)=>bits|(node.getAttribute('aria-pressed')==='true'?1<<index:0),0));
+  await daily.press('Enter');
+  await expect(label).toContainText('12/12/2026');
+  await expect(daily).toBeFocused();
+  const today=await board();
+  expect(today).not.toBe(511);
+  await page.reload();
+  await daily.press('Enter');
+  expect(await board()).toBe(today);
+  await lamps.first().press('Enter');
+  await page.clock.setFixedTime(new Date('2026-12-13T03:01:00Z'));
+  await page.getByRole('button',{name:'Recomeçar'}).press('Enter');
+  expect(await board()).toBe(today);
+  await expect(label).toContainText('12/12/2026');
+  await daily.press('Enter');
+  await expect(label).toContainText('13/12/2026');
+  const tomorrow=await board();
+  expect(tomorrow).not.toBe(today);
+  const flips=[11,23,38,89,186,308,200,464,416];
+  let solution;
+  for(let pick=1;pick<512&&!solution;pick++){
+    const choices=flips.map((_,index)=>index).filter(index=>pick&(1<<index));
+    if(choices.length===4&&choices.reduce((bits,index)=>bits^flips[index],tomorrow)===511)solution=choices;
+  }
+  expect(solution).toBeDefined();
+  for(const index of solution)await lamps.nth(index).press('Enter');
+  await expect(page.getByRole('status')).toContainText('Palco aceso em 4 jogadas.');
+  await page.getByRole('button',{name:'Show',exact:true}).press('Enter');
+  await expect(label).toBeHidden();
+});
