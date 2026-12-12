@@ -15,7 +15,7 @@ async function play(auto=false){
  const stillHere=()=>!document.hidden&&document.activeElement===startFocus&&location.href===startURL;
  status.textContent=auto?"":loadingMessage;
  try{
-   const {playIntro}=await import("./cinematic-intro.js?v=4"+(retries?"&retry="+retries:""));
+   const {playIntro}=await import("./cinematic-intro.js?v=5"+(retries?"&retry="+retries:""));
    if(stillHere()&&!reduced.matches&&motion.checked)playIntro();
  }catch{retries++;if(stillHere())status.textContent="A abertura não carregou. Tente de novo."}
  finally{loading=false;if(status.textContent===loadingMessage)status.textContent="";}
