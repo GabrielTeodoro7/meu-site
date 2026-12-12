@@ -2,10 +2,10 @@
 @keyframes r43-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @supports (animation-timeline:view()){
   @media (min-width:701px) and (prefers-reduced-motion:no-preference){
-    .lifestyle-grid .life-card,.creator-feed .card,.live-layout .live-stage,.live-layout .live-schedule,.feature-banner,.creator-community{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
-    .lifestyle-grid .life-card:nth-child(2),.creator-feed .card:nth-child(2){animation-range:entry 8% entry 68%}
-    .lifestyle-grid .life-card:nth-child(3),.creator-feed .card:nth-child(3){animation-range:entry 16% entry 76%}
-    .lifestyle-grid .life-card:nth-child(4),.creator-feed .card:nth-child(4){animation-range:entry 24% entry 84%}
+    .lifestyle-grid .life-card,.live-layout .live-stage,.live-layout .live-schedule,.feature-banner,.creator-community{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
+    .lifestyle-grid .life-card:nth-child(2){animation-range:entry 8% entry 68%}
+    .lifestyle-grid .life-card:nth-child(3){animation-range:entry 16% entry 76%}
+    .lifestyle-grid .life-card:nth-child(4){animation-range:entry 24% entry 84%}
     .arcade-layout .arcade-arena,#gt-memory .memory-head{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 0% entry 60%}
     .arcade-layout .arcade-info,#gt-memory .memory-grid{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 8% entry 68%}
     #gt-memory .memory-actions{animation:r43-enter .6s cubic-bezier(.2,.8,.2,1) backwards;animation-timeline:view();animation-range:entry 16% entry 76%}
