@@ -223,10 +223,16 @@ function schedule(){
   clearTimeout(timer);
   const next=config.nextLive;
   const raw=next?.date;
-  if(typeof raw!=="string"||!/(?:Z|[+-]\d{2}:\d{2})$/i.test(raw))return;
-  const date=new Date(raw);
-  if(!Number.isFinite(+date))return;
+  const date=typeof raw==="string"&&/(?:Z|[+-]\d{2}:\d{2})$/i.test(raw)?new Date(raw):null;
   const status=$("live-status"), countdown=$("live-countdown"), cal=$("live-calendar");
+  if(!date||!Number.isFinite(+date)){
+    status.textContent="Agenda a definir";
+    status.dataset.livePhase="unknown";
+    $("next-live").textContent="A definir";
+    countdown.textContent="A agenda será atualizada quando houver uma transmissão confirmada.";
+    cal.hidden=true;
+    return;
+  }
   const title=typeof next.title==="string"&&next.title.trim()?next.title.trim():"Próxima transmissão";
   const time=node("time",date.toLocaleString("pt-BR",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Sao_Paulo"})+" (Brasília)");
   time.dateTime=date.toISOString();
@@ -376,6 +382,10 @@ async function loadConfig(reset){
   reset?.();
   channels(true);
 }
+$("live-status").textContent="Consultando agenda…";
+$("live-status").dataset.livePhase="loading";
+$("next-live").textContent="Verificando horário";
+$("live-countdown").textContent="";
 loadConfig().catch(()=>{
   channels(false);
   import("./live-config-retry.js?v=2").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});

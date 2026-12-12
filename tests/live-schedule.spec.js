@@ -183,3 +183,27 @@ test.describe('agenda em outro fuso',()=>{
     await expect(time).toHaveText(initial);
   });
 });
+
+test('Creator does not announce an undefined date while the agenda is still loading',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let release,requested;
+  const blocked=new Promise(resolve=>release=resolve);
+  const started=new Promise(resolve=>requested=resolve);
+  await page.route('**/creator.json',async route=>{
+    requested();
+    await blocked;
+    await route.fulfill({json:{channels:{},videos:[],nextLive:{
+      title:'Transmissão de teste',date:new Date(Date.now()+3600000).toISOString()
+    }}});
+  });
+  await page.goto('/#aovivo');
+  await started;
+  const area=page.locator('#aovivo');
+  await expect(area.getByRole('status')).toHaveText('Consultando agenda…',{timeout:1200});
+  await expect(area.locator('#next-live')).not.toHaveText('A definir');
+  await expect(area.getByRole('button',{name:'Adicionar ao calendário'})).toBeHidden();
+  release();
+  await expect(area.getByRole('status')).toHaveText('Próxima live agendada');
+  await expect(area.getByRole('heading',{name:'Transmissão de teste'})).toBeVisible();
+  await expect(area.getByRole('button',{name:'Adicionar ao calendário'})).toBeVisible();
+});
