@@ -35,5 +35,11 @@ body[data-experience="creator"] .gt-intro-progress span{background:var(--gt-reel
 .gt-reel-strip span[data-current]{background:var(--gt-reel-accent);border-color:var(--gt-reel-accent)}
 body[data-experience="creator"] .gt-intro-copy.gt-change{animation:gt-reel-cut .34s ease-out both}
 @keyframes gt-reel-cut{from{opacity:.68;clip-path:inset(0 7% 0 0)}to{opacity:1;clip-path:inset(0)}}
-@media(max-height:390px){.gt-reel-frame{font-size:clamp(86px,26vmin,142px)}}
+@media(max-height:390px){
+  .gt-reel-art{container-type:size}
+  .gt-reel-frame{top:max(7px,12%);font-size:clamp(14px,calc(40vh - 99px),86px)}
+  @supports(font-size:1cqh){
+    .gt-reel-frame{font-size:min(clamp(86px,26vmin,142px),65cqh)}
+  }
+}
 @media(prefers-reduced-motion:reduce){body[data-experience="creator"] .gt-intro-copy.gt-change{animation:none}}

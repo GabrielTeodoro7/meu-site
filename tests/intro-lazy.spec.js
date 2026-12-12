@@ -164,3 +164,20 @@ for(const [width,height] of [[390,844],[844,390]]){
     await expect(page.locator('#gt-replay')).toBeFocused();
   });
 }
+
+for(const [width,height] of [[568,320],[780,290]]){
+  test(`The Creator frame number fits a short display at ${width}x${height}`,async({page})=>{
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto('/');
+    await page.locator('#gt-replay').press('Enter');
+    const dialog=page.locator('#gt-intro');
+    const number=dialog.locator('.gt-reel-frame');
+    await expect(number).toHaveText('02');
+    const n=await number.boundingBox();
+    const r=await dialog.locator('.gt-reel-art').boundingBox();
+    expect(n.height).toBeGreaterThanOrEqual(16);
+    expect(n.y+n.height).toBeLessThanOrEqual(r.y+r.height-3);
+    await expect(dialog.locator('.gt-intro-bottom')).toBeInViewport();
+  });
+}
