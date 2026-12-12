@@ -73,10 +73,15 @@ function videos(){return (Array.isArray(config.videos)?config.videos:[]).filter(
 function isVideo(p){return Boolean(url(p.url))}
 function cards(){if(!feedReady)return;const root=$("creator-feed");root.replaceChildren();
 const term=searchKey(search.value);
+const words=term?term.split(/\s+/):[];
 const seen=new Set();
 const matches=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,kind:"video"}))]
   .filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true})
-  .filter(p=>!term||searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" ")).includes(term));
+  .filter(p=>{
+    if(!words.length)return true;
+    const haystack=searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" "));
+    return words.every(word=>haystack.includes(word));
+  });
 const combined=matches.filter(p=>filter==="todos"||filter==="salvos"&&saved.has(key(p))||filter==="videos"&&isVideo(p)||(p.category||"resenha")===filter)
   .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 const status=$("creator-results");

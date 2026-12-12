@@ -184,3 +184,22 @@ test('arriving videos do not move keyboard focus away from a publication control
   await save.press('Enter');
   await expect(save).toHaveAttribute('aria-pressed','true');
 });
+
+test('Creator search finds every word across fields in any order',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',route=>route.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/posts.json',route=>route.fulfill({json:[
+    {title:'Oração em família',text:'Um encontro com amigos.',category:'fe'},
+    {title:'Resenha com amigos',text:'Outro encontro.',category:'resenha'}
+  ]}));
+  await page.goto('/#conteudo');
+  const feed=page.locator('#creator-feed');
+  const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+  await expect(feed.getByRole('heading',{name:'Oração em família'})).toBeVisible();
+  await search.fill('  AMIGOS   ORACAO  ');
+  await expect(feed.getByRole('heading',{name:'Oração em família'})).toBeVisible({timeout:3000});
+  await expect(feed.getByRole('heading',{name:'Resenha com amigos'})).toHaveCount(0);
+  await expect(page.locator('#creator-results')).toHaveText('1 resultado');
+  await search.fill('oracao inexistente');
+  await expect(feed.getByRole('heading',{name:'Nada encontrado.'})).toBeVisible();
+});
