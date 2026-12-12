@@ -3,6 +3,10 @@
 const tabs=[...document.querySelectorAll("[data-tab]")], panels=[...document.querySelectorAll(".panel")], menu=document.getElementById("menu-toggle"), nav=document.getElementById("site-nav");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 function closeMenu(){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}
+// Keep this breakpoint aligned with the collapsed Pro navigation in responsive.css.
+matchMedia("(width > 1200px)").addEventListener("change",({matches})=>{
+  if(matches)closeMenu();
+});
 menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape"||!nav.classList.contains("open"))return;
