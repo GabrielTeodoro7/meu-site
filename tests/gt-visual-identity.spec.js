@@ -17,3 +17,22 @@ test('visual language stays in Creator and preserves its local theme controls',a
   await page.goto('/pro.html');
   await expect(page.locator('#creator-stage')).toHaveCount(0);
 });
+
+for(const width of [320,1280]){
+  test(`Creator cover keeps its background without color-mix at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:720});
+    await page.route('**/creator.css?*',async route=>{
+      const response=await route.fetch();
+      const css=await response.text();
+      // A browser without color-mix ignores the enhanced background declaration.
+      const parsed=css.replace(/(\.creator-stage\{[^}]*?)background(?:-image)?:[^;]*color-mix\([^;]*;/,'$1');
+      expect(parsed).not.toBe(css);
+      await route.fulfill({response,body:parsed});
+    });
+    await page.goto('/');
+    const stage=page.locator('#creator-stage');
+    await expect(stage.getByText('GT.')).toBeVisible();
+    await expect(stage).toHaveCSS('background-color','rgb(17, 28, 43)',{timeout:1200});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  });
+}
