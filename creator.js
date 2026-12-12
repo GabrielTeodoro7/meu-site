@@ -55,7 +55,13 @@ const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
 function ytId(value){try{const u=new URL(value),h=u.hostname.replace(/^www\./,"");let id=h==="youtu.be"?u.pathname.slice(1):h==="youtube.com"||h==="m.youtube.com"?(u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]):null;return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null}catch{return null}}
 function watchVideo(p,id){$("watch-title").textContent=p.title||"Vídeo";player.replaceChildren();watchAlternative.replaceChildren(link("Abrir no YouTube","https://www.youtube.com/watch?v="+id));const frame=node("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0";frame.title=p.title||"Vídeo do YouTube";frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";player.append(frame);watch.showModal()}
-$("watch-close").onclick=()=>watch.close();watch.addEventListener("close",()=>{player.replaceChildren();watchAlternative.replaceChildren()});
+let feedDirty=false;
+$("watch-close").onclick=()=>watch.close();watch.addEventListener("close",()=>{
+  if(watch.open)return;
+  player.replaceChildren();
+  watchAlternative.replaceChildren();
+  if(feedDirty){feedDirty=false;repaint()}
+});
 search.addEventListener("input",cards);
 function searchKey(text){return text.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("pt-BR").trim()}
 function anchorPosts(items){
@@ -339,6 +345,8 @@ loadConfig().catch(()=>{
   import("./live-config-retry.js?v=2").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
 }).finally(()=>{configPending=false;repaint()});
 function repaint(){
+  // Keep the native dialog's return-focus target connected while it is open.
+  if(watch.open){feedDirty=true;return}
   clipsKnown=configKnown&&postsReady;
   feedReady=true;
   const feed=$("creator-feed"),active=document.activeElement;

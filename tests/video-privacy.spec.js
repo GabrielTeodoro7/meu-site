@@ -64,3 +64,32 @@ test('the external link remains reachable when the embedded player does not load
   await expect(external).toHaveCount(0);
   await expect(cover).toBeFocused();
 });
+
+test('closing the player returns to its opener after the Resenha finishes loading',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/posts.json',async route=>{
+    await gate;
+    return route.fulfill({json:[{title:'Resenha atrasada',category:'resenha'}]});
+  });
+  await page.route('**/creator.json',route=>route.fulfill({json:{channels:{},videos:[
+    {title:'Clipe de teste',url:'https://youtu.be/abcDEF12345',date:'2026-01-01',category:'games'}
+  ]}}));
+  await page.route('https://www.youtube-nocookie.com/**',route=>route.fulfill({body:'Player de teste'}));
+  try{
+    await page.goto('/#conteudo');
+    const opener=page.locator('#creator-feed').getByRole('button',{name:'Assistir Clipe de teste'});
+    await opener.press('Enter');
+    const dialog=page.getByRole('dialog',{name:'Clipe de teste'});
+    await expect(dialog.getByRole('button',{name:'Fechar'})).toBeFocused();
+    release();
+    await expect(page.locator('#creator-posts').getByRole('heading',{name:'Resenha atrasada'})).toHaveCount(1);
+    await expect(dialog.getByRole('button',{name:'Fechar'})).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+    await expect(page.locator('#creator-results')).toHaveText('2 resultados');
+    await expect(opener).toBeFocused();
+    await expect(page.locator('#watch-player iframe')).toHaveCount(0);
+  }finally{release()}
+});
