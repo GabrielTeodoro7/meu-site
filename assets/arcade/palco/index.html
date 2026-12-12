@@ -7,7 +7,7 @@
   <title>Acende o Palco | Universo GT</title>
   <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="palco.css?v=2">
-  <script src="palco.js?v=2" defer></script>
+  <script src="palco.js?v=3" defer></script>
 </head>
 <body>
   <main>
@@ -28,7 +28,9 @@
           <button type="button" aria-pressed="true" disabled>Aquecimento</button>
           <button type="button" aria-pressed="false" disabled>Ensaio</button>
           <button type="button" aria-pressed="false" disabled>Show</button>
+          <button id="daily" type="button" aria-pressed="false" disabled>Desafio do dia</button>
         </div>
+        <p id="daily-date" class="hint" hidden></p>
         <div class="round-actions" role="group" aria-label="Jogadas">
           <button id="undo" type="button" disabled>Desfazer jogada</button>
           <button id="reset" type="button" disabled>Recomeçar</button>

@@ -20,7 +20,7 @@ export default function initChat() {
   const memoryFollowUp = /^(?:e )?(?:(?:o|no|do) )?(?:desafio|classico|rapido|qual a diferenca)[?!. ]*$/;
 
   const stageHref = 'assets/arcade/palco/';
-  const stageRules = 'No Acende o Palco, você precisa acender as nove luzes. Cada toque muda a luz escolhida e as vizinhas de cima, de baixo e dos lados. São três desafios, sem cronômetro.';
+  const stageRules = 'No Acende o Palco, você precisa acender as nove luzes. Cada toque muda a luz escolhida e as vizinhas de cima, de baixo e dos lados. Tem três desafios fixos e um desafio do dia, sem cronômetro.';
   const stageRecord = /^(?:e )?(?:tem |meu |qual o )?recordes?[?!. ]*$/;
   const recordIntent = /\b(recordes?|melhor marca|melhor tempo)\b/;
   function arcadeRecords(key) {
