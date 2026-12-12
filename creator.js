@@ -181,6 +181,25 @@ function linkedResenhaPost(root){
   const target=isResenhaPostLink()&&$(location.hash.slice(1));
   return target&&root.contains(target)?target:null;
 }
+function resenhaBookmarkTarget(root){
+  const linked=linkedResenhaPost(root);
+  let notice=$("creator-missing-post");
+  if(linked||!isResenhaPostLink()){
+    notice?.remove();
+    return linked;
+  }
+  if(!notice){
+    notice=node("h3","Essa publicação não está mais neste endereço.");
+    notice.id="creator-missing-post";
+    notice.tabIndex=-1;
+    root.prepend(notice);
+  }
+  return notice;
+}
+function focusResenhaTarget(target){
+  target.scrollIntoView({behavior:"instant",block:"start"});
+  target.focus({preventScroll:true});
+}
 function renderPosts(){
   const root=$("creator-posts");
   root.replaceChildren();
@@ -193,8 +212,8 @@ function renderPosts(){
     if(href)e.append(link("Assistir vídeo",href));
     root.append(e);
   });
-  const target=linkedResenhaPost(root);
-  if(target&&document.activeElement===document.body){target.scrollIntoView();target.focus({preventScroll:true})}
+  const target=resenhaBookmarkTarget(root);
+  if(target&&document.activeElement===document.body)focusResenhaTarget(target);
 }
 function schedule(){
   clearTimeout(timer);
@@ -332,6 +351,11 @@ function fetchJSON(path){
 }
 const postRoot=$("creator-posts");
 let postsReady=false,configKnown=false,postRetry;
+window.addEventListener("hashchange",()=>{
+  if(!postsReady)return;
+  const target=resenhaBookmarkTarget(postRoot);
+  if(target?.id==="creator-missing-post"&&document.activeElement===document.body)focusResenhaTarget(target);
+});
 async function loadConfig(reset){
   const value=await fetchJSON("creator.json");
   if(!value||typeof value!=="object"||Array.isArray(value))throw Error();
@@ -389,11 +413,13 @@ function refreshCreatorPosts(){
       repaint();
       refreshCreatorPosts();
       if(document.activeElement===postRetry){
-        const linked=linkedResenhaPost(postRoot);
-        const target=linked||postRoot.querySelector("h3")||postRoot;
-        if(linked)linked.scrollIntoView({behavior:"instant",block:"start"});
-        target.tabIndex=-1;
-        target.focus({preventScroll:true});
+        const bookmark=resenhaBookmarkTarget(postRoot);
+        if(bookmark)focusResenhaTarget(bookmark);
+        else{
+          const target=postRoot.querySelector("h3")||postRoot;
+          target.tabIndex=-1;
+          target.focus({preventScroll:true});
+        }
       }
       postRetry.remove();
     }catch{

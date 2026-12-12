@@ -80,3 +80,20 @@ test('a direct Resenha link opens while the live configuration is still delayed'
   await expect(page.locator('#creator-feed').getByRole('heading',{name:'José na Resenha'})).toBeVisible();
   await expect(page.locator('#creator-posts').getByRole('heading',{name:'José na Resenha'})).toBeFocused();
 });
+
+test('an expired bookmark opens the Resenha without choosing another post for the reader',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/posts.json',route=>route.fulfill({json:[
+    {date:'2026-12-08',title:'Publicação disponível',text:'Uma publicação diferente.'}
+  ]}));
+  await page.goto('/#resenha-2026-12-07-publicacao-antiga');
+  const section=page.locator('#resenha');
+  const notice=section.getByText('Essa publicação não está mais neste endereço.',{exact:true});
+  await expect(notice).toBeFocused();
+  await expect(notice).toBeInViewport();
+  await expect(section.getByRole('heading',{name:'Publicação disponível'})).toBeVisible();
+  const card=page.locator('#creator-feed article').filter({hasText:'Publicação disponível'});
+  await card.getByRole('link',{name:/Ler na Resenha/}).press('Enter');
+  await expect(section.getByRole('heading',{name:'Publicação disponível'})).toBeFocused();
+  await expect(notice).toHaveCount(0);
+});
