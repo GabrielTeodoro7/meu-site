@@ -26,6 +26,13 @@ test('Studio prepares and downloads a post without GitHub credentials or writes'
   await page.locator('#text').fill('A versão anterior não deve mais estar disponível.');
   await expect(page.locator('#download-post')).toBeDisabled();
   await expect(page.locator('#download-entry')).toBeDisabled();
+  await expect(page.locator('#status')).toContainText('Gere os arquivos novamente');
+  await page.getByRole('button',{name:'Gerar arquivos para baixar'}).press('Enter');
+  await expect(page.locator('#status')).toContainText('Arquivo gerado');
+  const updatedWaiting=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Baixar entrada JSON'}).press('Enter');
+  const updated=await updatedWaiting;
+  expect(JSON.parse(await readFile(await updated.path(),'utf8')).text).toBe('A versão anterior não deve mais estar disponível.');
   expect(apiCalls).toBe(0);
 });
 
