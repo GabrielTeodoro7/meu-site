@@ -57,19 +57,10 @@ to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){.arcade-arena[data-phase="idle"] .arcade-target,
 #arcade-start,#memory-start,
 .memory-grid button,.memory-grid [role="button"]{animation:none !important}}
-#creator-feed .card{animation:jarvisFeedIn .55s ease backwards}
-#creator-feed .card:nth-child(2){animation-delay:.07s}
-#creator-feed .card:nth-child(3){animation-delay:.14s}
-#creator-feed .card:nth-child(4){animation-delay:.21s}
-#creator-feed .card:nth-child(5){animation-delay:.28s}
-#creator-feed .card:nth-child(n+6){animation-delay:.35s}
-@keyframes jarvisFeedIn{from{opacity:0;transform:translateY(14px)}
-to{opacity:1;transform:none}}
 .creator-filters .btn{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .creator-filters .btn:hover{transform:translateY(-2px)}
 .creator-filters [aria-pressed="true"]{box-shadow:0 0 16px rgba(0,212,255,.25)}
-@media (prefers-reduced-motion:reduce){#creator-feed .card{animation:none !important}
-.creator-filters .btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.creator-filters .btn{transition:none}}
 #conteudo .creator-kicker{position:relative;padding-left:14px}
 #conteudo .creator-kicker::before{border-radius:50%;background:#00d4ff;box-shadow:0 0 0 0 rgba(0,212,255,.7);animation:jarvisConteudoPing 1.8s ease-out infinite}
 @keyframes jarvisConteudoPing{0%{box-shadow:0 0 0 0 rgba(0,212,255,.7)}
