@@ -5,6 +5,7 @@ const { test, expect } = require('@playwright/test');
 const routes = [
   { path: '/', name: 'Creator', maxKiB: 110, maxRequests: 18 },
   { path: '/pro.html', name: 'Pro', maxKiB: 80, maxRequests: 14 },
+  { path: '/admin.html', name: 'GT Studio', maxKiB: 58, maxRequests: 12 },
 ];
 
 for (const { path, name, maxKiB, maxRequests } of routes) {
