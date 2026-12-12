@@ -25,6 +25,7 @@ function showTab(name,scroll){if(!panels.some(p=>p.id==="panel-"+name))return;ta
 tabs.forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab,true)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.goto,true)));
 document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
+document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
 
   // ---- Projetos: GitHub API ao vivo ----
   var reposEl = document.getElementById("repos");

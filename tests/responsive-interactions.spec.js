@@ -142,3 +142,22 @@ test('Creator closes its mobile menu when Tab moves to the next control',async({
   await expect(menu).toHaveAttribute('aria-expanded','false',{timeout:1500});
   await expect(nav).toBeHidden();
 });
+
+test('Modo Pro closes the mobile menu after Tab, without interrupting project navigation',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('https://api.github.com/**',route=>route.fulfill({json:[]}));
+  await page.goto('/pro.html');
+  const menu=page.locator('#menu-toggle');
+  const nav=page.locator('#site-nav');
+  await menu.press('Enter');
+  await nav.getByRole('button',{name:'Conquistas',exact:true}).focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#theme-toggle')).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded','false',{timeout:1500});
+  await expect(nav).toBeHidden();
+  await menu.press('Enter');
+  await nav.getByRole('button',{name:'Projetos',exact:true}).press('Enter');
+  await expect(page.locator('#panel-projetos h2')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('searchbox',{name:'Buscar projetos'})).toBeFocused();
+});
