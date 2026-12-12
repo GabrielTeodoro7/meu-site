@@ -45,7 +45,15 @@
     enableDownloads(false);
     output.textContent="Gere o arquivo para ver a versão atual.";
   }
-  form.addEventListener("input",e=>{if(e.target.id!=="token"){deleting=false;preview();syncLeaveGuard();}});preview();
+  form.addEventListener("input", e => {
+    if(e.target.id==="token")return;
+    const invalidated=lastFile!==null&&!deleting;
+    deleting=false;
+    preview();
+    syncLeaveGuard();
+    if(invalidated)statusEl.textContent="Rascunho alterado. Gere os arquivos novamente para baixar esta versão.";
+  });
+  preview();
   document.getElementById("cancel-edit").addEventListener("click",()=>{if(!maySwitchDraft())return;editing=null;deleting=false;lastFile=null;form.reset();dateInput.value=new Date().toLocaleDateString("sv-SE");cleanDraft=draftValues();syncLeaveGuard();preview();output.textContent="Nenhum post gerado ainda.";statusEl.textContent="Nova publicação.";});
   const draftFormat="universo-gt-draft-v1";
   const draftKeys=["title","date","category","url","text"];
