@@ -34,3 +34,34 @@ test('the portfolio distinguishes a working prototype from a commercial launch',
   await expect(awards).toContainText('Projetos com código publicado');
   await expect(awards).not.toContainText('projetos completos');
 });
+
+for(const width of [320,390,1280]){
+  test(`LaunchControl evidence is reachable by keyboard at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:720});
+    await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+    await page.goto('/pro.html#sobre');
+    await page.getByRole('link',{name:'LaunchControl',exact:true}).press('Enter');
+    const card=page.locator('#featured-projects article').filter({has:page.getByRole('heading',{name:'LaunchControl',exact:true})});
+    await expect(card.getByRole("heading",{name:"LaunchControl",exact:true})).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(card.getByRole('link',{name:/Ver no GitHub/})).toBeFocused();
+    await page.keyboard.press('Tab');
+    const summary=card.locator('summary');
+    await expect(summary).toBeFocused();
+    await page.keyboard.press('Enter');
+    const mobile=card.getByRole('link',{name:'Menu no celular'});
+    const password=card.getByRole('link',{name:'Feedback das regras de senha'});
+    const credits=card.getByRole('link',{name:'Créditos da equipe'});
+    for(const [link,href] of [
+      [mobile,'commit/d30c71cd461e8ded53d51f4c6d0fc25d3cbe3499'],
+      [password,'commit/0dce9f35876c776b337e73297be972100426d321'],
+      [credits,'blob/19cfea597960d302478e7f9d2a38a4ec270da13d/README.md#L281-L288']
+    ]){
+      await page.keyboard.press('Tab');
+      await expect(link).toBeFocused();
+      await expect(link).toHaveAttribute('href',`https://github.com/GabrielTeodoro7/projeto-integrador/${href}`);
+    }
+    await expect(card).toContainText('Gabriel Teodoro, Ana Letícia e Miguel Luiz');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
