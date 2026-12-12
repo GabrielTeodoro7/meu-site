@@ -143,3 +143,24 @@ test('Creator gives feedback during a slow opening and clears it after retry',as
   await page.keyboard.press('Escape');
   await expect(replay).toBeFocused();
 });
+
+for(const [width,height] of [[390,844],[844,390]]){
+  test(`Creator opening separates the reel frame and captions at ${width}x${height}`,async({page})=>{
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto('/');
+    await page.locator('#gt-replay').press('Enter');
+    const dialog=page.locator('#gt-intro');
+    await expect(dialog.locator('.gt-reel-frame')).toHaveText('02');
+    const copy=await dialog.locator('.gt-intro-copy').boundingBox();
+    const reel=await dialog.locator('.gt-reel-art').boundingBox();
+    const footer=await dialog.locator('.gt-intro-bottom').boundingBox();
+    expect(reel.height).toBeGreaterThan(72);
+    expect(reel.y+reel.height).toBeLessThanOrEqual(copy.y);
+    expect(copy.y+copy.height).toBeLessThanOrEqual(footer.y+1);
+    await expect(dialog.getByRole('button',{name:/Pular abertura/})).toBeInViewport();
+    await expect(dialog.locator('.gt-intro-bottom')).toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#gt-replay')).toBeFocused();
+  });
+}
