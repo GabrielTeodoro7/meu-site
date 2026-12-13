@@ -278,3 +278,40 @@ test('Creator displays a different illuminated composition in each of the six op
   await expect(dialogue).toBeHidden();
   await expect(trigger).toBeFocused();
 });
+
+for(const [width,height] of [[320,640],[780,290]]){
+  test(`Creator can pause a reel frame and resume without skipping it at ${width}×${height}`,async({page})=>{
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.clock.install();
+    await page.goto('/');
+    const play=page.locator('#gt-replay'), dialog=page.locator('#gt-intro');
+    const frame=dialog.locator('.gt-reel-frame'), progress=dialog.locator('.gt-intro-progress span');
+    await play.press('Enter');
+    await expect(frame).toHaveText('01');
+    const pause=dialog.getByRole('button',{name:'Pausar',exact:true});
+    const skip=dialog.getByRole('button',{name:/Pular abertura/});
+    await expect(pause).toBeInViewport();
+    await expect(skip).toBeInViewport();
+    await pause.press('Enter');
+    const resume=dialog.getByRole('button',{name:'Continuar',exact:true});
+    await expect(resume).toBeFocused();
+    const stopped=await progress.evaluate(el=>el.style.transform);
+    await page.clock.fastForward(12000);
+    await expect(dialog).toBeVisible();
+    await expect(frame).toHaveText('01');
+    expect(await progress.evaluate(el=>el.style.transform)).toBe(stopped);
+    await resume.press('Enter');
+    await expect(pause).toBeFocused();
+    await expect(frame).toHaveText('01');
+    await page.clock.fastForward(2100);
+    await expect(frame).toHaveText('02');
+    await pause.press('Enter');
+    await skip.click();
+    await expect(dialog).toBeHidden();
+    await expect(play).toBeFocused();
+    await play.press('Enter');
+    await expect(pause).toBeVisible();
+    await expect(frame).toHaveText('01');
+  });
+}

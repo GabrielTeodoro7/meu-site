@@ -37,6 +37,9 @@ body[data-experience="creator"] .gt-intro-ui{grid-template-rows:auto minmax(0,1f
 body[data-experience="creator"] .gt-intro-copy{padding-bottom:0}
 body[data-experience="creator"] .gt-intro-top{color:#fff8ef;font:750 16px/1.2 system-ui;letter-spacing:0}
 body[data-experience="creator"] .gt-intro-ui button{background:#211f25;border-color:#fff8ef7d}
+.gt-intro-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
+body[data-experience="creator"] .gt-intro-actions button{padding-inline:11px}
+.gt-intro-actions [data-pause]{min-inline-size:83px}
 body[data-experience="creator"] .gt-intro-kicker{color:var(--gt-reel-accent)}
 body[data-experience="creator"] .gt-intro-sub{color:#eee3d6}
 body[data-experience="creator"] .gt-intro-bottom{color:#eee3d6}
