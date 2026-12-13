@@ -115,3 +115,20 @@
     text-wrap:pretty;
   }
 }
+
+/* Reserve the edge used by the floating J.A.R.V.I.S. in the home shortcuts. */
+@media(max-width:480px){
+  .creator-controls{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding-inline-end:max(66px,calc(env(safe-area-inset-right,0px) + 52px));
+  }
+  .creator-controls .btn{padding-inline:8px;text-align:center;overflow-wrap:anywhere}
+  .creator-controls [role="status"]{grid-column:1/-1;min-width:0}
+  .creator-controls [role="status"]:empty{position:absolute}
+  .creator-controls #creator-share-status:not(:empty){margin-top:0}
+}
+@media(max-width:319px){
+  .creator-controls{grid-template-columns:minmax(0,1fr)}
+}
