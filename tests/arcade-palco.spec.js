@@ -181,3 +181,25 @@ test('holding Enter does not repeat a lamp move or undo in Acende o Palco',async
   await expect(status).toContainText('1 jogada.');
   await expect(undo).toBeFocused();
 });
+
+test('Acende o Palco distinguishes lit lamps in forced-colors mode',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.emulateMedia({forcedColors:'active'});
+  await page.goto('/assets/arcade/palco/');
+  const lamps=page.getByRole('group',{name:'Luzes do palco'}).getByRole('button');
+  const center=lamps.nth(4),corner=lamps.first();
+  const indicator=lamp=>lamp.evaluate(el=>{
+    const style=getComputedStyle(el,'::after');
+    return {fill:style.backgroundColor,rim:style.borderTopColor};
+  });
+  await expect(center).toHaveAttribute('aria-pressed','false');
+  await expect(corner).toHaveAttribute('aria-pressed','true');
+  const off=await indicator(center),on=await indicator(corner);
+  expect(off.fill).not.toBe(on.fill);
+  expect(off.fill).not.toBe(off.rim);
+  expect(on.fill).toBe(on.rim);
+  await center.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Palco aceso em 1 jogada.');
+  await expect(center).toBeFocused();
+  expect(await indicator(center)).toEqual(on);
+});
