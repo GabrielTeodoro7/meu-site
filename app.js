@@ -44,6 +44,17 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  async function fetchJSON(url, options={}) {
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(url, {...options, signal:controller.signal});
+      if (!response.ok) throw new Error("Resposta indisponível");
+      return await response.json();
+    } finally {
+      clearTimeout(deadline);
+    }
+  }
   const projectsRetry = document.getElementById("projects-retry");
   let projectsState = "idle";
   if (projectsRetry) projectsRetry.onclick = () => loadProjects(true);
@@ -53,11 +64,8 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     reposEl.dataset.listState = "loading";
     projectsRetry?.setAttribute("aria-disabled","true");
     reposEl.innerHTML = "<p class='muted'>Carregando repositórios do GitHub…</p>";
-    const reposPromise = fetch("https://api.github.com/users/GabrielTeodoro7/repos?sort=updated&per_page=100")
-      .then(function (res) {
-        if (!res.ok) throw new Error("GitHub API: " + res.status);
-        return res.json();
-      }).then(function (repos) {
+    const reposPromise = fetchJSON("https://api.github.com/users/GabrielTeodoro7/repos?sort=updated&per_page=100")
+      .then(function (repos) {
         if (!Array.isArray(repos)) throw new Error("Lista de repositórios indisponível");
         return repos.filter(r => typeof r?.name === "string" && r.name.trim() && r.private !== true);
       });
@@ -131,10 +139,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     const id = ++statsRequest;
     printStats([], true);
     Promise.allSettled([
-      fetch("https://api.github.com/users/GabrielTeodoro7").then(res => {
-        if (!res.ok) throw new Error("Perfil indisponível");
-        return res.json();
-      }),
+      fetchJSON("https://api.github.com/users/GabrielTeodoro7"),
       reposPromise
     ]).then(([profile, list]) => {
       if (id !== statsRequest) return;
@@ -160,8 +165,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     postsEl.dataset.listState = "loading";
     postsRetry?.setAttribute("aria-disabled","true");
     postsEl.innerHTML="<p class='muted'>Carregando publicações…</p>";
-    fetch("posts.json",{cache:"no-cache"})
-      .then(res=>{if(!res.ok)throw Error();return res.json()})
+    fetchJSON("posts.json",{cache:"no-cache"})
       .then(posts=>{
         if(!Array.isArray(posts)||!posts.every(p=>typeof p?.title==="string"&&typeof p.text==="string"))throw Error();
         postsEl.innerHTML=posts.map(p=>'<article class="post"><time>'+escapeHtml(p.date||"")+'</time>'+
