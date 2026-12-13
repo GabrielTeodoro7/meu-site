@@ -285,9 +285,12 @@ for(const [width,height] of [[320,640],[780,290]]){
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.clock.install();
     await page.goto('/');
+    await page.clock.pauseAt(await page.evaluate(()=>Date.now()+60000));
     const play=page.locator('#gt-replay'), dialog=page.locator('#gt-intro');
     const frame=dialog.locator('.gt-reel-frame'), progress=dialog.locator('.gt-intro-progress span');
     await play.press('Enter');
+    await expect(dialog).toBeVisible();
+    await page.clock.runFor(120);
     await expect(frame).toHaveText('01');
     const pause=dialog.getByRole('button',{name:'Pausar',exact:true});
     const skip=dialog.getByRole('button',{name:/Pular abertura/});
@@ -312,6 +315,7 @@ for(const [width,height] of [[320,640],[780,290]]){
     await expect(play).toBeFocused();
     await play.press('Enter');
     await expect(pause).toBeVisible();
+    await page.clock.runFor(120);
     await expect(frame).toHaveText('01');
   });
 }
