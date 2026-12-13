@@ -98,59 +98,47 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   let statsRequest = 0;
   const isCount = n => Number.isSafeInteger(n) && n >= 0;
   const count = n => isCount(n) ? n : null;
-  function printStats(values, pending=false) {
+  let statsValues;
+  function buildStats() {
     const labels = ["Repositórios públicos", "Estrelas nos repositórios listados", "Linguagens nos repositórios listados", "Seguidores"];
-    const cards = labels.map((label, i) => {
+    return labels.map(label => {
       const card = document.createElement("article");
       card.className = "card stat";
       const value = document.createElement("h3"), name = document.createElement("p");
-      value.textContent = pending ? "…" : values[i] === null ? "—" : String(values[i]);
-      if (!pending && values[i] === null) value.setAttribute("aria-label","Indisponível");
-      if (!pending && values[i] !== null) value.dataset.target = String(values[i]);
+      value.textContent = "…";
+      value.setAttribute("aria-label", "Carregando");
       name.textContent = label;
       card.append(value, name);
-      return card;
+      statsEl.append(card);
+      return value;
     });
-    statsEl.replaceChildren(...cards);
   }
-  function animateStats() {
-    if (reduced.matches || document.documentElement.dataset.gtMotion === "off") return;
-    statsEl.querySelectorAll("h3[data-target]").forEach(el => {
-      const target = Number(el.dataset.target);
-      if (!target) return;
-      let start;
-      function step(ts) {
-        if (!el.isConnected) return;
-        if (reduced.matches || document.documentElement.dataset.gtMotion === "off") {
-          el.textContent = String(target);
-          return;
-        }
-        start ??= ts;
-        const p = Math.min(1, (ts - start) / 1200);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = String(Math.round(target * eased));
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
+  function setMetric(index, value) {
+    const heading = statsValues[index];
+    const text = value === null ? "—" : String(value);
+    if (heading.textContent === text) return;
+    if (value === null) heading.setAttribute("aria-label", "Indisponível");
+    else heading.removeAttribute("aria-label");
+    heading.textContent = text;
   }
   function loadProjectStats(reposPromise) {
     if (!statsEl) return;
     const id = ++statsRequest;
-    printStats([], true);
-    Promise.allSettled([
-      fetchJSON("https://api.github.com/users/GabrielTeodoro7"),
-      reposPromise
-    ]).then(([profile, list]) => {
+    statsValues ??= buildStats();
+    // Show each pair as soon as that source settles, without resetting the other pair.
+    fetchJSON("https://api.github.com/users/GabrielTeodoro7").catch(() => null).then(user => {
       if (id !== statsRequest) return;
-      const user = profile.status === "fulfilled" ? profile.value : null;
-      const repos = list.status === "fulfilled" ? list.value : null;
+      setMetric(0, count(user?.public_repos));
+      setMetric(3, count(user?.followers));
+    });
+    reposPromise.catch(() => null).then(repos => {
+      if (id !== statsRequest) return;
       const stars = repos && repos.every(r => isCount(r.stargazers_count))
         ? count(repos.reduce((total,r) => total + r.stargazers_count, 0)) : null;
       const languages = repos && repos.every(r => r.language === null || typeof r.language === "string")
         ? new Set(repos.map(r => r.language?.trim()).filter(Boolean)).size : null;
-      printStats([count(user?.public_repos), stars, languages, count(user?.followers)]);
-      animateStats();
+      setMetric(1, stars);
+      setMetric(2, languages);
     });
   }
 
