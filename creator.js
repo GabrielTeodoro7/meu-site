@@ -122,7 +122,7 @@ if(!combined.length&&filter==="videos"&&!term){
 if(!combined.length){
   const e=node("div",null,"card");
   const empty=!clipsKnown?"Catálogo incompleto.":term?"Nada encontrado.":filter==="salvos"?"Sua lista está vazia.":"Novos momentos a caminho.";
-  e.append(node("h3",empty),node("p",!clipsKnown?"Tente atualizar a página.":term?"Tente outro termo ou limpe a busca.":filter==="salvos"?"Salve seus conteúdos favoritos para ver depois.":"Os conteúdos aparecem aqui assim que forem publicados.","muted"));
+  e.append(node("h3",empty),node("p",!clipsKnown?(postsReady?"Tente atualizar a página.":"Tente carregar as publicações novamente."):term?"Tente outro termo ou limpe a busca.":filter==="salvos"?"Salve seus conteúdos favoritos para ver depois.":"Os conteúdos aparecem aqui assim que forem publicados.","muted"));
   if(term){
     const clear=node("button","Limpar busca","btn ghost");
     clear.type="button";
@@ -422,13 +422,17 @@ function refreshCreatorPosts(){
   postRetry=node("button","Tentar carregar a Resenha novamente","btn ghost");
   postRetry.type="button";
   postRoot.after(postRetry);
+  const searchPostRetry=node("button","Tentar carregar publicações novamente","btn ghost");
+  searchPostRetry.type="button";
+  $("creator-results").after(searchPostRetry);
+  const controls=[postRetry,searchPostRetry];
   if(isResenhaPostLink()&&document.activeElement===document.body){
     postRetry.scrollIntoView({behavior:"instant",block:"center"});
     postRetry.focus({preventScroll:true});
   }
-  postRetry.onclick=async()=>{
+  async function retryPosts(){
     if(postRetry.getAttribute("aria-disabled")==="true")return;
-    postRetry.setAttribute("aria-disabled","true");
+    controls.forEach(button=>button.setAttribute("aria-disabled","true"));
     postRoot.replaceChildren(node("p","Carregando publicações…","muted"));
     try{
       await loadCreatorPosts();
@@ -443,12 +447,14 @@ function refreshCreatorPosts(){
           target.focus({preventScroll:true});
         }
       }
-      postRetry.remove();
+      if(document.activeElement===searchPostRetry)search.focus({preventScroll:true});
+      controls.forEach(button=>button.remove());
     }catch{
       refreshCreatorPosts();
-      postRetry.removeAttribute("aria-disabled");
+      controls.forEach(button=>button.removeAttribute("aria-disabled"));
     }
-  };
+  }
+  controls.forEach(button=>button.onclick=retryPosts);
 }
 loadCreatorPosts().catch(()=>{}).finally(()=>{
   postsPending=false;
