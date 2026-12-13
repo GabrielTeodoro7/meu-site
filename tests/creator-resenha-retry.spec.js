@@ -90,3 +90,41 @@ test('a late error on a direct post link does not steal focus from search',async
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('jogos');
 });
+
+test('Creator search retries the missing publications without losing the filter or search term',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let calls=0,release;
+  const response=new Promise(resolve=>{release=resolve});
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/posts.json',async route=>{
+    if(++calls===1)return route.fulfill({status:503,body:'Unavailable'});
+    await response;
+    return route.fulfill({json:[{title:'Resenha com amigos',text:'Leitura do teste.',category:'resenha'}]});
+  });
+  const section=page.locator('#conteudo');
+  await page.goto('/#conteudo');
+  const search=section.getByRole('searchbox',{name:'Buscar conteúdo'});
+  const filter=section.getByRole('button',{name:'Resenha',exact:true});
+  const retry=section.getByRole('button',{name:'Tentar carregar publicações novamente'});
+  const inResenha=page.locator('#resenha').getByRole('button',{name:'Tentar carregar a Resenha novamente'});
+  try{
+    await filter.press('Enter');
+    await search.fill('AMIGOS');
+    await expect(section.getByRole('status')).toContainText('Não foi possível carregar o catálogo completo.');
+    await expect(retry).toBeVisible();
+    expect((await retry.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await retry.press('Enter');
+    await expect(retry).toHaveAttribute('aria-disabled','true');
+    await expect(inResenha).toHaveAttribute('aria-disabled','true');
+    await retry.press('Enter');
+    await expect.poll(()=>calls).toBe(2);
+  }finally{release()}
+  await expect(section.getByRole('heading',{name:'Resenha com amigos'})).toBeVisible();
+  await expect(section.getByRole('status')).toHaveText('Resenha: 1 resultado');
+  await expect(retry).toHaveCount(0);
+  await expect(inResenha).toHaveCount(0);
+  await expect(search).toHaveValue('AMIGOS');
+  await expect(search).toBeFocused();
+  await expect(filter).toHaveAttribute('aria-pressed','true');
+  expect(calls).toBe(2);
+});
