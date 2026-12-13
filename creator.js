@@ -364,8 +364,14 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     }finally{guide.removeAttribute("aria-busy")}
   };
 }
-function fetchJSON(path){
-  return fetch(path,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json()});
+async function fetchJSON(path){
+  const controller=new AbortController();
+  const deadline=setTimeout(()=>controller.abort(),10000);
+  try{
+    const response=await fetch(path,{cache:"no-cache",signal:controller.signal});
+    if(!response.ok)throw Error();
+    return await response.json();
+  }finally{clearTimeout(deadline)}
 }
 const postRoot=$("creator-posts");
 let postsReady=false,configKnown=false,postRetry;
