@@ -28,3 +28,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff3e5;outline-offset:2p
 #undo[aria-disabled="true"]{opacity:.65}
 .hint{color:#dfcec0;font-size:.9rem;margin-bottom:0}
 @media(max-width:670px){.layout{grid-template-columns:minmax(0,1fr);gap:14px}.console{padding:0}header{margin:16px 0}}
+
+/* Keep an outlined off state and a filled on state in the user's palette. */
+@media(forced-colors:active){
+  .lamp::after{forced-color-adjust:none;background:Canvas;border-color:CanvasText}
+  .lamp[aria-pressed="true"]::after{background:CanvasText;border-color:CanvasText;box-shadow:none}
+}
