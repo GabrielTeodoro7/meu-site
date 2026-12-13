@@ -67,7 +67,8 @@ export default function initChat() {
   const dashboard = chat.querySelector('#gt-brief');
   let facts = {};
   let topic = '';
-  let refreshId = 0;
+  let refresh;
+  const panelValues = [];
   const videoIntent = /\b(clipes?|videos?|gameplay)\b/;
   const savedIntent = /\b(salvos|favoritos)\b/;
   const firstChoices = ['Ver clipes', 'Quero jogar', 'Tem live?'];
@@ -116,10 +117,12 @@ export default function initChat() {
       },
     },
   };
-  const read = file => fetch(file, {cache:'no-cache'}).then(r => {
-    if (!r.ok) throw new Error();
-    return r.json();
-  });
+  async function read(file, signal) {
+    try {
+      const response = await fetch(file, {cache:'no-cache', signal});
+      if (response.ok) return await response.json();
+    } catch { /* Keep unrelated panel rows usable. */ }
+  }
   function followLink(event) {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const href = event.currentTarget.getAttribute('href');
@@ -145,23 +148,35 @@ export default function initChat() {
       heading.focus({preventScroll:true});
     }, 0);
   }
-  function updatePanel() {
-    const list = dashboard.querySelector('ul');
+  function mountPanel() {
     const rows = [
-      ['Agenda GT', facts.agenda || 'Dados da agenda não disponíveis.', '#aovivo'],
-      ['Clipes', facts.clips || 'Dados dos clipes não disponíveis.', '#conteudo', 'videos'],
-      ['Resenha', facts.resenha || 'Publicações não disponíveis.', '#resenha'],
-      ['Modo Pro', 'Projetos e currículo.', 'pro.html'],
-      ['Arcade', 'Reflexo, Memória de Sinais e Acende o Palco.', '#gt-arcade'],
+      ['Agenda GT', '#aovivo'],
+      ['Clipes', '#conteudo', 'videos'],
+      ['Resenha', '#resenha'],
+      ['Modo Pro', 'pro.html'],
+      ['Arcade', '#gt-arcade'],
     ];
-    list.replaceChildren(...rows.map(([name, value, href, filter]) => {
+    dashboard.querySelector('ul').replaceChildren(...rows.map(([name, href, filter], i) => {
       const li = document.createElement('li'), link = document.createElement('a');
       link.textContent = name; link.href = href;
       if (filter) link.dataset.jarvisFilter = filter;
       link.onclick = followLink;
-      li.append(link, document.createTextNode(' · ' + value));
+      panelValues[i] = document.createTextNode('');
+      li.append(link, panelValues[i]);
       return li;
     }));
+  }
+  function updatePanel() {
+    [
+      facts.agenda || 'Dados da agenda não disponíveis.',
+      facts.clips || 'Dados dos clipes não disponíveis.',
+      facts.resenha || 'Publicações não disponíveis.',
+      'Projetos e currículo.',
+      'Reflexo, Memória de Sinais e Acende o Palco.',
+    ].forEach((value, i) => {
+      const text = ' · ' + value;
+      if (panelValues[i].data !== text) panelValues[i].data = text;
+    });
   }
   const platformHosts = {
     kick:['kick.com'], youtube:['youtube.com','youtu.be'], instagram:['instagram.com'],
@@ -179,33 +194,48 @@ export default function initChat() {
     return typeof item?.title === 'string' ? platformUrl(item.url,Object.values(platformHosts).flat()) : null;
   }
   async function sync() {
-    const id = ++refreshId;
-    const [c,p] = await Promise.allSettled([read('creator.json'),read('posts.json')]);
-    if (!chat.open || id !== refreshId) return;
-    const videos = c.status === 'fulfilled' && c.value?.videos;
-    const posts = p.status === 'fulfilled' && p.value;
-    if (Array.isArray(videos) && Array.isArray(posts)) {
-      facts.clipCount = new Set([...videos,...posts].map(videoUrl).filter(Boolean)).size;
-      facts.clips = facts.clipCount === 0 ? 'Nenhum vídeo listado.' :
-        facts.clipCount + (facts.clipCount === 1 ? ' vídeo na lista.' : ' vídeos na lista.');
+    refresh?.abort();
+    const controller = new AbortController();
+    refresh = controller;
+    const current = () => chat.open && refresh === controller && !controller.signal.aborted;
+    const deadline = setTimeout(() => controller.abort(), 10000);
+    let videos, posts;
+    function repaint() {
+      if (Array.isArray(videos) && Array.isArray(posts)) {
+        facts.clipCount = new Set([...videos,...posts].map(videoUrl).filter(Boolean)).size;
+        facts.clips = facts.clipCount === 0 ? 'Nenhum vídeo listado.' :
+          facts.clipCount + (facts.clipCount === 1 ? ' vídeo na lista.' : ' vídeos na lista.');
+      }
+      updatePanel();
     }
-    if (c.status === 'fulfilled' && c.value && typeof c.value === 'object' && !Array.isArray(c.value)) {
-      const d = c.value;
-      const raw = d.nextLive?.date;
-      const at = typeof raw === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/.test(raw) ? Date.parse(raw) : NaN;
-      facts.agenda = at > Date.now()
-        ? 'Próximo horário previsto: ' + new Intl.DateTimeFormat('pt-BR', { dateStyle:'short', timeStyle:'short', timeZone:'America/Sao_Paulo' }).format(at) + ' (Brasília).'
-        : 'Sem horário futuro anunciado.';
-      facts.channels = Object.entries({tiktok:'TikTok',kick:'Kick',youtube:'YouTube',twitch:'Twitch'})
-        .filter(([key]) => platformUrl(d.channels?.[key],platformHosts[key]))
-        .map(([, label]) => label);
+    try {
+      await Promise.all([
+        read('creator.json', controller.signal).then(d => {
+          if (!current() || !d || typeof d !== 'object' || Array.isArray(d)) return;
+          videos = d.videos;
+          const raw = d.nextLive?.date;
+          const at = typeof raw === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/.test(raw) ? Date.parse(raw) : NaN;
+          facts.agenda = at > Date.now()
+            ? 'Próximo horário previsto: ' + new Intl.DateTimeFormat('pt-BR', { dateStyle:'short', timeStyle:'short', timeZone:'America/Sao_Paulo' }).format(at) + ' (Brasília).'
+            : 'Sem horário futuro anunciado.';
+          facts.channels = Object.entries({tiktok:'TikTok',kick:'Kick',youtube:'YouTube',twitch:'Twitch'})
+            .filter(([key]) => platformUrl(d.channels?.[key],platformHosts[key]))
+            .map(([, label]) => label);
+          repaint();
+        }),
+        read('posts.json', controller.signal).then(data => {
+          if (!current() || !Array.isArray(data)) return;
+          posts = data;
+          const entries = posts.filter(item => typeof item?.title === 'string' && item.title.trim());
+          const title = (newest(entries, item => item.date) || entries[0])?.title;
+          facts.resenha = title ? 'No feed: ' + title : 'Nenhuma publicação no feed.';
+          repaint();
+        }),
+      ]);
+    } finally {
+      clearTimeout(deadline);
+      if (refresh === controller) refresh = null;
     }
-    if (p.status === 'fulfilled' && Array.isArray(p.value)) {
-      const entries = p.value.filter(item => typeof item?.title === 'string' && item.title.trim());
-      const title = (newest(entries, item => item.date) || entries[0])?.title;
-      facts.resenha = title ? 'No feed: ' + title : 'Nenhuma publicação no feed.';
-    }
-    updatePanel();
   }
   chat.querySelector('[data-close]').onclick = () => chat.close();
   function bubble(text, question) {
@@ -328,7 +358,12 @@ export default function initChat() {
     input.value = '';
     log.replaceChildren();
   }
-  chat.addEventListener('close', () => { if (!chat.open) reset(); });
+  mountPanel();
+  chat.addEventListener('close', () => {
+    if (chat.open) return;
+    refresh?.abort();
+    reset();
+  });
   return () => {
     if (chat.open) return;
     reset();
