@@ -93,3 +93,25 @@
 @media(max-width:319px){
   .memory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* A compact, static signature leaves the first screen to the visitor's actions. */
+@media(max-width:480px){
+  .creator-hero{gap:16px;padding-bottom:20px}
+  .creator-stage{
+    grid-template-columns:auto minmax(0,1fr);
+    place-content:stretch;
+    align-items:center;
+    justify-items:start;
+    gap:clamp(14px,4vw,20px);
+    min-height:88px;
+    padding:12px clamp(16px,5vw,24px);
+    border-radius:16px;
+  }
+  .creator-stage .stage-logo{font-size:clamp(42px,13vw,58px)}
+  .creator-stage .stage-bottom{
+    border-inline-start:1px solid #455a74;
+    padding-inline-start:clamp(12px,4vw,18px);
+    line-height:1.45;
+    text-wrap:pretty;
+  }
+}
