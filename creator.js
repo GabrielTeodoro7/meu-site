@@ -347,6 +347,7 @@ function noClipOptions(){
   return {profile:tiktokProfile()};
 }
 const guide=$("creator-guide");
+let guideFailures=0;
 if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal){
   guide.setAttribute("aria-haspopup","dialog");
   guide.onclick=async e=>{
@@ -355,13 +356,27 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     guide.focus({preventScroll:true});
     if(guide.hasAttribute("aria-busy"))return;
     guide.setAttribute("aria-busy","true");
+    let deadline;
+    const active=()=>!document.hidden&&document.activeElement===guide;
     try{
-      const module=await import("./creator-guide.js?v=6");
-      if(!document.hidden&&document.activeElement===guide)
-        module.open(guide,noClipOptions,category=>{search.value="";select(category)});
+      const path="./creator-guide.js?v=6"+(guideFailures?"&retry="+guideFailures:"");
+      const module=await Promise.race([
+        import(path),
+        new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error("Roteiro indisponível")),6000)})
+      ]);
+      if(active())module.open(guide,noClipOptions,category=>{search.value="";select(category)});
     }catch{
-      if(!document.hidden&&document.activeElement===guide)location.hash=guide.hash;
-    }finally{guide.removeAttribute("aria-busy")}
+      guideFailures++;
+      if(active()){
+        const map=$("creator-map-title");
+        location.hash=guide.hash;
+        map.scrollIntoView({behavior:"instant",block:"start"});
+        map.focus({preventScroll:true});
+      }
+    }finally{
+      clearTimeout(deadline);
+      guide.removeAttribute("aria-busy");
+    }
   };
 }
 async function fetchJSON(path){
