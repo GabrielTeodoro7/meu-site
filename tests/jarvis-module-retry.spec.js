@@ -50,3 +50,40 @@ test.describe('touch recovery',()=>{
     expect(loads).toBe(2);
   });
 });
+
+for(const resource of ['jarvis-chat.js','jarvis-dialog.css']){
+  test(`the launcher can retry when ${resource} never answers`,async({page})=>{
+    await page.setViewportSize({width:320,height:640});
+    await page.clock.install();
+    let release,started,loads=0,firstURL;
+    const unblock=new Promise(resolve=>release=resolve);
+    const requested=new Promise(resolve=>started=resolve);
+    await page.route('**/'+resource+'?*',async route=>{
+      if(++loads!==1)return route.continue();
+      firstURL=route.request().url();
+      started();
+      await unblock;
+      return route.continue();
+    });
+    try{
+      await page.goto('/');
+      const button=page.locator('#gt-bot');
+      const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+      await button.press('Enter');
+      await requested;
+      await page.clock.fastForward(9000);
+      await expect(button).toHaveAccessibleName('Tentar abrir J.A.R.V.I.S. novamente',{timeout:1500});
+      await expect(button).not.toHaveAttribute('aria-busy','true');
+      await expect(button).toBeFocused();
+      await button.press('Enter');
+      await expect(dialog).toBeVisible();
+      expect(loads).toBe(2);
+      await page.keyboard.press('Escape');
+      release();
+      if(resource.endsWith('.js'))await page.evaluate(url=>import(url).then(()=>{}),firstURL);
+      await expect(dialog).toBeHidden();
+      await expect(page.locator('link[href*="jarvis-dialog.css"]')).toHaveCount(1);
+      await expect(button).toBeFocused();
+    }finally{release()}
+  });
+}

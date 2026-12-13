@@ -80,14 +80,20 @@
   };
   addEventListener('resize',()=>{if(point)draw()});
   button.onclick = e => { if (!e.detail || !skip) launch(); };
-  let style;
+  let style, cancelStyle;
   function loadStyle() {
     return style ||= new Promise((resolve,reject)=>{
       const link=document.createElement('link');
       link.rel='stylesheet';
       link.href='./jarvis-dialog.css?v=1'+(failures?'&retry='+failures:'');
-      link.onload=resolve;
-      link.onerror=()=>{link.remove();style=null;reject(Error('Jarvis CSS'));};
+      const clearHandlers=()=>{link.onload=link.onerror=null;cancelStyle=null;};
+      link.onload=()=>{clearHandlers();resolve();};
+      cancelStyle=link.onerror=()=>{
+        clearHandlers();
+        link.remove();
+        style=null;
+        reject(Error('Jarvis CSS'));
+      };
       document.head.append(link);
     });
   }
@@ -100,7 +106,11 @@
     try {
       // An unsuccessful import is cached by the document. Retry at a fresh URL.
       const moduleUrl='./jarvis-chat.js?v=19'+(failures?'&retry='+failures:'');
-      const [,module]=await Promise.all([loadStyle(),open?null:import(moduleUrl)]);
+      let deadline;
+      const [,module]=await Promise.race([
+        Promise.all([loadStyle(),open?null:import(moduleUrl)]),
+        new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('Jarvis timeout')),8000);})
+      ]).finally(()=>clearTimeout(deadline));
       open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);
       // Keep the module ready without opening a modal over a new task.
@@ -109,6 +119,7 @@
       dockStatus.textContent='';
       open();
     } catch {
+      cancelStyle?.();
       failures++;
       button.setAttribute('aria-label','Tentar abrir J.A.R.V.I.S. novamente');
     } finally {
