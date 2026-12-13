@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const root = document.getElementById("gt-arcade");
+  const root = document.getElementById("gt-arcade")?.closest("section");
   if (!root) return;
   const find = selector => root.querySelector(selector);
   const button = find("#arcade-target"), start = find("#arcade-start");
