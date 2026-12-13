@@ -6,10 +6,12 @@ function luminance(rgb){
 }
 
 for(const width of [320,1280]){
-  test('light Creator title gradients stay legible at '+width+'px',async({page})=>{
+  test('light Creator title and section gradients stay legible at '+width+'px',async({page})=>{
     await page.setViewportSize({width,height:800});
     await page.addInitScript(()=>localStorage.setItem('gt-theme','light'));
     await page.goto('/#parcerias');
+    const heroInk=page.locator('.creator-hero h1 em');
+    await expect(heroInk).toHaveCSS('background-image','none');
     const colors=await page.locator('.creator-hero h1 em,#parcerias-title,#aovivo h2').evaluateAll(elements=>{
       const rgb=value=>value.match(/^rgb\((\d+), (\d+), (\d+)\)$/)?.slice(1).map(Number);
       return elements.map(el=>{
@@ -17,16 +19,18 @@ for(const width of [320,1280]){
         const stops=[...style.backgroundImage.matchAll(/rgb\(\d+, \d+, \d+\)/g)].map(m=>rgb(m[0]));
         let background;
         for(let e=el;e&&!background;e=e.parentElement)background=rgb(getComputedStyle(e).backgroundColor);
-        return {title:el.textContent,stops,background};
+        return {title:el.textContent,stops,ink:rgb(style.color),background};
       });
     });
     expect(colors).toHaveLength(3);
-    for(const {title,stops,background} of colors){
-      expect(stops.length,title).toBeGreaterThan(1);
+    for(const {title,stops,ink,background} of colors){
+      const hero=title==='mais.';
+      if(hero)expect(ink,title).toBeTruthy();
+      else expect(stops.length,title).toBeGreaterThan(1);
       expect(background,title).toBeTruthy();
       const bg=luminance(background);
       // Keep every color stop darker than its surface, with a margin above the large-text floor.
-      for(const stop of stops){
+      for(const stop of hero?[ink]:stops){
         const ink=luminance(stop);
         expect((bg+0.05)/(ink+0.05),title+' · '+stop).toBeGreaterThanOrEqual(4.5);
       }
