@@ -269,3 +269,61 @@ test('Pro Resenha treats an invalid file as unavailable, not empty',async({page}
   await expect(page.locator('#posts')).toContainText('Não consegui carregar a Resenha');
   await expect(page.locator('#posts-retry')).toBeVisible();
 });
+
+for(const [file,section,list,query,found,data] of [
+  ['repos','projetos','repos','projeto de teste','Projeto de teste',[{name:'Projeto de teste',language:'Java',stargazers_count:2}]],
+  ['posts.json','resenha','posts','publicação de teste','Publicação de teste',[{title:'Publicação de teste',text:'Texto de teste.'}]]
+]){
+  test('Pro offers recovery after '+file+' stops responding',async({page})=>{
+    await page.setViewportSize({width:320,height:640});
+    await page.clock.install();
+    let attempts=0, release;
+    const blocked=new Promise(resolve=>release=resolve);
+    await page.route('https://api.github.com/users/GabrielTeodoro7',r=>r.fulfill({json:{public_repos:1,followers:0}}));
+    await page.route(file==='repos'?'https://api.github.com/**/repos?*':'**/posts.json',async r=>{
+      if(++attempts>1)return r.fulfill({json:data});
+      await blocked;
+      return r.abort().catch(()=>{});
+    });
+    try{
+      await page.goto('/pro.html#'+section);
+      const panel=page.locator('#panel-'+section),search=panel.getByRole('searchbox');
+      const content=panel.locator('#'+list);
+      const retry=panel.getByRole('button',{name:'Tentar carregar novamente'});
+      await expect.poll(()=>attempts).toBe(1);
+      await search.fill(query);
+      await expect(content).toContainText('Carregando');
+      await page.clock.fastForward(11000);
+      await expect(retry).toBeVisible();
+      await retry.press('Enter');
+      await expect(content.getByRole('heading',{name:found})).toBeVisible();
+      await expect(content).toBeFocused();
+      await expect(search).toHaveValue(query);
+      expect(attempts).toBe(2);
+    }finally{release()}
+  });
+}
+
+test('Pro keeps known repository stats when only the GitHub profile stalls',async({page})=>{
+  await page.clock.install();
+  let release,requested=false;
+  const gate=new Promise(resolve=>release=resolve);
+  await page.route('https://api.github.com/**/repos?*',r=>r.fulfill({
+    json:[{name:'Projeto de teste',language:'Java',stargazers_count:2}]
+  }));
+  await page.route('https://api.github.com/users/GabrielTeodoro7',async r=>{
+    requested=true;
+    await gate;
+    return r.abort().catch(()=>{});
+  });
+  try{
+    await page.goto('/pro.html#projetos');
+    await expect(page.locator('#repos').getByRole('heading',{name:'Projeto de teste'})).toBeVisible();
+    await expect.poll(()=>requested).toBe(true);
+    await page.clock.fastForward(11000);
+    const stats=page.locator('#github-stats');
+    const metric=label=>stats.locator('.stat').filter({hasText:label}).getByRole('heading');
+    await expect(metric('Seguidores')).toHaveAccessibleName('Indisponível');
+    await expect(metric('Estrelas nos repositórios listados')).toHaveText('2');
+  }finally{release()}
+});
