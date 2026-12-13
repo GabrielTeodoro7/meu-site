@@ -45,18 +45,12 @@ html,body{overflow-x:hidden}
 @keyframes jarvisPostIn{from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none}}
 #creator-posts .post:hover{transform:translateY(-4px);border-color:rgba(0,212,255,.6);box-shadow:0 12px 30px rgba(0,212,255,.18)}
 @media (prefers-reduced-motion:reduce){#resenha .creator-kicker::before,#resenha h2::after,#creator-posts .post{animation:none !important}}
-.arcade-arena[data-phase="idle"] .arcade-target{animation:jarvisArcadeIdle 2.2s ease-in-out infinite}
-@keyframes jarvisArcadeIdle{0%,100%{box-shadow:0 0 0 0 rgba(0,212,255,0)}
-50%{box-shadow:0 0 28px rgba(0,212,255,.35)}}
-#arcade-start,#memory-start{animation:jarvisBtn 2.8s ease-in-out infinite}
 .memory-grid button,.memory-grid [role="button"]{animation:jarvisMemoryIn .5s ease backwards}
 .memory-grid :nth-child(3n+2){animation-delay:.08s}
 .memory-grid :nth-child(3n){animation-delay:.16s}
 @keyframes jarvisMemoryIn{from{opacity:0;translate:0 14px}
 to{opacity:1;translate:0 0}}
-@media (prefers-reduced-motion:reduce){.arcade-arena[data-phase="idle"] .arcade-target,
-#arcade-start,#memory-start,
-.memory-grid button,.memory-grid [role="button"]{animation:none !important}}
+@media (prefers-reduced-motion:reduce){.memory-grid button,.memory-grid [role="button"]{animation:none !important}}
 .creator-filters .btn{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .creator-filters .btn:hover{transform:translateY(-2px)}
 .creator-filters [aria-pressed="true"]{box-shadow:0 0 16px rgba(0,212,255,.25)}

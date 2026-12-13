@@ -7,17 +7,19 @@ test('saved motion opt-out applies before the deferred experience loads', async 
   await page.route(/\/cinematic\.js(?:\?|$)/, route => route.abort());
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-gt-motion', 'off', { timeout: 1200 });
-  await expect(page.locator('#arcade-start')).toHaveCSS('animation-name', 'none');
   expect(await page.locator('#resenha > .section-head .creator-kicker').evaluate(el =>
     getComputedStyle(el, '::before').animationName)).toBe('none');
 });
 
-test('the Arcade can still animate until the operating system opts out', async ({ page }) => {
+test('memory cards animate once unless the operating system opts out', async ({ page }) => {
   await page.goto('/#gt-arcade');
-  await expect(page.locator('#arcade-start')).toHaveCSS('animation-name', 'jarvisBtn');
+  await page.locator('#memory-start').click();
+  const card = page.getByRole('group', { name: 'Cartas de memória' }).getByRole('button').first();
+  await expect(card).toHaveCSS('animation-name', 'jarvisMemoryIn');
+  await expect(card).toHaveCSS('animation-iteration-count', '1');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('#arcade-start')).toHaveCSS('animation-name', 'none');
-  await expect(page.locator('#arcade-start')).toBeVisible();
+  await expect(card).toHaveCSS('animation-name', 'none');
+  await expect(card).toBeVisible();
 });
 
 test('the Community keeps its coral accent without moving when requested', async ({ page }) => {
