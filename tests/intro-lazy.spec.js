@@ -177,6 +177,7 @@ for(const [width,height] of [[568,320],[780,290]]){
     await expect(number).toHaveText('02');
     const n=await number.boundingBox();
     const r=await dialog.locator('.gt-reel-art').boundingBox();
+    expect(r.height).toBeGreaterThanOrEqual(75);
     expect(n.height).toBeGreaterThanOrEqual(16);
     expect(n.y+n.height).toBeLessThanOrEqual(r.y+r.height-3);
     await expect(dialog.locator('.gt-intro-bottom')).toBeInViewport();
@@ -245,4 +246,35 @@ test('an unresponsive intro script can be retried without a late duplicate openi
     await expect(replay).toBeFocused();
     await expect(page.locator('link[href*="cinematic-intro.css"]')).toHaveCount(1);
   }finally{release()}
+});
+
+test('Creator displays a different illuminated composition in each of the six opening frames',async({page})=>{
+  await page.setViewportSize({width:390,height:760});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.clock.install();
+  await page.goto('/');
+  await page.clock.pauseAt(new Date(Date.now()+1000));
+  const trigger=page.locator('#gt-replay');
+  const dialogue=page.locator('#gt-intro');
+  const frame=dialogue.locator('.gt-reel-frame');
+  const art=dialogue.locator('.gt-frame-illustration');
+  const active=art.locator('[data-frame-art][data-active]');
+  await trigger.press('Enter');
+  await expect(dialogue).toBeVisible();
+  await page.clock.runFor(100);
+  await expect(art).toHaveAttribute('aria-hidden','true');
+  await expect(art.locator('[data-frame-art]')).toHaveCount(6);
+  const shapes=['origem','jogos','fe','disciplina','resenha','identidade'];
+  for(const [i,shape] of shapes.entries()){
+    await expect(frame).toHaveText(String(i+1).padStart(2,'0'));
+    await expect(active).toHaveCount(1);
+    await expect(active).toHaveAttribute('data-frame-art',shape);
+    await expect(active).toHaveCSS('display','inline');
+    const size=await active.evaluate(el=>el.getBBox().width);
+    expect(size).toBeGreaterThan(150);
+    if(i<shapes.length-1)await page.clock.runFor(1750);
+  }
+  await page.keyboard.press('Escape');
+  await expect(dialogue).toBeHidden();
+  await expect(trigger).toBeFocused();
 });

@@ -24,6 +24,66 @@ const motion=document.getElementById("gt-motion-pref"),reduced=matchMedia("(pref
 let active=false,raf=0,timeout=0,start=0,scene=-1,previousFocus=null,W=0,H=0,ctx=null,oldOverflow="";
 const isCreator=document.body.dataset.experience==="creator";
 const reel=dlg.querySelector(".gt-reel-frame"),frames=dlg.querySelectorAll(".gt-reel-strip span");
+const reelArt=reel?.parentElement;
+let illustrations=[];
+if(reelArt){
+  // One local, decorative vector for the Creator cut. No asset requests between frames.
+  const illustration = `<svg xmlns="http://www.w3.org/2000/svg" class="gt-frame-illustration"
+    viewBox="0 0 400 320" aria-hidden="true" focusable="false">
+    <g data-frame-art="origem">
+      <path class="frame-shadow" d="M32 276h336l-25 17H57z"/>
+      <path class="frame-plate" d="M58 127h284v126l-25 22H58z"/>
+      <path class="frame-accent" d="M52 118 324 43l12 44L64 162z"/>
+      <path class="frame-dark" d="m75 111 28-8 31 37-28 8zm72-20 28-8 31 37-28 8zm72-20 28-8 31 37-28 8zm72-20 28-8 12 42-12 4z"/>
+      <path class="frame-line" d="M82 186h222M82 219h92m19 0h111M82 244h54"/>
+      <circle class="frame-paper" cx="70" cy="143" r="7"/>
+    </g>
+    <g data-frame-art="jogos">
+      <path class="frame-shadow" d="M33 258h334l-32 27H65z"/>
+      <path class="frame-accent" d="M124 91h152c29 0 45 20 56 52l22 67c12 39-21 64-51 42l-46-35H143l-46 35c-30 22-63-3-51-42l22-67c11-32 27-52 56-52z"/>
+      <path class="frame-plate" d="M128 114h144c19 0 33 14 41 34l24 71c4 13-6 25-18 18l-52-37H133l-52 37c-12 7-22-5-18-18l24-71c8-20 22-34 41-34z"/>
+      <path class="frame-paper" d="M114 133h18v16h16v18h-16v16h-18v-16H98v-18h16z"/>
+      <circle class="frame-paper" cx="277" cy="141" r="8"/><circle class="frame-accent" cx="294" cy="157" r="8"/>
+      <circle class="frame-accent" cx="260" cy="157" r="8"/><circle class="frame-paper" cx="277" cy="174" r="8"/>
+      <path class="frame-line" d="M170 148h18m24 0h18"/><circle class="frame-line" cx="166" cy="182" r="12"/><circle class="frame-line" cx="234" cy="182" r="12"/>
+    </g>
+    <g data-frame-art="fe">
+      <path class="frame-shadow" d="M90 282h220l-16 16H106z"/>
+      <path class="frame-accent" d="M114 274V124c0-48 45-84 86-105 41 21 86 57 86 105v150z"/>
+      <path class="frame-dark" d="M126 262V125c0-42 39-75 74-93 35 18 74 51 74 93v137z"/>
+      <path class="frame-glass" d="M131 132c8-40 37-67 65-85v80l-33 34zm138 0c-8-40-37-67-65-85v80l33 34zm-138 14 41 31-10 81h-31zm138 0-41 31 10 81h31zm-92 95 23-28 23 28v17h-46z"/>
+      <path class="frame-paper" d="M194 88h12v45h34v12h-34v74h-12v-74h-34v-12h34z"/>
+      <path class="frame-accent" d="M102 274h196v10H102z"/>
+    </g>
+    <g data-frame-art="disciplina">
+      <path class="frame-shadow" d="M37 242h326l-20 22H57z"/>
+      <path class="frame-plate" d="M105 91h190v130H105z"/>
+      <path class="frame-paper" d="M74 146h252v27H74z"/>
+      <path class="frame-accent" d="M55 123h27v73H55zm35-31h39v135H90zm255 31h-27v73h27zm-35-31h-39v135h39z"/>
+      <path class="frame-line" d="M110 105v109m180-109v109M160 159h80"/>
+      <path class="frame-caption" d="M137 270h126v8H137z"/>
+    </g>
+    <g data-frame-art="resenha">
+      <path class="frame-shadow" d="M48 270h304l-28 19H76z"/>
+      <path class="frame-accent" d="M173 62h157l25 23v85h-32l-33 30v-30H173z"/>
+      <path class="frame-dark" d="M203 98h110v9H203zm0 29h78v9h-78z"/>
+      <rect class="frame-plate" x="78" y="64" width="78" height="142" rx="38"/>
+      <path class="frame-paper" d="M102 99h30v8h-30zm0 27h30v8h-30zm0 27h30v8h-30z"/>
+      <path class="frame-line" d="M57 150v21a60 60 0 0 0 120 0v-21m-60 81v34m-41 0h82"/>
+    </g>
+    <g data-frame-art="identidade">
+      <path class="frame-shadow" d="M45 254h310l-24 28H69z"/>
+      <path class="frame-accent" d="M41 76h318v158l-24 22H41z"/>
+      <path class="frame-dark" d="M53 88h294v138l-18 18H53z"/>
+      <path class="frame-paper" d="M157 119h-36l-22 22v49l22 22h48l19-20v-37h-43v22h19v9l-6 6h-28l-8-8v-34l8-8h33l16 9v-20zm34 0h81v23h-28v70h-24v-70h-29z"/>
+      <circle class="frame-accent" cx="289" cy="199" r="13"/>
+      <path class="frame-line" d="M74 106v119m252-119v119"/>
+    </g>
+  </svg>`;
+  const vector=new DOMParser().parseFromString(illustration,"image/svg+xml").documentElement;
+  reelArt.prepend(vector);
+  illustrations=vector.querySelectorAll("[data-frame-art]");
+}
 const scenes=isCreator?[
 ["01 / ORIGEM","Bem-vindo ao Universo GT.","Gameplay. Resenha. Vida real.","#becb9d","core"],
 ["02 / PLAY","É sobre viver momentos.","Games, amigos e desafios.","#becb9d","controller"],
@@ -49,7 +109,12 @@ return {vertices,edges};}
 let models;
 function resize(){if(!canvas)return;const r=dlg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,innerWidth<760?1.35:1.75);W=r.width;H=r.height;canvas.width=Math.max(1,Math.round(W*d));canvas.height=Math.max(1,Math.round(H*d));ctx?.setTransform(d,0,0,d,0,0);}
 function render(now){if(!active)return;const duration=10500,t=Math.max(0,Math.min(1,(now-start)/duration)),i=Math.min(5,Math.floor(t*6)),local=t*6-i,sc=scenes[i];if(i!==scene){scene=i;kicker.textContent=sc[0];title.textContent=sc[1];sub.textContent=sc[2];const n=String(i+1).padStart(2,"0");counter.textContent=n+" / 06";
-if(reel){reel.textContent=n;dlg.style.setProperty("--gt-reel-accent",sc[3]);frames.forEach((frame,index)=>frame.toggleAttribute("data-current",index===i));}
+if(reel){
+  reel.textContent=n;
+  dlg.style.setProperty("--gt-reel-accent",sc[3]);
+  frames.forEach((frame,index)=>frame.toggleAttribute("data-current",index===i));
+  illustrations.forEach((art,index)=>art.toggleAttribute("data-active",index===i));
+}
 copy.classList.remove("gt-change");void copy.offsetWidth;copy.classList.add("gt-change");}
 progress.style.transform="scaleX("+t+")";
 if(isCreator){if(t>=1)finish();else raf=requestAnimationFrame(render);return;}
