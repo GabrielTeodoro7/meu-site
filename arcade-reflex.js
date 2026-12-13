@@ -46,9 +46,21 @@
     if (event.repeat && event.key === "Enter") event.preventDefault();
   });
 
+  function focusInView(control) {
+    control.focus({preventScroll:true});
+    const bounds = control.getBoundingClientRect();
+    const header = document.querySelector(".creator-header");
+    const top = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+    const bottom = document.documentElement.clientHeight;
+    if (bounds.top < top || bounds.bottom > bottom) {
+      // Move before the reaction timer starts, including with reduced motion.
+      window.scrollBy({top: (bounds.top + bounds.bottom - top - bottom) / 2, behavior:"instant"});
+    }
+  }
+
   function cancel() {
     reset("Rodada cancelada. Seu recorde foi mantido.");
-    start.focus({preventScroll:true});
+    focusInView(start);
   }
 
   root.addEventListener("keydown", event => {
@@ -66,14 +78,14 @@
     button.disabled = false;
     button.textContent = "Espere…";
     status.textContent = "Aguarde o sinal AGORA!";
-    button.focus({preventScroll:true});
+    focusInView(button);
     timer = setTimeout(ready, 1200 + Math.random() * 2200);
   });
 
   button.addEventListener("click", () => {
     if (phase === "wait") {
       reset("Queimou a largada! A rodada não contou.");
-      start.focus({preventScroll:true});
+      focusInView(start);
       return;
     }
     if (phase !== "ready") return;
@@ -92,7 +104,7 @@
     }
     reset(points + " ms. " + result);
     render();
-    start.focus({preventScroll:true});
+    focusInView(start);
   });
 
   document.addEventListener("visibilitychange", () => {
