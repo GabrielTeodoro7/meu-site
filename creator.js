@@ -400,14 +400,13 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     guideStatus.textContent="Carregando roteiro…";
     let deadline,cancel;
     const abandoned=new Promise(resolve=>{cancel=()=>resolve(null)});
-    const escape=event=>{if(event.key==="Escape")cancel()};
-    const hidden=()=>{if(document.hidden)cancel()};
+    const listeners=new AbortController(),options={signal:listeners.signal};
     const startURL=location.href;
     const active=()=>!document.hidden&&document.activeElement===guide&&location.href===startURL;
-    guide.addEventListener("blur",cancel);
-    guide.addEventListener("keydown",escape);
-    window.addEventListener("hashchange",cancel);
-    document.addEventListener("visibilitychange",hidden);
+    guide.addEventListener("blur",cancel,options);
+    guide.addEventListener("keydown",e=>{if(e.key==="Escape")cancel()},options);
+    window.addEventListener("hashchange",cancel,options);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()},options);
     try{
       const path="./creator-guide.js?v=6"+(guideFailures?"&retry="+guideFailures:"");
       const module=await Promise.race([
@@ -426,10 +425,7 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
       }
     }finally{
       clearTimeout(deadline);
-      guide.removeEventListener("blur",cancel);
-      guide.removeEventListener("keydown",escape);
-      window.removeEventListener("hashchange",cancel);
-      document.removeEventListener("visibilitychange",hidden);
+      listeners.abort();
       guide.removeAttribute("aria-busy");
       guideStatus.textContent="";
     }
