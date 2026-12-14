@@ -21,7 +21,7 @@
       start.setAttribute("aria-busy","true");
       status.textContent = "Carregando desafio de reflexo…";
       const script = document.createElement("script");
-      script.src = "./arcade-reflex.js?v=6";
+      script.src = "./arcade-reflex.js?v=7";
       script.onload = () => {
         loaded = true;
         start.removeAttribute("aria-busy");
