@@ -11,7 +11,13 @@ function closeMenu(restoreFocus=false){
 }
 // Keep this breakpoint aligned with the collapsed navigation in creator.css.
 matchMedia("(width > 1100px)").addEventListener("change",({matches})=>{
-  if(matches)closeMenu();
+  const active=document.activeElement;
+  if(matches){
+    closeMenu();
+    if(active===menu)nav.querySelector("a[href]")?.focus({preventScroll:true});
+  }else if(nav.contains(active)&&!nav.classList.contains("open")){
+    menu.focus({preventScroll:true});
+  }
 });
 document.addEventListener("click",e=>{
   if(nav.contains(e.target)||menu.contains(e.target))return;
