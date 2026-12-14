@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
-const menu=$("creator-menu"),nav=$("creator-nav");
+const menu=$("creator-menu"),nav=$("creator-nav"),header=nav.closest(".creator-header");
 menu.onclick=()=>menu.setAttribute("aria-expanded",String(nav.classList.toggle("open")));
 function closeMenu(restoreFocus=false){
   if(!nav.classList.contains("open"))return;
@@ -10,15 +10,18 @@ function closeMenu(restoreFocus=false){
   if(restoreFocus)menu.focus({preventScroll:true});
 }
 // Keep this breakpoint aligned with the collapsed navigation in creator.css.
-matchMedia("(width > 1100px)").addEventListener("change",({matches})=>{
+const compactMenu=matchMedia("(max-width:1100px)");
+function updateMenuLayout({matches:compact}){
   const active=document.activeElement;
-  if(matches){
+  header.toggleAttribute("data-menu-compact",compact);
+  if(!compact){
     closeMenu();
     if(active===menu)nav.querySelector("a[href]")?.focus({preventScroll:true});
   }else if(nav.contains(active)&&!nav.classList.contains("open")){
     menu.focus({preventScroll:true});
   }
-});
+}
+compactMenu.addEventListener("change",updateMenuLayout);
 document.addEventListener("click",e=>{
   if(nav.contains(e.target)||menu.contains(e.target))return;
   closeMenu(nav.contains(document.activeElement));
@@ -45,7 +48,8 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeMenu(nav.contains(document.activeElement));
 });
 // Keep native links visible until the menu controls are wired.
-nav.closest(".creator-header").setAttribute("data-menu-ready","");
+updateMenuLayout(compactMenu);
+header.setAttribute("data-menu-ready","");
 const art=document.querySelector(".faith-catholic[data-art]");
 if(art){
   const load=()=>{const img=new Image(360,360);img.alt="";img.decoding="async";img.src=art.dataset.art;art.append(img)};
