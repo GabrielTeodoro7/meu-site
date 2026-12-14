@@ -38,6 +38,8 @@ nav.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeMenu(nav.contains(document.activeElement));
 });
+// Keep native links visible until the menu controls are wired.
+nav.closest(".creator-header").setAttribute("data-menu-ready","");
 const art=document.querySelector(".faith-catholic[data-art]");
 if(art){
   const load=()=>{const img=new Image(360,360);img.alt="";img.decoding="async";img.src=art.dataset.art;art.append(img)};
