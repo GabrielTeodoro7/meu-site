@@ -387,7 +387,7 @@ function noClipOptions(){
   if(!clipsKnown||videos().length||posts.some(isVideo))return null;
   return {profile:tiktokProfile()};
 }
-const guide=$("creator-guide");
+const guide=$("creator-guide"),guideStatus=$("creator-guide-status");
 let guideFailures=0;
 if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal){
   guide.setAttribute("aria-haspopup","dialog");
@@ -397,14 +397,24 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     guide.focus({preventScroll:true});
     if(guide.hasAttribute("aria-busy"))return;
     guide.setAttribute("aria-busy","true");
-    let deadline;
-    const active=()=>!document.hidden&&document.activeElement===guide;
+    guideStatus.textContent="Carregando roteiro…";
+    let deadline,cancel;
+    const abandoned=new Promise(resolve=>{cancel=()=>resolve(null)});
+    const escape=event=>{if(event.key==="Escape")cancel()};
+    const hidden=()=>{if(document.hidden)cancel()};
+    const startURL=location.href;
+    const active=()=>!document.hidden&&document.activeElement===guide&&location.href===startURL;
+    guide.addEventListener("blur",cancel);
+    guide.addEventListener("keydown",escape);
+    window.addEventListener("hashchange",cancel);
+    document.addEventListener("visibilitychange",hidden);
     try{
       const path="./creator-guide.js?v=6"+(guideFailures?"&retry="+guideFailures:"");
       const module=await Promise.race([
-        import(path),
+        import(path),abandoned,
         new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error("Roteiro indisponível")),6000)})
       ]);
+      if(!module)return;
       if(active())module.open(guide,noClipOptions,category=>{search.value="";select(category)});
     }catch{
       guideFailures++;
@@ -416,7 +426,12 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
       }
     }finally{
       clearTimeout(deadline);
+      guide.removeEventListener("blur",cancel);
+      guide.removeEventListener("keydown",escape);
+      window.removeEventListener("hashchange",cancel);
+      document.removeEventListener("visibilitychange",hidden);
       guide.removeAttribute("aria-busy");
+      guideStatus.textContent="";
     }
   };
 }
