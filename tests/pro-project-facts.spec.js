@@ -65,3 +65,26 @@ for(const width of [320,390,1280]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+for(const width of [320,1280]){
+  test(`Aprimore explains the project and offers a keyboard-accessible technical link at ${width}px`,async({page})=>{
+    await page.setViewportSize({width,height:720});
+    await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
+    await page.goto('/pro.html#projeto-aprimore');
+    const heading=page.getByRole('heading',{name:'Aprimore 7.0',exact:true});
+    const card=page.locator('#featured-projects article').filter({has:heading});
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+    await expect(card).toContainText('estudantes e educadores a organizar as atividades escolares e acompanhar prazos',{timeout:1500});
+    await expect(card).toContainText('Gabriel contribuiu com a migração para Java 25, Jakarta Servlet e MySQL');
+    const source=card.getByRole('link',{name:/Ver no GitHub/});
+    const docs=card.getByRole('link',{name:/Ver documentação técnica/});
+    await page.keyboard.press('Tab');
+    await expect(source).toBeFocused();
+    await expect(source).toHaveAttribute('href','https://github.com/GabrielTeodoro7/aprimore7.0');
+    await page.keyboard.press('Tab');
+    await expect(docs).toBeFocused();
+    await expect(docs).toHaveAttribute('href',/^https:\/\/github\.com\/GabrielTeodoro7\/aprimore7\.0\/blob\/[a-f0-9]{40}\/README\.md#L28-L35$/);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
