@@ -14,14 +14,36 @@ document.addEventListener("keydown",e=>{
   closeMenu();
   if(restore)menu.focus({preventScroll:true});
 });
-function showTab(name,scroll){if(!panels.some(p=>p.id==="panel-"+name))return;tabs.forEach(t=>{const active=t.dataset.tab===name;t.classList.toggle("active",active);t.setAttribute("aria-pressed",String(active));});panels.forEach(p=>{const active=p.id==="panel-"+name;p.classList.toggle("active",active);p.hidden=!active;});closeMenu();const panel=document.getElementById("panel-"+name);if(scroll&&location.hash!=="#"+name){history.pushState(null,"","#"+name);}if(scroll)panel.scrollIntoView({behavior:reduced.matches||document.documentElement.dataset.gtMotion==="off"?"instant":"smooth",block:"start"});if(scroll){
+function focusPanelHeading(panel){
   const heading=panel.querySelector("h2")||panel;
   if(!heading.hasAttribute("tabindex")){
     heading.tabIndex=-1;
     heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
   }
   heading.focus({preventScroll:true});
-}if(name==="projetos"){loadProjects();}if(name==="resenha")loadPosts();}
+}
+function showTab(name,scroll){
+  const panel=panels.find(p=>p.id==="panel-"+name);
+  if(!panel)return;
+  tabs.forEach(t=>{
+    const active=t.dataset.tab===name;
+    t.classList.toggle("active",active);
+    t.setAttribute("aria-pressed",String(active));
+  });
+  panels.forEach(p=>{
+    const active=p===panel;
+    p.classList.toggle("active",active);
+    p.hidden=!active;
+  });
+  closeMenu();
+  if(scroll){
+    if(location.hash!=="#"+name)history.pushState(null,"","#"+name);
+    panel.scrollIntoView({behavior:reduced.matches||document.documentElement.dataset.gtMotion==="off"?"instant":"smooth",block:"start"});
+    focusPanelHeading(panel);
+  }
+  if(name==="projetos")loadProjects();
+  if(name==="resenha")loadPosts();
+}
 tabs.forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab,true)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.goto,true)));
 document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
@@ -191,7 +213,10 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     const panel=panels.find(p=>p.id==="panel-"+name);
     if(!panel)return false;
     showTab(name,false);
-    if(name==="aovivo"||name==="projetos")panel.scrollIntoView({behavior:"instant",block:"start"});
+    if(name==="resenha"||name==="conquistas"){
+      panel.scrollIntoView({behavior:"instant",block:"start"});
+      focusPanelHeading(panel);
+    }else if(name==="aovivo"||name==="projetos")panel.scrollIntoView({behavior:"instant",block:"start"});
     return true;
   }
   if(!showHash())showTab("sobre",false);
