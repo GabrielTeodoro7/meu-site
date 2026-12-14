@@ -352,3 +352,47 @@ test('Creator keeps the current frame while the page is hidden and waits for Con
   await page.keyboard.press('Escape');
   await expect(play).toBeFocused();
 });
+
+test('Creator shows frame one before animation callbacks, including on replay',async({page})=>{
+  await page.setViewportSize({width:390,height:640});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.clock.install();
+  await page.goto('/');
+  const dialog=page.locator('#gt-intro');
+  const snapshot=()=>dialog.evaluate(el=>({
+    frame:el.querySelector('.gt-reel-frame').textContent,
+    art:el.querySelector('[data-frame-art][data-active]')?.dataset.frameArt,
+    title:el.querySelector('.gt-intro-title').textContent,
+    progress:el.querySelector('.gt-intro-progress span').style.transform,
+  }));
+  const expectFirst=()=>expect(snapshot()).resolves.toEqual({
+    frame:'01',art:'origem',title:'Bem-vindo ao Universo GT.',progress:'scaleX(0)',
+  });
+  const playBeforeNextFrame=async()=>{
+    await page.evaluate(async()=>{
+      const raf=window.requestAnimationFrame;
+      window.requestAnimationFrame=()=>0;
+      document.getElementById('gt-replay').click();
+      const dlg=document.getElementById('gt-intro');
+      if(!dlg.open)await new Promise(resolve=>{
+        const observer=new MutationObserver(()=>{
+          if(dlg.open){observer.disconnect();resolve();}
+        });
+        observer.observe(dlg,{attributes:true,attributeFilter:['open']});
+      });
+      window.requestAnimationFrame=raf;
+    });
+    await expect(dialog).toBeVisible();
+  };
+
+  await playBeforeNextFrame();
+  await expectFirst();
+  await page.keyboard.press('Escape');
+  await page.locator('#gt-replay').press('Enter');
+  await expect(dialog).toBeVisible();
+  await page.clock.fastForward(2050);
+  await expect(dialog.locator('.gt-reel-frame')).toHaveText('02');
+  await page.keyboard.press('Escape');
+  await playBeforeNextFrame();
+  await expectFirst();
+});
