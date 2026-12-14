@@ -87,3 +87,20 @@ for(const resource of ['jarvis-chat.js','jarvis-dialog.css']){
     }finally{release()}
   });
 }
+
+test('a delayed chat does not open after the visitor starts using another control',async({page})=>{
+  let start,release;
+  const started=new Promise(resolve=>start=resolve),wait=new Promise(resolve=>release=resolve);
+  await page.route('**/jarvis-chat.js?*',async route=>{start();await wait;return route.continue()});
+  await page.goto('/');
+  const bot=page.locator('#gt-bot');
+  try{
+    await bot.click();
+    await started;
+    await page.getByRole('searchbox',{name:'Buscar conteúdo'}).click();
+    release();
+    await expect(bot).not.toHaveAttribute('aria-busy','true');
+    await expect(page.getByRole('dialog',{name:'J.A.R.V.I.S.'})).toBeHidden();
+    await expect(page.getByRole('searchbox',{name:'Buscar conteúdo'})).toBeFocused();
+  }finally{release()}
+});

@@ -100,6 +100,10 @@
   async function launch() {
     if (loading || dialog.open) return;
     loading=true;
+    const pending=new AbortController(),opt={signal:pending.signal,capture:true},start=location.href;
+    let left=false;
+    addEventListener('pointerdown',e=>{if(!button.contains(e.target))left=true},opt);
+    addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Escape')left=true},opt);
     // Touch can send its compatibility focus event after pointerup.
     button.focus({preventScroll:true});
     button.setAttribute("aria-busy","true");
@@ -114,7 +118,7 @@
       open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);
       // Keep the module ready without opening a modal over a new task.
-      if(document.hidden||document.activeElement!==button)return;
+      if(document.hidden||left||start!==location.href)return;
       dockControls.hidden=!point;
       dockStatus.textContent='';
       open();
@@ -123,6 +127,7 @@
       failures++;
       button.setAttribute('aria-label','Tentar abrir J.A.R.V.I.S. novamente');
     } finally {
+      pending.abort();
       loading=false;
       button.removeAttribute('aria-busy');
     }
