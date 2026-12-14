@@ -74,7 +74,16 @@ window.addEventListener("storage",event=>{
 const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player"),watchAlternative=$("watch-alternative");
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
 function ytId(value){try{const u=new URL(value),h=u.hostname.replace(/^www\./,"");let id=h==="youtu.be"?u.pathname.slice(1):h==="youtube.com"||h==="m.youtube.com"?(u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]):null;return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null}catch{return null}}
-function watchVideo(p,id){$("watch-title").textContent=p.title||"Vídeo";player.replaceChildren();watchAlternative.replaceChildren(link("Abrir no YouTube","https://www.youtube.com/watch?v="+id));const frame=node("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0";frame.title=p.title||"Vídeo do YouTube";frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";player.append(frame);watch.showModal()}
+function youtubeStart(value){
+  const params=new URL(value).searchParams;
+  const time=params.get("t")??params.get("start")??"";
+  if(!time||time.length>18)return 0;
+  const parts=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(time);
+  const seconds=/^\d+$/.test(time)?Number(time):parts?
+    Number(parts[1]||0)*3600+Number(parts[2]||0)*60+Number(parts[3]||0):0;
+  return Number.isSafeInteger(seconds)&&seconds>0&&seconds<=2147483647?seconds:0;
+}
+function watchVideo(p,id,href){const start=youtubeStart(href);$("watch-title").textContent=p.title||"Vídeo";player.replaceChildren();watchAlternative.replaceChildren(link("Abrir no YouTube","https://www.youtube.com/watch?v="+id+(start?"&t="+start+"s":"")));const frame=node("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0"+(start?"&start="+start:"");frame.title=p.title||"Vídeo do YouTube";frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";player.append(frame);watch.showModal()}
 let feedDirty=false;
 $("watch-close").onclick=()=>watch.close();watch.addEventListener("close",()=>{
   if(watch.open)return;
@@ -157,11 +166,11 @@ if(!combined.length){
 }
 combined.forEach(p=>{const e=node("article",null,"card creator-content-card"),href=url(p.url),id=href&&ytId(href),k=key(p);
 e.dataset.contentKey=k;
-if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.type="button";cover.setAttribute("aria-label","Assistir "+p.title);const provider=node("span","YouTube · player externo","video-provider");provider.setAttribute("aria-hidden","true");cover.append(node("span","▶","play-overlay"),provider);cover.onclick=()=>watchVideo(p,id);e.append(cover)}
+if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.type="button";cover.setAttribute("aria-label","Assistir "+p.title);const provider=node("span","YouTube · player externo","video-provider");provider.setAttribute("aria-hidden","true");cover.append(node("span","▶","play-overlay"),provider);cover.onclick=()=>watchVideo(p,id,href);e.append(cover)}
 else if(href)e.append(node("div","▶","creator-video-cover"));
 e.append(node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title||"Publicação"),node("p",String(p.description||p.text||"").slice(0,240),"muted"));
 const actions=node("div",null,"creator-card-actions");
-if(id){const play=node("button","Assistir","btn primary");play.type="button";play.onclick=()=>watchVideo(p,id);actions.append(play)}else if(href)actions.append(link("Assistir",href));else{const l=node("a","Ler na Resenha ↗","btn ghost");l.href=p.anchor?"#"+p.anchor:"#resenha";actions.append(l)}
+if(id){const play=node("button","Assistir","btn primary");play.type="button";play.onclick=()=>watchVideo(p,id,href);actions.append(play)}else if(href)actions.append(link("Assistir",href));else{const l=node("a","Ler na Resenha ↗","btn ghost");l.href=p.anchor?"#"+p.anchor:"#resenha";actions.append(l)}
 const favorite=node("button",null,"btn ghost");
 favorite.type="button";
 favorite.dataset.saveContent="";
