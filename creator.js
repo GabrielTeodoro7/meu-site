@@ -1,6 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
+addEventListener("scroll",()=>import("./creator-cut.js?v=1").catch(()=>{}),{once:true,passive:true});
 const menu=$("creator-menu"),nav=$("creator-nav"),header=nav.closest(".creator-header");
 menu.onclick=()=>menu.setAttribute("aria-expanded",String(nav.classList.toggle("open")));
 function closeMenu(restoreFocus=false){

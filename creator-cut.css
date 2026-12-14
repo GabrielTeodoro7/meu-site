@@ -1,0 +1,54 @@
+/* A shallow editing desk: copper gate, shadow behind the film and a slim light leak. */
+.creator-stage::before,.creator-stage::after{
+  content:"";position:absolute;pointer-events:none
+}
+.creator-stage::before{
+  inset:9% -13% -22% 36%;
+  background:repeating-linear-gradient(90deg,#c78553 0 13px,transparent 13px 26px) top/100% 5px no-repeat,
+    linear-gradient(155deg,#b98254 0%,#513e31 27%,#282932 54%,#1c1c21 84%);
+  border:1px solid #f1b77e70;
+  box-shadow:-16px 12px 32px #100c0e9c,inset 0 -26px 34px #17161bec;
+  transform:perspective(720px) rotateX(13deg) rotateY(-21deg) rotateZ(-15deg);
+  z-index:-1
+}
+.creator-stage::after{
+  inset:14% 53% -30% -21%;
+  border:1px solid #d498716b;
+  background:linear-gradient(156deg,#211f27 14%,#35333c 43%,#15151c 77%);
+  transform:perspective(650px) rotateX(16deg) rotateY(27deg) rotateZ(18deg);
+  z-index:-1
+}
+.creator-stage .stage-logo,.creator-stage .stage-bottom{text-shadow:0 3px 14px #131219}
+#conteudo .section-head{
+  position:relative;padding-block-start:15px
+}
+#conteudo .section-head::before{
+  content:"";position:absolute;inset:0 0 auto;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,#c38157 0 42%,var(--line) 42%);transform-origin:left
+}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-creator-camera]:not([data-gt-motion="off"]) .creator-stage::before{
+    transform:translateX(calc(10% * var(--cut))) perspective(720px)
+      rotateX(calc(13deg + 15deg * var(--cut))) rotateY(calc(-21deg + 31deg * var(--cut)))
+      rotateZ(calc(-15deg + 9deg * var(--cut))) scale(calc(1 + .18 * var(--cut)))
+  }
+  :root[data-creator-camera]:not([data-gt-motion="off"]) .creator-stage::after{
+    transform:translateX(calc(-12% * var(--cut))) perspective(650px)
+      rotateX(16deg) rotateY(calc(27deg - 28deg * var(--cut))) rotateZ(18deg)
+  }
+  :root[data-creator-camera]:not([data-gt-motion="off"]) .stage-logo{
+    transform:translateX(calc(-9px * var(--cut))) scale(calc(1 - .08 * var(--cut)))
+  }
+  :root[data-creator-camera]:not([data-gt-motion="off"]) #conteudo .section-head::before{
+    transform:scaleX(calc(.62 + .38 * var(--reveal)))
+  }
+}
+@media(max-width:480px){
+  .creator-stage::before,.creator-stage::after{box-shadow:none}
+  :root[data-creator-camera]:not([data-gt-motion="off"]) .creator-stage::before{
+    transform:translateX(calc(6% * var(--cut))) rotate(calc(-12deg + 7deg * var(--cut)))
+  }
+  :root[data-creator-camera]:not([data-gt-motion="off"]) .creator-stage::after{
+    transform:translateX(calc(-5% * var(--cut))) rotate(12deg)
+  }
+}
