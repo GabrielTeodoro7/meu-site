@@ -15,14 +15,18 @@ test('Ao Vivo can recover agenda and channels without reloading or clearing a se
   const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
   const live=page.locator('#aovivo');
   await expect(live.getByRole('status')).toHaveText('Agenda indisponível');
+  await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(1);
   await search.fill('uma resenha');
   await retry.press('Enter');
   await expect.poll(()=>attempts).toBe(2);
   await expect(live.getByRole('status')).toHaveText('Agenda indisponível');
+  await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(1);
   await expect(retry).toBeFocused();
   await retry.press('Enter');
   await expect(live.getByRole('status')).toHaveText('Próxima live agendada');
   await expect(live.getByRole('link',{name:'Lives no TikTok'})).toBeFocused();
+  await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(0);
+  await expect(live.getByRole('link',{name:'Lives no TikTok'})).toHaveAttribute('href','https://www.tiktok.com/@example');
   await expect(live.getByRole('button',{name:'Adicionar ao calendário'})).toBeVisible();
   await expect(search).toHaveValue('uma resenha');
   await expect(page.locator('#creator-feed').getByRole('heading',{name:'Uma resenha'})).toBeVisible();
