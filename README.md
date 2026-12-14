@@ -11,7 +11,7 @@
 
 [KICK: souoth](https://kick.com/souoth) · [YouTube: TH](https://www.youtube.com/@ugabrielteodoro) · [Instagram](https://www.instagram.com/ugabrielteodoro) · [TikTok](https://www.tiktok.com/@ugabrielteodoro)
 
-O status da KICK não é inferido da agenda. A consulta oficial exige servidor com autorização da KICK; até lá, o botão leva ao canal para verificar a transmissão. O catálogo não lista vídeos que ainda não foram cadastrados.
+O [player oficial da KICK](https://help.kick.com/pt-BR/articles/8010826-como-fazer-embed-da-sua-livestream-da-kick) carrega ao entrar na área Ao Vivo, sem som ou reprodução automática na abertura. Se o player não funcionar, o link direto continua disponível. A agenda não informa se a transmissão está no ar. Um selo online/offline independente do player exige consulta autenticada à API da KICK; não use segredos no GitHub Pages. O catálogo não lista vídeos que ainda não foram cadastrados.
 
 ## Publicação e segurança
 
