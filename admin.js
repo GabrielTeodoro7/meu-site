@@ -128,8 +128,10 @@
     libraryLoading=true;
     libraryRoot.textContent="Carregando…";
     libraryButton.setAttribute("aria-disabled","true");
+    const controller=new AbortController();
+    const deadline=setTimeout(()=>controller.abort(),10000);
     try{
-      const response=await fetch("posts.json",{cache:"no-store"});
+      const response=await fetch("posts.json",{cache:"no-store",signal:controller.signal});
       if(!response.ok)throw Error();
       const posts=await response.json();
       if(!Array.isArray(posts))throw Error();
@@ -143,6 +145,7 @@
       libraryRoot.textContent="Não foi possível carregar as publicações.";
       libraryRetry.hidden=false;
     }finally{
+      clearTimeout(deadline);
       libraryLoading=false;
       libraryButton.removeAttribute("aria-disabled");
     }
