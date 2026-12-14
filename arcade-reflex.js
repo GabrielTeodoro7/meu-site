@@ -107,7 +107,18 @@
     focusInView(start);
   });
 
+  let returnFocusAt = null;
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && phase !== "idle") reset("Rodada cancelada. Volte quando quiser.");
+    if (document.hidden) {
+      if (phase !== "idle") {
+        returnFocusAt = document.activeElement === button ? location.href : null;
+        reset("Rodada cancelada. Volte quando quiser.");
+      }
+      return;
+    }
+    const shouldReturn = returnFocusAt === location.href && phase === "idle" &&
+      (document.activeElement === document.body || document.activeElement === button);
+    returnFocusAt = null;
+    if (shouldReturn) focusInView(start);
   });
 })();
