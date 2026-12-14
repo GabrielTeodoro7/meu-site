@@ -9,7 +9,7 @@ cp \
   arcade-memory.css cinematic-intro.css cinematic.css creator-map.css creator.css desktop-motion.css \
   jarvis-dialog.css jarvis-signal.css motion.css pro-touch.css responsive.css studio.css styles.css \
   admin.js app.js arcade-memory.js arcade-reflex.js arcade.js cinematic-intro.js cinematic.js \
-  creator-admin.js creator-guide.js creator.js github-stats.js hub.js jarvis-chat.js jarvis-launch.js \
+  creator-admin.js creator-cut.js creator-cut.css creator-guide.js creator.js github-stats.js hub.js jarvis-chat.js jarvis-launch.js \
   live-config-retry.js motion.js prefs-motion.js search.js theme.js \
   "$site_dir/"
 cp -r posts "$site_dir/"
