@@ -53,7 +53,8 @@ test('the external link remains reachable when the embedded player does not load
   const dialog=page.getByRole('dialog',{name:'Clipe de teste'});
   const external=dialog.getByRole('link',{name:'Abrir no YouTube'});
   await expect(external).toBeVisible();
-  await expect(external).toHaveAttribute('href','https://www.youtube.com/watch?v=abc123DEF45');
+  await expect(external).toHaveAttribute('href','https://www.youtube.com/watch?v=abc123DEF45&t=10s');
+  await expect(dialog.locator('iframe')).toHaveAttribute('src','https://www.youtube-nocookie.com/embed/abc123DEF45?autoplay=1&rel=0&start=10');
   await expect(external).toHaveAttribute('target','_blank');
   await expect(external).toHaveAttribute('rel',/noopener/);
   await expect.poll(async()=>Math.round((await external.boundingBox()).height)).toBeGreaterThanOrEqual(44);
@@ -93,3 +94,20 @@ test('closing the player returns to its opener after the Resenha finishes loadin
     await expect(page.locator('#watch-player iframe')).toHaveCount(0);
   }finally{release()}
 });
+
+for(const [value,seconds] of [['t=1m20s',80],['start=32',32],['t=0',0],['t=999999999999999999',0],['t=-2',0]]){
+  test('Creator normalizes clip start time: '+value,async({page})=>{
+    await page.route('https://**/*',route=>route.abort());
+    await page.route('**/creator.json',route=>route.fulfill({json:{videos:[
+      {title:'Clipe de teste',category:'games',url:'https://www.youtube.com/watch?v=abc123DEF45&'+value+'&si=teste'}
+    ]}}));
+    await page.goto('/#conteudo');
+    const card=page.locator('.creator-content-card').filter({has:page.getByRole('heading',{name:'Clipe de teste',exact:true})});
+    await card.getByRole('button',{name:'Assistir',exact:true}).press('Enter');
+    const dialog=page.getByRole('dialog',{name:'Clipe de teste'});
+    await expect(dialog.getByRole('link',{name:'Abrir no YouTube'})).toHaveAttribute(
+      'href','https://www.youtube.com/watch?v=abc123DEF45'+(seconds?'&t='+seconds+'s':''));
+    await expect(dialog.locator('iframe')).toHaveAttribute(
+      'src','https://www.youtube-nocookie.com/embed/abc123DEF45?autoplay=1&rel=0'+(seconds?'&start='+seconds:''));
+  });
+}
