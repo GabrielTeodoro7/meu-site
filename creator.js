@@ -211,15 +211,14 @@ function syncFavorite(button,active){
 function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(link=>{
   link.onclick=event=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    if(location.hash!==link.hash)history.pushState(null,"",link.hash);
+    event.preventDefault();
     search.value="";
     select(link.dataset.categoryLink);
-    setTimeout(()=>{
-      const section=$("conteudo"),active=document.activeElement;
-      if(location.hash!==link.hash||(active!==link&&active!==section&&active!==document.body))return;
-      section.scrollIntoView({behavior:"instant"});
-      section.querySelector("h2").focus({preventScroll:true});
-    },0);
+    const section=$("conteudo");
+    section.scrollIntoView({behavior:"instant"});
+    section.querySelector("h2").focus({preventScroll:true});
   };
 });
 function isResenhaPostLink(){return location.hash.startsWith("#resenha-")}

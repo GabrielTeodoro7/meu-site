@@ -16,6 +16,7 @@ test('TH identity, official channels and honest live state',async({page})=>{
   await page.getByRole('link',{name:'Ver clipes e bastidores'}).click();
   await expect(page.getByRole('link',{name:'Ver canal TH no YouTube'})).toHaveAttribute('href',networks.YouTube);
   await page.locator('#gt-bot').click();
+  await expect(page.getByRole('dialog',{name:'J.A.R.V.I.S.'})).toBeVisible();
   const ask=page.getByLabel('Sua pergunta');
   for(const [name,href] of Object.entries(networks)){
     await ask.fill('Qual o '+name+' do TH?');

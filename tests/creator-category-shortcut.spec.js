@@ -98,27 +98,17 @@ test('Clipes never substitutes a single video URL for an official profile',async
   await expect(feed.getByRole('link',{name:'Abrir perfil no TikTok'})).toHaveCount(0);
 });
 
-test('Delayed category navigation does not steal focus from a feed action',async({page})=>{
+test('Category navigation keeps the fragment without stealing later focus',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.route('**/creator.json',r=>r.fulfill({json:{channels:{tiktok:'https://www.tiktok.com/@exemplo'},videos:[]}}));
   await page.route('**/posts.json',r=>r.fulfill({json:[]}));
   await page.goto('/');
   await expect(page.locator('#creator-feed')).toContainText('Novos momentos a caminho.');
-  await page.evaluate(()=>{
-    const normalTimeout=window.setTimeout;
-    window.runDelayedCategoryFocus=null;
-    window.setTimeout=(callback,delay,...args)=>{
-      if(delay!==0)return normalTimeout(callback,delay,...args);
-      window.setTimeout=normalTimeout;
-      window.runDelayedCategoryFocus=callback;
-      return 0;
-    };
-  });
   await page.getByRole('navigation',{name:'O que tem por aqui'}).getByRole('link',{name:/Clipes/}).click();
   const all=page.locator('#creator-feed').getByRole('button',{name:'Ver todos os conteúdos'});
   await all.focus();
   await expect(all).toBeFocused();
-  await page.evaluate(()=>window.runDelayedCategoryFocus());
+  await expect(page).toHaveURL(/#conteudo$/);
   await expect(all).toBeFocused({timeout:1200});
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-filter=todos]')).toBeFocused();
