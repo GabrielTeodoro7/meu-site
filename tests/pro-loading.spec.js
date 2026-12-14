@@ -171,7 +171,7 @@ test('Pro search shows a matched repository only once when it is already selecte
 test('Modo Pro directs visitors to the one current broadcast area',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.route('**/creator.json',route=>route.fulfill({json:{
-    nextLive:null,videos:[],channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'}
+    nextLive:null,videos:[],channels:{tiktok:'https://www.tiktok.com/@ugabrielteodoro'}
   }}));
   await page.goto('/pro.html');
   await page.locator('#menu-toggle').press('Enter');

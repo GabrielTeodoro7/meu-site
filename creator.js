@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
-addEventListener("scroll",()=>import("./creator-cut.js?v=1").catch(()=>{}),{once:true,passive:true});
+addEventListener("scroll",()=>import("./creator-cut.js?v=2").catch(()=>{}),{once:true,passive:true});
 const menu=$("creator-menu"),nav=$("creator-nav"),header=nav.closest(".creator-header");
 menu.onclick=()=>menu.setAttribute("aria-expanded",String(nav.classList.toggle("open")));
 function closeMenu(restoreFocus=false){
@@ -64,7 +64,7 @@ if(art){
 const allowed={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["instagram.com"],tiktok:["tiktok.com"],twitch:["twitch.tv"]};
 function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const hosts=platform?allowed[platform]:Object.values(allowed).flat();return hosts?.some(h=>u.hostname===h||u.hostname.endsWith("."+h))?u.href:null}catch{return null}}
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
-const labels={kick:"Kick",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
+const labels={kick:"KICK",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
 let config={},posts=[],filter="todos",timer,clipsKnown=false,feedReady=false,configPending=true,postsPending=true;
 const savedKey="gt-saved-v1";
 let saved=new Set(),savedStore;
@@ -151,6 +151,8 @@ if(!combined.length&&filter==="videos"&&!term){
   const actions=node("div",null,"creator-card-actions"),profile=tiktokProfile();
   e.append(node("h3",clipsKnown?"Ainda não há vídeos aqui.":"Nenhum vídeo disponível no momento."));
   if(!clipsKnown&&profile)e.append(node("p","Parte do catálogo não carregou. Você ainda pode ver os vídeos no TikTok.","muted"));
+  const youtube=url(config.channels?.youtube,"youtube");
+  if(youtube)actions.append(link("Ver canal TH no YouTube",youtube,true));
   if(profile)actions.append(link("Abrir perfil no TikTok",profile,true));
   actions.append(showAllButton());
   e.append(actions);
@@ -209,15 +211,14 @@ function syncFavorite(button,active){
 function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(link=>{
   link.onclick=event=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    if(location.hash!==link.hash)history.pushState(null,"",link.hash);
+    event.preventDefault();
     search.value="";
     select(link.dataset.categoryLink);
-    setTimeout(()=>{
-      const section=$("conteudo"),active=document.activeElement;
-      if(location.hash!==link.hash||(active!==link&&active!==section&&active!==document.body))return;
-      section.scrollIntoView({behavior:"instant"});
-      section.querySelector("h2").focus({preventScroll:true});
-    },0);
+    const section=$("conteudo");
+    section.scrollIntoView({behavior:"instant"});
+    section.querySelector("h2").focus({preventScroll:true});
   };
 });
 function isResenhaPostLink(){return location.hash.startsWith("#resenha-")}
@@ -341,9 +342,8 @@ function schedule(){
 function channels(available){
   const broadcast=$("live-links");
   if(!available){
-    // Keep the verified TikTok profile reachable even when creator.json is unavailable.
-    // The public agenda test checks that this URL stays in sync with creator.json.
-    broadcast.append(link("Abrir perfil oficial no TikTok","https://www.tiktok.com/@gabrielteoodoro",true));
+    broadcast.append(link("Assistir na KICK","https://kick.com/souoth",true));
+    broadcast.append(link("Abrir perfil oficial no TikTok","https://www.tiktok.com/@ugabrielteodoro",true));
     const status=$("live-status");
     status.textContent="Agenda indisponível";
     status.dataset.livePhase="unavailable";
@@ -356,9 +356,8 @@ function channels(available){
     if(!href||!labels[k])return;
     $("creator-social").append(link(labels[k],href));
     $("community-links").append(link(labels[k],href));
-    if(k==="instagram")$("gt-partner-contact").replaceChildren(link("Propor no Instagram",href,true));
     if(["tiktok","kick","twitch","youtube"].includes(k))
-      broadcast.append(link(k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true));
+      broadcast.append(link(k==="kick"?"Assistir na KICK":k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true));
   });
   if(!broadcast.childElementCount)
     broadcast.append(node("p","Nenhum canal de transmissão publicado.","muted"));
@@ -368,7 +367,7 @@ async function share(status){
   const href=location.origin+location.pathname;
   status.textContent="";
   if(navigator.share){
-    try{await navigator.share({title:"Universo GT",url:href});return}
+    try{await navigator.share({title:"TH | Universo GT",url:href});return}
     catch(e){if(e.name==="AbortError")return}
   }
   try{

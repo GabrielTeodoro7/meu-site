@@ -19,12 +19,11 @@ for(const width of [320,1280]){
         const stops=[...style.backgroundImage.matchAll(/rgb\(\d+, \d+, \d+\)/g)].map(m=>rgb(m[0]));
         let background;
         for(let e=el;e&&!background;e=e.parentElement)background=rgb(getComputedStyle(e).backgroundColor);
-        return {title:el.textContent,stops,ink:rgb(style.color),background};
+        return {title:el.textContent,hero:el.matches('.creator-hero h1 em'),stops,ink:rgb(style.color),background};
       });
     });
     expect(colors).toHaveLength(3);
-    for(const {title,stops,ink,background} of colors){
-      const hero=title==='mais.';
+    for(const {title,hero,stops,ink,background} of colors){
       if(hero)expect(ink,title).toBeTruthy();
       else expect(stops.length,title).toBeGreaterThan(1);
       expect(background,title).toBeTruthy();

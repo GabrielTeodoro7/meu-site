@@ -100,12 +100,16 @@
   async function launch() {
     if (loading || dialog.open) return;
     loading=true;
+    const pending=new AbortController(),opt={signal:pending.signal,capture:true},start=location.href;
+    let left=false;
+    addEventListener('pointerdown',e=>{if(!button.contains(e.target))left=true},opt);
+    addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Escape')left=true},opt);
     // Touch can send its compatibility focus event after pointerup.
     button.focus({preventScroll:true});
     button.setAttribute("aria-busy","true");
     try {
       // An unsuccessful import is cached by the document. Retry at a fresh URL.
-      const moduleUrl='./jarvis-chat.js?v=20'+(failures?'&retry='+failures:'');
+      const moduleUrl='./jarvis-chat.js?v=21'+(failures?'&retry='+failures:'');
       let deadline;
       const [,module]=await Promise.race([
         Promise.all([loadStyle(),open?null:import(moduleUrl)]),
@@ -113,8 +117,10 @@
       ]).finally(()=>clearTimeout(deadline));
       open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);
-      // Keep the module ready without opening a modal over a new task.
-      if(document.hidden||document.activeElement!==button)return;
+      // WebKit can restore fragment focus.
+      const el=document.activeElement;
+      if(document.hidden||left||start!==location.href||
+        (el!==button&&el!==document.body&&"#"+el?.id!==location.hash))return;
       dockControls.hidden=!point;
       dockStatus.textContent='';
       open();
@@ -123,6 +129,7 @@
       failures++;
       button.setAttribute('aria-label','Tentar abrir J.A.R.V.I.S. novamente');
     } finally {
+      pending.abort();
       loading=false;
       button.removeAttribute('aria-busy');
     }

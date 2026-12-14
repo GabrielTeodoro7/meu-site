@@ -2,10 +2,16 @@
 
 [Site no ar](https://gabrielteodoro7.github.io/meu-site/) · [Modo Pro](https://gabrielteodoro7.github.io/meu-site/pro.html) · [GT Studio (página pública)](https://gabrielteodoro7.github.io/meu-site/admin.html)
 
-- **Creator** é a entrada principal: transmissões, melhores momentos, fé, lifestyle, resenha e GT Arcade. A abertura cinematográfica pode ser iniciada manualmente; a reprodução automática fica nas preferências. Preferências, favoritos e recordes ficam no dispositivo.
+- **TH (Gabriel Teodoro)** é o creator do Universo GT. A entrada principal reúne: transmissões, melhores momentos, fé, lifestyle, resenha e GT Arcade. A abertura cinematográfica pode ser iniciada manualmente; a reprodução automática fica nas preferências. Preferências, favoritos e recordes ficam no dispositivo.
 - **J.A.R.V.I.S.** funciona por texto e ajuda a encontrar seções e conteúdos do próprio site. Não usa microfone nem oferece voz na versão publicada.
 - **Modo Pro** mantém o portfólio profissional separado. Os projetos públicos são consultados pela API do GitHub ao abrir a aba Projetos.
 - **GT Studio** permite preparar publicações, visualizar o texto e editar a configuração de canais e agenda. Dados publicados estão em `posts/`, `posts.json` e `creator.json`.
+
+## Canais oficiais do TH
+
+[KICK: souoth](https://kick.com/souoth) · [YouTube: TH](https://www.youtube.com/@ugabrielteodoro) · [Instagram](https://www.instagram.com/ugabrielteodoro) · [TikTok](https://www.tiktok.com/@ugabrielteodoro)
+
+O status da KICK não é inferido da agenda. A consulta oficial exige servidor com autorização da KICK; até lá, o botão leva ao canal para verificar a transmissão. O catálogo não lista vídeos que ainda não foram cadastrados.
 
 ## Publicação e segurança
 
