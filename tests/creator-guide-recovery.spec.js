@@ -36,8 +36,46 @@ for(const stays of [true,false]){
       await expect(dialog).not.toBeVisible();
       await guide.press('Enter');
       await expect(dialog).toBeVisible();
-      expect(attempts.length).toBe(2);
-      expect(attempts[1]).not.toBe(attempts[0]);
+      expect(attempts.length).toBe(stays?2:1);
+      if(stays)expect(attempts[1]).not.toBe(attempts[0]);
+    }finally{release();}
+  });
+}
+
+for(const mode of ['Escape','foco']){
+  test('loading the guide reports progress and can be abandoned using '+mode,async({page})=>{
+    await page.setViewportSize({width:320,height:640});
+    let release;
+    const held=new Promise(resolve=>release=resolve),attempts=[];
+    await page.route('**/creator-guide.js?*',async route=>{
+      attempts.push(route.request().url());
+      if(attempts.length===1)await held;
+      await route.continue().catch(()=>{});
+    });
+    try{
+      await page.goto('/');
+      const guide=page.getByRole('link',{name:'Por onde começar?'});
+      const dialog=page.getByRole('dialog',{name:'Seu rolê no GT'});
+      const status=page.locator('#creator-guide-status');
+      await guide.press('Enter');
+      await expect.poll(()=>attempts.length).toBe(1);
+      await expect(status).toHaveText('Carregando roteiro…');
+      if(mode==='Escape')await page.keyboard.press('Escape');
+      else{
+        await page.locator('#creator-share').focus();
+        await guide.focus();
+      }
+      await expect(guide).toBeFocused();
+      await expect(guide).not.toHaveAttribute('aria-busy');
+      await expect(status).toBeEmpty();
+      const late=page.waitForResponse(r=>r.url()===attempts[0]);
+      release();
+      await late;
+      await expect(guide).toBeFocused();
+      await expect(dialog).not.toBeVisible();
+      await guide.press('Enter');
+      await expect(dialog).toBeVisible();
+      expect(attempts).toHaveLength(1);
     }finally{release();}
   });
 }

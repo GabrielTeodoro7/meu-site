@@ -17,7 +17,7 @@ async function play(auto=false){
  try{
    let deadline;
    const module=await Promise.race([
-     import("./cinematic-intro.js?v=12"+(retries?"&retry="+retries:"")),
+     import("./cinematic-intro.js?v=13"+(retries?"&retry="+retries:"")),
      new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error("Script da abertura")),8000);})
    ]).finally(()=>clearTimeout(deadline));
    if(!stillHere()||reduced.matches||!motion.checked)return;

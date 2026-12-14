@@ -387,7 +387,7 @@ function noClipOptions(){
   if(!clipsKnown||videos().length||posts.some(isVideo))return null;
   return {profile:tiktokProfile()};
 }
-const guide=$("creator-guide");
+const guide=$("creator-guide"),guideStatus=$("creator-guide-status");
 let guideFailures=0;
 if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal){
   guide.setAttribute("aria-haspopup","dialog");
@@ -397,14 +397,23 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     guide.focus({preventScroll:true});
     if(guide.hasAttribute("aria-busy"))return;
     guide.setAttribute("aria-busy","true");
-    let deadline;
-    const active=()=>!document.hidden&&document.activeElement===guide;
+    guideStatus.textContent="Carregando roteiro…";
+    let deadline,cancel;
+    const abandoned=new Promise(resolve=>{cancel=()=>resolve(null)});
+    const listeners=new AbortController(),options={signal:listeners.signal};
+    const startURL=location.href;
+    const active=()=>!document.hidden&&document.activeElement===guide&&location.href===startURL;
+    guide.addEventListener("blur",cancel,options);
+    guide.addEventListener("keydown",e=>{if(e.key==="Escape")cancel()},options);
+    window.addEventListener("hashchange",cancel,options);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()},options);
     try{
       const path="./creator-guide.js?v=6"+(guideFailures?"&retry="+guideFailures:"");
       const module=await Promise.race([
-        import(path),
+        import(path),abandoned,
         new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error("Roteiro indisponível")),6000)})
       ]);
+      if(!module)return;
       if(active())module.open(guide,noClipOptions,category=>{search.value="";select(category)});
     }catch{
       guideFailures++;
@@ -416,7 +425,9 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
       }
     }finally{
       clearTimeout(deadline);
+      listeners.abort();
       guide.removeAttribute("aria-busy");
+      guideStatus.textContent="";
     }
   };
 }

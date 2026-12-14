@@ -19,13 +19,28 @@ await new Promise((resolve,reject)=>{
   styles.onerror=fail;
   document.head.append(styles);
 });
-const dlg=document.getElementById("gt-intro"),canvas=dlg.querySelector("canvas"),skip=dlg.querySelector("[data-skip]"),copy=dlg.querySelector(".gt-intro-copy"),title=dlg.querySelector(".gt-intro-title"),kicker=dlg.querySelector(".gt-intro-kicker"),sub=dlg.querySelector(".gt-intro-sub"),progress=dlg.querySelector(".gt-intro-progress span"),counter=dlg.querySelector("#gt-scene");
+const dlg=document.getElementById("gt-intro");
+const isCreator=document.body.dataset.experience==="creator";
+if(isCreator){
+  // Populate the optional reel only after its stylesheet is ready.
+  const reelUI=document.createElement("template");
+  reelUI.innerHTML=`<div class="gt-intro-ui"><div class="gt-intro-top"><span>Universo GT</span><div class="gt-intro-actions"><button data-pause type="button" hidden>Pausar</button><button data-skip type="button">Pular abertura ↗</button></div></div><div class="gt-reel-art" aria-hidden="true"><span class="gt-reel-frame">01</span></div><div class="gt-intro-copy"><p class="gt-intro-kicker">01 / ORIGEM</p><p class="gt-intro-title">Bem-vindo ao Universo GT.</p><p class="gt-intro-sub">Gameplay. Resenha. Vida real.</p></div><div class="gt-intro-bottom"><span id="gt-scene">01 / 06</span><div class="gt-intro-progress" aria-hidden="true"><span></span></div><div class="gt-reel-strip" role="group" aria-label="Cenas da abertura"></div></div></div>`;
+  dlg.append(reelUI.content);
+}
+const canvas=dlg.querySelector("canvas"),skip=dlg.querySelector("[data-skip]"),copy=dlg.querySelector(".gt-intro-copy"),title=dlg.querySelector(".gt-intro-title"),kicker=dlg.querySelector(".gt-intro-kicker"),sub=dlg.querySelector(".gt-intro-sub"),progress=dlg.querySelector(".gt-intro-progress span"),counter=dlg.querySelector("#gt-scene");
 const motion=document.getElementById("gt-motion-pref"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const duration=10500,pause=dlg.querySelector("[data-pause]");
 let pausedAt=null;
 let active=false,raf=0,timeout=0,start=0,scene=-1,previousFocus=null,W=0,H=0,ctx=null,oldOverflow="";
-const isCreator=document.body.dataset.experience==="creator";
-const reel=dlg.querySelector(".gt-reel-frame"),frames=dlg.querySelectorAll(".gt-reel-strip button");
+const reel=dlg.querySelector(".gt-reel-frame"),strip=dlg.querySelector(".gt-reel-strip");
+const frames=strip?["Origem","Jogos","Fé Católica","Disciplina","Resenha","Identidade"].map((label,index)=>{
+  const button=document.createElement("button"),number=index+1;
+  button.type="button";
+  button.textContent=number;
+  button.setAttribute("aria-label",`Cena ${number}: ${label}`);
+  strip.append(button);
+  return button;
+}):[];
 const reelArt=reel?.parentElement;
 let illustrations=[];
 if(reelArt){
