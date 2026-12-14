@@ -145,7 +145,13 @@ function togglePause(){
   resetPause();
   schedule(now);
 }
-if(pause){pause.hidden=false;pause.addEventListener("click",togglePause);}
+if(pause){
+  pause.hidden=false;
+  pause.addEventListener("click",togglePause);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden&&active&&pausedAt===null)togglePause();
+  });
+}
 function playIntro(){if(active||reduced.matches||!motion.checked)return;if(!dlg.showModal)return;if(!isCreator){ctx=canvas?.getContext("2d");if(!ctx)return;models??=scenes.map(s=>shape(s[4]));}previousFocus=document.activeElement;oldOverflow=document.body.style.overflow;active=true;scene=-1;dlg.showModal();document.body.style.overflow="hidden";skip.focus();resize();start=performance.now();schedule(start);}
 skip.addEventListener("click",finish);dlg.addEventListener("cancel",e=>{e.preventDefault();finish();});addEventListener("resize",()=>{if(active)resize()});addEventListener("pagehide",finish);reduced.addEventListener?.("change",e=>{if(e.matches)finish()});
 return playIntro;

@@ -319,3 +319,36 @@ for(const [width,height] of [[320,640],[780,290]]){
     await expect(frame).toHaveText('01');
   });
 }
+
+test('Creator keeps the current frame while the page is hidden and waits for Continuar',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.clock.install();
+  await page.goto('/');
+  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+60000));
+  const play=page.locator('#gt-replay'),dialog=page.locator('#gt-intro'),frame=dialog.locator('.gt-reel-frame');
+  const progress=dialog.locator('.gt-intro-progress span');
+  const setHidden=async hidden=>page.evaluate(value=>{
+    Object.defineProperty(document,'hidden',{value,configurable:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  },hidden);
+  await play.press('Enter');
+  await expect(dialog).toBeVisible();
+  await page.clock.runFor(1950);
+  await expect(frame).toHaveText('02');
+  const stopped=await progress.evaluate(el=>el.style.transform);
+  await setHidden(true);
+  await page.clock.fastForward(15000);
+  await setHidden(false);
+  const resume=dialog.getByRole('button',{name:'Continuar',exact:true});
+  await expect(dialog).toBeVisible({timeout:2000});
+  await expect(resume).toBeVisible();
+  await page.clock.fastForward(2500);
+  await expect(frame).toHaveText('02');
+  expect(await progress.evaluate(el=>el.style.transform)).toBe(stopped);
+  await resume.press('Enter');
+  await page.clock.fastForward(1700);
+  await expect(frame).toHaveText('03');
+  await page.keyboard.press('Escape');
+  await expect(play).toBeFocused();
+});
