@@ -117,8 +117,10 @@
       ]).finally(()=>clearTimeout(deadline));
       open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);
-      // Keep the module ready without opening a modal over a new task.
-      if(document.hidden||left||start!==location.href)return;
+      // WebKit can restore fragment focus.
+      const el=document.activeElement;
+      if(document.hidden||left||start!==location.href||
+        (el!==button&&el!==document.body&&"#"+el?.id!==location.hash))return;
       dockControls.hidden=!point;
       dockStatus.textContent='';
       open();
