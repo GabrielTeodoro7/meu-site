@@ -31,7 +31,7 @@ for(const width of [320,1280]){
     });
     await page.goto('/');
     const stage=page.locator('#creator-stage');
-    await expect(stage.getByText('GT.')).toBeVisible();
+    await expect(stage.getByText('TH.')).toBeVisible();
     await expect(stage).toHaveCSS('background-color','rgb(17, 28, 43)',{timeout:1200});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   });

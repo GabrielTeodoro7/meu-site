@@ -52,3 +52,43 @@
     transform:translateX(calc(-5% * var(--cut))) rotate(12deg)
   }
 }
+
+/* One shot across the actual broadcast section; typography and controls stay still. */
+#aovivo .live-stage,#conteudo .section-head{isolation:isolate;overflow:clip;animation:none}
+#aovivo .section-head{animation:none}
+#aovivo .live-stage{position:relative;background:#1b1919;color:#fff7ed}
+#aovivo .live-stage p{color:#ead9ca}
+#aovivo .live-stage a.btn{color:#fff7ed;border-color:#ae8d73;background:#271e1a}
+#aovivo .live-stage a.btn:first-child{background:#f5d1a7;color:#28180d;border-color:#f5d1a7}
+#aovivo .live-stage::before,#conteudo .section-head::after{
+  position:absolute;content:"";pointer-events:none;z-index:-1
+}
+#aovivo .live-stage::before{
+  inset:-18% -15% -28% 40%;
+  background:linear-gradient(110deg,#261d1a 9%,#61432f 10% 31%,#3a2923 32% 66%,#946347 67% 70%,#322423 71%);
+  border:1px solid #d6a77d6e;
+  box-shadow:-24px 32px 48px #130e0dab;
+  transform:perspective(760px) rotateY(-10deg) rotateZ(-9deg)
+}
+#conteudo .section-head::after{
+  inset:0 -22% 0 56%;
+  background:linear-gradient(114deg,transparent 32%,#c3815730 33% 39%,transparent 40% 52%,#c3815724 53% 78%,transparent 79%);
+}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-creator-camera] #aovivo .live-stage::before{
+    transform:translate3d(calc(28% - 28% * var(--arrival,0)),calc(15% - 15% * var(--arrival,0)),0)
+      perspective(760px) rotateY(calc(-40deg + 30deg * var(--arrival,0)))
+      rotateZ(calc(-20deg + 11deg * var(--arrival,0))) scale(calc(.83 + .17 * var(--arrival,0)))
+  }
+  :root[data-creator-camera] #conteudo .section-head::after{
+    transform:translateX(calc(45% - 45% * var(--reveal,0))) skewY(calc(-8deg + 8deg * var(--reveal,0)))
+  }
+}
+@media(max-width:480px){
+  #aovivo .live-stage::before{inset:-12% -45% -12% 46%;box-shadow:none}
+  :root[data-creator-camera] #aovivo .live-stage::before{
+    transform:translateX(calc(18% - 18% * var(--arrival,0))) rotate(calc(-16deg + 7deg * var(--arrival,0)))
+  }
+}
+#aovivo .live-screen-icon{border-color:#ae8d73;background:#271e1a;color:#f5d1a7;font-weight:900;letter-spacing:-.09em}
+#aovivo .live-stage h3{letter-spacing:-.045em}

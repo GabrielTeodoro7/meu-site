@@ -46,7 +46,7 @@ async function openClips(page) {
 test('empty clips route offers official profile and on-site Arcade without contacting TikTok',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.route('**/creator.json',r=>r.fulfill({json:{
-    channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'},videos:[]
+    channels:{tiktok:'https://www.tiktok.com/@ugabrielteodoro'},videos:[]
   }}));
   await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Publicação sem vídeo'}]}));
   const external=[];
@@ -54,7 +54,7 @@ test('empty clips route offers official profile and on-site Arcade without conta
   const dialog=await openClips(page);
   await expect(dialog.getByRole('heading',{name:'Ainda não há clipes por aqui'})).toBeFocused();
   const profile=dialog.getByRole('link',{name:/Ver perfil no TikTok/});
-  await expect(profile).toHaveAttribute('href','https://www.tiktok.com/@gabrielteoodoro');
+  await expect(profile).toHaveAttribute('href','https://www.tiktok.com/@ugabrielteodoro');
   await expect(profile).toHaveAttribute('target','_blank');
   await expect(profile).toHaveAttribute('rel','noopener noreferrer');
   await dialog.getByRole('link',{name:'Jogar no GT Arcade'}).press('Enter');
@@ -65,7 +65,7 @@ test('empty clips route offers official profile and on-site Arcade without conta
 
 test('clips route uses the content section when a video is configured',async({page})=>{
   await page.route('**/creator.json',r=>r.fulfill({json:{
-    channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'},
+    channels:{tiktok:'https://www.tiktok.com/@ugabrielteodoro'},
     videos:[{url:'https://youtu.be/abcdefghijk',title:'Vídeo de teste'}]
   }}));
   await page.setViewportSize({width:320,height:640});

@@ -62,8 +62,9 @@ export default function initChat() {
     [/\b(pro|profiss\w*|curriculo|portfolio|projetos?|recrut\w*|empresa|contato|contratar)\b/, 'O Modo Pro tem os projetos e a trajetória profissional do Gabriel.', 'pro.html', 'Abrir o Modo Pro'],
     [/\b(lifestyle|rotina|academia|luta|vida real)\b/, 'A seção Lifestyle reúne assuntos do dia a dia fora das lives.', '#lifestyle', 'Abrir Lifestyle'],
     [/\b(clipes?|videos?|gameplay|conteudo|salvos|favoritos)\b/, 'Em Melhores momentos dá para buscar, filtrar e salvar conteúdo neste dispositivo.', '#conteudo', 'Abrir Melhores momentos'],
-    [/\b(gabriel|quem|sobre)\b/, 'Este é o site do Gabriel Teodoro, com jogos, resenha, fé católica e projetos.', '#inicio', 'Voltar ao início'],
+    [/\b(th|gabriel|quem|sobre)\b/, 'TH é o nome artístico de Gabriel Teodoro, streamer e creator. O Universo GT reúne suas lives, resenhas, vida real, fé católica e o portfólio separado.', '#inicio', 'Voltar ao início'],
   ];
+  const networks = {kick:["KICK","https://kick.com/souoth"],youtube:["YouTube","https://www.youtube.com/@ugabrielteodoro"],instagram:["Instagram","https://www.instagram.com/ugabrielteodoro"],tiktok:["TikTok","https://www.tiktok.com/@ugabrielteodoro"]};
   const dashboard = chat.querySelector('#gt-brief');
   let facts = {};
   let topic = '';
@@ -272,6 +273,17 @@ export default function initChat() {
     while (log.children.length >= 11) log.firstElementChild.remove();
     bubble(question,true);
     const key = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const network = key.match(/\b(kick|youtube|instagram|tiktok)\b/)?.[1];
+    if (network && !/\b(quando|horas|horario|hoje|amanha|agenda)\b/.test(key)) {
+      const [name,href]=networks[network];
+      const reply=bubble(network==="kick" ? "O canal do TH é souoth. O status da transmissão aparece na própria KICK." : "Este é o perfil oficial do TH no "+name+".",false);
+      const link=document.createElement("a");
+      link.textContent="Abrir "+name; link.href=href; link.target="_blank"; link.rel="noopener noreferrer";
+      reply.append(document.createElement("br"),link);
+      topic=network==="kick"?"#aovivo":"";
+      log.scrollTop=log.scrollHeight;
+      return;
+    }
     const current = intents.find(row => row[2] === topic);
     const sameTopic = followUp.test(key) ||
       (topic === '#aovivo' && /\b(quais canais|quando|que horas|horario|onde assisto)\b/.test(key)) ||

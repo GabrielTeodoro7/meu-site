@@ -5,7 +5,7 @@ const now='2026-12-08T18:00:00Z';
 async function setAgenda(page,date,title='Live de teste') {
   await page.clock.install({time:new Date(now)});
   await page.route('**/creator.json',route=>route.fulfill({json:{
-    channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro'},
+    channels:{tiktok:'https://www.tiktok.com/@ugabrielteodoro'},
     nextLive:{date,title},
     videos:[]
   }}));
@@ -46,7 +46,7 @@ test('data sem fuso não vira um horário confirmado',async({page})=>{
 test('mobile broadcast deck only shows configured channels and no fake live status',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.route('**/creator.json',route=>route.fulfill({json:{
-    channels:{tiktok:'https://www.tiktok.com/@gabrielteoodoro',kick:'',twitch:'',youtube:''},nextLive:null,videos:[]
+    channels:{tiktok:'https://www.tiktok.com/@ugabrielteodoro',kick:'',twitch:'',youtube:''},nextLive:null,videos:[]
   }}));
   await page.goto('/#aovivo');
   const deck=page.locator('#live-links');

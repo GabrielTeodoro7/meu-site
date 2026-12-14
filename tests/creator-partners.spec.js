@@ -5,10 +5,8 @@ test('partnerships is a usable mobile home section before the separate professio
   await page.goto('/#parcerias');
   const section=page.getByRole('region',{name:'Parcerias e collabs.'});
   await expect(section).toBeVisible();
-  const contact=section.getByRole('link',{name:'Propor no Instagram'});
-  await expect(contact).toHaveAttribute('href','https://www.instagram.com/ugabrielteodoro/');
-  await expect(contact).toHaveAttribute('rel','noopener noreferrer');
-  expect((await contact.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(section.getByRole('link',{name:/Propor no Instagram/i})).toHaveCount(0);
+  await expect(page.locator('#creator-social').getByRole('link',{name:'Instagram'})).toHaveAttribute('href','https://www.instagram.com/ugabrielteodoro');
   expect(await section.evaluate(e=>e.nextElementSibling.classList.contains('creator-pro'))).toBe(true);
   await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
   await page.getByLabel('Sua pergunta').fill('Quero propor uma parceria para a live');
@@ -44,11 +42,6 @@ test('a visitor can prepare a proposal at 320px without a form or social request
   await expect(tips.nth(1)).toContainText('participação de cada lado');
   await expect(section).toContainText('Nenhum dado da proposta é coletado');
   await expect(section.locator('form,input,textarea')).toHaveCount(0);
-  const contact=section.getByRole('link',{name:'Propor no Instagram'});
-  await contact.focus();
-  await expect(contact).toBeFocused();
-  const size=await contact.boundingBox();
-  expect(size.x).toBeGreaterThanOrEqual(0);
-  expect(size.x+size.width).toBeLessThanOrEqual(320);
+  await expect(section.getByRole('link')).toHaveCount(0);
   expect(outbound).toEqual([]);
 });
