@@ -303,7 +303,9 @@ function schedule(){
 function channels(available){
   const broadcast=$("live-links");
   if(!available){
-    broadcast.append(node("p","Não foi possível carregar os canais oficiais.","muted"));
+    // Keep the verified TikTok profile reachable even when creator.json is unavailable.
+    // The public agenda test checks that this URL stays in sync with creator.json.
+    broadcast.append(link("Abrir perfil oficial no TikTok","https://www.tiktok.com/@gabrielteoodoro",true));
     const status=$("live-status");
     status.textContent="Agenda indisponível";
     status.dataset.livePhase="unavailable";

@@ -94,7 +94,12 @@ test('an unavailable agenda is not presented as an unscheduled live',async({page
   await page.goto('/#aovivo');
   await expect(page.locator('#live-status')).toHaveText('Agenda indisponível');
   await expect(page.locator('#live-status')).toHaveAttribute('data-live-phase','unavailable');
-  await expect(page.locator('#live-links')).toHaveText('Não foi possível carregar os canais oficiais.');
+  const channel=page.locator('#live-links').getByRole('link',{name:'Abrir perfil oficial no TikTok'});
+  await expect(channel).toBeVisible({timeout:2000});
+  await expect(channel).toHaveAttribute('href',require('../creator.json').channels.tiktok);
+  await channel.focus();
+  await expect(channel).toBeFocused();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   await expect(page.locator('#live-calendar')).toBeHidden();
 });
 
