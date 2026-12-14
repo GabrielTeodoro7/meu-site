@@ -25,7 +25,7 @@ const duration=10500,pause=dlg.querySelector("[data-pause]");
 let pausedAt=null;
 let active=false,raf=0,timeout=0,start=0,scene=-1,previousFocus=null,W=0,H=0,ctx=null,oldOverflow="";
 const isCreator=document.body.dataset.experience==="creator";
-const reel=dlg.querySelector(".gt-reel-frame"),frames=dlg.querySelectorAll(".gt-reel-strip span");
+const reel=dlg.querySelector(".gt-reel-frame"),frames=dlg.querySelectorAll(".gt-reel-strip button");
 const reelArt=reel?.parentElement;
 let illustrations=[];
 if(reelArt){
@@ -110,16 +110,20 @@ else{for(let i=0;i<4;i++)box((i%2-.5)*.95,(Math.floor(i/2)-.5)*.95,0,.36,.36,.3)
 return {vertices,edges};}
 let models;
 function resize(){if(!canvas)return;const r=dlg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,innerWidth<760?1.35:1.75);W=r.width;H=r.height;canvas.width=Math.max(1,Math.round(W*d));canvas.height=Math.max(1,Math.round(H*d));ctx?.setTransform(d,0,0,d,0,0);}
-function render(now){if(!active||pausedAt!==null)return;const t=Math.max(0,Math.min(1,(now-start)/duration)),i=Math.min(5,Math.floor(t*6)),local=t*6-i,sc=scenes[i];if(i!==scene){scene=i;kicker.textContent=sc[0];title.textContent=sc[1];sub.textContent=sc[2];const n=String(i+1).padStart(2,"0");counter.textContent=n+" / 06";
+function render(now,still=false){if(!active||(pausedAt!==null&&!still))return;const elapsed=Math.max(0,now-start),t=Math.min(1,elapsed/duration),i=Math.min(5,Math.floor(elapsed/(duration/6))),local=t*6-i,sc=scenes[i];if(i!==scene){scene=i;kicker.textContent=sc[0];title.textContent=sc[1];sub.textContent=sc[2];const n=String(i+1).padStart(2,"0");counter.textContent=n+" / 06";
 if(reel){
   reel.textContent=n;
   dlg.style.setProperty("--gt-reel-accent",sc[3]);
-  frames.forEach((frame,index)=>frame.toggleAttribute("data-current",index===i));
+  frames.forEach((frame,index)=>{
+    frame.toggleAttribute("data-current",index===i);
+    if(index===i)frame.setAttribute("aria-current","step");
+    else frame.removeAttribute("aria-current");
+  });
   illustrations.forEach((art,index)=>art.toggleAttribute("data-active",index===i));
 }
 copy.classList.remove("gt-change");void copy.offsetWidth;copy.classList.add("gt-change");}
 progress.style.transform="scaleX("+t+")";
-if(isCreator){if(t>=1)finish();else raf=requestAnimationFrame(render);return;}
+if(isCreator){if(!still){if(t>=1)finish();else raf=requestAnimationFrame(render);}return;}
 const cx=W*(W<760?.5:.65),cy=H*(W<760?.36:.42),s=Math.min(W,H)*.25,col=sc[3];
 ctx.clearRect(0,0,W,H);const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.7);bg.addColorStop(0,"#182d49");bg.addColorStop(.55,"#0a1220");bg.addColorStop(1,"#04060d");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
 const count=W<760?65:140;for(let n=0;n<count;n++){const z=((n*17.31+t*2.3)%1)+.08,angle=n*2.39996,x=cx+Math.cos(angle)*s/z*.82,y=cy+Math.sin(angle)*s/z*.82;ctx.fillStyle=col;ctx.globalAlpha=.12+(1-z)*.28;ctx.fillRect(x,y,1.2/z,1.2/z);}ctx.globalAlpha=1;
@@ -149,6 +153,12 @@ function togglePause(){
   resetPause();
   schedule(now);
 }
+frames.forEach((button,index)=>button.addEventListener("click",()=>{
+  if(!active||!pause)return;
+  if(pausedAt===null)togglePause();
+  start=pausedAt-index*(duration/6);
+  render(pausedAt,true);
+}));
 if(pause){
   pause.hidden=false;
   pause.addEventListener("click",togglePause);

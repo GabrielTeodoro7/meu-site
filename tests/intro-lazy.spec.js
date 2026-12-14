@@ -69,14 +69,14 @@ for(const width of [320,1280]){
     await trigger.press('Enter');
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('canvas')).toHaveCount(0);
-    await expect(strip.locator('span')).toHaveCount(6);
+    await expect(strip.locator('button')).toHaveCount(6);
     await expect(strip.locator('[data-current]')).toHaveCount(1);
     await expect(dialog.locator('.gt-reel-frame')).toHaveText('01');
     const title=await dialog.locator('.gt-intro-title').boundingBox();
     expect(title.x).toBeGreaterThanOrEqual(0);
     expect(title.x+title.width).toBeLessThanOrEqual(width);
     await expect(dialog.locator('.gt-reel-frame')).toHaveText('02');
-    await expect(strip.locator('span').nth(1)).toHaveAttribute('data-current','');
+    await expect(strip.locator('button').nth(1)).toHaveAttribute('data-current','');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -396,3 +396,40 @@ test('Creator shows frame one before animation callbacks, including on replay',a
   await playBeforeNextFrame();
   await expectFirst();
 });
+
+
+for(const [width,height] of [[320,640],[780,290]]){
+  test(`Creator can choose and hold any opening frame at ${width}×${height}`,async({page})=>{
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.clock.install();
+    await page.goto('/');
+    await page.clock.pauseAt(await page.evaluate(()=>Date.now()+60000));
+    const play=page.locator('#gt-replay'),dialog=page.locator('#gt-intro');
+    const chooser=dialog.getByRole('group',{name:'Cenas da abertura'});
+    await play.press('Enter');
+    const fourth=chooser.getByRole('button',{name:'Cena 4: Disciplina'});
+    await expect(fourth).toBeInViewport();
+    const last=chooser.getByRole('button',{name:'Cena 6: Identidade'});
+    await expect(last).toBeInViewport();
+    expect((await last.boundingBox()).width).toBeGreaterThanOrEqual(28);
+    expect((await last.boundingBox()).height).toBeGreaterThanOrEqual(28);
+    await fourth.press('Enter');
+    await expect(fourth).toBeFocused();
+    await expect(fourth).toHaveAttribute('aria-current','step');
+    await expect(dialog.locator('.gt-reel-frame')).toHaveText('04');
+    await expect(dialog.locator('[data-frame-art][data-active]')).toHaveAttribute('data-frame-art','disciplina');
+    await page.clock.fastForward(12000);
+    await expect(dialog.locator('.gt-reel-frame')).toHaveText('04');
+    await last.click();
+    await expect(dialog.locator('.gt-reel-frame')).toHaveText('06');
+    await expect(last).toHaveAttribute('aria-current','step');
+    await expect(fourth).not.toHaveAttribute('aria-current');
+    await fourth.press('Space');
+    await dialog.getByRole('button',{name:'Continuar',exact:true}).press('Enter');
+    await page.clock.fastForward(1840);
+    await expect(dialog.locator('.gt-reel-frame')).toHaveText('05');
+    await page.keyboard.press('Escape');
+    await expect(play).toBeFocused();
+  });
+}
