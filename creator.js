@@ -55,7 +55,22 @@ function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
 const labels={kick:"Kick",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
 let config={},posts=[],filter="todos",timer,clipsKnown=false,feedReady=false,configPending=true,postsPending=true;
-let saved=new Set();try{const value=JSON.parse(localStorage.getItem("gt-saved-v1")||"[]");if(Array.isArray(value))saved=new Set(value.filter(v=>typeof v==="string").slice(0,500));}catch{}
+const savedKey="gt-saved-v1";
+let saved=new Set(),savedStore;
+function readSaved(){
+  const value=JSON.parse(savedStore?.getItem(savedKey)||"[]");
+  return new Set(Array.isArray(value)?value.filter(v=>typeof v==="string").slice(0,500):[]);
+}
+try{savedStore=localStorage;saved=readSaved()}catch{}
+window.addEventListener("storage",event=>{
+  if(!savedStore||event.storageArea!==savedStore||(event.key!==savedKey&&event.key!==null))return;
+  try{saved=readSaved()}catch{return}
+  if(filter==="salvos"){repaint();return}
+  document.querySelectorAll("#creator-feed [data-save-content]").forEach(button=>{
+    const card=button.closest("[data-content-key]");
+    syncFavorite(button,saved.has(card.dataset.contentKey));
+  });
+});
 const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player"),watchAlternative=$("watch-alternative");
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
 function ytId(value){try{const u=new URL(value),h=u.hostname.replace(/^www\./,"");let id=h==="youtu.be"?u.pathname.slice(1):h==="youtube.com"||h==="m.youtube.com"?(u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]):null;return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null}catch{return null}}
@@ -151,14 +166,13 @@ const favorite=node("button",null,"btn ghost");
 favorite.type="button";
 favorite.dataset.saveContent="";
 favorite.setAttribute("aria-label","Salvar: "+p.title);
-function syncFavorite(){const active=saved.has(k);favorite.textContent=active?"★ Salvo":"☆ Salvar";favorite.setAttribute("aria-pressed",String(active));}
-syncFavorite();
+syncFavorite(favorite,saved.has(k));
 favorite.onclick=()=>{
   if(saved.has(k))saved.delete(k);
   else if(saved.size<500)saved.add(k);
   else return;
-  try{localStorage.setItem("gt-saved-v1",JSON.stringify([...saved]))}catch{}
-  if(filter!=="salvos"){syncFavorite();return;}
+  try{savedStore?.setItem(savedKey,JSON.stringify([...saved]))}catch{}
+  if(filter!=="salvos"){syncFavorite(favorite,saved.has(k));return;}
   const hadFocus=document.activeElement===favorite;
   const position=Array.from(root.querySelectorAll("[data-save-content]")).indexOf(favorite);
   cards();
@@ -168,6 +182,10 @@ favorite.onclick=()=>{
     next?.focus();
   }
 };actions.append(favorite);e.append(actions);root.append(e)})}
+function syncFavorite(button,active){
+  button.textContent=active?"★ Salvo":"☆ Salvar";
+  button.setAttribute("aria-pressed",String(active));
+}
 function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(link=>{
   link.onclick=event=>{

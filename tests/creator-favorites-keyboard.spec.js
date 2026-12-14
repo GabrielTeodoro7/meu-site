@@ -49,3 +49,25 @@ test('an empty favorites list takes readers back to content using the keyboard',
   await expect(feed.getByRole('heading',{name:'Uma história'})).toBeVisible();
   expect(new URL(page.url()).hash).toBe('#conteudo');
 });
+
+test('Creator tabs share favorites without reloading or stealing focus',async({context,page,baseURL})=>{
+  await context.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
+  await context.route('**/posts.json',r=>r.fulfill({json:[{title:'História compartilhada',category:'resenha'}]}));
+  const second=await context.newPage();
+  await second.setViewportSize({width:320,height:640});
+  await page.goto('/#conteudo');
+  await second.goto(new URL('/#conteudo',baseURL).href);
+  const favorite=p=>p.locator('#creator-feed').getByRole('button',{name:'Salvar: História compartilhada'});
+  await favorite(second).focus();
+  await favorite(page).press('Enter');
+  await expect(favorite(second)).toHaveAttribute('aria-pressed','true',{timeout:2000});
+  await expect(favorite(second)).toBeFocused();
+  const saved=second.locator('[data-filter=salvos]');
+  await saved.press('Enter');
+  await expect(second.locator('#creator-feed article')).toHaveCount(1);
+  await favorite(second).focus();
+  await favorite(page).press('Enter');
+  await expect(second.getByRole('heading',{name:'Sua lista está vazia.'})).toBeVisible();
+  await expect(second.getByRole('searchbox',{name:'Buscar conteúdo'})).toBeFocused();
+  await expect(saved).toHaveAttribute('aria-pressed','true');
+});
