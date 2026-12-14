@@ -36,3 +36,33 @@ window.addEventListener("resize",update);
 reduced.addEventListener("change",update);
 new MutationObserver(update).observe(root,{attributes:true,attributeFilter:["data-gt-motion"]});
 update();
+
+
+// Don't insert a player above a visitor who is still scrolling to a different section.
+const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-links");
+if("IntersectionObserver"in window){
+  let inView=false,delay,mounted=false;
+  const allowed=()=>inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]')&&
+    live.querySelector("#live-status").dataset.livePhase!=="unavailable";
+  function schedule(){
+    clearTimeout(delay);
+    if(!allowed())return;
+    delay=setTimeout(async()=>{
+      try{
+        const module=await import("./kick-player.js");
+        const box=deck.getBoundingClientRect();
+        if(!allowed()||box.bottom<=0||box.top>=innerHeight)return;
+        module.mount(live);
+        mounted=true;
+        visibility.disconnect();
+        channels.disconnect();
+        removeEventListener("scroll",schedule);
+      }catch{}
+    },460);
+  }
+  const visibility=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()},{threshold:.15});
+  const channels=new MutationObserver(schedule);
+  visibility.observe(deck);
+  channels.observe(stream,{childList:true});
+  addEventListener("scroll",schedule,{passive:true});
+}
