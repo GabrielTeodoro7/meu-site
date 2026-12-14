@@ -94,8 +94,10 @@ async function loadConfig(){
   loading=true;
   retry.setAttribute("aria-disabled","true");
   status.textContent="Carregando configurações…";
+  const controller=new AbortController();
+  const deadline=setTimeout(()=>controller.abort(),10000);
   try{
-    const response=await fetch("creator.json",{cache:"no-store"});
+    const response=await fetch("creator.json",{cache:"no-store",signal:controller.signal});
     if(!response.ok)throw Error();
     const config=await response.json();
     if(!isConfig(config))throw Error();
@@ -110,6 +112,7 @@ async function loadConfig(){
     status.textContent="Não foi possível carregar a configuração.";
     retry.hidden=false;
   }finally{
+    clearTimeout(deadline);
     retry.removeAttribute("aria-disabled");
     loading=false;
   }

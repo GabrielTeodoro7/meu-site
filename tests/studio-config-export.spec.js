@@ -142,3 +142,44 @@ test('Studio does not silently discard a live title when no time was entered',as
   await exportButton.press('Enter');
   expect(JSON.parse(await fs.readFile(await (await cleared).path(),'utf8')).nextLive).toBeNull();
 });
+
+test('Studio recovers stalled settings without touching the open post draft',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.clock.install();
+  let reads=0,github=0,unblock,requested;
+  const first=new Promise(resolve=>requested=resolve);
+  const pending=new Promise(resolve=>unblock=resolve);
+  await page.route('https://api.github.com/**',route=>{github++;return route.abort();});
+  await page.route('**/creator.json',async route=>{
+    if(++reads===1){
+      requested();
+      await pending;
+      await route.abort().catch(()=>{});
+      return;
+    }
+    await route.fulfill({json:{channels:{tiktok:'https://www.tiktok.com/@teste'},videos:[],nextLive:null}});
+  });
+  try{
+    await page.goto('/admin.html');
+    await first;
+    const draft=page.locator('#title');
+    const status=page.locator('#cfg-status');
+    const retry=page.getByRole('button',{name:'Tentar carregar configuração novamente'});
+    const download=page.getByRole('button',{name:'Baixar configuração JSON'});
+    await draft.fill('Rascunho que não deve mudar');
+    await expect(status).toContainText('Carregando');
+    await expect(download).toBeDisabled();
+    await page.clock.fastForward(11000);
+    await expect(status).toContainText('Não foi possível carregar',{timeout:1800});
+    await expect(draft).toBeFocused();
+    await retry.press('Enter');
+    await expect(status).toHaveText('Configurações carregadas.');
+    await expect(retry).toBeHidden();
+    await expect(page.locator('#cfg-kick')).toBeFocused();
+    await expect(page.locator('#cfg-tiktok')).toHaveValue('https://www.tiktok.com/@teste');
+    await expect(download).toBeEnabled();
+    await expect(draft).toHaveValue('Rascunho que não deve mudar');
+    expect(reads).toBe(2);
+    expect(github).toBe(0);
+  }finally{unblock();}
+});
