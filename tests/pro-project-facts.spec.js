@@ -51,11 +51,15 @@ for(const width of [320,390,1280]){
     await page.keyboard.press('Enter');
     const mobile=card.getByRole('link',{name:'Menu no celular'});
     const password=card.getByRole('link',{name:'Feedback das regras de senha'});
-    const credits=card.getByRole('link',{name:'Créditos da equipe'});
+    const credits=card.getByRole('link',{name:'Créditos de desenvolvimento',exact:true});
+    const originators=card.getByRole('link',{name:'Idealizadores do LaunchControl',exact:true});
+    await expect(credits.locator('..')).toContainText('Equipe de desenvolvimento: Gabriel Teodoro, Ana Letícia e Miguel Luiz.');
+    await expect(originators.locator('..')).toContainText('Projeto acadêmico da UNICEPLAC.');
     for(const [link,href] of [
       [mobile,'commit/d30c71cd461e8ded53d51f4c6d0fc25d3cbe3499'],
       [password,'commit/0dce9f35876c776b337e73297be972100426d321'],
-      [credits,'blob/19cfea597960d302478e7f9d2a38a4ec270da13d/README.md#L281-L288']
+      [credits,'blob/19cfea597960d302478e7f9d2a38a4ec270da13d/README.md#L280-L288'],
+      [originators,'blob/19cfea597960d302478e7f9d2a38a4ec270da13d/LaunchControl/backend/src/main/resources/static/home.js#L441-L478']
     ]){
       await page.keyboard.press('Tab');
       await expect(link).toBeFocused();
