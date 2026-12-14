@@ -45,8 +45,17 @@ body[data-experience="creator"] .gt-intro-sub{color:#eee3d6}
 body[data-experience="creator"] .gt-intro-bottom{color:#eee3d6}
 body[data-experience="creator"] .gt-intro-progress span{background:var(--gt-reel-accent)}
 .gt-reel-strip{display:flex;gap:4px}
-.gt-reel-strip span{width:clamp(7px,2vw,14px);height:9px;border:1px solid #fff8ef7d}
-.gt-reel-strip span[data-current]{background:var(--gt-reel-accent);border-color:var(--gt-reel-accent)}
+body[data-experience="creator"] .gt-reel-strip button{
+  min-width:28px;min-height:28px;padding:0 4px;border-radius:5px;
+  color:#fff8ef;font:700 11px/1 ui-monospace,monospace
+}
+body[data-experience="creator"] .gt-reel-strip button[data-current]{
+  background:var(--gt-reel-accent);border-color:var(--gt-reel-accent);color:#17151a
+}
+.gt-reel-strip button:focus-visible{outline:2px solid #fff8ef;outline-offset:1px}
+@media(max-width:420px){
+  body[data-experience="creator"] .gt-intro-progress{display:none}
+}
 body[data-experience="creator"] .gt-intro-copy.gt-change{animation:gt-reel-cut .34s ease-out both}
 @keyframes gt-reel-cut{from{opacity:.68;clip-path:inset(0 7% 0 0)}to{opacity:1;clip-path:inset(0)}}
 @media(max-height:330px) and (min-width:520px){
