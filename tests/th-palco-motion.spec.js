@@ -17,10 +17,22 @@ for(const width of [390,1280]){
     await expect.poll(zoom).not.toBe(wide);
     const align=offset=>page.locator('#aovivo').evaluate((el,n)=>scrollTo({top:el.getBoundingClientRect().top+scrollY-n,behavior:'instant'}),offset);
     const matte=()=>live.evaluate(e=>getComputedStyle(e,'::after').clipPath);
-    await align(650);
+    const onAir=page.locator('#aovivo');
+    const arriveAt=async (offset,low,high)=>{
+      await expect.poll(async()=>{
+        const {top,arrival,active}=await onAir.evaluate(e=>({
+          top:e.getBoundingClientRect().top,
+          arrival:Number(e.style.getPropertyValue('--arrival')),
+          active:e.hasAttribute('data-fly-in')
+        }));
+        if(Math.abs(top-offset)>2){await align(offset);return false;}
+        return active&&arrival>low&&arrival<high;
+      }).toBe(true);
+    };
+    await arriveAt(650,.20,.30);
     await expect.poll(matte).not.toBe('none');
     const closed=await matte();
-    await align(240);
+    await arriveAt(320,.90,1);
     await expect.poll(matte).not.toBe(closed);
     await expect(page.getByRole('link',{name:'Assistir na KICK'})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
