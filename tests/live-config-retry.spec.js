@@ -16,6 +16,12 @@ test('Ao Vivo can recover agenda and channels without reloading or clearing a se
   const live=page.locator('#aovivo');
   await expect(live.getByRole('status')).toHaveText('Agenda indisponível');
   await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(1);
+  const links=live.locator('#live-links a');
+  await expect(links).toHaveText(['Assistir na KICK ↗','Abrir YouTube ↗','Abrir perfil oficial no TikTok ↗']);
+  const offlineYouTube=links.nth(1);
+  await expect(offlineYouTube).toHaveAttribute('href','https://www.youtube.com/@ugabrielteodoro');
+  await expect(offlineYouTube).toHaveAttribute('rel',/noopener/);
+  await expect(links.nth(2)).toHaveAttribute('href','https://www.tiktok.com/@ugabrielteodoro');
   await search.fill('uma resenha');
   await retry.press('Enter');
   await expect.poll(()=>attempts).toBe(2);
@@ -24,6 +30,7 @@ test('Ao Vivo can recover agenda and channels without reloading or clearing a se
   await expect(retry).toBeFocused();
   await retry.press('Enter');
   await expect(live.getByRole('status')).toHaveText('Próxima live agendada');
+  await expect(offlineYouTube).toHaveCount(0);
   await expect(live.getByRole('link',{name:'Lives no TikTok'})).toBeFocused();
   await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(0);
   await expect(live.getByRole('link',{name:'Lives no TikTok'})).toHaveAttribute('href','https://www.tiktok.com/@example');
