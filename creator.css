@@ -141,3 +141,21 @@
 @media(max-width:319px){
   .creator-controls{grid-template-columns:minmax(0,1fr)}
 }
+
+/* TH — palco autoral. Cenografia vetorial estática, sem dependências ou loops. */
+.creator-stage{background-color:#111216;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22wall%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2325282e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230e1014%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22lamp%22%3E%3Cstop%20stop-color%3D%22%23ffe1ad%22%20stop-opacity%3D%22.7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffe1ad%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%22floor%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23332a22%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23111114%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23wall)%22%20d%3D%22M0%200H800V500H0z%22%2F%3E%3Cpath%20fill%3D%22%23101216%22%20d%3D%22M0%200L220%20105V350L0%20500zM800%200L580%20105V350L800%20500z%22%2F%3E%3Cpath%20fill%3D%22%23191b20%22%20stroke%3D%22%234c4844%22%20d%3D%22M220%20105H580V350H220z%22%2F%3E%3Cpath%20fill%3D%22url(%23floor)%22%20d%3D%22M220%20350H580L800%20500H0z%22%2F%3E%3Cpath%20fill%3D%22%23101216%22%20d%3D%22M0%200H800L580%20105H220z%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2377675a%22%20stroke-opacity%3D%22.48%22%3E%3Cpath%20d%3D%22M0%2053L220%20140M0%20125L220%20178M0%20210L220%20216M800%2053L580%20140M800%20125L580%20178M800%20210L580%20216%22%2F%3E%3Cpath%20d%3D%22M220%20350L110%20500M310%20350L255%20500M400%20350V500M490%20350L545%20500M580%20350L690%20500M178%20380H622M130%20412H670M67%20455H733%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23dca36d%22%3E%3Cpath%20d%3D%22M220%20105H225V350H220zM575%20105H580V350H575z%22%2F%3E%3Cpath%20d%3D%22M220%20105H580V108H220z%22%2F%3E%3C%2Fg%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22305%22%20rx%3D%22245%22%20ry%3D%22210%22%20fill%3D%22url(%23lamp)%22%20opacity%3D%22.43%22%2F%3E%3Cpath%20d%3D%22M320%2040L220%20350H580L480%2040z%22%20fill%3D%22%23f6c487%22%20opacity%3D%22.075%22%2F%3E%3Cpath%20d%3D%22M340%2040H460%22%20stroke%3D%22%23fff0d4%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22390%22%20rx%3D%22174%22%20ry%3D%2231%22%20fill%3D%22%230a0b0d%22%20opacity%3D%22.6%22%2F%3E%3Cpath%20d%3D%22M255%20362L545%20362L585%20390H215z%22%20fill%3D%22%2336312b%22%20stroke%3D%22%23766353%22%2F%3E%3Cpath%20d%3D%22M215%20390H585V400H215z%22%20fill%3D%22%23141518%22%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center;border-radius:6px;border-color:#63564a}
+.creator-stage .stage-logo{position:relative;color:#fff3e1;text-shadow:0 5px 0 #664733,0 12px 22px #000a;letter-spacing:-.095em}
+.creator-stage .stage-logo span{color:#f4b67b}
+.creator-stage .stage-bottom{position:relative;color:#ffebd6;text-shadow:0 1px 5px #000;font-size:.68rem}
+@media(min-width:761px){
+  .creator-hero{gap:clamp(24px,4vw,64px);grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);padding-block:clamp(42px,7vw,104px)}
+  .creator-hero h1{font-weight:850;letter-spacing:-.065em;line-height:.98}
+  .creator-hero h1 em{color:inherit}
+  .creator-stage{aspect-ratio:1.35;align-content:center;box-shadow:0 24px 48px -36px #0009}
+  .creator-stage .stage-logo{font-size:clamp(78px,13vw,176px)}
+}
+@media(max-width:480px){
+  .creator-stage{background-position:center 63%;border-radius:8px}
+  .creator-stage .stage-logo{text-shadow:0 3px 0 #664733,0 6px 14px #000a}
+  .creator-stage .stage-bottom{border-color:#c2a78c;color:#fff3e1}
+}
