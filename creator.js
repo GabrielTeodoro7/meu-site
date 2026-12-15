@@ -350,6 +350,7 @@ function channels(available){
   const broadcast=$("live-links");
   if(!available){
     broadcast.append(link("Assistir na KICK","https://kick.com/souoth",true));
+    broadcast.append(link("Abrir YouTube","https://www.youtube.com/@ugabrielteodoro",true));
     broadcast.append(link("Abrir perfil oficial no TikTok","https://www.tiktok.com/@ugabrielteodoro",true));
     const status=$("live-status");
     status.textContent="Agenda indisponível";
