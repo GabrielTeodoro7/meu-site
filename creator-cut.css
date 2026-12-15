@@ -143,3 +143,18 @@
     transform:translateY(calc(10px * var(--cut)));
   }
 }
+
+/* Além da tela — four original editorial scenes, not decorative glyphs. */
+#lifestyle .lifestyle-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.8vw,22px)}
+#lifestyle .life-card{position:relative;isolation:isolate;justify-content:flex-end;min-height:clamp(230px,27vw,340px);padding:clamp(18px,3vw,34px);border-radius:4px;overflow:hidden;background:#202823;color:#fff8ef;border-color:#ffffff24}
+#lifestyle .life-card::before{content:"";position:absolute;inset:0;z-index:-2;background-position:center;background-size:cover;background-repeat:no-repeat;pointer-events:none}
+#lifestyle .life-gym::before{background-image:url("assets/gt-life-scenes.svg#training")}
+#lifestyle .life-fight::before{background-image:url("assets/gt-life-scenes.svg#combat")}
+#lifestyle .life-games::before{background-image:url("assets/gt-life-scenes.svg#gaming")}
+#lifestyle .life-ball::before{background-image:url("assets/gt-life-scenes.svg#football")}
+#lifestyle .life-card::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,#111619 0%,#111619ed 20%,#11161900 72%)}
+#lifestyle .life-card>span{font:600 .75rem/1.4 system-ui,sans-serif;color:#f1dbc6;letter-spacing:.07em}
+#lifestyle .life-symbol{display:none}
+#lifestyle .life-card h3{font-size:clamp(25px,3vw,42px);font-weight:800;letter-spacing:-.04em;line-height:1.08;margin:7px 0 8px;max-width:100%;overflow-wrap:anywhere}
+#lifestyle .life-card p{color:#f0e9df;max-width:36ch;line-height:1.45}
+@media(max-width:600px){#lifestyle .lifestyle-grid{grid-template-columns:minmax(0,1fr)}#lifestyle .life-card{min-height:clamp(220px,63vw,300px)}}
