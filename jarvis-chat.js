@@ -64,7 +64,7 @@ export default function initChat() {
     [/\b(clipes?|videos?|gameplay|conteudo|salvos|favoritos)\b/, 'Em Melhores momentos dá para buscar, filtrar e salvar conteúdo neste dispositivo.', '#conteudo', 'Abrir Melhores momentos'],
     [/\b(th|gabriel|quem|sobre)\b/, 'TH é o nome artístico de Gabriel Teodoro, streamer e creator. O Universo GT reúne suas lives, resenhas, vida real, fé católica e o portfólio separado.', '#inicio', 'Voltar ao início'],
   ];
-  const networks = {kick:["KICK","https://kick.com/souoth"],youtube:["YouTube","https://www.youtube.com/@ugabrielteodoro"],instagram:["Instagram","https://www.instagram.com/ugabrielteodoro"],tiktok:["TikTok","https://www.tiktok.com/@ugabrielteodoro"]};
+  const networks = {kick:["KICK","https://kick.com/souoth"],youtube:["YouTube","https://www.youtube.com/@ugabrielteodoro"],instagram:["Instagram","https://www.instagram.com/ugabrielteodoro"],tiktok:["TikTok","https://www.tiktok.com/@gabrielteoodoro"]};
   const dashboard = chat.querySelector('#gt-brief');
   let facts = {};
   let topic = '';
@@ -371,6 +371,23 @@ export default function initChat() {
     log.replaceChildren();
   }
   mountPanel();
+  if ('speechSynthesis' in window || window.SpeechRecognition) {
+    const voice=document.createElement('button');
+    voice.type='button';
+    voice.className='btn ghost voice-trigger';
+    voice.textContent='Opções de voz';
+    voice.onclick=async()=>{
+      voice.disabled=true;
+      try{
+        const module=await import('./assets/serra/voice.js');
+        await module.attachVoice(chat,form,input,log);
+        voice.remove();
+      }catch{
+        voice.textContent='Voz indisponível';
+      }
+    };
+    chat.querySelector("footer").append(voice);
+  }
   chat.addEventListener('close', () => {
     if (chat.open) return;
     refresh?.abort();
