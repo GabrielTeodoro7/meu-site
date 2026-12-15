@@ -64,7 +64,7 @@ export default function initChat() {
     [/\b(clipes?|videos?|gameplay|conteudo|salvos|favoritos)\b/, 'Em Melhores momentos dá para buscar, filtrar e salvar conteúdo neste dispositivo.', '#conteudo', 'Abrir Melhores momentos'],
     [/\b(th|gabriel|quem|sobre)\b/, 'TH é o nome artístico de Gabriel Teodoro, streamer e creator. O Universo GT reúne suas lives, resenhas, vida real, fé católica e o portfólio separado.', '#inicio', 'Voltar ao início'],
   ];
-  const networks = {kick:["KICK","https://kick.com/souoth"],youtube:["YouTube","https://www.youtube.com/@ugabrielteodoro"],instagram:["Instagram","https://www.instagram.com/ugabrielteodoro"],tiktok:["TikTok","https://www.tiktok.com/@gabrielteoodoro"]};
+  const networks = {kick:["KICK","https://kick.com/souoth"],youtube:["YouTube","https://www.youtube.com/@ugabrielteodoro"],instagram:["Instagram","https://www.instagram.com/ugabrielteodoro"],tiktok:["TikTok","https://www.tiktok.com/@ugabrielteodoro"]};
   const dashboard = chat.querySelector('#gt-brief');
   let facts = {};
   let topic = '';
