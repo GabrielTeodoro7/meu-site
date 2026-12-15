@@ -143,3 +143,22 @@
     transform:translateY(calc(10px * var(--cut)));
   }
 }
+
+/* O recorte avança com a leitura e para junto com a rolagem. */
+@media(prefers-reduced-motion:no-preference){
+  [data-serra] #lifestyle .life-card:before,
+  [data-serra] .breu:after{
+    transform:translateY(calc((var(--pass,.5) - .5)*11%)) scale(calc(1 + .14 * var(--enter,0)));
+  }
+  [data-serra] #lifestyle .life-card:nth-child(even):before{
+    transform:translateY(calc((.5 - var(--pass,.5))*11%)) scale(calc(1 + .12 * var(--enter,0)));
+  }
+  [data-serra] .breu span{translate:calc(-7% * var(--enter,0)) 0}
+  [data-serra] .breu small{translate:0 calc(32px * var(--enter,0))}
+  [data-serra] #fe .faith-art img{transform:perspective(1100px) rotateY(calc(22deg * var(--enter,0))) scale(calc(.86 + .26 * var(--pass,0)))}
+  [data-serra] .ridge img{transform:scale(calc(1.18 - .18 * var(--pass,0)));transform-origin:50% 42%}
+  [data-serra] .ridge p{clip-path:inset(0 0 calc(96% * var(--enter,0)) 0)}
+  [data-serra] #redes .hero-actions a{translate:0 calc(20px * var(--enter,0))}
+  [data-serra] #redes .hero-actions a:nth-child(even){translate:0 calc(38px * var(--enter,0))}
+  [data-serra] .gt-partner-brief{translate:0 calc(32px * var(--enter,0))}
+}

@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
-const scene=()=>import("./creator-cut.js?v=6").catch(()=>{});
+const scene=()=>import("./creator-cut.js?v=7").catch(()=>{});
 addEventListener("scroll",scene,{once:true,passive:true});
 if(location.hash==="#aovivo")scene();
 const menu=$("creator-menu"),nav=$("creator-nav"),header=nav.closest(".creator-header");
@@ -151,10 +151,10 @@ if(!count&&pending)return;
 if(!combined.length&&filter==="videos"&&!term){
   const e=node("div",null,"card");
   const actions=node("div",null,"creator-card-actions"),profile=tiktokProfile();
-  e.append(node("h3",clipsKnown?"Ainda não há vídeos aqui.":"Nenhum vídeo disponível no momento."));
+  const channel=url(config.channels?.youtube,"youtube");
+  e.append(node("h3",!clipsKnown?"Nenhum vídeo disponível no momento.":channel?"Mais vídeos do TH":"Ainda não há vídeos aqui."));
   if(!clipsKnown&&profile)e.append(node("p","Parte do catálogo não carregou. Você ainda pode ver os vídeos no TikTok.","muted"));
-  const youtube=url(config.channels?.youtube,"youtube");
-  if(youtube)actions.append(link("Ver canal TH no YouTube",youtube,true));
+  if(channel)actions.append(link("Ver canal TH no YouTube",channel,true));
   if(profile)actions.append(link("Abrir perfil no TikTok",profile,true));
   actions.append(showAllButton());
   e.append(actions);

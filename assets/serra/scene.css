@@ -100,10 +100,57 @@ main .hero h1 .accent{color:var(--fire)}
   .creator-main .creator-pro{grid-template-columns:minmax(0,1fr);justify-items:start}
   .creator-hero .hero-actions{padding-right:46px}
 }
-.creator-main .studio-view{overflow:clip;width:100vw;max-width:none;margin:0 calc(50% - 50vw) 3rem;height:clamp(260px,38vw,680px);background:#07131f}
-.studio-view img{width:100%;height:100%;object-fit:cover;object-position:65% center}
-[data-serra] .studio-view img{transform:scale(calc(1.12 - .12 * var(--travel,0))) translateX(calc(-3% * var(--enter,0)))}
-[data-serra] #lifestyle .life-card{translate:0 calc(var(--enter,0) * 42px)}
-[data-serra] #lifestyle .life-card:nth-child(2n){translate:0 calc(var(--enter,0) * 76px)}
 @media(max-width:480px){#creator-stage .stage-bottom{border-inline-start:1px solid #677484;padding-left:12px}}
 #creator-stage:hover .stage-logo{transform:none!important}
+/* A mesma imagem cobre o enquadramento curto e o final do giro. */
+body[data-experience=creator]{overflow-x:clip}
+.creator-main .studio-view{width:100vw;max-width:none;margin-inline:calc(50% - 50vw);background:#04121c}
+.booth{height:clamp(280px,41vw,760px);isolation:isolate;position:relative;overflow:clip;display:flex;align-items:center;color:#fff;background:radial-gradient(ellipse at 70% 47%,#184254,#04121c 64%)}
+.booth img,.booth:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% center;z-index:-2}
+.booth:before{content:'';z-index:-1;background:linear-gradient(90deg,#030d15af,transparent 72%)}
+.booth canvas{display:none;position:absolute;right:6%;width:min(53vw,78svh,870px);aspect-ratio:1}
+.cue{font:400 clamp(44px,9.3vw,176px)/1.02 Anton,Impact,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin-left:max(6vw,calc((100vw - 1480px)/2));text-shadow:0 3px 28px #0008}
+.cue span{color:var(--fire)}
+@media(min-height:540px) and (prefers-reduced-motion:no-preference){
+  [data-serra] .studio-view:not(.still){height:185svh}
+  [data-serra] .studio-view:not(.still) .booth{position:sticky;top:68px;height:calc(100svh - 68px)}
+  [data-serra] .studio-view:not(.still) .lit canvas{display:block}
+  [data-serra] .studio-view:not(.still) .lit img{opacity:calc(.16 + .84 * var(--room,0));transform:scale(calc(1.24 - .24 * var(--room,0)))}
+}
+@media(max-aspect-ratio:1/1){
+  .booth{align-items:flex-end}
+  .booth canvas{width:min(92vw,58svh);left:50%;top:34%;translate:-50% -50%}
+  .cue{margin:0 0 10svh 7%;font-size:min(16vw,10svh)}
+  .booth:before{background:linear-gradient(0deg,#030d15db,transparent 66%)}
+}
+.creator-main .breu{position:relative;display:flex;flex-direction:column;justify-content:end;padding:clamp(24px,5vw,88px);margin-block:26px;color:#fff;background:#111a22;min-height:clamp(210px,30vw,440px);overflow:clip;text-decoration:none;isolation:isolate}
+.breu span{font:400 clamp(40px,7vw,120px)/1.14 Anton,Impact,sans-serif;text-transform:uppercase}
+.breu small{font-size:15px;margin-top:12px}
+.breu:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(20deg,#030711db,transparent 85%)}
+.creator-main .creator-controls{margin-top:48px;border-top:1px solid var(--line)}
+.creator-main .creator-map{border:none;border-radius:0;padding:0;background:none;margin-bottom:36px}
+.creator-map li a{border:0;border-radius:0;border-top:1px solid var(--line)}
+.creator-main .creator-community,.creator-main .feature-banner,.creator-main .gt-partners{border-radius:3px}
+/* A proporção é reservada antes da leitura das imagens de cada capítulo. */
+#lifestyle .lifestyle-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1vw,18px)}
+#lifestyle .life-card{position:relative;isolation:isolate;justify-content:end;min-height:clamp(310px,31vw,445px);padding:clamp(14px,1.8vw,28px);border:0;border-radius:3px;background:#09121c;color:#fff;transform:none;box-shadow:none}
+#lifestyle .life-card h3{font:400 clamp(24px,2.6vw,40px)/1.13 Anton,Impact,sans-serif;letter-spacing:0;text-transform:uppercase}
+#lifestyle .life-card span{font:600 11px/1.5 system-ui;color:#ff975d;letter-spacing:.1em}
+#lifestyle .life-card p{color:#f9f7f4;font-size:15px;line-height:1.46}
+#lifestyle .life-symbol{display:none}
+#lifestyle .life-card:before,.breu:after{content:'';position:absolute;inset:-7% 0;pointer-events:none;z-index:-2;background:center/cover no-repeat}
+#lifestyle .life-card:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#03090f 0%,#03090fd9 23%,transparent 74%)}
+#lifestyle .life-gym.ready:before{background-image:url(vida-0.webp)}
+#lifestyle .life-fight.ready:before{background-image:url(vida-1.webp)}
+#lifestyle .life-games.ready:before{background-image:url(vida-2.webp)}
+#lifestyle .life-ball.ready:before{background-image:url(vida-3.webp)}
+.breu.ready:after{background-image:url(breu.webp);background-position:62% 38%}
+@media(max-width:960px){
+  #lifestyle .lifestyle-grid{grid-template-columns:1fr 1fr}
+  #lifestyle .life-card{min-height:clamp(240px,56vw,370px)}
+}
+@media(max-width:510px){
+  #lifestyle .lifestyle-grid{grid-template-columns:100%;gap:12px}
+  #lifestyle .life-card{min-height:clamp(216px,68vw,345px);padding:22px}
+  #lifestyle .life-card h3{font-size:32px}
+}

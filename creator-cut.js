@@ -7,7 +7,7 @@ const root=document.documentElement;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const sheet=document.createElement("link");
 sheet.rel="stylesheet";
-sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=4";
+sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=7";
 document.head.append(sheet);
 
 let frame=0;
