@@ -212,3 +212,47 @@ test('Creator does not announce an undefined date while the agenda is still load
   await expect(area.getByRole('heading',{name:'Transmissão de teste'})).toBeVisible();
   await expect(area.getByRole('button',{name:'Adicionar ao calendário'})).toBeVisible();
 });
+
+test('calendar code is loaded only on request and recovers on a second click',async({page})=>{
+  let tries=0;
+  await page.route('**/calendar-export.js?*',route=>{
+    tries++;
+    return tries===1?route.fulfill({status:503}):route.continue();
+  });
+  await setAgenda(page,'2026-12-08T15:30:00-03:00');
+  const button=page.getByRole('button',{name:'Adicionar ao calendário'});
+  await expect(button).toBeVisible();
+  expect(tries).toBe(0);
+  await button.press('Enter');
+  await expect(page.locator('#calendar-feedback')).toBeVisible();
+  await expect(button).toBeFocused();
+  const pending=page.waitForEvent('download');
+  await button.press('Enter');
+  const file=await pending;
+  expect(file.suggestedFilename()).toBe('universo-gt-live.ics');
+  expect(tries).toBe(2);
+  await expect(page.locator('#calendar-feedback')).toBeHidden();
+});
+
+test('calendar code returning after the event expires does not download',async({page})=>{
+  let started,release,downloaded=false;
+  const request=new Promise(resolve=>started=resolve);
+  const hold=new Promise(resolve=>release=resolve);
+  page.on('download',()=>{downloaded=true;});
+  await page.route('**/calendar-export.js?*',async route=>{
+    started();
+    await hold;
+    await route.continue();
+  });
+  try{
+    await setAgenda(page,'2026-12-08T15:01:00-03:00');
+    await page.locator('#live-calendar').press('Enter');
+    await request;
+    await page.clock.fastForward(61000);
+    await expect(page.locator('#live-calendar')).toBeHidden();
+    release();
+    await expect(page.locator('#live-calendar')).not.toHaveAttribute('aria-busy','true');
+    expect(downloaded).toBe(false);
+    await expect(page.getByRole('link',{name:'Lives no TikTok'})).toBeFocused();
+  }finally{release();}
+});

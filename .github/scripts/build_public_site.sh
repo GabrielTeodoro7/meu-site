@@ -10,7 +10,7 @@ cp \
   jarvis-dialog.css jarvis-signal.css motion.css pro-touch.css responsive.css studio.css styles.css \
   admin.js app.js arcade-memory.js arcade-reflex.js arcade.js cinematic-intro.js cinematic.js \
   creator-admin.js creator-cut.js creator-cut.css creator-guide.js creator.js github-stats.js hub.js jarvis-chat.js jarvis-launch.js \
-  kick-player.js live-config-retry.js motion.js prefs-motion.js search.js theme.js \
+  calendar-export.js kick-player.js live-config-retry.js motion.js prefs-motion.js search.js theme.js \
   "$site_dir/"
 cp -r posts "$site_dir/"
 for dir in assets images media certificates; do
