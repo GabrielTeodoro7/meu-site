@@ -92,3 +92,54 @@
 }
 #aovivo .live-screen-icon{border-color:#ae8d73;background:#271e1a;color:#f5d1a7;font-weight:900;letter-spacing:-.09em}
 #aovivo .live-stage h3{letter-spacing:-.045em}
+
+/* Palco TH. Separate matte planes cross the whole cover, then open onto the real deck. */
+.creator-hero{position:relative;isolation:isolate}
+.creator-hero::before{
+  content:"";position:absolute;inset:5% 0 9%;pointer-events:none;z-index:-1;
+  background:linear-gradient(117deg,transparent 32%,#a9663e2b 33% 51%,#ba7c583b 52%,transparent 53%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 28% 58%,transparent);
+  mask-image:linear-gradient(to bottom,transparent,#000 28% 58%,transparent);
+  clip-path:inset(0);
+}
+.creator-stage .stage-logo{
+  position:relative;transform-origin:43% 55%;
+  text-shadow:4px 8px 0 #322019,6px 12px 18px #181013a3;
+}
+#aovivo .live-stage::after{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(117deg,#1b1919 0 49.7%,#ca8f684c 50%,#291e1a 50.3% 100%);
+  clip-path:polygon(0 0,42% 0,30% 100%,0 100%,0 0,100% 0,100% 100%,54% 100%,70% 0);
+}
+#aovivo .live-stage::before{background:linear-gradient(110deg,#261d1a 9%,#61432f 10% 31%,#3a2923 32% 66%,#674631 67% 70%,#322423 71%)}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-creator-camera] .creator-hero::before{
+    clip-path:inset(0 calc(18% - 18% * var(--flight,0)) 0 calc(18% * var(--flight,0)));
+    transform:translateY(calc(22px * var(--flight,0))) skewY(calc(-4deg + 4deg * var(--flight,0)))
+  }
+  :root[data-creator-camera] .creator-stage .stage-logo{
+    transform:perspective(550px) translate3d(calc(4px - 32px * var(--cut)),calc(26px * var(--cut)),0)
+      rotateY(calc(12deg * var(--cut))) scale(calc(1 + 1.25 * var(--cut)))
+  }
+  :root[data-creator-camera] #aovivo[data-fly-in] .live-stage::after{
+    content:"";
+    --left:calc(48% - 44% * var(--arrival,0));--right:calc(50% + 46% * var(--arrival,0));
+    clip-path:polygon(0 0,var(--left) 0,calc(var(--left) - 10%) 100%,0 100%,0 0,
+      100% 0,100% 100%,calc(var(--right) - 3%) 100%,calc(var(--right) + 10%) 0);
+  }
+  @media(max-width:480px){
+    :root[data-creator-camera] .creator-stage .stage-logo{
+      transform:translateX(calc(-5px * var(--cut))) translateY(calc(12px * var(--cut)))
+        scale(calc(1 + .25 * var(--cut)))
+    }
+    :root[data-creator-camera] .creator-hero::before{
+      transform:translateY(calc(12px * var(--flight,0)))
+    }
+  }
+}
+@media(min-width:481px) and (prefers-reduced-motion:no-preference){
+  :root[data-creator-camera] .creator-stage .stage-bottom{
+    opacity:clamp(0,calc(1 - 2.8 * var(--cut)),1);
+    transform:translateY(calc(10px * var(--cut)));
+  }
+}
