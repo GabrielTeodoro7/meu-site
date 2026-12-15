@@ -51,3 +51,22 @@ test('JARVIS panel opens the video filter and points to TikTok when the list is 
   await expect(page.locator('#creator-feed').getByRole('link',{name:'Abrir perfil no TikTok'})).toHaveAttribute('href','https://www.tiktok.com/@exemplo');
   await expect(page.locator('iframe')).toHaveCount(0);
 });
+
+test('O guia local reconhece os objetos do estúdio e direciona o teclado',async({page})=>{
+  await page.setViewportSize({width:375,height:812});
+  await page.goto('/');
+  const guide=page.locator('#gt-bot'),input=page.locator('#gt-chat-q');
+  await guide.press('Enter');
+  for(const [question,href] of [
+    ['Me explica o estúdio','#inicio'],['Luvas','#muay-thai'],
+    ['E o controle?','#gt-arcade'],['Microfone','#aovivo'],['Monitor','#conteudo'],
+    ['Crucifixo','#fe'],['Fone','media/abertura-th.html?v=2'],['E o casaco?','#historia']
+  ]){
+    await input.fill(question);
+    await input.press('Enter');
+    await expect(page.locator('#gt-chat-log p').last().locator('a').first()).toHaveAttribute('href',href);
+  }
+  await page.locator('#gt-chat-log p').last().locator('a').press('Enter');
+  await expect(page.locator('#historia h2')).toBeFocused();
+  await expect(page.locator('#historia h2')).toBeInViewport();
+});

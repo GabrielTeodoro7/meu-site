@@ -55,14 +55,17 @@ export default function initChat() {
     [/\b(launch\s?control)\b/, 'O LaunchControl organiza pedidos de manutenção e orçamentos entre clientes, oficinas e fornecedores. O back-end usa Java e Spring Boot.', 'pro.html#projeto-launchcontrol', 'Ver LaunchControl no Modo Pro'],
     [/\b(aprimore)\b/, 'O Aprimore 7.0 é um projeto de educação. Usa HTML, CSS e JavaScript no front-end e Java com Jakarta Servlet e MySQL no back-end.', 'pro.html#projeto-aprimore', 'Ver Aprimore no Modo Pro'],
     [/\b(acend[ea]r? o palco|jogo do palco|quebra-cabeca do palco)\b|^palco[?!. ]*$/, stageRules, stageHref, 'Jogar Acende o Palco'],
-    [/\b(lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
-    [/\b(arcade|minigames?|jogar|reflexo|memoria|recordes?|melhor marca|melhor tempo|modo desafio|modo classico|modo rapido|(?:4|6|8|quatro|seis|oito) pares)\b/, 'No Arcade tem Reflexo, Memória de Sinais e Acende o Palco.', '#gt-arcade', 'Abrir o Arcade'],
+    [/\b(microfone|lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
+    [/\b(controle|arcade|minigames?|jogar|reflexo|memoria|recordes?|melhor marca|melhor tempo|modo desafio|modo classico|modo rapido|(?:4|6|8|quatro|seis|oito) pares)\b/, 'No Arcade tem Reflexo, Memória de Sinais e Acende o Palco.', '#gt-arcade', 'Abrir o Arcade'],
     [/\b(resenha|blog|posts?|publica\w*)\b/, 'A Resenha reúne as publicações do site. Dá para ler por lá mesmo.', '#resenha', 'Abrir a Resenha'],
-    [/\b(catolic\w*|igreja|fe|rezar|rosario)\b/, 'Na área de Fé Católica você encontra o espaço de oração do site.', '#fe', 'Abrir Fé Católica'],
+    [/\b(crucifixo|catolic\w*|igreja|fe|rezar|rosario)\b/, 'Na área de Fé Católica você encontra o espaço de oração do site.', '#fe', 'Abrir Fé Católica'],
     [/\b(pro|profiss\w*|curriculo|portfolio|projetos?|recrut\w*|empresa|contato|contratar)\b/, 'O Modo Pro tem os projetos e a trajetória profissional do Gabriel.', 'pro.html', 'Abrir o Modo Pro'],
-    [/\b(lifestyle|rotina|academia|luta|vida real)\b/, 'A seção Lifestyle reúne assuntos do dia a dia fora das lives.', '#lifestyle', 'Abrir Lifestyle'],
-    [/\b(clipes?|videos?|gameplay|conteudo|salvos|favoritos)\b/, 'Em Melhores momentos dá para buscar, filtrar e salvar conteúdo neste dispositivo.', '#conteudo', 'Abrir Melhores momentos'],
-    [/\b(th|gabriel|quem|sobre)\b/, 'TH é o nome artístico de Gabriel Teodoro, streamer e creator. O Universo GT reúne suas lives, resenhas, vida real, fé católica e o portfólio separado.', '#inicio', 'Voltar ao início'],
+    [/\b(luvas?|muay thai|jiu[ -]?jitsu|tatame)\b/, 'As luvas são do Muay Thai. O TH também treina jiu-jítsu. Quer conhecer um pouco do lado dele fora das lives?', '#muay-thai', 'Ver os treinos'],
+    [/\b(fones?|vinheta|abertura)\b/, 'O fone laranja abre a vinheta TH vs. Breu. O vídeo só começa quando você der o play.', 'media/abertura-th.html?v=2', 'Ver a vinheta'],
+    [/\b(estudio|objetos?|setup)\b/, 'No estúdio, toca no microfone pra ir às lives, no monitor pra ver vídeos ou no casaco pra conhecer o TH. Dá pra usar Tab e Enter também.', '#inicio', 'Explorar o estúdio'],
+    [/\b(lifestyle|rotina|academia|luta|vida real)\b/, 'Em Além da tela tem treino, futebol e a resenha com os amigos.', '#lifestyle', 'Ver Além da tela'],
+    [/\b(monitor|clipes?|videos?|gameplay|conteudo|salvos|favoritos)\b/, 'Em Melhores momentos dá para buscar, filtrar e salvar conteúdo neste dispositivo.', '#conteudo', 'Abrir Melhores momentos'],
+    [/\b(casaco|historia|trajetoria|th|gabriel|quem|sobre)\b/, 'TH é o Gabriel Teodoro. Ele reúne os amigos pra jogar e fazer live. Fora da câmera, treina, vive a fé católica e estuda Engenharia de Software.', '#historia', 'Conhecer o TH'],
   ];
   const networks = {kick:["KICK","https://kick.com/souoth"],youtube:["YouTube","https://www.youtube.com/@ugabrielteodoro"],instagram:["Instagram","https://www.instagram.com/ugabrielteodoro"],tiktok:["TikTok","https://www.tiktok.com/@ugabrielteodoro"]};
   const dashboard = chat.querySelector('#gt-brief');

@@ -18,7 +18,7 @@
   let frame = 0, ready = false, load;
   const clamp = n => Math.max(0, Math.min(1,n));
 
-  function prepare() {
+  function prepare(spin=true) {
     if (!booth) return;
     if (!ready) {
       ready = true;
@@ -28,7 +28,7 @@
       img.src = new URL('cabin.webp',assetRoot).href;
       booth.prepend(img);
     }
-    if (!load && canSpin()) {
+    if (spin && !load && canSpin()) {
       load = import('./fone.js').then(m=>m.mount(booth,canSpin,schedule))
         .catch(()=>{cabin.classList.add('still')});
     }
@@ -40,7 +40,10 @@
   if (booth) {
     // Não competir com o estúdio no primeiro carregamento.
     const watch = new IntersectionObserver(entries=>{
-      if(entries.some(e=>e.isIntersecting) && scrollY>0) prepare();
+      if(entries.some(e=>e.isIntersecting)){
+        if(scrollY>0) prepare();
+        else if(innerWidth>700 && !connection?.saveData && cabin.getBoundingClientRect().top<innerHeight) prepare(false);
+      }
     },{rootMargin:'120px 0px'});
     watch.observe(cabin);
     addEventListener('scroll',()=>{

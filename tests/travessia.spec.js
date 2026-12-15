@@ -50,6 +50,14 @@ for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],
     await expect(booth.locator('.cue')).toContainText('Bora pra');
     await booth.locator('img').evaluate(img=>img.decode());
     if(record)await proof(page,'sala'+width);
+    if(record){
+      for(const [id,tag] of [['#aovivo','kick'],['#conteudo','video'],['.ridge','final']]){
+        await page.locator(id).evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+        await page.waitForLoadState('networkidle');
+        await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+        await proof(page,tag+width);
+      }
+    }
     await page.locator('.breu').scrollIntoViewIfNeeded();
     await expect(page.locator('.breu')).toHaveAttribute('href',/abertura-th.html/);
     await page.locator('#lifestyle').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'start'}));
