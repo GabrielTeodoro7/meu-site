@@ -7,7 +7,7 @@ const root=document.documentElement;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const sheet=document.createElement("link");
 sheet.rel="stylesheet";
-sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=3";
+sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=4";
 document.head.append(sheet);
 
 let frame=0;
@@ -24,6 +24,7 @@ function paint(){
   const cut=clamp((height*.64-cover.top)/(height*.56));
   const reveal=clamp((height*.9-opening.top)/(height*.48));
   const arrival=clamp((height*.94-onAir.top)/(height*.59));
+  live.toggleAttribute("data-fly-in",location.hash!=="#aovivo"&&arrival>0&&arrival<1);
   hero.style.setProperty("--flight",cut.toFixed(3));
   live.style.setProperty("--arrival",arrival.toFixed(3));
   stage.style.setProperty("--cut",cut.toFixed(3));
@@ -35,6 +36,7 @@ function update(){
 }
 window.addEventListener("scroll",update,{passive:true});
 window.addEventListener("resize",update);
+window.addEventListener("hashchange",update);
 reduced.addEventListener("change",update);
 new MutationObserver(update).observe(root,{attributes:true,attributeFilter:["data-gt-motion"]});
 update();

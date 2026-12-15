@@ -26,6 +26,7 @@ for(const width of [390,1280]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await page.emulateMedia({reducedMotion:'reduce'});
     await expect(root).not.toHaveAttribute('data-creator-camera');
+    expect(await live.evaluate(e=>getComputedStyle(e,'::after').content)).toBe('none');
     const fixed=await matte();
     await align(565);
     await expect.poll(matte).toBe(fixed);
