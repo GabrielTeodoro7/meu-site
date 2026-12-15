@@ -13,6 +13,7 @@ class PublicMetadataTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         checkout = Path(__file__).resolve().parents[2]
         (self.root / "assets").mkdir()
+        shutil.copytree(checkout / "assets/serra", self.root / "assets/serra")
         for name in ("index.html", "pro.html", "admin.html", "sitemap.xml",
                      "assets/share-creator.png", "assets/share-pro.png"):
             shutil.copyfile(checkout / name, self.root / name)

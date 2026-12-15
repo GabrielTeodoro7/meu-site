@@ -20,8 +20,8 @@ function paint(){
   }
   const height=window.innerHeight;
   // Sample both positions before any style writes; no layout reads in between writes.
-  const cover=stage.getBoundingClientRect(),opening=clips.getBoundingClientRect(),onAir=live.getBoundingClientRect();
-  const cut=clamp((height*.64-cover.top)/(height*.56));
+  const opening=clips.getBoundingClientRect(),onAir=live.getBoundingClientRect();
+  const cut=clamp((height*.12-hero.getBoundingClientRect().top)/(height*.86));
   const reveal=clamp((height*.9-opening.top)/(height*.48));
   const arrival=clamp((height*.94-onAir.top)/(height*.59));
   live.toggleAttribute("data-fly-in",location.hash!=="#aovivo"&&arrival>0&&arrival<1);

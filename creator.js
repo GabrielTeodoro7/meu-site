@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
-const scene=()=>import("./creator-cut.js?v=5").catch(()=>{});
+const scene=()=>import("./creator-cut.js?v=6").catch(()=>{});
 addEventListener("scroll",scene,{once:true,passive:true});
 if(location.hash==="#aovivo")scene();
 const menu=$("creator-menu"),nav=$("creator-nav"),header=nav.closest(".creator-header");
@@ -386,7 +386,12 @@ async function share(status){
   }
 }
 for(const id of ["creator-share","community-share"])
-  $(id).onclick=()=>share($(id+"-status"));
+  $(id).onclick=async()=>{
+    const status=$(id+"-status");
+    await share(status);
+    if(status.textContent && document.activeElement===$(id))
+      status.scrollIntoView({block:"nearest",behavior:"instant"});
+  };
 function tiktokProfile(){
   const href=url(config.channels?.tiktok,"tiktok");
   return href&&/^https:\/\/(?:www\.)?tiktok\.com\/@[\w.]+\/?$/.test(href)?href:null;

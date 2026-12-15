@@ -21,6 +21,7 @@ test('Ao Vivo can recover agenda and channels without reloading or clearing a se
   const offlineYouTube=links.nth(1);
   await expect(offlineYouTube).toHaveAttribute('href','https://www.youtube.com/@ugabrielteodoro');
   await expect(offlineYouTube).toHaveAttribute('rel',/noopener/);
+  await expect(links.nth(2)).toHaveAttribute('href','https://www.tiktok.com/@ugabrielteodoro');
   await search.fill('uma resenha');
   await retry.press('Enter');
   await expect.poll(()=>attempts).toBe(2);
