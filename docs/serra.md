@@ -1,3 +1,5 @@
+> A versão seguinte está em [O estúdio do TH](estudio-th.md). O registro abaixo descreve a versão anterior da serra.
+
 # TH na serra · 15 de dezembro de 2026
 
 Gabriel Teodoro · Universo GT / GATEON

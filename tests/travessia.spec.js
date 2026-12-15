@@ -10,17 +10,6 @@ async function seek(page,fraction){
 
 async function proof(page,tag){
   if(process.env.GT_PROOF) await page.screenshot({path:process.env.GT_PROOF+'/'+tag+'.jpg'});
-  if(process.env.GITHUB_HEAD_REF!=='creator/travessia-fones-th')return;
-  const jpg=await page.screenshot({type:'jpeg',quality:82});
-  const formatted=await page.evaluate(async b64=>{
-    const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:'image/jpeg'}));
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.min(bitmap.width,800);
-    canvas.height=canvas.width*bitmap.height/bitmap.width;
-    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
-    return canvas.toDataURL('image/jpeg',.76).split(',')[1];
-  },jpg.toString('base64'));
-  console.log('GTFRAME_'+tag+'_'+formatted+'_END');
 }
 
 for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],[1024,768],[1440,900],[1920,1080],[2560,1080]]){
@@ -50,7 +39,7 @@ for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],
     await expect(booth.locator('.cue')).toContainText('Bora pra');
     await booth.locator('img').evaluate(img=>img.decode());
     if(record)await proof(page,'sala'+width);
-    if(record){
+    if(record && process.env.GT_PROOF){
       for(const [id,tag] of [['#aovivo','kick'],['#conteudo','video'],['.ridge','final']]){
         await page.locator(id).evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
         await page.waitForLoadState('networkidle');
