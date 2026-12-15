@@ -102,3 +102,17 @@ test('section markers retain their shapes and underline after sharing CSS rules'
   expect(await shape('#gt-memory .creator-kicker', '::before')).toEqual({ width:'8px', radius:'2px' });
   expect(await shape('#parcerias-title', '::after')).toEqual({ width:'72px', radius:'4px' });
 });
+
+test('Creator stage renders its original vector scenery without a continuous animation', async ({page}) => {
+  for (const width of [320,390,1280]) {
+    await page.setViewportSize({width,height:844});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto('/');
+    const stage=page.locator('#creator-stage');
+    await expect(stage).toBeVisible();
+    const background=await stage.evaluate(el=>getComputedStyle(el).backgroundImage);
+    expect(background).toContain('data:image/svg+xml');
+    await expect(stage).toHaveCSS('animation-name','none');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+});
