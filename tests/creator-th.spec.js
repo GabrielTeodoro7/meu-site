@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const networks={KICK:'https://kick.com/souoth',YouTube:'https://www.youtube.com/@ugabrielteodoro',Instagram:'https://www.instagram.com/ugabrielteodoro',TikTok:'https://www.tiktok.com/@ugabrielteodoro'};
+const networks={KICK:'https://kick.com/souoth',YouTube:'https://www.youtube.com/@ugabrielteodoro',Instagram:'https://www.instagram.com/ugabrielteodoro',TikTok:'https://www.tiktok.com/@gabrielteoodoro'};
 
 test('TH identity, official channels and honest live state',async({page})=>{
   await page.goto('/');

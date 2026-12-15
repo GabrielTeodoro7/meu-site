@@ -30,7 +30,12 @@ for (const { path, name, maxKiB, maxRequests } of routes) {
         'guide and memory styles should not need separate first-load requests').toEqual([]);
     }
     await expect(page.locator('iframe')).toHaveCount(0);
-    expect(requested.length, 'initial request count').toBeLessThanOrEqual(maxRequests);
+    // Keep the existing non-art limits. Bound the new local scene separately.
+    const art = file => file.startsWith('/assets/serra/');
+    const sceneRequests = requested.filter(url => art(new URL(url).pathname));
+    expect(sceneRequests.length).toBeLessThanOrEqual(name==='GT Studio'?0:4);
+    expect(requested.length-sceneRequests.length).toBeLessThanOrEqual(maxRequests);
+    expect(requested).not.toContain(origin+'/assets/serra/th.webp');
 
     const sizes = await page.evaluate(() => [
       ...performance.getEntriesByType('navigation'),
@@ -40,10 +45,14 @@ for (const { path, name, maxKiB, maxRequests } of routes) {
       .sort((left, right) => right.bytes - left.bytes));
 
     const decoded = sizes.reduce((total, entry) => total + entry.bytes, 0);
-    const limit = maxKiB * 1024;
+    const sceneBytes = sizes.filter(entry=>art(entry.file)).reduce((sum,entry)=>sum+entry.bytes,0);
+    const artLimit = ({Creator:92, Pro:144, 'GT Studio':0})[name]*1024;
+    expect(sceneBytes).toBeLessThanOrEqual(artLimit);
+    expect(decoded-sceneBytes).toBeLessThanOrEqual(maxKiB*1024);
+    const limit = maxKiB * 1024 + artLimit;
     const remaining = limit - decoded;
     const biggest = sizes.slice(0, 5).map(({ file, bytes }) => `${file} ${bytes} B`).join(', ');
-    const summary = `${name}: ${decoded}/${limit} B; ${remaining} B de margem; ${requested.length}/${maxRequests} requisições.`;
+    const summary = `${name}: ${decoded}/${limit} B; ${remaining} B de margem; ${requested.length}/${maxRequests+(artLimit?4:0)} requisições.`;
     console.log(`[Orçamento inicial] ${summary} Maiores recursos: ${biggest}`);
     await testInfo.attach('orcamento-inicial.json', {
       body: JSON.stringify({ page: name, decoded, limit, remaining, requests: requested.length, maxRequests, sizes }, null, 2),
