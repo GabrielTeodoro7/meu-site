@@ -86,3 +86,50 @@ for(const mode of ['saveData','reduce','off','offline']){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
   });
 }
+
+for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[701,600],[768,1024],[1024,768],[1440,900],[1920,1080],[2560,1080]]){
+  test('Áreas do estúdio a '+width,async({page})=>{
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:'no-preference',colorScheme:width===375?'light':'dark'});
+    await page.goto('/');
+    await page.evaluate(async()=>{await document.fonts.ready;await document.querySelector('.vista img').decode()});
+    if([320,375,768,1024,1920].includes(width))await proof(page,'mesa'+width);
+    const points=page.locator('.pontos a');
+    await expect(points).toHaveCount(7);
+    const blocked=await points.evaluateAll(items=>items.filter(a=>{
+      const r=a.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+      return r.width<44||r.height<44||x<22||x>innerWidth-22||
+        (y<innerHeight && document.elementFromPoint(x,y)?.closest('a')!==a);
+    }).map(a=>a.textContent));
+    expect(blocked).toEqual([]);
+    if(width===1440){
+      await points.nth(2).hover();
+      await expect(points.nth(2).locator('span')).toHaveCSS('opacity','1');
+      await proof(page,'casaco');
+    }
+    await points.nth(2).press('Enter');
+    await expect(page).toHaveURL(/#historia$/);
+    await expect(page.locator('#historia')).toBeFocused();
+    await expect(page.locator('#historia')).toBeInViewport();
+    if([390,1440].includes(width)){
+      await expect(page.locator('#historia')).toHaveClass(/ready/);
+      await page.waitForLoadState('networkidle');
+      await proof(page,'historia'+width);
+    }
+  });
+}
+test('Os sete objetos funcionam por toque com e sem JavaScript',async({browser})=>{
+  for(const javaScriptEnabled of [true,false]){
+    const page=await browser.newPage({javaScriptEnabled,hasTouch:true,viewport:{width:320,height:640},reducedMotion:'reduce'});
+    try{
+      for(const [i,target] of ['#aovivo','#conteudo','#historia','#muay-thai','#gt-arcade','#fe','media/abertura-th.html?v=2'].entries()){
+        await page.goto('/');
+        const point=page.locator('.pontos a').nth(i);
+        await expect(point).toHaveAttribute('href',target);
+        await point.tap();
+        await expect.poll(()=>page.url().endsWith(target)).toBe(true);
+        if(target.startsWith('#'))await expect(page.locator(target)).toBeInViewport();
+      }
+    }finally{await page.close()}
+  }
+});

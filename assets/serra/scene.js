@@ -10,7 +10,7 @@
       stills.unobserve(target);
     }
   },{rootMargin:"350px"});
-  document.querySelectorAll(".life-card,.breu").forEach(node=>stills.observe(node));
+  document.querySelectorAll(".life-card,.breu,#historia").forEach(node=>stills.observe(node));
   const cabin = document.querySelector('.studio-view');
   const booth = cabin?.querySelector('.booth');
   const connection = navigator.connection;
@@ -38,7 +38,7 @@
     return root.hasAttribute('data-serra') && tall.matches && !cabin.classList.contains('still');
   }
   if (booth) {
-    // Não competir com o retrato no primeiro carregamento.
+    // Não competir com o estúdio no primeiro carregamento.
     const watch = new IntersectionObserver(entries=>{
       if(entries.some(e=>e.isIntersecting) && scrollY>0) prepare();
     },{rootMargin:'120px 0px'});
@@ -70,6 +70,7 @@
   }
   const observer = new IntersectionObserver(entries=>{
     for(const entry of entries){
+      if(entry.target.classList.contains("creator-hero")) entry.target.classList.toggle("wet",entry.isIntersecting);
       if(entry.isIntersecting) visible.add(entry.target);
       else visible.delete(entry.target);
     }
