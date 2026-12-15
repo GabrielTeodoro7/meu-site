@@ -267,7 +267,9 @@ function schedule(){
   const next=config.nextLive;
   const raw=next?.date;
   const date=typeof raw==="string"&&/(?:Z|[+-]\d{2}:\d{2})$/i.test(raw)?new Date(raw):null;
-  const status=$("live-status"), countdown=$("live-countdown"), cal=$("live-calendar");
+  const status=$("live-status"), countdown=$("live-countdown"), cal=$("live-calendar"), feedback=$("calendar-feedback");
+  cal.removeAttribute("aria-busy");
+  feedback.hidden=true;
   if(!date||!Number.isFinite(+date)){
     status.textContent="Agenda a definir";
     status.dataset.livePhase="unknown";
@@ -290,6 +292,7 @@ function schedule(){
       countdown.textContent="Este site não confirma se a transmissão começou. Confira o canal oficial.";
       const restoreFocus=document.activeElement===cal;
       cal.hidden=true;
+      feedback.hidden=true;
       if(restoreFocus){
         const channel=$("live-links").querySelector("a");
         if(channel)channel.focus();
@@ -311,33 +314,35 @@ function schedule(){
     countdown.textContent=remaining<60000?"Falta menos de 1 minuto.":Math.floor(mins/1440)+"d "+Math.floor(mins%1440/60)+"h "+mins%60+"min";
     timer=setTimeout(refresh,Math.min(remaining,30000));
   }
-  cal.onclick=()=>{
+  let attempt=0, pending=false;
+  async function exportCalendar(){
+    if(pending)return;
     if(+date<=Date.now()){refresh();return;}
-    const fmt=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
-    const text=title.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g," ")
-      .replace(/[\\,;]/g,m=>"\\"+m).replace(/\r\n|\r|\n/g,"\\n");
-    // iCalendar (RFC 5545): keep UTF-8 code points intact and count the continuation space.
-    const utf8=new TextEncoder();
-    function fold(line){
-      let out="", bytes=0;
-      for(const ch of line){
-        const n=utf8.encode(ch).length;
-        if(bytes+n>75){out+="\r\n ";bytes=1;}
-        out+=ch;bytes+=n;
+    pending=true;
+    feedback.hidden=true;
+    cal.setAttribute("aria-busy","true");
+    let limit;
+    try{
+      const {downloadCalendar}=await Promise.race([
+        import("./calendar-export.js?v=1"+(attempt?"&retry="+attempt:"")),
+        new Promise((_,reject)=>{limit=setTimeout(reject,8000);})
+      ]);
+      if(cal.onclick!==exportCalendar)return;
+      if(+date<=Date.now()){refresh();return;}
+      downloadCalendar(date,title);
+    }catch{
+      attempt++;
+      if(cal.onclick===exportCalendar&&+date>Date.now()){
+        feedback.textContent="Não deu para baixar o calendário. Tente novamente.";
+        feedback.hidden=false;
       }
-      return out;
+    }finally{
+      clearTimeout(limit);
+      pending=false;
+      if(cal.onclick===exportCalendar)cal.removeAttribute("aria-busy");
     }
-    const agenda="https://gabrielteodoro7.github.io/meu-site/#aovivo";
-    const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Universo GT//Agenda//PT","BEGIN:VEVENT",
-      "UID:"+date.getTime()+"@universogt","DTSTAMP:"+fmt(new Date()),"DTSTART:"+fmt(date),
-      "SUMMARY:"+text,"URL:"+agenda,"END:VEVENT","END:VCALENDAR",""].map(fold).join("\r\n");
-    const object=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
-    const link=node("a");
-    link.href=object;
-    link.download="universo-gt-live.ics";
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(object),1000);
-  };
+  }
+  cal.onclick=exportCalendar;
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
   refresh();
 }
