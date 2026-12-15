@@ -25,7 +25,8 @@ Seu navegador não consegue reproduzir o vídeo. <a href="th-breu-abertura.mp4">
 const play=document.getElementById("play-opening"),player=document.getElementById("opening");
 play.hidden=false;
 play.addEventListener("click",()=>{
-  player.src="th-breu-abertura.mp4";
+  const mp4='video/mp4; codecs="avc1.640028, mp4a.40.2"';
+  player.src=player.canPlayType(mp4)?"th-breu-abertura.mp4":"th-breu-abertura.webm";
   player.hidden=false;
   play.hidden=true;
   player.focus();
