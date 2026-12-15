@@ -240,3 +240,12 @@ body[data-experience=creator]{overflow-x:clip}
   [data-serra] :is(#historia,#muay-thai,#fe,#gt-arcade):target{animation:recorte .6s cubic-bezier(.2,.7,.25,1)}
   @keyframes recorte{from{clip-path:inset(5% 0);translate:0 14px}to{clip-path:inset(0);translate:none}}
 }
+
+/* Reserve the editorial layout before its on-scroll effects load. */
+#conteudo .section-head{padding-block-start:15px}
+#aovivo .live-layout{gap:0}
+#aovivo .live-schedule{border:0;padding:clamp(20px,3vw,48px)}
+#aovivo .live-stage>a.btn{border:0;padding-inline:0}
+#conteudo .creator-filters button{border:none;border-bottom:2px solid transparent}
+#conteudo .creator-feed .card{border:none;padding-inline:2px}
+#aovivo .live-stage h3{font-family:Anton,sans-serif;font-weight:400;letter-spacing:0}
