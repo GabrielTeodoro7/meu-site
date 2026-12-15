@@ -12,7 +12,8 @@ for(const [width,height] of [[320,640],[390,844]]){
     const dock=page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'});
     await expect(dock).toBeVisible();
     const shortcuts=page.locator('.creator-controls .btn');
-    await expect(shortcuts).toHaveCount(4);
+    await expect(shortcuts).toHaveCount(5);
+    await expect(shortcuts.first()).toHaveAttribute('href','assets/horizonte/');
     for(const shortcut of await shortcuts.all()){
       expect(await shortcut.evaluate(el=>{
         const dock=document.getElementById('gt-bot');

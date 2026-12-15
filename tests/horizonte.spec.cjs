@@ -30,3 +30,21 @@ for(const width of [320,375,390,430,768,1024,1440,1920,2560]){
     expect(errors).toEqual([]);
   });
 }
+
+test('Câmera, navegação por teclado e conteúdo de texto',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/posts.json',route=>route.fulfill({json:[{date:'2026-12-15',title:'Teste',text:'<b>leitura</b>'}]}));
+  await page.goto('/assets/horizonte/');
+  await expect(page.locator('article p')).toHaveText('<b>leitura</b>');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip')).toBeFocused();
+  await page.locator('#toggle').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#toggle')).toBeFocused();
+  await page.locator('#watch').click();
+  await expect(page.locator('#line')).toHaveText('Entre amigos.');
+  await expect(page.locator('#line')).toHaveText('Dentro e fora do jogo.');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#watch')).toBeFocused();
+});
