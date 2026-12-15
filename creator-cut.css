@@ -4,8 +4,8 @@
 }
 .creator-stage::before{
   inset:9% -13% -22% 36%;
-  background:repeating-linear-gradient(90deg,#c78553 0 13px,transparent 13px 26px) top/100% 5px no-repeat,
-    linear-gradient(155deg,#b98254 0%,#513e31 27%,#282932 54%,#1c1c21 84%);
+  background:repeating-linear-gradient(90deg,#ff8e50 0 13px,transparent 13px 26px) top/100% 5px no-repeat,
+    linear-gradient(155deg,#e68c5c 0%,#19384d 27%,#0c2436 54%,#071621 84%);
   border:1px solid #f1b77e70;
   box-shadow:-16px 12px 32px #100c0e9c,inset 0 -26px 34px #17161bec;
   transform:perspective(720px) rotateX(13deg) rotateY(-21deg) rotateZ(-15deg);
@@ -14,7 +14,7 @@
 .creator-stage::after{
   inset:14% 53% -30% -21%;
   border:1px solid #d498716b;
-  background:linear-gradient(156deg,#211f27 14%,#35333c 43%,#15151c 77%);
+  background:linear-gradient(156deg,#081623 14%,#112c40 43%,#06131d 77%);
   transform:perspective(650px) rotateX(16deg) rotateY(27deg) rotateZ(18deg);
   z-index:-1
 }
@@ -24,7 +24,7 @@
 }
 #conteudo .section-head::before{
   content:"";position:absolute;inset:0 0 auto;height:2px;pointer-events:none;
-  background:linear-gradient(90deg,#c38157 0 42%,var(--line) 42%);transform-origin:left
+  background:linear-gradient(90deg,#ff863d 0 42%,var(--line) 42%);transform-origin:left
 }
 @media(prefers-reduced-motion:no-preference){
   :root[data-creator-camera]:not([data-gt-motion="off"]) .creator-stage::before{
@@ -80,7 +80,7 @@
 }
 #conteudo .section-head::after{
   inset:0 -22% 0 56%;
-  background:linear-gradient(114deg,transparent 32%,#c3815730 33% 39%,transparent 40% 52%,#c3815724 53% 78%,transparent 79%);
+  background:linear-gradient(114deg,transparent 32%,#ff863d30 33% 39%,transparent 40% 52%,#ff863d24 53% 78%,transparent 79%);
 }
 @media(prefers-reduced-motion:no-preference){
   :root[data-creator-camera] #aovivo .live-stage::before{
@@ -96,7 +96,7 @@
 .creator-hero{position:relative;isolation:isolate}
 .creator-hero::before{
   content:"";position:absolute;inset:5% 0 9%;pointer-events:none;z-index:-1;
-  background:linear-gradient(117deg,transparent 32%,#a9663e2b 33% 51%,#ba7c583b 52%,transparent 53%);
+  background:linear-gradient(117deg,transparent 32%,#f4823d17 33% 51%,#95c5de14 52%,transparent 53%);
   -webkit-mask-image:linear-gradient(to bottom,transparent,#000 28% 58%,transparent);
   mask-image:linear-gradient(to bottom,transparent,#000 28% 58%,transparent);
   clip-path:inset(0);
@@ -146,14 +146,14 @@
 /* O recorte avança com a leitura e para junto com a rolagem. */
 @media(prefers-reduced-motion:no-preference){
   [data-serra] #lifestyle .life-card:before,
-  [data-serra] .breu:after{
+  [data-serra] .vinheta:after{
     transform:translateY(calc((var(--pass,.5) - .5)*11%)) scale(calc(1 + .14 * var(--enter,0)));
   }
   [data-serra] #lifestyle .life-card:nth-child(even):before{
     transform:translateY(calc((.5 - var(--pass,.5))*11%)) scale(calc(1 + .12 * var(--enter,0)));
   }
-  [data-serra] .breu span{translate:calc(-7% * var(--enter,0)) 0}
-  [data-serra] .breu small{translate:0 calc(32px * var(--enter,0))}
+  [data-serra] .vinheta span{translate:calc(-7% * var(--enter,0)) 0}
+  [data-serra] .vinheta small{translate:0 calc(32px * var(--enter,0))}
   [data-serra] #fe .faith-art img{transform:perspective(1100px) rotateY(calc(22deg * var(--enter,0))) scale(calc(.86 + .26 * var(--pass,0)))}
   [data-serra] .ridge img{transform:scale(calc(1.18 - .18 * var(--pass,0)));transform-origin:50% 42%}
   [data-serra] .ridge p{clip-path:inset(0 0 calc(96% * var(--enter,0)) 0)}

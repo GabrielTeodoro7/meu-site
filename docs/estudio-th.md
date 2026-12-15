@@ -24,7 +24,7 @@ As imagens abaixo foram capturadas no navegador durante essa rodada. A captura d
 | Luvas | #muay-thai | Muay Thai e jiu-jítsu. |
 | Controle | #gt-arcade | Reflexo, Memória de Sinais e Acende o Palco. |
 | Crucifixo | #fe | Fé católica. |
-| Fone | media/abertura-th.html | Abertura oficial TH vs. Breu, reproduzida por escolha do visitante. |
+| Fone | media/abertura-th.html | Vinheta da live do TH, reproduzida por escolha do visitante. |
 
 Os sete destinos são links nativos, acessíveis com Tab e Enter. A legenda aparece com foco ou ponteiro. J.A.R.V.I.S. entende os nomes dos objetos por regras locais. Voz e ditado permanecem opcionais e dependem de suporte do navegador. O ditado permite revisar o texto. Quem publica mantém a configuração em creator.json e os textos em posts.json.
 
@@ -75,3 +75,5 @@ npx playwright test --config=playwright.config.cjs
 ```
 
 Os testes em navegador automatizado cobrem a interação e o layout. Não medem o número de acessos simultâneos que o provedor suporta. Antes de uma campanha de grande alcance, revisar os limites de transferência, medir usuários reais com consentimento e planejar a distribuição de vídeo. A agenda permanece editorial e o status de transmissão deve ser confirmado no canal.
+
+As aberturas, o enquadramento para celular e a remontagem da vinheta estão descritos em [Linguagem visual](gt-visual-language.md).

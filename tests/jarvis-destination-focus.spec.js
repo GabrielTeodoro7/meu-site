@@ -60,7 +60,7 @@ test('O guia local reconhece os objetos do estúdio e direciona o teclado',async
   for(const [question,href] of [
     ['Me explica o estúdio','#inicio'],['Luvas','#muay-thai'],
     ['E o controle?','#gt-arcade'],['Microfone','#aovivo'],['Monitor','#conteudo'],
-    ['Crucifixo','#fe'],['Fone','media/abertura-th.html?v=2'],['E o casaco?','#historia']
+    ['Crucifixo','#fe'],['Fone','media/abertura-th.html?v=3'],['E o casaco?','#historia']
   ]){
     await input.fill(question);
     await input.press('Enter');

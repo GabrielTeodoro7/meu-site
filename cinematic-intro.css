@@ -1,73 +1,101 @@
-#gt-intro{position:fixed;inset:0;z-index:1000;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:#050811;color:#f5f8ff;overflow:hidden;font-family:system-ui,sans-serif}
-#gt-intro::backdrop{background:#050811}#gt-intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.gt-intro-ui{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(16px,4vw,48px);padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom));pointer-events:none;gap:16px}
-.gt-intro-top,.gt-intro-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.gt-intro-top{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.12em;color:#b8d1f1}
-.gt-intro-ui button{pointer-events:auto;min-height:44px;background:#10192be8;color:#fff;border:1px solid #6585ae;border-radius:999px;padding:10px 18px;font:600 13px system-ui;cursor:pointer}
-.gt-intro-copy{align-self:end;max-width:100%;padding-bottom:clamp(16px,8vh,90px);text-shadow:0 2px 24px #000}
-.gt-intro-kicker{color:#98c9ff;font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.13em}
-.gt-intro-title{font-size:clamp(30px,7vw,92px);line-height:1.12;letter-spacing:-.045em;font-weight:800;max-width:18ch;overflow-wrap:normal;margin:8px 0;text-wrap:balance}
-.gt-intro-sub{font-size:clamp(14px,2vw,20px);color:#d2dfef;max-width:52ch;margin:0}
-.gt-intro-progress{flex:1;min-width:80px;height:3px;border-radius:3px;background:#ffffff32}.gt-intro-progress span{display:block;height:100%;width:100%;background:#8bcaff;transform:scaleX(0);transform-origin:left}
-.gt-intro-bottom{font:11px/1.5 ui-monospace,monospace;color:#b8d1f1}
-.gt-intro-copy.gt-change{animation:gt-copy-in .6s cubic-bezier(.2,.7,.2,1) both}@keyframes gt-copy-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(max-width:760px){.gt-intro-ui{padding:16px}.gt-intro-title{font-size:clamp(28px,8.5vw,58px);line-height:1.15}.gt-intro-copy{padding-bottom:24px}.gt-intro-sub{font-size:15px}.gt-intro-top{letter-spacing:.06em}.gt-intro-bottom{font-size:10px}}
-@media(max-height:450px){.gt-intro-copy{padding-bottom:0}.gt-intro-title{font-size:clamp(24px,5vw,46px)}.gt-intro-sub{font-size:13px}.gt-intro-ui{gap:8px;padding:10px 16px}}
-@media(prefers-reduced-motion:reduce){.gt-intro-copy.gt-change{animation:none}}
-
-/* The Creator cut uses original illustrations. Only the optional Pro opening draws to canvas. */
-body[data-experience="creator"] #gt-intro{--gt-reel-accent:#becb9d;background:#17151a;color:#fff8ef}
-body[data-experience="creator"] #gt-intro::backdrop{background:#17151a}
-.gt-reel-art{position:relative;min-height:0;border:1px solid #fff8ef48;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,#322c32,#1a181d 74%)}
-.gt-reel-art::before,.gt-reel-art::after{content:"";position:absolute;inset-inline:0;height:6px;background:repeating-linear-gradient(90deg,#fff8ef42 0 9px,transparent 9px 18px)}
-.gt-reel-art::before{top:0}.gt-reel-art::after{bottom:0}
-.gt-reel-frame{position:absolute;right:clamp(9px,2vw,22px);top:clamp(9px,2vh,18px);padding:3px 7px;border:1px solid #fff8ef55;color:#fff8ef;background:#17151a;font:700 clamp(16px,3vw,22px)/1.1 ui-monospace,monospace;font-variant-numeric:tabular-nums}
-.gt-frame-illustration{position:absolute;inset:8% 4%;width:92%;height:84%;display:block}
-.gt-frame-illustration [data-frame-art]{display:none}
-.gt-frame-illustration [data-active]{display:inline}
-.gt-frame-illustration .frame-shadow{fill:#0c0b0e;opacity:.72}
-.gt-frame-illustration .frame-accent{fill:var(--gt-reel-accent)}
-.gt-frame-illustration .frame-paper{fill:#fff4e4}
-.gt-frame-illustration .frame-dark{fill:#27232a}
-.gt-frame-illustration .frame-plate{fill:#343038;stroke:#fff4e4;stroke-width:3}
-.gt-frame-illustration .frame-line{fill:none;stroke:#fff4e4;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.gt-frame-illustration .frame-glass{fill:var(--gt-reel-accent);opacity:.57}
-.gt-frame-illustration .frame-caption{fill:#fff4e4;opacity:.42}
-body[data-experience="creator"] .gt-intro-ui{grid-template-rows:auto minmax(0,1fr) auto auto;padding-inline:clamp(20px,9vw,142px)}
-body[data-experience="creator"] .gt-intro-copy{padding-bottom:0}
-body[data-experience="creator"] .gt-intro-top{color:#fff8ef;font:750 16px/1.2 system-ui;letter-spacing:0}
-body[data-experience="creator"] .gt-intro-ui button{background:#211f25;border-color:#fff8ef7d}
-.gt-intro-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
-body[data-experience="creator"] .gt-intro-actions button{padding-inline:11px}
-.gt-intro-actions [data-pause]{min-inline-size:83px}
-body[data-experience="creator"] .gt-intro-kicker{color:var(--gt-reel-accent)}
-body[data-experience="creator"] .gt-intro-sub{color:#eee3d6}
-body[data-experience="creator"] .gt-intro-bottom{color:#eee3d6}
-body[data-experience="creator"] .gt-intro-progress span{background:var(--gt-reel-accent)}
-.gt-reel-strip{display:flex;gap:4px}
-body[data-experience="creator"] .gt-reel-strip button{
-  min-width:28px;min-height:28px;padding:0 4px;border-radius:5px;
-  color:#fff8ef;font:700 11px/1 ui-monospace,monospace
+/* Aberturas sob demanda. Uma tomada de câmera contínua por universo. */
+#gt-intro{
+  position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;
+  max-width:none;max-height:none;width:100%;height:100%;height:100dvh;
+  background:#061322;color:white;isolation:isolate;box-sizing:border-box;
+  --edge:clamp(16px,5vw,112px);--light:#ff853e;
 }
-body[data-experience="creator"] .gt-reel-strip button[data-current]{
-  background:var(--gt-reel-accent);border-color:var(--gt-reel-accent);color:#17151a
+#gt-intro::backdrop{background:transparent}
+#gt-intro[open]{animation:gtFadeIn .38s ease-out}
+#gt-intro .gt-flight,.gt-arrival,.gt-intro-ui{
+  position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;
 }
-.gt-reel-strip button:focus-visible{outline:2px solid #fff8ef;outline-offset:1px}
-@media(max-width:420px){
-  body[data-experience="creator"] .gt-intro-progress{display:none}
+#gt-intro .gt-flight{object-fit:cover;object-position:50% 50%;pointer-events:none}
+.gt-arrival{background:center 46%/cover no-repeat url(assets/serra/noite.webp);opacity:0;pointer-events:none}
+[data-experience=pro] .gt-arrival{background-image:url(assets/serra/summit.webp)}
+#gt-intro .gt-intro-ui{
+  display:grid;grid-template-rows:auto minmax(75px,1fr) auto auto;
+  box-sizing:border-box;padding:max(env(safe-area-inset-top),3.7vh) max(var(--edge),env(safe-area-inset-right))
+    max(2.8vh,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));
+  background:linear-gradient(180deg,#02101f80,transparent 24%,transparent 50%,#020b15a6 84%,#020912dc);
+  font:600 14px/1.25 system-ui,sans-serif;
 }
-body[data-experience="creator"] .gt-intro-copy.gt-change{animation:gt-reel-cut .34s ease-out both}
-@keyframes gt-reel-cut{from{opacity:.68;clip-path:inset(0 7% 0 0)}to{opacity:1;clip-path:inset(0)}}
-@media(max-height:330px) and (min-width:520px){
-  body[data-experience="creator"] .gt-intro-ui{
-    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
-    grid-template-rows:auto minmax(0,1fr) auto;
-    padding-inline:clamp(18px,5vw,40px);
-    column-gap:clamp(12px,4vw,40px)
-  }
-  body[data-experience="creator"] .gt-intro-top,
-  body[data-experience="creator"] .gt-intro-bottom{grid-column:1/-1}
-  body[data-experience="creator"] .gt-intro-copy{align-self:center}
-  body[data-experience="creator"] .gt-intro-title{font-size:clamp(22px,4vw,34px)}
+.gt-intro-top{display:flex;gap:8px;align-items:center}
+.gt-intro-top b{font:italic 38px/1 Anton,Impact,sans-serif;letter-spacing:-.06em;margin-right:auto}
+.gt-intro-top b span,.gt-reel-frame{color:var(--light)}
+#gt-intro button{box-sizing:border-box;cursor:pointer;color:#fff;background:#03101d9c;border:1px solid #e5f0ff52;
+  border-radius:40px;padding:0 18px;min-height:44px;font:600 13px/1.15 system-ui,sans-serif}
+#gt-intro button:focus-visible{outline:2px solid var(--light);outline-offset:2px}
+#gt-intro .gt-intro-top button:hover{background:#183046}
+#gt-intro [data-pause]::before{content:"";display:inline-block;height:9px;width:3px;border-inline:2px solid currentColor;margin-right:7px}
+#gt-intro[data-held] [data-pause]::before{height:0;width:0;border:5px solid transparent;border-left:8px solid var(--light);margin-right:1px}
+.gt-reel-art{display:flex;align-items:flex-end;gap:6px;padding-bottom:clamp(12px,2.5vh,30px);
+  font:600 13px/19px ui-monospace,monospace;letter-spacing:.08em;color:#e8f3ff;box-sizing:border-box;
+  text-shadow:0 1px 6px #000}
+.gt-reel-art:before{content:"";height:2px;width:32px;background:var(--light);margin:0 7px 8px 0}
+.gt-intro-copy{padding:0 0 clamp(16px,5vh,72px);align-self:end}
+#gt-intro .gt-intro-title{
+  margin:0;padding:0;letter-spacing:-.013em;text-transform:uppercase;
+  font:400 min(9vw,15vh,180px)/1.13 Anton,Impact,sans-serif;color:white;
+  text-shadow:0 2px 24px #020d1c70;transform-origin:left bottom;
+  animation:gtWords 1.75s cubic-bezier(.2,.72,.34,1) both;
 }
-@media(prefers-reduced-motion:reduce){body[data-experience="creator"] .gt-intro-copy.gt-change{animation:none}}
+.gt-intro-title span{display:block;font:600 clamp(16px,2.1vw,42px)/1.4 system-ui,sans-serif;
+  text-transform:none;letter-spacing:-.025em;color:#ffede2;margin-bottom:.15em}
+#gt-intro[data-scene=identidade] .gt-intro-title{font-style:italic;letter-spacing:-.065em;font-size:min(25vw,28vh);color:var(--light)}
+#gt-intro[data-held] .gt-intro-title{animation:none}
+#gt-intro .gt-intro-bottom{position:relative}
+.gt-reel-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(4px,.6vw,15px)}
+#gt-intro .gt-reel-strip button{
+  min-width:0;position:relative;padding:0;background:transparent;border:none;border-radius:4px;
+}
+.gt-reel-strip button:before,.gt-reel-strip button:after{
+  content:"";display:block;position:absolute;inset:calc(50% - 2px) 0 auto;height:4px;border-radius:99px;
+  background:#f0f6ff59;transition:height .2s ease-out;
+}
+.gt-reel-strip button:after{transform:scaleX(0);transform-origin:left;background:var(--light)}
+.gt-reel-strip button[data-current]:after{transform:scaleX(var(--played,0))}
+.gt-reel-strip button[data-past]:after{transform:none}
+.gt-reel-strip button:is(:focus-visible,:hover,[data-current]):before{background:#fff}
+.gt-intro-progress{position:fixed;top:0;left:0;width:100%;height:2px}
+.gt-intro-progress span{display:block;height:100%;transform-origin:left;background:var(--light)}
+@keyframes gtFadeIn{from{opacity:0}}
+@keyframes gtWords{
+  0%{clip-path:inset(0 0 95% -5%);transform:translateY(25px);opacity:.15}
+  26%{clip-path:inset(-10% -10% -10% -5%);transform:none;opacity:1}
+  80%{opacity:1;transform:translateY(-2px)}
+  100%{opacity:0;transform:translateY(-18px)}
+}
+@media(max-aspect-ratio:1/1){
+  [data-experience=creator] .gt-arrival{background-image:url(assets/serra/noite-p.webp)}
+  #gt-intro .gt-intro-title{font-size:12.6vw}
+  .gt-intro-title span{font-size:clamp(17px,4.9vw,32px)}
+  #gt-intro[data-scene=identidade] .gt-intro-title{font-size:31vw}
+  .gt-intro-copy{padding-bottom:6vh}
+}
+@media(max-width:520px){
+  #gt-intro button{padding-inline:11px;font-size:12px}
+  .gt-intro-top{gap:6px}
+  .gt-intro-top b{font-size:29px}
+}
+@media(max-height:460px){
+  #gt-intro .gt-intro-ui{padding-block:6px 0;--edge:4vw}
+  #gt-intro .gt-intro-title,#gt-intro[data-scene=identidade] .gt-intro-title{font-size:min(12.5vh,10vw)}
+  .gt-intro-title span{font-size:15px}
+  .gt-reel-art{padding-bottom:6px}
+  .gt-intro-copy{padding-bottom:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  #gt-intro[open],#gt-intro::backdrop,#gt-intro .gt-intro-title{animation:none}
+}
+/* As duas passagens mais abertas deixam o título no eixo do vale. */
+#gt-intro:is([data-scene=fe],[data-scene=resenha],[data-scene=software],[data-scene=seguranca]) .gt-reel-art{justify-content:center}
+#gt-intro:is([data-scene=fe],[data-scene=resenha],[data-scene=software],[data-scene=seguranca]) .gt-intro-title{
+  text-align:center;transform-origin:50% 75%;text-shadow:0 3px 24px #010712;animation-name:gtDepth
+}
+@keyframes gtDepth{
+  from{opacity:0;transform:scale(.86)}
+  25%,78%{opacity:1}
+  to{opacity:0;transform:scale(1.07)}
+}
+#gt-intro[data-held] .gt-intro-copy .gt-intro-title{animation:none}

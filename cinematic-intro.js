@@ -21,167 +21,211 @@ await new Promise((resolve,reject)=>{
 });
 const dlg=document.getElementById("gt-intro");
 const isCreator=document.body.dataset.experience==="creator";
-if(isCreator){
-  // Populate the optional reel only after its stylesheet is ready.
-  const reelUI=document.createElement("template");
-  reelUI.innerHTML=`<div class="gt-intro-ui"><div class="gt-intro-top"><span>Universo GT</span><div class="gt-intro-actions"><button data-pause type="button" hidden>Pausar</button><button data-skip type="button">Pular abertura ↗</button></div></div><div class="gt-reel-art" aria-hidden="true"><span class="gt-reel-frame">01</span></div><div class="gt-intro-copy"><p class="gt-intro-kicker">01 / ORIGEM</p><p class="gt-intro-title">Bem-vindo ao Universo GT.</p><p class="gt-intro-sub">Gameplay. Resenha. Vida real.</p></div><div class="gt-intro-bottom"><span id="gt-scene">01 / 06</span><div class="gt-intro-progress" aria-hidden="true"><span></span></div><div class="gt-reel-strip" role="group" aria-label="Cenas da abertura"></div></div></div>`;
-  dlg.append(reelUI.content);
+
+// Uma tomada contínua, com um corte de texto a cada 1,75 s.
+// Os marcadores também permitem rever e segurar qualquer trecho do voo.
+const scenes = isCreator ? [
+  ["origem", "Origem", "Bem-vindo ao", "Universo GT."],
+  ["jogos", "Jogos", "Só mais uma", "partida."],
+  ["fe", "Fé", "A fé", "me guia."],
+  ["disciplina", "Disciplina", "No treino,", "mais um round."],
+  ["resenha", "Resenha", "Entra", "na call."],
+  ["identidade", "Identidade", "Eu sou o", "TH."]
+] : [
+  ["nome", "Gabriel Teodoro", "Gabriel", "Teodoro."],
+  ["origem", "Origem", "Tudo começa", "com uma ideia."],
+  ["software", "Engenharia", "Engenharia de", "software."],
+  ["fullstack", "Full stack", "Da tela", "ao servidor."],
+  ["seguranca", "Segurança", "Segurança", "desde a base."],
+  ["gateon", "GATEON", "Minha marca", "GATEON."]
+];
+const interval=1750, duration=interval*scenes.length;
+const motion=document.getElementById("gt-motion-pref");
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const base="media/"+(isCreator?"vale":"cume");
+const layout=document.createElement("template");
+layout.innerHTML=`
+  <video class="gt-flight" aria-hidden="true" tabindex="-1" muted playsinline disablepictureinpicture preload="none"></video>
+  <div class="gt-arrival" aria-hidden="true"></div>
+  <div class="gt-intro-ui">
+    <div class="gt-intro-top">
+      <b aria-hidden="true">TH<span>.</span></b>
+      <button data-pause type="button">Pausar</button>
+      <button data-skip type="button">Pular abertura ↗</button>
+    </div>
+    <div class="gt-reel-art" aria-hidden="true">
+      <span class="gt-reel-frame"></span><span> / 06</span>
+    </div>
+    <div class="gt-intro-copy"></div>
+    <div class="gt-intro-bottom">
+      <div class="gt-reel-strip" role="group" aria-label="Cenas da abertura"></div>
+      <div class="gt-intro-progress" aria-hidden="true"><span></span></div>
+    </div>
+  </div>`;
+dlg.replaceChildren(layout.content);
+const get=s=>dlg.querySelector(s);
+const film=get("video"),pause=get("[data-pause]"),skip=get("[data-skip]");
+const frame=get(".gt-reel-frame"),copy=get(".gt-intro-copy"),strip=get(".gt-reel-strip");
+const progress=get(".gt-intro-progress span"),arrival=get(".gt-arrival");
+film.muted=true;
+const buttons=scenes.map(([key,label],i)=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.setAttribute("aria-label","Cena "+(i+1)+": "+label);
+  b.dataset.frameArt=key;
+  b.addEventListener("click",()=>hold(i));
+  strip.append(b);
+  return b;
+});
+// Posições do caminho de luz a cada meio segundo. O enquadramento vertical
+// acompanha a estrada sem pedir outro vídeo ou deformar a paisagem.
+const crop=isCreator
+  ?[16,25,66,82,68,63,67,70,38,34,57,54,63,65,30,22,39,69,55,48,46,46]
+  :[66,72,77,78,80,80,71,49,39,36,25,28,46,53,54,55,54,52,55,62,64,64];
+const vertical=matchMedia("(max-aspect-ratio: 1/1)");
+let raf,deadline,started,elapsed=0,current=-1,playing=false,oldOverflow="";
+function draw(ms){
+  elapsed=ms;
+  const i=Math.min(scenes.length-1,Math.floor(ms/interval));
+  if(i!==current){
+    current=i;
+    const [key,,first,last]=scenes[i];
+    dlg.dataset.scene=key;
+    frame.textContent=String(i+1).padStart(2,"0");
+    const title=document.createElement("p"),above=document.createElement("span");
+    title.className="gt-intro-title";
+    above.textContent=first+" ";
+    title.append(above,last);
+    copy.replaceChildren(title);
+    buttons.forEach((b,n)=>{
+      b.toggleAttribute("data-current",i===n);
+      b.toggleAttribute("data-active",i===n);
+      b.toggleAttribute("data-past",n<i);
+      if(i===n)b.setAttribute("aria-current","step");
+      else b.removeAttribute("aria-current");
+    });
+  }
+  if(vertical.matches){
+    // Interpolação cúbica contínua, sincronizada com o quadro decodificado.
+    const pos=film.readyState>=2?Math.min(film.currentTime*2,crop.length-1):0;
+    const k=Math.min(crop.length-2,Math.floor(pos)),t=pos-k;
+    const a=crop[k-1]??crop[k],b=crop[k],c=crop[k+1],d=crop[k+2]??c;
+    const x=b+t*.5*((c-a)+t*((2*a-5*b+4*c-d)+t*(3*(b-c)+d-a)));
+    const position=x.toFixed(2)+"% 50%";
+    if(film.style.objectPosition!==position)film.style.objectPosition=position;
+  }else if(film.style.objectPosition)film.style.removeProperty("object-position");
+  progress.style.transform="scaleX("+ms/duration+")";
+  buttons[i].style.setProperty("--played",String(ms/interval-i));
+  const mix=Math.min(1,Math.max(0,(ms-interval*5+220)/1130));
+  arrival.style.opacity=String(mix*mix*(3-2*mix));
+  dlg.style.opacity=String(Math.min(1,(duration-ms)/420));
 }
-const canvas=dlg.querySelector("canvas"),skip=dlg.querySelector("[data-skip]"),copy=dlg.querySelector(".gt-intro-copy"),title=dlg.querySelector(".gt-intro-title"),kicker=dlg.querySelector(".gt-intro-kicker"),sub=dlg.querySelector(".gt-intro-sub"),progress=dlg.querySelector(".gt-intro-progress span"),counter=dlg.querySelector("#gt-scene");
-const motion=document.getElementById("gt-motion-pref"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
-const duration=10500,pause=dlg.querySelector("[data-pause]");
-let pausedAt=null;
-let active=false,raf=0,timeout=0,start=0,scene=-1,previousFocus=null,W=0,H=0,ctx=null,oldOverflow="";
-const reel=dlg.querySelector(".gt-reel-frame"),strip=dlg.querySelector(".gt-reel-strip");
-const frames=strip?["Origem","Jogos","Fé Católica","Disciplina","Resenha","Identidade"].map((label,index)=>{
-  const button=document.createElement("button"),number=index+1;
-  button.type="button";
-  button.textContent=number;
-  button.setAttribute("aria-label",`Cena ${number}: ${label}`);
-  strip.append(button);
-  return button;
-}):[];
-const reelArt=reel?.parentElement;
-let illustrations=[];
-if(reelArt){
-  // One local, decorative vector for the Creator cut. No asset requests between frames.
-  const illustration = `<svg xmlns="http://www.w3.org/2000/svg" class="gt-frame-illustration"
-    viewBox="0 0 400 320" aria-hidden="true" focusable="false">
-    <g data-frame-art="origem">
-      <path class="frame-shadow" d="M32 276h336l-25 17H57z"/>
-      <path class="frame-plate" d="M58 127h284v126l-25 22H58z"/>
-      <path class="frame-accent" d="M52 118 324 43l12 44L64 162z"/>
-      <path class="frame-dark" d="m75 111 28-8 31 37-28 8zm72-20 28-8 31 37-28 8zm72-20 28-8 31 37-28 8zm72-20 28-8 12 42-12 4z"/>
-      <path class="frame-line" d="M82 186h222M82 219h92m19 0h111M82 244h54"/>
-      <circle class="frame-paper" cx="70" cy="143" r="7"/>
-    </g>
-    <g data-frame-art="jogos">
-      <path class="frame-shadow" d="M33 258h334l-32 27H65z"/>
-      <path class="frame-accent" d="M124 91h152c29 0 45 20 56 52l22 67c12 39-21 64-51 42l-46-35H143l-46 35c-30 22-63-3-51-42l22-67c11-32 27-52 56-52z"/>
-      <path class="frame-plate" d="M128 114h144c19 0 33 14 41 34l24 71c4 13-6 25-18 18l-52-37H133l-52 37c-12 7-22-5-18-18l24-71c8-20 22-34 41-34z"/>
-      <path class="frame-paper" d="M114 133h18v16h16v18h-16v16h-18v-16H98v-18h16z"/>
-      <circle class="frame-paper" cx="277" cy="141" r="8"/><circle class="frame-accent" cx="294" cy="157" r="8"/>
-      <circle class="frame-accent" cx="260" cy="157" r="8"/><circle class="frame-paper" cx="277" cy="174" r="8"/>
-      <path class="frame-line" d="M170 148h18m24 0h18"/><circle class="frame-line" cx="166" cy="182" r="12"/><circle class="frame-line" cx="234" cy="182" r="12"/>
-    </g>
-    <g data-frame-art="fe">
-      <path class="frame-shadow" d="M90 282h220l-16 16H106z"/>
-      <path class="frame-accent" d="M114 274V124c0-48 45-84 86-105 41 21 86 57 86 105v150z"/>
-      <path class="frame-dark" d="M126 262V125c0-42 39-75 74-93 35 18 74 51 74 93v137z"/>
-      <path class="frame-glass" d="M131 132c8-40 37-67 65-85v80l-33 34zm138 0c-8-40-37-67-65-85v80l33 34zm-138 14 41 31-10 81h-31zm138 0-41 31 10 81h31zm-92 95 23-28 23 28v17h-46z"/>
-      <path class="frame-paper" d="M194 88h12v45h34v12h-34v74h-12v-74h-34v-12h34z"/>
-      <path class="frame-accent" d="M102 274h196v10H102z"/>
-    </g>
-    <g data-frame-art="disciplina">
-      <path class="frame-shadow" d="M37 242h326l-20 22H57z"/>
-      <path class="frame-plate" d="M105 91h190v130H105z"/>
-      <path class="frame-paper" d="M74 146h252v27H74z"/>
-      <path class="frame-accent" d="M55 123h27v73H55zm35-31h39v135H90zm255 31h-27v73h27zm-35-31h-39v135h39z"/>
-      <path class="frame-line" d="M110 105v109m180-109v109M160 159h80"/>
-      <path class="frame-caption" d="M137 270h126v8H137z"/>
-    </g>
-    <g data-frame-art="resenha">
-      <path class="frame-shadow" d="M48 270h304l-28 19H76z"/>
-      <path class="frame-accent" d="M173 62h157l25 23v85h-32l-33 30v-30H173z"/>
-      <path class="frame-dark" d="M203 98h110v9H203zm0 29h78v9h-78z"/>
-      <rect class="frame-plate" x="78" y="64" width="78" height="142" rx="38"/>
-      <path class="frame-paper" d="M102 99h30v8h-30zm0 27h30v8h-30zm0 27h30v8h-30z"/>
-      <path class="frame-line" d="M57 150v21a60 60 0 0 0 120 0v-21m-60 81v34m-41 0h82"/>
-    </g>
-    <g data-frame-art="identidade">
-      <path class="frame-shadow" d="M45 254h310l-24 28H69z"/>
-      <path class="frame-accent" d="M41 76h318v158l-24 22H41z"/>
-      <path class="frame-dark" d="M53 88h294v138l-18 18H53z"/>
-      <path class="frame-paper" d="M157 119h-36l-22 22v49l22 22h48l19-20v-37h-43v22h19v9l-6 6h-28l-8-8v-34l8-8h33l16 9v-20zm34 0h81v23h-28v70h-24v-70h-29z"/>
-      <circle class="frame-accent" cx="289" cy="199" r="13"/>
-      <path class="frame-line" d="M74 106v119m252-119v119"/>
-    </g>
-  </svg>`;
-  const vector=new DOMParser().parseFromString(illustration,"image/svg+xml").documentElement;
-  reelArt.prepend(vector);
-  illustrations=vector.querySelectorAll("[data-frame-art]");
+function freeze(){
+  cancelAnimationFrame(raf);
+  clearTimeout(deadline);
+  playing=false;
+  film.pause();
 }
-const scenes=isCreator?[
-["01 / ORIGEM","Bem-vindo ao Universo GT.","Gameplay. Resenha. Vida real.","#becb9d","core"],
-["02 / PLAY","É sobre viver momentos.","Games, amigos e desafios.","#becb9d","controller"],
-["03 / PROPÓSITO","Fé Católica.","Minha caminhada católica.","#e3cc92","cross"],
-["04 / DISCIPLINA","Evolua todos os dias.","Academia · Muay Thai · Jiu-jitsu","#ffab69","bar"],
-["05 / RESENHA","O melhor é estar junto.","Histórias, experiências e criatividade.","#c5a6ff","grid"],
-["06 / IDENTIDADE","Gabriel Teodoro.","PLAY. LIVE. EVOLVE.","#becb9d","core"]]:[
-["01 / ORIGEM","GT. Inicializando.","Tecnologia. Identidade. Propósito.","#78caff","core"],
-["02 / ENGENHARIA","Ideias ganham código.","Java · Software · Desenvolvimento","#5be0da","cube"],
-["03 / CYBERSECURITY","Construir. Proteger.","Segurança e conhecimento em evolução.","#9eb8ff","shield"],
-["04 / DISCIPLINA","Força além do código.","Academia · Muay Thai · Jiu-jitsu","#ffab69","bar"],
-["05 / CRIATIVIDADE","Nunca pare de criar.","Games · Projetos · Inovação","#c5a6ff","grid"],
-["06 / IDENTIDADE","Gabriel Teodoro.","BUILD. TRAIN. EVOLVE.","#90ccff","core"]];
-function shape(kind){const vertices=[],edges=[];function box(x,y,z,dx,dy,dz){const n=vertices.length;for(let i=0;i<8;i++)vertices.push([x+(i&1?1:-1)*dx,y+(i&2?1:-1)*dy,z+(i&4?1:-1)*dz]);for(let i=0;i<8;i++)for(let bit of [1,2,4])if(!(i&bit))edges.push([n+i,n+(i|bit)]);}
-function ring(axis,r){const n=vertices.length;for(let i=0;i<64;i++){let t=i*Math.PI/32;vertices.push(axis===0?[r*Math.cos(t),r*Math.sin(t),0]:axis===1?[r*Math.cos(t),0,r*Math.sin(t)]:[0,r*Math.cos(t),r*Math.sin(t)]);edges.push([n+i,n+(i+1)%64]);}}
-if(kind==="core"){ring(0,1);ring(1,.92);ring(2,.79);box(0,0,0,.3,.3,.3);}else if(kind==="cube"){box(0,0,0,.85,.85,.85);box(0,0,0,.4,.4,.4);for(let i=0;i<8;i++)edges.push([i,i+8]);}
-else if(kind==="shield"){const poly=[[-.8,-.65], [0,-.92],[.8,-.65],[.68,.35],[0,.98],[-.68,.35]];for(let z of [-.18,.18])for(let p of poly)vertices.push([p[0],p[1],z]);for(let i=0;i<6;i++){edges.push([i,(i+1)%6],[i+6,(i+1)%6+6],[i,i+6]);}box(0,0,0,.25,.25,.25);}
-else if(kind==="cross"){box(0,0,0,.12,.95,.12);box(0,-.28,0,.62,.12,.12);}
-else if(kind==="controller"){box(0,0,0,.95,.43,.16);box(-.64,.36,0,.27,.4,.16);box(.64,.36,0,.27,.4,.16);box(-.42,-.02,-.2,.19,.055,.035);box(-.42,-.02,-.2,.055,.19,.035);for(let p of [[.42,-.18],[.58,-.02],[.42,.14],[.26,-.02]])box(p[0],p[1],-.2,.045,.045,.035);}
-else if(kind==="bar"){box(0,0,0,1,.07,.07);for(let x of [-.9,-.68,.68,.9])box(x,0,0,.09,.38,.38);}
-else{for(let i=0;i<4;i++)box((i%2-.5)*.95,(Math.floor(i/2)-.5)*.95,0,.36,.36,.3);}
-return {vertices,edges};}
-let models;
-function resize(){if(!canvas)return;const r=dlg.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,innerWidth<760?1.35:1.75);W=r.width;H=r.height;canvas.width=Math.max(1,Math.round(W*d));canvas.height=Math.max(1,Math.round(H*d));ctx?.setTransform(d,0,0,d,0,0);}
-function render(now,still=false){if(!active||(pausedAt!==null&&!still))return;const elapsed=Math.max(0,now-start),t=Math.min(1,elapsed/duration),i=Math.min(5,Math.floor(elapsed/(duration/6))),local=t*6-i,sc=scenes[i];if(i!==scene){scene=i;kicker.textContent=sc[0];title.textContent=sc[1];sub.textContent=sc[2];const n=String(i+1).padStart(2,"0");counter.textContent=n+" / 06";
-if(reel){
-  reel.textContent=n;
-  dlg.style.setProperty("--gt-reel-accent",sc[3]);
-  frames.forEach((frame,index)=>{
-    frame.toggleAttribute("data-current",index===i);
-    if(index===i)frame.setAttribute("aria-current","step");
-    else frame.removeAttribute("aria-current");
-  });
-  illustrations.forEach((art,index)=>art.toggleAttribute("data-active",index===i));
+let localUrl,transfer;
+function release(){
+  if(transfer)transfer.abort();
+  transfer=null;
+  if(localUrl){
+    film.removeAttribute("src");
+    film.load();
+    URL.revokeObjectURL(localUrl);
+    localUrl=null;
+  }
 }
-copy.classList.remove("gt-change");void copy.offsetWidth;copy.classList.add("gt-change");}
-progress.style.transform="scaleX("+t+")";
-if(isCreator){if(!still){if(t>=1)finish();else raf=requestAnimationFrame(render);}return;}
-const cx=W*(W<760?.5:.65),cy=H*(W<760?.36:.42),s=Math.min(W,H)*.25,col=sc[3];
-ctx.clearRect(0,0,W,H);const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.7);bg.addColorStop(0,"#182d49");bg.addColorStop(.55,"#0a1220");bg.addColorStop(1,"#04060d");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-const count=W<760?65:140;for(let n=0;n<count;n++){const z=((n*17.31+t*2.3)%1)+.08,angle=n*2.39996,x=cx+Math.cos(angle)*s/z*.82,y=cy+Math.sin(angle)*s/z*.82;ctx.fillStyle=col;ctx.globalAlpha=.12+(1-z)*.28;ctx.fillRect(x,y,1.2/z,1.2/z);}ctx.globalAlpha=1;
-const model=models[i],a=t*8,b=.26+Math.sin(t*4)*.3,zoom=.86+.3*Math.sin(Math.PI*local),ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
-const pts=model.vertices.map(([x,y,z])=>{let X=x*ca-z*sa,Z=x*sa+z*ca,Y=y*cb-Z*sb,Z2=y*sb+Z*cb,f=3.7/(3.7+Z2);return[cx+X*s*f*zoom,cy+Y*s*f*zoom];});
-ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=W<760?5:14;ctx.lineWidth=W<760?1.3:1.8;ctx.globalAlpha=Math.min(1,local*6+.35);ctx.beginPath();for(let [u,v] of model.edges){ctx.moveTo(...pts[u]);ctx.lineTo(...pts[v]);}ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;
-ctx.strokeStyle=col+"44";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,s*1.5,s*.46,-.3,0,Math.PI*2);ctx.stroke();if(i===5){ctx.fillStyle="#f4f9ff";ctx.textAlign="center";ctx.font="800 "+Math.round(s*.46)+"px system-ui";ctx.fillText("GT.",cx,cy+s*.15);}
-if(t>=1){finish();return;}raf=requestAnimationFrame(render);}
-function finish(){if(!active)return;active=false;resetPause();cancelAnimationFrame(raf);clearTimeout(timeout);if(dlg.open)dlg.close();document.body.style.overflow=oldOverflow;try{sessionStorage.setItem("gt-intro-seen","1")}catch{}if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});}
-function resetPause(){pausedAt=null;if(pause)pause.textContent="Pausar";}
-function schedule(now,paintFirstFrame=false){
-  timeout=setTimeout(finish,Math.max(0,duration+1000-(now-start)));
-  if(paintFirstFrame)render(now);
-  else raf=requestAnimationFrame(render);
+function finish(){
+  freeze();
+  release();
+  if(dlg.open)dlg.close();
+  document.body.style.overflow=oldOverflow;
+  try{sessionStorage.setItem("gt-intro-seen","1")}catch{}
 }
-function togglePause(){
-  if(!active)return;
-  const now=performance.now();
-  if(pausedAt===null){
-    pausedAt=now;
-    cancelAnimationFrame(raf);
-    clearTimeout(timeout);
-    pause.textContent="Continuar";
+function tick(now){
+  if(!playing)return;
+  if(now-started>=duration){finish();return}
+  draw(Math.max(elapsed,now-started));
+  raf=requestAnimationFrame(tick);
+}
+// Alguns servidores locais respondem 200 a Range. Neles o Chromium
+// volta ao início ao buscar qualquer quadro, mesmo com o vídeo em cache.
+// Só nesse caso e sob escolha de cena, use uma cópia navegável em memória.
+async function localSeek(){
+  if(transfer||localUrl||!film.hasAttribute("src"))return;
+  const controller=new AbortController();
+  transfer=controller;
+  try{
+    const response=await fetch(film.src,{cache:"force-cache",signal:controller.signal});
+    if(!response.ok)return;
+    const file=await response.blob();
+    if(controller.signal.aborted||!dlg.open)return;
+    localUrl=URL.createObjectURL(file);
+    film.src=localUrl;
+    film.load();
+    if(playing)film.play().catch(()=>{});
+  }catch{
+    // O vídeo original e os títulos continuam disponíveis.
+  }finally{
+    if(transfer===controller)transfer=null;
+  }
+}
+function align(){
+  if(!film.readyState)return;
+  const time=elapsed/1000;
+  if(Math.abs(film.currentTime-time)<.02)return;
+  if(time>0&&(!film.seekable.length||film.seekable.end(film.seekable.length-1)<time)){
+    if(!playing)localSeek();
     return;
   }
-  start+=now-pausedAt;
-  resetPause();
-  schedule(now);
+  if(!playing||time===0||Math.abs(film.currentTime-time)>.16)film.currentTime=time;
 }
-frames.forEach((button,index)=>button.addEventListener("click",()=>{
-  if(!active||!pause)return;
-  if(pausedAt===null)togglePause();
-  start=pausedAt-index*(duration/6);
-  render(pausedAt,true);
-}));
-if(pause){
-  pause.hidden=false;
-  pause.addEventListener("click",togglePause);
-  document.addEventListener("visibilitychange",()=>{
-    if(document.hidden&&active&&pausedAt===null)togglePause();
-  });
+function hold(i){
+  freeze();
+  pause.textContent="Continuar";
+  if(i!==undefined)draw(i*interval);
+  dlg.dataset.held="";
+  dlg.style.opacity="1";
+  align();
 }
-function playIntro(){if(active||reduced.matches||!motion.checked)return;if(!dlg.showModal)return;if(!isCreator){ctx=canvas?.getContext("2d");if(!ctx)return;models??=scenes.map(s=>shape(s[4]));}previousFocus=document.activeElement;oldOverflow=document.body.style.overflow;active=true;scene=-1;dlg.showModal();document.body.style.overflow="hidden";skip.focus();resize();start=performance.now();schedule(start,isCreator);}
-skip.addEventListener("click",finish);dlg.addEventListener("cancel",e=>{e.preventDefault();finish();});addEventListener("resize",()=>{if(active)resize()});addEventListener("pagehide",finish);reduced.addEventListener?.("change",e=>{if(e.matches)finish()});
-return playIntro;
+function run(){
+  playing=true;
+  pause.textContent="Pausar";
+  delete dlg.dataset.held;
+  started=performance.now()-elapsed;
+  if(film.hasAttribute("src")){
+    align();
+    film.play().catch(()=>{}); // O modo de economia pode manter apenas o pôster.
+  }
+  raf=requestAnimationFrame(tick);
+  deadline=setTimeout(finish,duration-elapsed+1000);
+}
+film.addEventListener("loadedmetadata",align);
+film.addEventListener("playing",()=>{if(playing)align()});
+film.addEventListener("error",()=>{
+  film.removeAttribute("src");
+  film.load();
+});
+skip.addEventListener("click",finish);
+pause.addEventListener("click",()=>playing?hold():run());
+dlg.addEventListener("cancel",event=>{event.preventDefault();finish()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)hold()});
+window.addEventListener("pagehide",()=>{if(dlg.open)finish()});
+reduced.addEventListener("change",()=>{if(dlg.open&&reduced.matches)finish()});
+return function playIntro(){
+  if(dlg.open||!dlg.showModal||reduced.matches||!motion.checked)return;
+  oldOverflow=document.body.style.overflow;
+  film.poster=base+".webp";
+  if(!navigator.connection?.saveData&&!film.hasAttribute("src")){
+    const ext=film.canPlayType('video/webm; codecs="vp9"')?".webm":".mp4";
+    film.src=base+ext;
+  }
+  current=-1;
+  draw(0);
+  dlg.showModal();
+  document.body.style.overflow="hidden";
+  run();
+};
 }
