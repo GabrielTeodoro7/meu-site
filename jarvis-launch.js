@@ -85,7 +85,7 @@
     return style ||= new Promise((resolve,reject)=>{
       const link=document.createElement('link');
       link.rel='stylesheet';
-      link.href='./jarvis-dialog.css?v=1'+(failures?'&retry='+failures:'');
+      link.href='./jarvis-dialog.css?v=2'+(failures?'&retry='+failures:'');
       const clearHandlers=()=>{link.onload=link.onerror=null;cancelStyle=null;};
       link.onload=()=>{clearHandlers();resolve();};
       cancelStyle=link.onerror=()=>{
@@ -109,7 +109,7 @@
     button.setAttribute("aria-busy","true");
     try {
       // An unsuccessful import is cached by the document. Retry at a fresh URL.
-      const moduleUrl='./jarvis-chat.js?v=22'+(failures?'&retry='+failures:'');
+      const moduleUrl='./jarvis-chat.js?v=23'+(failures?'&retry='+failures:'');
       let deadline;
       const [,module]=await Promise.race([
         Promise.all([loadStyle(),open?null:import(moduleUrl)]),

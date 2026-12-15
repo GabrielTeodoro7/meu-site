@@ -4,6 +4,7 @@ export async function attachVoice(dialog, form, input, log) {
   const synth = window.speechSynthesis;
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const tools = document.createElement('div');
+  tools.className='voice-tools';
   const notice = document.createElement('small');
   notice.setAttribute('role','status');
   function control(text, handler) {

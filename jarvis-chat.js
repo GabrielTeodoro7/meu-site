@@ -374,7 +374,7 @@ export default function initChat() {
   if ('speechSynthesis' in window || window.SpeechRecognition) {
     const voice=document.createElement('button');
     voice.type='button';
-    voice.className='btn ghost';
+    voice.className='btn ghost voice-trigger';
     voice.textContent='Opções de voz';
     voice.onclick=async()=>{
       voice.disabled=true;
@@ -386,7 +386,7 @@ export default function initChat() {
         voice.textContent='Voz indisponível';
       }
     };
-    form.after(voice);
+    chat.querySelector("footer").append(voice);
   }
   chat.addEventListener('close', () => {
     if (chat.open) return;

@@ -45,3 +45,14 @@
 @media (prefers-reduced-motion:reduce){#gt-chat[open],#gt-chat[open]::backdrop{animation:none !important}}
 html[data-gt-motion="off"] #gt-chat[open],
 html[data-gt-motion="off"] #gt-chat[open]::backdrop{animation:none !important}
+
+#gt-chat[open]{overflow:auto}
+#gt-chat footer small{flex:1 1 80px;font-size:12px}
+#gt-chat .voice-trigger{font-size:12px;padding:6px;min-height:44px}
+@media(max-height:720px){
+  #gt-chat:has(#gt-brief[open],.voice-tools) .gt-hologram{display:none}
+}
+@media(max-height:450px){
+  #gt-chat #gt-brief[open] ul{max-height:42px;margin:2px 0}
+  #gt-chat footer{padding-top:0;margin-top:4px}
+}
