@@ -1,10 +1,8 @@
-/* RODADA 35 — feedback de toque nos atalhos do Modo Pro.
-   Alvos: os 3 links de projeto em pro.html ("Onde me encontrar" > ul.list):
-   PedeON, Aprimore 7.0 e LaunchControl. Antes não tinham nenhum feedback
-   de hover/toque — agora o toque afunda leve e o hover desliza, no mesmo
-   idioma dos outros links do site. Só transform/cor: nada muda no fluxo,
-   sem estouro nem rolagem horizontal. Arquivo próprio: pro.html não
-   carrega jarvis-signal.css. */
+main .hero .pro-signature{background:#0c1f31 url(assets/serra/summit.webp) center/cover;border-radius:4px;color:white}
+main .hero .pro-signature>*{visibility:hidden}
+main .hero .pro-signature::before,main .hero .pro-signature::after{display:none}
+main .hero .hero-copy h1{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-weight:400;letter-spacing:-.01em}
+main .hero h1 .accent{color:var(--fire)}
 .list a{display:inline-block;transition:transform .18s ease,color .18s ease;-webkit-tap-highlight-color:transparent}
 @media (hover:hover) and (pointer:fine){.list a:hover{transform:translateX(4px);color:var(--blue)}}
 .list a:active{transform:translateX(2px) scale(.98)}
@@ -16,7 +14,32 @@
 /* O portfólio abre com uma assinatura estática; a vinheta continua sob demanda. */
 body[data-experience=pro] .hero-copy,
 body[data-experience=pro] .pro-signature{animation:none}
-body[data-experience=pro] .pro-signature{aspect-ratio:1.25;background:linear-gradient(135deg,var(--bg2),var(--card))}
-.pro-signature::before{content:"";position:absolute;inset:46px 18px;border-block:1px solid var(--line);pointer-events:none}
-.pro-signature-mark{font-size:clamp(48px,8vw,112px);font-weight:800;letter-spacing:-.09em;line-height:1}
-.pro-signature-mark span{color:var(--blue)}
+.pro-th{font:italic 32px/1 Anton,sans-serif;letter-spacing:-.05em}
+.pro-th span,.hero .hero-role span{color:#ff8035}
+.topbar :is(.tab,.menu-toggle,.admin-link),main .btn{border-radius:40px}
+.topbar .admin-link{border-color:#ef864899}
+body[data-experience=pro]{overflow-x:clip}
+main .hero{position:relative;isolation:isolate;min-height:min(830px,90svh)}
+main .hero .pro-signature{position:absolute;z-index:-1;inset:0 calc(50% - 50vw) 0 auto;
+  width:min(76vw,1540px);height:100%;max-width:none;max-height:none;border:0;border-radius:0;
+  mask-image:linear-gradient(90deg,transparent 0%,#0002 16%,black 60%),linear-gradient(0deg,transparent,black 18%);mask-composite:intersect}
+.hero .eyebrow{letter-spacing:.17em}
+.hero .eyebrow:before{content:"";display:inline-block;background:var(--fire);width:34px;height:2px;vertical-align:middle;margin-right:12px}
+.hero .chips{gap:10px 14px}
+.hero .chips li{border:0;padding:0;color:var(--muted)}
+.hero .lede{max-width:41ch}
+.hero .hero-actions .ghost{background:var(--bg)}
+.gt-controls{justify-content:center}
+@media(max-width:760px){
+  .topbar{grid-template-columns:1fr auto auto auto}
+  .topbar>.admin-link{grid-column:4;grid-row:1;min-height:44px}
+  .brand .brand-text{display:none}
+  .topbar .tabs{grid-row:2}
+  main .hero{padding-top:min(51vw,36svh);grid-template-columns:100%}
+  main .hero .pro-signature{width:100vw;height:min(80vw,57svh);mask-image:linear-gradient(0deg,transparent 0%,#0002 19%,black 49%)}
+  .hero .hero-role{margin-block:12px}
+  .hero .hero-actions .btn{font-size:13px;flex:1 1 125px;padding:10px}
+}
+main .hero .watch-spot{right:0;left:auto}
+@media(max-width:760px){main .hero .watch-spot{left:0;right:auto}}
+@media(max-width:340px){.hero .hero-actions .btn{flex-basis:100%}}

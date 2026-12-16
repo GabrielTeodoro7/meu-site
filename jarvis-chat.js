@@ -61,7 +61,7 @@ export default function initChat() {
     [/\b(crucifixo|catolic\w*|igreja|fe|rezar|rosario)\b/, 'Na área de Fé Católica você encontra o espaço de oração do site.', '#fe', 'Abrir Fé Católica'],
     [/\b(pro|profiss\w*|curriculo|portfolio|projetos?|recrut\w*|empresa|contato|contratar)\b/, 'O Modo Pro tem os projetos e a trajetória profissional do Gabriel.', 'pro.html', 'Abrir o Modo Pro'],
     [/\b(luvas?|muay thai|jiu[ -]?jitsu|tatame)\b/, 'As luvas são do Muay Thai. O TH também treina jiu-jítsu. Quer conhecer um pouco do lado dele fora das lives?', '#muay-thai', 'Ver os treinos'],
-    [/\b(fones?|vinheta|abertura)\b/, 'O fone laranja abre a vinheta TH vs. Breu. O vídeo só começa quando você der o play.', 'media/abertura-th.html?v=2', 'Ver a vinheta'],
+    [/\b(fones?|vinheta|abertura)\b/, 'O fone laranja abre a vinheta da live. O vídeo só começa quando você der o play.', 'media/abertura-th.html?v=3', 'Ver a vinheta'],
     [/\b(estudio|objetos?|setup)\b/, 'No estúdio, toca no microfone pra ir às lives, no monitor pra ver vídeos ou no casaco pra conhecer o TH. Dá pra usar Tab e Enter também.', '#inicio', 'Explorar o estúdio'],
     [/\b(lifestyle|rotina|academia|luta|vida real)\b/, 'Em Além da tela tem treino, futebol e a resenha com os amigos.', '#lifestyle', 'Ver Além da tela'],
     [/\b(monitor|clipes?|videos?|gameplay|conteudo|salvos|favoritos)\b/, 'Em Melhores momentos dá para buscar, filtrar e salvar conteúdo neste dispositivo.', '#conteudo', 'Abrir Melhores momentos'],

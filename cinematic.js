@@ -17,7 +17,7 @@ async function play(auto=false){
  try{
    let deadline;
    const module=await Promise.race([
-     import("./cinematic-intro.js?v=13"+(retries?"&retry="+retries:"")),
+     import("./cinematic-intro.js?v=14"+(retries?"&retry="+retries:"")),
      new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error("Script da abertura")),8000);})
    ]).finally(()=>clearTimeout(deadline));
    if(!stillHere()||reduced.matches||!motion.checked)return;
@@ -26,10 +26,14 @@ async function play(auto=false){
  }catch{retries++;if(stillHere())status.textContent="A abertura não carregou. Tente de novo."}
  finally{loading=false;if(status.textContent===loadingMessage)status.textContent="";}
 }
-replay.addEventListener("click",()=>{
+const watch=document.getElementById("gt-watch");
+function launch(e){
+ e.currentTarget.after(status);
  if(reduced.matches||!motion.checked){status.textContent="A animação está desativada pelas preferências de movimento.";return}
  play();
-});
+}
+replay.onclick=launch;
+if(watch){watch.hidden=false;watch.onclick=launch}
 let seen=false;try{seen=sessionStorage.getItem("gt-intro-seen")==="1"}catch{}
 if(document.body.dataset.experience==="creator"&&!seen&&autoplay.checked&&motion.checked&&!reduced.matches&&!location.hash)requestAnimationFrame(()=>play(true));
 })();

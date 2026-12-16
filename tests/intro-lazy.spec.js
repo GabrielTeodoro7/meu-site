@@ -248,7 +248,7 @@ test('an unresponsive intro script can be retried without a late duplicate openi
   }finally{release()}
 });
 
-test('Creator displays a different illuminated composition in each of the six opening frames',async({page})=>{
+test('Creator keeps one continuous full-bleed shot behind six timed titles',async({page})=>{
   await page.setViewportSize({width:390,height:760});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.clock.install();
@@ -257,23 +257,28 @@ test('Creator displays a different illuminated composition in each of the six op
   const trigger=page.locator('#gt-replay');
   const dialogue=page.locator('#gt-intro');
   const frame=dialogue.locator('.gt-reel-frame');
-  const art=dialogue.locator('.gt-frame-illustration');
-  const active=art.locator('[data-frame-art][data-active]');
+  const art=dialogue.locator('video');
+  const active=dialogue.locator('[data-frame-art][data-active]');
   await trigger.press('Enter');
   await expect(dialogue).toBeVisible();
   await page.clock.runFor(100);
   await expect(art).toHaveAttribute('aria-hidden','true');
-  await expect(art.locator('[data-frame-art]')).toHaveCount(6);
+  await expect(dialogue.locator('[data-frame-art]')).toHaveCount(6);
+  await expect(dialogue.locator('svg,canvas')).toHaveCount(0);
+  await expect(art).toHaveCSS('object-fit','cover');
+  const screen=await art.boundingBox();
+  expect(screen).toEqual({x:0,y:0,width:390,height:760});
+  const titles=new Set();
   const shapes=['origem','jogos','fe','disciplina','resenha','identidade'];
   for(const [i,shape] of shapes.entries()){
     await expect(frame).toHaveText(String(i+1).padStart(2,'0'));
     await expect(active).toHaveCount(1);
     await expect(active).toHaveAttribute('data-frame-art',shape);
-    await expect(active).toHaveCSS('display','inline');
-    const size=await active.evaluate(el=>el.getBBox().width);
-    expect(size).toBeGreaterThan(150);
+    await expect(active).toHaveAttribute('aria-current','step');
+    titles.add(await dialogue.locator('.gt-intro-title').textContent());
     if(i<shapes.length-1)await page.clock.runFor(1750);
   }
+  expect(titles.size).toBe(6);
   await page.keyboard.press('Escape');
   await expect(dialogue).toBeHidden();
   await expect(trigger).toBeFocused();

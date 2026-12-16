@@ -2,7 +2,7 @@
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const nodes = document.querySelectorAll('.studio-view,.creator-hero,.creator-section,.ridge,.hero,.panel,.contact-block,.gt-explore,.breu,.life-card');
+  const nodes = document.querySelectorAll('.studio-view,.creator-hero,.creator-section,.ridge,.hero,.panel,.contact-block,.gt-explore,.vinheta,.life-card');
   const assetRoot = document.currentScript.src;
   const stills = new IntersectionObserver(entries=>{
     for(const {target,isIntersecting} of entries) if(isIntersecting){
@@ -10,7 +10,7 @@
       stills.unobserve(target);
     }
   },{rootMargin:"350px"});
-  document.querySelectorAll(".life-card,.breu,#historia").forEach(node=>stills.observe(node));
+  document.querySelectorAll(".life-card,.vinheta,#historia").forEach(node=>stills.observe(node));
   const cabin = document.querySelector('.studio-view');
   const booth = cabin?.querySelector('.booth');
   const connection = navigator.connection;
