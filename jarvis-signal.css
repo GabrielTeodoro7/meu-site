@@ -195,7 +195,7 @@ html[data-gt-motion="off"] #creator-share-status:not(:empty),html[data-gt-motion
 .creator-community h2::after,
 .creator-pro h2::after,
 #memory-title::after,
-#parcerias-title::after{content:"";display:block;width:48px;height:2px;margin-top:12px;border-radius:4px;background:#ff8035;transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
+#parcerias-title::after{content:"";display:block;width:72px;height:4px;margin-top:12px;border-radius:4px;background:#ff8035;transform-origin:left center;animation:jarvisResenhaLine .7s cubic-bezier(.2,.7,.2,1) backwards;animation-timeline:view();animation-range:cover 0% cover 40%}
 
 /* Land on the Arcade header rather than centering the tall game section. */
 #gt-arcade{scroll-margin-block-start:110px}
