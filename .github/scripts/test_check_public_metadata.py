@@ -14,6 +14,7 @@ class PublicMetadataTests(unittest.TestCase):
         checkout = Path(__file__).resolve().parents[2]
         (self.root / "assets").mkdir()
         shutil.copytree(checkout / "assets/serra", self.root / "assets/serra")
+        shutil.copytree(checkout / "assets/pro", self.root / "assets/pro")
         for name in ("index.html", "pro.html", "admin.html", "sitemap.xml",
                      "assets/share-creator.png", "assets/share-pro.png"):
             shutil.copyfile(checkout / name, self.root / name)
@@ -28,6 +29,12 @@ class PublicMetadataTests(unittest.TestCase):
 
     def test_current_bundle(self):
         self.assertEqual(check(self.root), [])
+
+    def test_pro_requires_its_local_preferences(self):
+        (self.root / "assets/pro/preferences.js").unlink()
+        errors = check(self.root)
+        self.assertTrue(any("pro.html: recurso ausente" in e and "assets/pro/preferences.js" in e
+                            for e in errors))
 
     def test_page_cannot_claim_other_canonical(self):
         self.change("pro.html", f'rel="canonical" href="{SITE}pro.html"', f'rel="canonical" href="{SITE}"')
