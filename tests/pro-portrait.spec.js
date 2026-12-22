@@ -6,7 +6,7 @@ test('A capa usa o retrato autorizado e os dois contatos profissionais',async({p
   await page.setViewportSize({width:390,height:844});
   await page.goto('/pro.html',{waitUntil:'networkidle'});
   expect(urls).not.toContain('/assets/serra/summit.webp');
-  expect(urls.some(url=>url.endsWith('feeds.js')||url.endsWith('pedeon.webp'))).toBe(false);
+  expect(urls.some(url=>url.endsWith('feeds.js')||url.endsWith('pedeon.webp')||url.startsWith('/assets/pro/')&&url.endsWith('.svg'))).toBe(false);
   const photo=page.locator('.pro-signature img');
   await expect(photo).toHaveAttribute('src','assets/serra/gabriel-teodoro.webp');
   expect(await photo.evaluate(i=>[i.naturalWidth,i.naturalHeight])).toEqual([1536,1404]);
@@ -17,6 +17,11 @@ test('A capa usa o retrato autorizado e os dois contatos profissionais',async({p
       await expect(link).toHaveAttribute('href',href);
       if(area==='.hero')await expect(link).toBeInViewport({ratio:1});
     }
+  }
+  for(const asset of ['pencil','rotor','bolts']){
+    const drawing=page.locator('.illustration img.'+asset);
+    await drawing.scrollIntoViewIfNeeded();
+    await expect.poll(()=>drawing.evaluate(e=>e.naturalWidth)).toBeGreaterThan(0);
   }
 });
 

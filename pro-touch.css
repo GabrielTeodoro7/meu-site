@@ -273,7 +273,7 @@ h1 span+span:after{content:"";display:inline-block;width:.18em;height:.18em;marg
 .preview .task{font-weight:bold;border-color:currentColor}
 .preview .task:nth-child(3){background:#ffdf62;color:#06131e;padding-inline:1cqw}
 .preview .task b{font-size:3cqw}
-.pencil{position:absolute;right:17%;top:22%;width:5%;filter:drop-shadow(1cqw 1.3cqw .6cqw #0d1d355c);transform:translateY(calc(-38% * var(--turn,0))) rotate(calc(18deg + var(--turn,0) * 38deg))}
+.pencil{position:absolute;right:17%;top:22%;width:5%;height:auto;filter:drop-shadow(1cqw 1.3cqw .6cqw #0d1d355c);transform:translateY(calc(-38% * var(--turn,0))) rotate(calc(18deg + var(--turn,0) * 38deg))}
 .preview .pencil{transform:translate(115%,0) rotate(6deg)}
 /* Assemble in depth along the axle, then turn the disc as one piece. */
 .launch .illustration{
