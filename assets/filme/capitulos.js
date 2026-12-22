@@ -9,7 +9,8 @@ function trilha(p,q){
   const t=suave(q[i][0],q[i+1][0],p);
   return q[i].slice(1).map((v,k)=>mix(v,q[i+1][k+1],t));
 }
-export function criarCapitulos({pe,ap,la,cap,por,mundo},medidas){
+// medidas() dá a tela do momento e lugar(), a posição do PedeON na página.
+export function criarCapitulos({pe,ap,la,cap,por,mundo},medidas,lugar){
   const dobra=document.createElement("div");dobra.className="dobra";cap.aprimore.prepend(dobra);
 
   /* PedeON: o pedido sai de uma tela, atravessa a imagem e chega à outra. */
@@ -78,5 +79,19 @@ export function criarCapitulos({pe,ap,la,cap,por,mundo},medidas){
     por(la.cubo,"transform",`${eixo} translateZ(${(-abre*170).toFixed(1)}px)`);
     por(la.pinca,"transform",`translateX(${(abre*112).toFixed(1)}%) rotate(${(abre*9).toFixed(2)}deg)`);
   }
+  /* "Enviar à cozinha" leva quem clicou junto com o pedido. Qualquer gesto devolve o controle. */
+  let voo=0;
+  function voar(ate,tempo){
+    const de=scrollY,ini=performance.now(),id=++voo;
+    const passo=agora=>{if(id!==voo)return;const t=lim((agora-ini)/tempo);scrollTo({top:de+(ate-de)*(t<.5?4*t*t*t:1-(-2*t+2)**3/2),behavior:"instant"});if(t<1)requestAnimationFrame(passo)};
+    requestAnimationFrame(passo);
+  }
+  for(const n of ["wheel","touchstart","pointerdown","keydown"])addEventListener(n,()=>{voo++},{passive:true,capture:true});
+  cap.pede.querySelector(".simulate").addEventListener("click",()=>{
+    if(!mundo.ligado||!gtAnima())return;
+    const m=lugar();
+    const vai=cap.pede.querySelector(".study").classList.contains("preview"),alvo=vai?.465:.03;
+    voar(scrollY+(alvo-m.p)*m.curso,vai?5200:3200);
+  });
   return {cenaPede,cenaAprimore,cenaLaunch,chaves};
 }

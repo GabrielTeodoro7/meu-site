@@ -108,6 +108,11 @@ test('O boneco senta no nome e a estrada da Trajetória leva até o contato',asy
   await expect(boneco.locator('span')).toBeInViewport({ratio:1});
   // Com o boneco vivo, a foto dele não é baixada. A estrada só chega perto do fim.
   expect(pedidos.filter(p=>/mini-gabriel|estrada/.test(p))).toEqual([]);
+  // O balão leva direto ao contato, e as portas abrem sozinhas até o retrato.
+  await boneco.locator('span').click();
+  await expect(page).toHaveURL(/#contato$/);
+  await expect(page.locator('#contato h2')).toBeInViewport();
+  await expect.poll(()=>page.locator('#contato').evaluate(el=>el.style.getPropertyValue('--apoio')),{timeout:60000}).toBe('0.000');
   await page.evaluate(()=>scrollTo({top:innerHeight*1.5,behavior:'instant'}));
   await expect(raiz).toHaveClass(/mundo/,{timeout:90000});
   await page.locator('.heist').evaluate(el=>scrollBy({top:el.getBoundingClientRect().top,behavior:'instant'}));

@@ -93,6 +93,11 @@ test('sem animação, o boneco posa no nome, leva ao contato e a função fica p
   expect(lista.some(p => p.endsWith('/mini-gabriel.webp'))).toBe(true);
   const boneco = page.locator('.hero').getByRole('link', { name: 'Vamos conversar?' });
   await expect(boneco.locator('span')).toBeInViewport({ ratio: 1 });
+  // O link não tem caixa própria: o foco do teclado aparece no balão.
+  await page.locator('.redes a').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(boneco).toBeFocused();
+  await expect(boneco.locator('span')).toHaveCSS('outline-style', 'solid');
   await boneco.press('Enter');
   await expect(page).toHaveURL(/#contato$/);
   await expect(page.locator('#contato h2')).toBeInViewport();

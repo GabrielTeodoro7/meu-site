@@ -51,7 +51,7 @@ const mundo={pedido:false,ligado:false,trocando:false,entra:1,cidade:null,cadern
 let cenas=null,pedindoCenas=false;
 function chamarCenas(){
   if(pedindoCenas)return;pedindoCenas=true;
-  import("./capitulos.js?v=1").then(m=>{cenas=m.criarCapitulos({pe,ap,la,cap,por,mundo},()=>({W,H,c:celular()}));acordar()}).catch(()=>{});
+  import("./capitulos.js?v=1").then(m=>{cenas=m.criarCapitulos({pe,ap,la,cap,por,mundo},()=>({W,H,c:celular()}),()=>{const m=medir(cap.pede,1.06);legendas.length=0;return m});acordar()}).catch(()=>{});
 }
 // DEU BICHO! mora em bicho.js e entra quando o capítulo se aproxima.
 let cenaHeist=null,pedindoBicho=false;
@@ -124,7 +124,7 @@ function ajustar(cheio,pesada){
 const liso={E:0,g:0,S:0,Q:0,L:0,G:0,A:0,f:0,P:0,I:0,V:1,N:0,U:0,c:0,l:0,m:0};
 const seguir=(n,v,dt,k=9)=>{const a=liso[n];liso[n]=Math.abs(v-a)<.0004?v:mix(a,v,1-Math.exp(-dt*k/1000));return liso[n]!==v};
 
-let pedido=0,antes=0;
+let pedido=0,antes=0,chegada=0;
 const pedir=()=>{if(!pedido)pedido=requestAnimationFrame(quadro)};
 function quadro(agora){
   pedido=0;
@@ -166,6 +166,8 @@ function quadro(agora){
         cena="estrada";continua=seguir("E",viagem,dt,6)|continua;
       }else if(hf.height&&hf.top<H&&m.heist.r.bottom<0){
         cena="fim";const f=lim(-hf.top/Math.max(1,hf.height-H));continua=seguir("f",f,dt,7)|seguir("g",lim(1-hf.top/H),dt,9)|continua;
+        // Quem chega por um link vê as portas abrirem sozinhas.
+        if(hf.top<9&&chegada<1){chegada=Math.min(1,chegada+dt/3200);continua=true}
       }else if(freio&&(m.aprimore.s>0||m.launch.vivo&&m.aprimore.r.height===0||m.launch.vivo&&m.launch.r.top<=0)){
         cena="launch";continua=seguir("L",m.launch.p,dt,8)|seguir("G",m.launch.t,dt,8)|seguir("A",m.aprimore.r.height?m.aprimore.s:1,dt,8)|continua;
         if(m.launch.p>=1)cena=null;
@@ -177,7 +179,7 @@ function quadro(agora){
     filme.tela.style.visibility=cena?"visible":"hidden";
     // No fim, a cena sobe junto com o convite para dar lugar ao rodapé.
     por(filme.tela,"translate",cena==="fim"?`0 ${Math.min(0,hf.bottom-H).toFixed(1)}px`:"");
-    if(cena!==corte){corte=cena;filme.nitido=false;if(cena)raiz.classList.add("filme")}
+    if(cena!==corte){corte=cena;chegada=0;filme.nitido=false;if(cena)raiz.classList.add("filme")}
     if(cena){
       const mover=continua||rolou;
       if(mover||!filme.nitido){
@@ -186,7 +188,7 @@ function quadro(agora){
         if(cena==="capa"||cena==="fim"){
           // Depois da estrada, o sol estourado clareia direto no estúdio. Sem ela, as portas abrem de novo.
           const f=liso.f,sol=cena==="fim"&&raiz.classList.contains("estrada"),P=cena==="capa"?filme.plano({T,S:liso.S,Q:liso.Q,tela,ponteiro:olhar,tempo,...enquadra(legenda,.165-56/H)}):
-            filme.plano({T:sol?1:mix(.30,1,lim(f/.62)),S:1-suave(sol?.2:.5,sol?.9:1,f),tela,ponteiro:olhar,tempo,lado:0,...enquadra(convite,.13)});
+            filme.plano({T:sol?1:mix(.30,1,Math.max(lim(f/.62),chegada)),S:1-suave(sol?.2:.5,sol?.9:1,f),tela,ponteiro:olhar,tempo,lado:0,...enquadra(convite,.13)});
           if(cena==="capa"){
             // O boneco acompanha o nome por este mesmo plano da câmera.
             vista=T>=1&&liso.S<.6?P:null;
@@ -258,21 +260,6 @@ function rolar(){
   funcao.classList.add("rolando");linhas.forEach((l,i)=>l.classList.toggle("agora",i===vez));
 }
 setInterval(rolar,2900);
-
-// "Enviar à cozinha" leva quem clicou junto com o pedido. Qualquer gesto devolve o controle.
-let voo=0;
-function voar(ate,tempo){
-  const de=scrollY,ini=performance.now(),id=++voo;
-  const passo=agora=>{if(id!==voo)return;const t=lim((agora-ini)/tempo);scrollTo({top:de+(ate-de)*(t<.5?4*t*t*t:1-(-2*t+2)**3/2),behavior:"instant"});if(t<1)requestAnimationFrame(passo)};
-  requestAnimationFrame(passo);
-}
-for(const n of ["wheel","touchstart","pointerdown","keydown"])addEventListener(n,()=>{voo++},{passive:true,capture:true});
-$(".simulate",cap.pede).addEventListener("click",()=>{
-  if(!mundo.ligado||!pode())return;
-  const m=medir(cap.pede,1.06);legendas.length=0;
-  const vai=$(".study",cap.pede).classList.contains("preview"),alvo=vai?.465:.03;
-  voar(scrollY+(alvo-m.p)*m.curso,vai?5200:3200);
-});
 
 autoEquipe(true);
 he.equipe[0].closest("fieldset").addEventListener("input",()=>autoEquipe(false));

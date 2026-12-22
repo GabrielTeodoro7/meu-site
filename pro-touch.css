@@ -119,6 +119,8 @@ body:not(.tracking) .funcao i{display:none}
 .boneco span{position:absolute;left:calc(var(--k)*.76);top:calc(var(--k)*-.80);translate:0 -100%;white-space:nowrap;padding:.6em 1.05em;border-radius:1.4em 1.4em 1.4em .2em;background:#14181d;color:#fff;font:600 clamp(.86rem,1.15vw,1.25rem)/1.25 Arial,Helvetica,sans-serif;letter-spacing:0}
 .boneco span::after{content:"";position:absolute;inset:-6px}
 .boneco:hover span{background:#b93d10}
+.boneco:focus-visible{outline:0}
+.boneco:focus-visible span{outline:3px solid #cd4a1c;outline-offset:3px}
 /* No filme o balão só abre depois que ele senta. */
 .filme .boneco span{scale:0;transform-origin:0 100%;transition:scale .42s cubic-bezier(.2,1.5,.4,1),background-color .2s}
 .filme .boneco.fala span{scale:1}
