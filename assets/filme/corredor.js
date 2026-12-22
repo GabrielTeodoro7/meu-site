@@ -311,10 +311,10 @@ export async function criarCorredor(gl,{homem,relevo,telas}){
 }
 
 // Decupagem. T vai de 0 (corredor apagado) a 1 (retrato e nome). S é a rolagem do nome até o
-// perfil, Q a descida pelo perfil. recuo sobe a cena para caber o texto no celular e, acima
+// perfil, Q a descida pelo perfil. lado 0 mantém a figura no centro. longe afasta a câmera em telas baixas. recuo sobe a cena para caber o texto no celular e, acima
 // de 1, afasta a câmera.
 const GRAFITE=[.018,.021,.027],LARANJA=[.66,.072,.009];
-export function plano({T=1,S=0,Q=0,tela=1.6,ponteiro=[0,0],tempo=0,recuo=0}={}){
+export function plano({T=1,S=0,Q=0,tela=1.6,ponteiro=[0,0],tempo=0,recuo=0,longe=0,lado=1}={}){
   // Duas composições, sem meio-termo: nome ao lado da figura ou empilhado com ela.
   const v=tela>1?0:1;
   const W=lerp(2.25,1.55,v),F=lerp(-1.5,-1.25,v),C=lerp(1.75,2.6,v);
@@ -323,8 +323,8 @@ export function plano({T=1,S=0,Q=0,tela=1.6,ponteiro=[0,0],tempo=0,recuo=0}={}){
   const abre=vaivem((T-.32)/.34),luz=suave(.62,.92,T),nome=chega((T-.60)/.40),ve=suave(.585,.64,T);
   const clarao=1+1.1*Math.exp(-(((T-.60)/.09)**2));
   const H=lerp(3.25,2.95,v),base=lerp(-2.02,-1.72,v),mz=4.7;
-  const cx=lerp(1.12,0,v)*s*suave(.45,.75,T)+lerp(.22,0,v)*Q,cy=lerp(-.10,-.12,v)+lerp(.04,-.16,v)*s;
-  const z=lerp(-21,fim,avanco)-lerp(.18,.45,v)*s-Q*.12-Math.max(0,recuo-1)*1.35;
+  const cx=lerp(1.12,0,v)*lado*s*suave(.45,.75,T)+lerp(.22,0,v)*Q,cy=lerp(-.10,-.12,v)+lerp(.04,-.16,v)*s;
+  const z=lerp(-21,fim,avanco)-lerp(.18,.45,v)*s-Q*.12-Math.max(0,recuo-1)*1.35-longe*(1-s*.6);
   // O nome ocupa o que sobra entre a figura e a borda, em qualquer proporção de tela.
   const zG=5.3,zT=lerp(5.3,4.25,v),meia=(zG-fim)/foco*tela,miolo=.76;
   const lG=lerp(Math.min(2.5,meia*.965-miolo),Math.min(2.25,meia*1.84),v),lT=lerp(lG,Math.min(1.75,(zT-fim)/foco*tela*1.84),v);
@@ -332,7 +332,7 @@ export function plano({T=1,S=0,Q=0,tela=1.6,ponteiro=[0,0],tempo=0,recuo=0}={}){
   const yG=lerp(.52,1.46,v),yT=lerp(.52,-.52,v),pe=v>.5;
   return {
     cam:[cx+ponteiro[0]*.09*luz,cy+Math.sin(tempo*.6)*.004-ponteiro[1]*.045*luz,z],
-    lente:[-ponteiro[0]*.011,(lerp(lerp(-.012,.055,s),.135,v)-Math.min(1.1,recuo)*.145)*suave(.45,1,T),foco,0],
+    lente:[-ponteiro[0]*.011,(lerp(lerp(-.012,.055,s*lado),.135,v)-Math.min(1.1,recuo)*.145)*suave(.45,1,T),foco,0],
     corredor:[W,F,C,lerp(-22,4,suave(0,.46,T))],
     porta:[W*abre*1.02,lerp(.34,1.05,suave(.22,.58,T))],
     fundo:[0,.72,9.5,2.4],

@@ -408,7 +408,9 @@ body.tracking .heist>.case-copy{text-shadow:0 2px 18px #0a0c10,0 0 2px #0a0c10}
 :root:not(.filme) .final::after{content:"";position:absolute;z-index:-2;left:50%;bottom:-4svh;height:min(94svh,150vw);aspect-ratio:1408/1287;translate:-50% 0;background:url(assets/serra/gabriel-branco.webp) 50% 100%/contain no-repeat}
 .contact h2{font-size:clamp(2.2rem,3.9vw,4.6rem)}
 .contact p{margin:.5rem auto 1.1rem;max-width:46ch}
-@media(min-width:1025px){.contact .convite p{max-width:none}}
+@media(min-width:1025px) and (min-height:800px){.contact .convite p{max-width:none}}
+/* Em telas baixas o convite cabe na largura da camiseta. */
+@media(max-height:799px) and (min-aspect-ratio:1/1){.contatos .btn:last-child{display:none}}
 .contatos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px}
 footer{background:var(--night);color:var(--ivory);--text:var(--ivory);--bg:var(--night);--mark:var(--warm);--muted:#b4c2cf;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:28px var(--pad) 44px;font-size:.95rem}
 footer .btn{padding-inline:0}

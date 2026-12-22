@@ -20,8 +20,9 @@ const ap={quadro:$(".study",cap.aprimore),linhas:$$(".frase span",cap.aprimore),
 const la={etapas:$$(".etapas li",cap.launch),porta:$(".porta",cap.launch),disco:$(".rotor",cap.launch),porcas:$(".bolts",cap.launch),cubo:$(".hub-back",cap.launch),pinca:$(".caliper",cap.launch)};
 const he={porta:$(".porta",cap.heist),loja:$(".loja",cap.heist),planos:$$(".plano",cap.heist),equipe:$$(".crew input",cap.heist),saldo:$(".crew-result",cap.heist),mesa:$(".mesa",cap.heist),cena:$(".diorama",cap.heist),painel:$(".crew",cap.heist)};
 const legenda=$(".hero-caption"),convite=$(".convite");
-// Quanto a cena sobe para o texto de baixo não encostar no nome, em telas em pé. No celular deitado ela desce.
-const folga=(el,livre)=>W<H?lim((el.offsetHeight/H-livre)/.125,0,2.4):H<520?-.5:0;
+// Enquadramento conforme o texto de baixo. Em pé, a cena sobe. Deitada, a câmera se afasta até
+// o rosto caber entre o topo da página e o texto. No celular deitado a cena só desce.
+const enquadra=(el,livre)=>W<H?{recuo:lim((el.offsetHeight/H-livre)/.125,0,2.4)}:H<520?{recuo:-.5}:{longe:3.2*(lim(.66/(.94-(72+el.offsetHeight)/H),1,1.6)-1)};
 const iris=document.createElement("div");iris.className="iris";$("main").before(iris);
 const dobra=document.createElement("div");dobra.className="dobra";cap.aprimore.prepend(dobra);
 
@@ -275,8 +276,8 @@ function quadro(agora){
         const tela=ajustar(!mover,cena==="cidade"||cena==="caderno");filme.nitido=!mover;
         const tempo=agora/1000;
         if(cena==="capa"||cena==="fim"){
-          const f=liso.f,P=cena==="capa"?filme.plano({T,S:liso.S,Q:liso.Q,tela,ponteiro:olhar,tempo,recuo:folga(legenda,.165)}):
-            filme.plano({T:mix(.30,1,lim(f/.62)),S:1-suave(.5,1,f),tela,ponteiro:olhar,tempo,recuo:folga(convite,.13)});
+          const f=liso.f,P=cena==="capa"?filme.plano({T,S:liso.S,Q:liso.Q,tela,ponteiro:olhar,tempo,...enquadra(legenda,.165)}):
+            filme.plano({T:mix(.30,1,lim(f/.62)),S:1-suave(.5,1,f),tela,ponteiro:olhar,tempo,lado:0,...enquadra(convite,.13)});
           filme.desenhar(P,tempo);
           // O texto só perde o apoio escuro quando a camiseta já está atrás dele.
           por(cena==="capa"?hero:fim,"--apoio",(1-suave(.80,.97,P.exposicao)).toFixed(3));
