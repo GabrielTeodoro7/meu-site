@@ -62,7 +62,7 @@ for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],
     }
     await page.evaluate(()=>scrollTo(0,0));
     await expect.poll(portrait).toBe(initial);
-    const names=()=>page.locator('h1 span').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().x+el.getBoundingClientRect().width/2));
+    const names=()=>page.locator('h1 b').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().x+el.getBoundingClientRect().width/2));
     const [left,right]=await names();
     await advance('.ascent',.3);
     await expect.poll(async()=>(await names())[0]).toBeLessThan(left);

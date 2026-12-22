@@ -64,15 +64,18 @@ vec3 foto(vec3 y){vec3 b=.59*y-.03,a=2.43*y-2.51;return (-b-sqrt(max(b*b-4.*a*.1
 vec3 retrato(vec3 p,vec3 d,float blur,vec3 c){
   float t=(uMan.z-p.z)/d.z,H=uMan.w,W=H*1.0940;if(t<.05||uLuz<.004||H<=0.)return c;
   vec3 h=p+d*t;vec2 uv=vec2((h.x-uMan.x)/W+.5,1.-(h.y-uMan.y)/H);
-  if(uv.x<0.||uv.x>1.||uv.y<0.)return c;
-  // Abaixo da foto a camiseta segue reta.
+  if(uv.y<0.)return c;
+  vec3 pano=pow(textureLod(tMan,vec2(.5,.88),5.).rgb,vec3(2.2*uLuz));
+  // A foto corta os braços nas laterais. Fora dela o contorno segue na mesma inclinação.
+  float fora=max(-uv.x,uv.x-1.),px=t*3./(uLens.z*R.y*W);
+  if(fora>0.)return mix(c,pano,smoothstep(-px,px,(uv.x<0.?(uv.y-.913)*.53:(uv.y-.935)*.41)-fora));
   uv.y=min(uv.y,.994);
   vec2 k=(uCam.xy-vec2(uMan.x,uMan.y+H*.66))/max(uMan.z-uCam.z,1.)*vec2(.15,-.15);
   vec2 q=uv+k*(max(textureLod(tRel,uv,1.).b,.5)-.70);q=uv+k*(max(textureLod(tRel,q,1.).b,.5)-.70);
   vec3 n=pow(textureLod(tMan,q,clamp(log2(t*2574./(uLens.z*R.y*H))+blur,0.,6.)).rgb,vec3(2.2*uLuz));
   float m=smoothstep(.04,.13,textureLod(tRel,q,0.).b);
-  n=mix(n,pow(textureLod(tMan,vec2(.5,.88),5.).rgb,vec3(2.2*uLuz)),m*smoothstep(.86,.985,uv.y));
-  return mix(c,n*mix(c,BRANCO,m),smoothstep(0.,.045,uv.x)*smoothstep(1.,.955,uv.x));
+  n=mix(n,pano,m*smoothstep(.86,.985,uv.y));
+  return n*mix(c,BRANCO,m);
 }
 // Nome: letras com espessura, presas por uma dobradiça junto à figura.
 vec4 word(int i,vec3 p,vec3 d,float blur){

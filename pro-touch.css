@@ -78,11 +78,13 @@ footer{position:relative;z-index:1}
 .pro-signature img{display:block;width:100%;height:100%}
 .no-photo .pro-signature img{display:none}
 h1{position:absolute;inset:0;font-size:min(11.7vw,31svh);line-height:1;text-transform:uppercase;pointer-events:none;letter-spacing:-.006em}
-h1 span{position:absolute;top:29svh;z-index:1;white-space:nowrap;color:#23272e;text-shadow:.022em .016em 0 #090b0e}
+/* Cada metade se recorta na própria moldura, para o nome sair de cena sem alargar o título. */
+h1 span{position:absolute;inset:0;z-index:1;overflow:clip;color:#23272e;text-shadow:.022em .016em 0 #090b0e}
+h1 b{position:absolute;top:29svh;white-space:nowrap;font-weight:400}
 h1 span+span{color:#cd4a1c;text-shadow:.022em .016em 0 #7c2608}
 /* As duas metades do nome giram em sentidos opostos e deixam a figura no meio. */
-h1 span:first-child{right:calc(50% + 10.6vw);transform-origin:right center;transform:perspective(70vw) translate3d(calc(var(--camera)*-46vw),0,0) rotateY(calc(var(--camera)*52deg))}
-h1 span+span{left:calc(50% + 10.6vw);transform-origin:left center;transform:perspective(70vw) translate3d(calc(var(--camera)*46vw),0,0) rotateY(calc(var(--camera)*-52deg))}
+h1 span:first-child b{right:calc(50% + 10.6vw);transform-origin:right center;transform:perspective(70vw) translate3d(calc(var(--camera)*-46vw),0,0) rotateY(calc(var(--camera)*52deg))}
+h1 span+span b{left:calc(50% + 10.6vw);transform-origin:left center;transform:perspective(70vw) translate3d(calc(var(--camera)*46vw),0,0) rotateY(calc(var(--camera)*-52deg))}
 .hero-caption{
   position:absolute;z-index:4;left:50%;bottom:max(12px,2.2svh);width:min(100% - 24px,680px);text-align:center;
   transform:translate3d(-50%,calc(var(--camera)*-6svh),0);opacity:clamp(0,1.35 - var(--camera)*2.6,1)
@@ -456,8 +458,9 @@ body:has(#art-view[open]){overflow:hidden}
   .pro-signature{height:var(--foto);bottom:auto;top:25svh}
   :root:not(.filme) .final::before{display:block}
   h1{font-size:min(30vw,17svh)}
-  h1 span:first-child{top:13svh;right:auto;left:50%;transform-origin:right center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*-150vw),0,0) rotateY(calc(var(--camera)*48deg))}
-  h1 span+span{top:min(61svh,100svh - 258px);left:50%;z-index:3;transform-origin:left center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*150vw),0,0) rotateY(calc(var(--camera)*-48deg))}
+  h1 span:first-child b{top:13svh;right:auto;left:50%;transform-origin:right center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*-150vw),0,0) rotateY(calc(var(--camera)*48deg))}
+  h1 span+span{z-index:3}
+  h1 span+span b{top:min(61svh,100svh - 258px);left:50%;transform-origin:left center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*150vw),0,0) rotateY(calc(var(--camera)*-48deg))}
   .hero::after{height:34svh}
   .hero-caption{bottom:max(8px,1.6svh)}
 }
@@ -559,7 +562,7 @@ body:has(#art-view[open]){overflow:hidden}
   .hero-caption p{font-size:1rem}
   .hero-actions{margin-top:6px}
   h1{font-size:min(11vw,26svh)}
-  h1 span{top:20svh}
+  h1 b{top:20svh}
   .tracking .featured>.case-copy{padding-top:calc(var(--bar) + 10px)}
   .tracking .aparelho{--tela:74svh}
   .tracking .aparelho p{opacity:0}
