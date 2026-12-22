@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1116">
+  <meta name="theme-color" content="#070b12">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="author" content="Gabriel Teodoro">
   <title>Gabriel Teodoro — Engenharia de Software | Universo GT</title>
@@ -30,8 +30,13 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/serra/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="cinematic.css?v=40">
-  <link rel="stylesheet" href="pro-touch.css?v=12">
+  <link rel="stylesheet" href="pro-touch.css?v=13">
   <script src="theme.js?v=2"></script>
+  <script>
+    // Evita mostrar a capa estática por um instante antes da abertura. Se nada desenhar, ela volta.
+    (r=>{if(self.WebGL2RenderingContext&&r.dataset.gtMotion!=="off"&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!navigator.connection?.saveData&&!location.hash){
+      r.classList.add("filme-espera");setTimeout(()=>r.classList.remove("filme-espera"),3500)}})(document.documentElement)
+  </script>
 </head>
 <body data-experience="pro">
 <a class="skip-link" href="#inicio">Pular para conteúdo</a>
@@ -53,7 +58,7 @@
   <div class="ascent" data-scene>
   <section class="hero" aria-label="Gabriel Teodoro">
     <div class="pro-signature">
-      <img src="assets/serra/gabriel-teodoro.webp" alt="Gabriel Teodoro sorrindo, de óculos e camiseta preta" width="1536" height="1404" fetchpriority="high">
+      <img src="assets/serra/gabriel-recorte.webp" alt="Gabriel Teodoro sorrindo, de óculos e camiseta preta" width="1152" height="1053" fetchpriority="high">
     </div>
     <div class="hero-copy">
       <h1><span>Gabriel</span> <span>Teodoro</span></h1>
@@ -70,11 +75,6 @@
         </div>
       </div>
     </div>
-    <a class="descent" href="#panel-sobre" aria-label="Continuar até Sobre mim">
-      <svg width="24" height="38" viewBox="0 0 24 38" fill="none" aria-hidden="true">
-        <path d="M12 2v31m-8-9 8 9 8-9" stroke="currentColor" stroke-width="1.6"/>
-      </svg>
-    </a>
   </section>
   </div>
 
@@ -85,17 +85,14 @@
   </section>
 
   <section class="panel origin" id="panel-sobre" aria-label="Sobre mim" data-scene>
-    <div class="origin-art">
-      <h2>Sobre mim</h2>
-      <svg class="contours" viewBox="0 0 740 370" aria-hidden="true" fill="none" stroke="currentColor"></svg>
-      <p>Cidade Ocidental, Goiás</p>
-    </div>
     <div class="origin-copy">
+      <h2>Sobre mim</h2>
       <p class="lede">Como fazer um pedido sair do celular e chegar à cozinha sem que alguém precise digitá-lo de novo?</p>
       <p>É o problema que estou resolvendo no PedeON. Sou o idealizador da GATEON, onde desenvolvo o projeto. Estudo Engenharia de Software, trabalho com TI e desenvolvo aplicações da interface ao banco de dados.</p>
       <p>Uso JavaScript, HTML, CSS, React e Angular no front-end. Usei React e TypeScript no Aprimore e Spring Boot no LaunchControl. Também trabalho com MySQL, PostgreSQL, Supabase e Python.</p>
       <p>Também programo em C++ para a Unreal Engine. No DEU BICHO!, exploro como a dificuldade de uma missão muda quando mais pessoas entram na partida.</p>
-      <p>Fora do código, sou professor de Muay Thai, treino jiu-jítsu e torço pelo Botafogo.</p>
+      <p>Hoje divido o tempo de estudo entre desenvolvimento full stack, cibersegurança, inteligência artificial e arquitetura de software. O objetivo é transformar isso em produtos digitais.</p>
+      <p>Moro em Cidade Ocidental, Goiás. Fora do código, sou professor de Muay Thai, treino jiu-jítsu e torço pelo Botafogo.</p>
       <ul class="list" aria-label="Atalhos para os projetos">
         <li><a href="#projeto-pedeon">PedeON by GATEON</a></li>
         <li><a href="#projeto-aprimore">Aprimore 6.0</a></li>
@@ -121,37 +118,57 @@
           <p class="case-summary">Cardápio digital e gestão de pedidos para restaurantes.</p>
           <p>Criei o PedeON para ligar o pedido feito no celular à rotina da cozinha. Na GATEON, defino o que o produto precisa fazer e desenvolvo tanto a tela do cliente quanto a do restaurante.</p>
           <p><strong>Em desenvolvimento.</strong> No protótipo demonstrativo, o restaurante edita o cardápio e recebe os pedidos em um painel conectado ao Supabase. Sem lançamento comercial.</p>
+          <dl class="estado">
+            <div><dt>Já funciona</dt><dd>Login, cardápio, pedidos com status, favoritos, avaliações e preço calculado no banco.</dd></div>
+            <div><dt>Falta fazer</dt><dd>Pagamento real, frete, rastreio da entrega e atendimento pelo WhatsApp.</dd></div>
+          </dl>
           <a href="https://github.com/GabrielTeodoro7/PedeON-by-GATEON" target="_blank" rel="noopener">Ver no GitHub<i class="external" aria-hidden="true"></i></a>
+          <div class="film">
+            <a href="assets/pro/cenas/pede-painel.webp" aria-label="Ampliar a tela do restaurante no PedeON" data-description="Painel do restaurante no PedeON com o pedido 1001 em preparo" data-largura="1280" data-altura="800">
+              <div class="film-crop"><noscript><img src="assets/pro/cenas/pede-painel.webp" width="1280" height="800" alt="Painel do restaurante no PedeON com o pedido 1001 em preparo" loading="lazy" decoding="async"></noscript></div>
+              <span>Tela real, com pedido de exemplo</span>
+            </a>
+          </div>
         </div>
         <figure class="study">
-          <div class="illustration" aria-hidden="true">
-            <div class="ticket-slot"></div>
-            <div class="ticket paper">
+          <div class="illustration">
+            <ol class="trilho">
+              <li class="aparelho">
+                <b class="palavra">Pediu.</b>
+                <div class="tela"><noscript class="perto"><img src="assets/pro/cenas/pede-cliente.webp" width="540" height="1169" alt="PedeON no celular do cliente, com a chamada “Bateu a fome? O PedeON resolve.” e o cardápio" decoding="async"></noscript></div>
+                <p>O cliente escolhe no cardápio e confirma.</p>
+              </li>
+              <li class="aparelho">
+                <b class="palavra">Chegou.</b>
+                <div class="tela">
+                  <noscript class="perto"><img src="assets/pro/cenas/pede-recebido.webp" width="540" height="1169" alt="Fila do restaurante com o pedido 1001, de R$ 67,70, marcado como novo" decoding="async"></noscript>
+                  <noscript class="perto"><img class="depois" src="assets/pro/cenas/pede-preparo.webp" width="540" height="1169" alt="O mesmo pedido, agora em preparo" decoding="async"></noscript>
+                </div>
+                <p>A cozinha recebe a comanda pronta e muda o status.</p>
+              </li>
+              <li class="aparelho">
+                <b class="palavra">Saiu.</b>
+                <div class="tela"><noscript class="perto"><img src="assets/pro/cenas/pede-entrega.webp" width="540" height="1169" alt="Área do entregador com o pedido 1001 pronto para retirada" decoding="async"></noscript></div>
+                <p>O entregador aceita a corrida. Ainda sem GPS.</p>
+              </li>
+            </ol>
+            <div class="ticket paper" aria-hidden="true">
               <strong>PedeON</strong>
-              <span class="item">1 × Sanduíche</span>
-              <span>Sem cebola</span>
+              <span>Pedido #1001</span>
+              <span class="item">1 × Duplo Cheddar</span>
+              <span>1 × Batata Crocante</span>
+              <span>1 × Refrigerante Lata</span>
+              <span class="soma">R$ 67,70</span>
               <span class="barcode"></span>
+              <span class="stamp" data-status="Novo pedido"></span>
             </div>
-            <div class="stamp">Preparo</div>
           </div>
           <figcaption>
             <span class="demo-label">Simulação local</span>
-            <span class="demo-caption" aria-live="polite" data-next="A cozinha recebe a comanda com a observação do cliente.">O cliente pediu um sanduíche sem cebola.</span>
+            <span class="demo-caption" aria-live="polite" data-next="A cozinha recebe a comanda com os itens e o total.">O pedido #1001 está pronto para sair do celular.</span>
             <button type="button" class="simulate" hidden>Enviar à cozinha</button>
           </figcaption>
         </figure>
-        <div class="film" data-scene>
-          <div class="film-frame">
-            <p class="film-title"><span>Do pedido</span> <span>à cozinha.</span></p>
-            <a href="assets/pro/pedeon.webp" aria-label="Ampliar estudo visual do PedeON" data-description="Estudo do painel de pedidos e do cardápio no celular">
-              <div class="film-crop">
-                <noscript><img src="assets/pro/pedeon.webp" width="1672" height="941" alt="Estudo do painel de pedidos e do cardápio no celular" loading="lazy" decoding="async"></noscript>
-              </div>
-              <span>Estudo visual do PedeON<i class="external" aria-hidden="true"></i></span>
-            </a>
-            <p class="film-note">Imagine dois sanduíches no mesmo pedido. Só um vai sem cebola. Por isso, na comanda, a observação precisa viajar com o item certo.</p>
-          </div>
-        </div>
       </article>
       <article class="repo featured aprimore" data-scene>
         <div class="case-copy">
@@ -159,38 +176,34 @@
           <p class="case-summary">Plataforma de educação que organiza a rotina de alunos e professores.</p>
           <p>O Aprimore Educação reúne atividades, rotina escolar e recursos de acessibilidade. Na agenda, o desafio é bater o olho e saber o que precisa ser entregue primeiro.</p>
           <p>Na interface, trabalhei com React 19, TypeScript, TanStack Start e Tailwind CSS. O projeto usa Supabase e inclui um painel de acessibilidade.</p>
+          <p>Refiz esse painel aqui a partir do código do repositório. As chaves mudam este capítulo inteiro.</p>
           <a href="https://github.com/GabrielTeodoro7/aprimore6.0" target="_blank" rel="noopener">Ver no GitHub<i class="external" aria-hidden="true"></i></a>
           <a href="https://github.com/GabrielTeodoro7/aprimore6.0/blob/a6df415ddd1ec4fbc373341dcf76a35aa91d2294/aprimore6.0/README.md#L1-L20">Ver documentação técnica<i class="external" aria-hidden="true"></i></a>
         </div>
         <figure class="study">
-          <div class="illustration" aria-hidden="true">
-            <div class="agenda paper">
+          <div class="illustration">
+            <p class="frase"><span>Toda criança</span> <span>aprende do</span> <span>seu jeito.</span></p>
+            <div class="agenda paper" aria-hidden="true">
               <span>Minha semana</span>
               <strong>Atividades</strong>
               <span class="task">Leitura <b>Hoje</b></span>
               <span class="task">Revisão <b>Amanhã</b></span>
               <span class="task">Exercícios <b>Sexta</b></span>
             </div>
-            <img class="pencil" src="assets/pro/pencil.svg" width="42" height="400" alt="" loading="lazy" decoding="async">
           </div>
+          <fieldset class="acesso" hidden>
+            <legend>Acessibilidade</legend>
+            <label><input type="checkbox" role="switch" value="preview"> Alto contraste</label>
+            <label><input type="checkbox" role="switch" value="grande"> Texto grande</label>
+            <label><input type="checkbox" role="switch" value="dislexia"> Fonte para dislexia</label>
+            <label class="escala">Escala do texto <b aria-hidden="true">100%</b><input type="range" min="80" max="150" step="5" value="100"></label>
+          </fieldset>
           <figcaption>
             <span class="demo-label">Simulação local</span>
             <span class="demo-caption" aria-live="polite" data-next="Alto contraste ativo. A leitura de hoje está destacada em amarelo.">Compare duas formas de ler a mesma agenda.</span>
             <button type="button" class="simulate" hidden>Ativar alto contraste</button>
           </figcaption>
         </figure>
-        <div class="film" data-scene>
-          <div class="film-frame">
-            <p class="film-title"><span>O que é</span> <span>para hoje?</span></p>
-            <a href="assets/pro/aprimore.webp" aria-label="Ampliar estudo visual do Aprimore" data-description="Conceito da página inicial do Aprimore em um notebook">
-              <div class="film-crop">
-                <noscript><img src="assets/pro/aprimore.webp" width="1672" height="941" alt="Conceito da página inicial do Aprimore em um notebook" loading="lazy" decoding="async"></noscript>
-              </div>
-              <span>Estudo visual do Aprimore<i class="external" aria-hidden="true"></i></span>
-            </a>
-            <p class="film-note">Na agenda que montei para esta demonstração, a palavra “Hoje” marca a leitura. Ao ativar o alto contraste, a cor muda e o prazo continua explícito.</p>
-          </div>
-        </div>
       </article>
       <article class="repo featured launch" data-scene>
         <div class="case-copy">
@@ -209,6 +222,12 @@
             <p>Equipe de desenvolvimento: Gabriel Teodoro, Ana Letícia e Miguel Luiz. <a href="https://github.com/GabrielTeodoro7/projeto-integrador/blob/19cfea597960d302478e7f9d2a38a4ec270da13d/README.md#L280-L288">Créditos de desenvolvimento</a>.</p>
             <p>Projeto acadêmico da UNICEPLAC. <a href="https://github.com/GabrielTeodoro7/projeto-integrador/blob/19cfea597960d302478e7f9d2a38a4ec270da13d/LaunchControl/backend/src/main/resources/static/home.js#L441-L478">Idealizadores do LaunchControl</a>.</p>
           </details>
+          <div class="film">
+            <a href="assets/pro/cenas/launch-painel.webp" aria-label="Ampliar o painel da oficina no LaunchControl" data-description="Painel da oficina no LaunchControl com solicitações, etapas e valores" data-largura="1200" data-altura="750">
+              <div class="film-crop"><noscript><img src="assets/pro/cenas/launch-painel.webp" width="1200" height="750" alt="Painel da oficina no LaunchControl com solicitações, etapas e valores" loading="lazy" decoding="async"></noscript></div>
+              <span>Tela real, com dados fictícios</span>
+            </a>
+          </div>
         </div>
         <figure class="study">
           <div class="illustration" aria-hidden="true">
@@ -217,24 +236,20 @@
             <img class="bolts" src="assets/pro/bolts.svg" width="420" height="420" alt="" loading="lazy" decoding="async">
             <div class="caliper">LC</div>
           </div>
+          <ol class="etapas" aria-label="Etapas de uma solicitação no LaunchControl">
+            <li><strong>Aguardando</strong> <span>O cliente descreve o problema: ruído ao frear em baixa velocidade.</span></li>
+            <li><strong>Em análise</strong> <span>A oficina examina e escreve o laudo: pastilhas dianteiras no limite de desgaste.</span></li>
+            <li><strong>Aguardando aprovação</strong> <span>Peças, R$ 320. Mão de obra, R$ 180. O cliente vê o total antes de decidir.</span></li>
+            <li><strong>Em execução</strong> <span>Orçamento aprovado. A pastilha gasta sai e a nova entra.</span></li>
+            <li><strong>Concluído</strong> <span>O freio volta a trabalhar em silêncio e o histórico fica na solicitação.</span></li>
+          </ol>
           <figcaption>
             <span class="demo-label">Simulação local</span>
             <span class="demo-caption" aria-live="polite" data-next="A oficina recebe a solicitação para avaliar os freios e preparar o orçamento.">O cliente relata um ruído ao frear.</span>
             <button type="button" class="simulate" hidden>Consultar oficina</button>
           </figcaption>
+          <div class="porta" aria-hidden="true"></div>
         </figure>
-        <div class="film" data-scene>
-          <div class="film-frame">
-            <p class="film-title"><span>Ruído</span> <span>ao frear.</span></p>
-            <a href="assets/pro/launchcontrol.webp" aria-label="Ampliar estudo visual do LaunchControl" data-description="Conceito do LaunchControl em uma oficina">
-              <div class="film-crop">
-                <noscript><img src="assets/pro/launchcontrol.webp" width="1672" height="941" alt="Conceito do LaunchControl em uma oficina" loading="lazy" decoding="async"></noscript>
-              </div>
-              <span>Estudo visual do LaunchControl<i class="external" aria-hidden="true"></i></span>
-            </a>
-            <p class="film-note">O motorista sabe quando o barulho aparece, mas pode não saber qual peça falhou. A solicitação começa com esse relato. A avaliação fica com a oficina.</p>
-          </div>
-        </div>
       </article>
       <article class="repo featured heist" data-scene>
         <div class="case-copy">
@@ -245,32 +260,40 @@
           <p>Programei uma regra para ajustar a meta e o nível de ameaça ao tamanho da equipe. Escolha de um a quatro jogadores e veja o cálculo para uma partida sem bots.</p>
           <a href="https://github.com/GabrielTeodoro7/Deu-Bicho" target="_blank" rel="noopener">Ver no GitHub<i class="external" aria-hidden="true"></i></a>
           <a href="https://github.com/GabrielTeodoro7/Deu-Bicho/blob/5aab3783024180bf586eb81034143cadcf68676d/Source/DeuBicho/Private/HeistRules.cpp">Conferir a regra em C++<i class="external" aria-hidden="true"></i></a>
-        </div>
-        <fieldset class="crew">
-          <legend>Jogadores na equipe</legend>
-          <label><input type="radio" name="crew" value="1" checked>1</label>
-          <label><input type="radio" name="crew" value="2">2</label>
-          <label><input type="radio" name="crew" value="3">3</label>
-          <label><input type="radio" name="crew" value="4">4</label>
-          <p class="demo-label">Simulação local · Sem bots</p>
-          <div class="crew-result" aria-live="polite" aria-atomic="true">
-            <p class="loot">7 itens<span>Ameaça ×0,80</span></p>
-            <p class="loot">10 itens<span>Ameaça ×0,95</span></p>
-            <p class="loot">13 itens<span>Ameaça ×1,10</span></p>
-            <p class="loot">16 itens<span>Ameaça ×1,25</span></p>
-          </div>
-        </fieldset>
-        <div class="film" data-scene>
-          <div class="film-frame">
-            <p class="film-title"><span>Fuga do</span> <span>HappyMart.</span></p>
-            <a href="assets/pro/deu-bicho.webp" aria-label="Ampliar arte conceitual de DEU BICHO!" data-description="Guaxinins com máscaras e mochilas em frente ao HappyMart à noite">
-              <div class="film-crop">
-                <noscript><img src="assets/pro/deu-bicho.webp" width="1672" height="941" alt="Guaxinins com máscaras e mochilas em frente ao HappyMart à noite" loading="lazy" decoding="async"></noscript>
-              </div>
-              <span>Arte conceitual de DEU BICHO!<i class="external" aria-hidden="true"></i></span>
+          <div class="film">
+            <a href="assets/pro/deu-bicho.webp" aria-label="Ampliar arte conceitual de DEU BICHO!" data-description="Guaxinins com máscaras e mochilas em frente ao HappyMart à noite" data-largura="1672" data-altura="941">
+              <div class="film-crop"><noscript><img src="assets/pro/deu-bicho.webp" width="1672" height="941" alt="Guaxinins com máscaras e mochilas em frente ao HappyMart à noite" loading="lazy" decoding="async"></noscript></div>
+              <span>Ver a arte completa</span>
             </a>
-            <p class="film-note">Sozinho, você precisa coletar sete itens. Cada parceiro acrescenta três à meta. Com quatro guaxinins, são dezesseis itens para tirar da loja.</p>
           </div>
+        </div>
+        <div class="loja">
+          <div class="diorama" role="img" aria-label="Arte conceitual de DEU BICHO!: quatro guaxinins diante do HappyMart, à noite, e O Fiscal estendendo a mão na direção deles">
+            <div class="plano fundo" data-longe="12"><noscript class="perto"><img src="assets/pro/bicho/fundo.webp" width="1672" height="941" alt="" decoding="async"></noscript></div>
+            <div class="plano fiscal" data-longe="8.4"><noscript class="perto"><img src="assets/pro/bicho/fiscal.webp" width="456" height="523" alt="" decoding="async"></noscript></div>
+            <div class="plano titulo" data-longe="7.4"><noscript class="perto"><img src="assets/pro/bicho/titulo.webp" width="796" height="368" alt="" decoding="async"></noscript></div>
+            <div class="plano roxo" data-longe="6.6"><noscript class="perto"><img src="assets/pro/bicho/roxo.webp" width="389" height="360" alt="" decoding="async"></noscript></div>
+            <div class="plano amarelo" data-longe="6.2"><noscript class="perto"><img src="assets/pro/bicho/amarelo.webp" width="381" height="365" alt="" decoding="async"></noscript></div>
+            <div class="plano verde" data-longe="5.8"><noscript class="perto"><img src="assets/pro/bicho/verde.webp" width="472" height="424" alt="" decoding="async"></noscript></div>
+            <div class="plano vermelho" data-longe="4.8"><noscript class="perto"><img src="assets/pro/bicho/vermelho.webp" width="911" height="475" alt="" decoding="async"></noscript></div>
+          </div>
+          <fieldset class="crew">
+            <legend>Jogadores na equipe</legend>
+            <div class="numeros">
+              <label><input type="radio" name="crew" value="1" checked>1</label>
+              <label><input type="radio" name="crew" value="2">2</label>
+              <label><input type="radio" name="crew" value="3">3</label>
+              <label><input type="radio" name="crew" value="4">4</label>
+            </div>
+            <div class="crew-result" aria-live="polite" aria-atomic="true">
+              <p class="loot">7 itens<span>Ameaça ×0,80</span></p>
+              <p class="loot">10 itens<span>Ameaça ×0,95</span></p>
+              <p class="loot">13 itens<span>Ameaça ×1,10</span></p>
+              <p class="loot">16 itens<span>Ameaça ×1,25</span></p>
+            </div>
+            <p class="demo-label">Simulação local · Sem bots · Arte conceitual, não é captura do jogo</p>
+          </fieldset>
+          <div class="porta" aria-hidden="true"><b>DOCA <i>07</i></b></div>
         </div>
       </article>
     </div>
@@ -313,14 +336,16 @@
   </section>
 
   <section class="contact" id="contato" tabindex="-1" aria-label="Contato" data-scene>
-    <img src="assets/serra/cabin.webp" alt="" width="1440" height="618" loading="lazy" decoding="async">
-    <div>
+    <div class="final">
       <h2>Vamos conversar?</h2>
       <p>Quer conversar sobre uma vaga, um projeto ou uma parceria? Me encontre no LinkedIn ou no Instagram.</p>
-      <a class="btn primary" href="https://www.linkedin.com/in/gabriel-teodoro-07718a37b" target="_blank" rel="noopener">LinkedIn<i class="external" aria-hidden="true"></i></a>
-      <a class="btn ghost" href="https://www.instagram.com/ugabrielteodoro" target="_blank" rel="noopener">Falar no Instagram<i class="external" aria-hidden="true"></i></a>
-      <a class="btn ghost" href="https://github.com/GabrielTeodoro7" target="_blank" rel="noopener">GitHub<i class="external" aria-hidden="true"></i></a>
-      <a class="btn ghost" href="#inicio">Voltar ao topo ↑</a>
+      <div class="contatos">
+        <a class="btn primary" href="https://www.linkedin.com/in/gabriel-teodoro-07718a37b" target="_blank" rel="noopener">LinkedIn<i class="external" aria-hidden="true"></i></a>
+        <a class="btn ghost" href="https://www.instagram.com/ugabrielteodoro" target="_blank" rel="noopener">Falar no Instagram<i class="external" aria-hidden="true"></i></a>
+        <a class="btn ghost" href="https://github.com/GabrielTeodoro7" target="_blank" rel="noopener">GitHub<i class="external" aria-hidden="true"></i></a>
+        <a class="btn ghost" href="assets/pro/Gabriel-Teodoro.pdf" download>Currículo (PDF)</a>
+        <a class="btn ghost" href="#panel-projetos">Rever os projetos ↑</a>
+      </div>
     </div>
   </section>
 </main>
@@ -365,9 +390,10 @@
   </form>
   <a target="_blank" rel="noopener" aria-label="Abrir imagem em tamanho original"></a>
 </dialog>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 <script src="search.js?v=4"></script>
 <script src="hub.js?v=3" defer></script>
 <script src="assets/pro/preferences.js?v=1" defer></script>
+<script type="module" src="assets/filme/direcao.js?v=1"></script>
 </body>
 </html>

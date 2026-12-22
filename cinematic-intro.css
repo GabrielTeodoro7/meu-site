@@ -1,73 +1,22 @@
-#gt-intro{position:fixed;inset:0;z-index:1000;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:#050811;color:#f5f8ff;overflow:hidden;font-family:system-ui,sans-serif}
-#gt-intro::backdrop{background:#050811}#gt-intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* A abertura fica sobre a página, sem fundo: as portas revelam o próprio Creator. */
+#gt-intro{position:fixed;inset:0;z-index:1000;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:none;color:#fff6e8;overflow:hidden;font-family:system-ui,sans-serif}
+#gt-intro::backdrop{background:none}
+#gt-intro[open],#gt-intro[open]::backdrop{animation:none!important}
+#gt-intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gt-intro-doors{position:absolute;inset:0;display:flex}
+.has-film .gt-intro-doors{display:none}
+.gt-intro-doors i{flex:1;display:grid;place-items:center;font:400 min(44vw,62vh)/1 Anton,Impact,"Arial Narrow",sans-serif;color:rgb(255 158 58/var(--glow,.35));background:repeating-linear-gradient(#10141b 0 10px,#0b0e14 10px 20px);box-shadow:inset 0 0 16vw #000}
+.gt-intro-doors i:first-child{border-right:2px solid rgb(255 186 104/var(--glow,.35))}
+.gt-intro-doors i:last-child{border-left:2px solid rgb(255 186 104/var(--glow,.35))}
 .gt-intro-ui{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(16px,4vw,48px);padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom));pointer-events:none;gap:16px}
-.gt-intro-top,.gt-intro-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.gt-intro-top{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.12em;color:#b8d1f1}
-.gt-intro-ui button{pointer-events:auto;min-height:44px;background:#10192be8;color:#fff;border:1px solid #6585ae;border-radius:999px;padding:10px 18px;font:600 13px system-ui;cursor:pointer}
-.gt-intro-copy{align-self:end;max-width:100%;padding-bottom:clamp(16px,8vh,90px);text-shadow:0 2px 24px #000}
-.gt-intro-kicker{color:#98c9ff;font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.13em}
-.gt-intro-title{font-size:clamp(30px,7vw,92px);line-height:1.12;letter-spacing:-.045em;font-weight:800;max-width:18ch;overflow-wrap:normal;margin:8px 0;text-wrap:balance}
-.gt-intro-sub{font-size:clamp(14px,2vw,20px);color:#d2dfef;max-width:52ch;margin:0}
-.gt-intro-progress{flex:1;min-width:80px;height:3px;border-radius:3px;background:#ffffff32}.gt-intro-progress span{display:block;height:100%;width:100%;background:#8bcaff;transform:scaleX(0);transform-origin:left}
-.gt-intro-bottom{font:11px/1.5 ui-monospace,monospace;color:#b8d1f1}
-.gt-intro-copy.gt-change{animation:gt-copy-in .6s cubic-bezier(.2,.7,.2,1) both}@keyframes gt-copy-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(max-width:760px){.gt-intro-ui{padding:16px}.gt-intro-title{font-size:clamp(28px,8.5vw,58px);line-height:1.15}.gt-intro-copy{padding-bottom:24px}.gt-intro-sub{font-size:15px}.gt-intro-top{letter-spacing:.06em}.gt-intro-bottom{font-size:10px}}
-@media(max-height:450px){.gt-intro-copy{padding-bottom:0}.gt-intro-title{font-size:clamp(24px,5vw,46px)}.gt-intro-sub{font-size:13px}.gt-intro-ui{gap:8px;padding:10px 16px}}
-@media(prefers-reduced-motion:reduce){.gt-intro-copy.gt-change{animation:none}}
-
-/* The Creator cut uses original illustrations. Only the optional Pro opening draws to canvas. */
-body[data-experience="creator"] #gt-intro{--gt-reel-accent:#becb9d;background:#17151a;color:#fff8ef}
-body[data-experience="creator"] #gt-intro::backdrop{background:#17151a}
-.gt-reel-art{position:relative;min-height:0;border:1px solid #fff8ef48;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,#322c32,#1a181d 74%)}
-.gt-reel-art::before,.gt-reel-art::after{content:"";position:absolute;inset-inline:0;height:6px;background:repeating-linear-gradient(90deg,#fff8ef42 0 9px,transparent 9px 18px)}
-.gt-reel-art::before{top:0}.gt-reel-art::after{bottom:0}
-.gt-reel-frame{position:absolute;right:clamp(9px,2vw,22px);top:clamp(9px,2vh,18px);padding:3px 7px;border:1px solid #fff8ef55;color:#fff8ef;background:#17151a;font:700 clamp(16px,3vw,22px)/1.1 ui-monospace,monospace;font-variant-numeric:tabular-nums}
-.gt-frame-illustration{position:absolute;inset:8% 4%;width:92%;height:84%;display:block}
-.gt-frame-illustration [data-frame-art]{display:none}
-.gt-frame-illustration [data-active]{display:inline}
-.gt-frame-illustration .frame-shadow{fill:#0c0b0e;opacity:.72}
-.gt-frame-illustration .frame-accent{fill:var(--gt-reel-accent)}
-.gt-frame-illustration .frame-paper{fill:#fff4e4}
-.gt-frame-illustration .frame-dark{fill:#27232a}
-.gt-frame-illustration .frame-plate{fill:#343038;stroke:#fff4e4;stroke-width:3}
-.gt-frame-illustration .frame-line{fill:none;stroke:#fff4e4;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.gt-frame-illustration .frame-glass{fill:var(--gt-reel-accent);opacity:.57}
-.gt-frame-illustration .frame-caption{fill:#fff4e4;opacity:.42}
-body[data-experience="creator"] .gt-intro-ui{grid-template-rows:auto minmax(0,1fr) auto auto;padding-inline:clamp(20px,9vw,142px)}
-body[data-experience="creator"] .gt-intro-copy{padding-bottom:0}
-body[data-experience="creator"] .gt-intro-top{color:#fff8ef;font:750 16px/1.2 system-ui;letter-spacing:0}
-body[data-experience="creator"] .gt-intro-ui button{background:#211f25;border-color:#fff8ef7d}
-.gt-intro-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
-body[data-experience="creator"] .gt-intro-actions button{padding-inline:11px}
-.gt-intro-actions [data-pause]{min-inline-size:83px}
-body[data-experience="creator"] .gt-intro-kicker{color:var(--gt-reel-accent)}
-body[data-experience="creator"] .gt-intro-sub{color:#eee3d6}
-body[data-experience="creator"] .gt-intro-bottom{color:#eee3d6}
-body[data-experience="creator"] .gt-intro-progress span{background:var(--gt-reel-accent)}
-.gt-reel-strip{display:flex;gap:4px}
-body[data-experience="creator"] .gt-reel-strip button{
-  min-width:28px;min-height:28px;padding:0 4px;border-radius:5px;
-  color:#fff8ef;font:700 11px/1 ui-monospace,monospace
-}
-body[data-experience="creator"] .gt-reel-strip button[data-current]{
-  background:var(--gt-reel-accent);border-color:var(--gt-reel-accent);color:#17151a
-}
-.gt-reel-strip button:focus-visible{outline:2px solid #fff8ef;outline-offset:1px}
-@media(max-width:420px){
-  body[data-experience="creator"] .gt-intro-progress{display:none}
-}
-body[data-experience="creator"] .gt-intro-copy.gt-change{animation:gt-reel-cut .34s ease-out both}
-@keyframes gt-reel-cut{from{opacity:.68;clip-path:inset(0 7% 0 0)}to{opacity:1;clip-path:inset(0)}}
-@media(max-height:330px) and (min-width:520px){
-  body[data-experience="creator"] .gt-intro-ui{
-    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
-    grid-template-rows:auto minmax(0,1fr) auto;
-    padding-inline:clamp(18px,5vw,40px);
-    column-gap:clamp(12px,4vw,40px)
-  }
-  body[data-experience="creator"] .gt-intro-top,
-  body[data-experience="creator"] .gt-intro-bottom{grid-column:1/-1}
-  body[data-experience="creator"] .gt-intro-copy{align-self:center}
-  body[data-experience="creator"] .gt-intro-title{font-size:clamp(22px,4vw,34px)}
-}
-@media(prefers-reduced-motion:reduce){body[data-experience="creator"] .gt-intro-copy.gt-change{animation:none}}
+.gt-intro-top{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;font-weight:600;font-size:15px}
+.gt-intro-actions{display:flex;gap:8px;flex-wrap:wrap}
+#gt-intro button{pointer-events:auto;min-height:44px;background:#0b0e14e6;color:#fff;border:1px solid #ffffff8c;border-radius:3px;padding:10px 16px;font:600 14px system-ui;cursor:pointer}
+#gt-intro button:hover{background:#fff6e8;color:#0b0e14}
+#gt-intro button:focus-visible{outline:3px solid #ffb169;outline-offset:3px}
+.gt-intro-copy{align-self:end;max-width:100%;text-align:center;text-shadow:0 2px 20px #000,0 0 3px #000}
+.gt-intro-title{font-size:clamp(26px,4.4vw,56px);line-height:1.12;letter-spacing:-.03em;font-weight:800;margin:0;text-wrap:balance}
+.gt-intro-sub{font-size:clamp(15px,1.8vw,20px);color:#f1dfca;margin:6px 0 0}
+.gt-intro-progress{height:3px;background:#ffffff40}
+.gt-intro-progress span{display:block;height:100%;background:#ffab5e;transform:scaleX(0);transform-origin:left}
+@media(max-height:360px){.gt-intro-sub{display:none}.gt-intro-ui{gap:6px;padding-block:10px}}

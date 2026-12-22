@@ -141,7 +141,8 @@ for (const width of [320,1280]){
     await page.evaluate(()=>scrollTo(0,0));
     await expect.poll(()=>transform(hero)).toEqual(original);
     const planner=page.locator('.agenda');
-    await planner.evaluate(el=>el.scrollIntoView({block:'center'}));
+    // A cena do Aprimore começa depois do texto. No celular ela sobe junto com ele.
+    await page.locator('.aprimore').evaluate(el=>scrollBy({top:el.getBoundingClientRect().top+(el.offsetHeight-innerHeight)*.4,behavior:'instant'}));
     await expect(planner).toBeInViewport();
     await expect.poll(()=>planner.evaluate(el=>el.closest('article').style.getPropertyValue('--depth'))).not.toBe('');
     const before=await transform(planner);

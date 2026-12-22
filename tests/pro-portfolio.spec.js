@@ -40,7 +40,7 @@ test('The full GitHub list stays searchable and reachable by keyboard', async ({
 });
 
 for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],[1024,768],[1440,900],[1920,1080]]){
-  test('Pro camera travels from the ridge to the workshop and back at '+width,async({page})=>{
+  test('Pro camera splits the name, crosses the chapters and comes back at '+width,async({page})=>{
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.setViewportSize({width,height});
     await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
@@ -62,14 +62,24 @@ for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],
     }
     await page.evaluate(()=>scrollTo(0,0));
     await expect.poll(portrait).toBe(initial);
-    for(const [scene,moving] of [['.pede .study','.ticket'],['.aprimore .study','.agenda'],['.launch .study','.bolts']]){
+    const names=()=>page.locator('h1 span').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().x+el.getBoundingClientRect().width/2));
+    const [left,right]=await names();
+    await advance('.ascent',.3);
+    await expect.poll(async()=>(await names())[0]).toBeLessThan(left);
+    expect((await names())[1]).toBeGreaterThan(right);
+    const go=(chapter,at)=>page.locator(chapter).evaluate(async(el,f)=>{
+      const box=el.getBoundingClientRect();
+      scrollBy({top:box.top+f*(box.height-innerHeight),behavior:'instant'});
+      for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);
+    },at);
+    for(const [scene,moving,at] of [['.pede','.ticket',.4],['.aprimore','.agenda',.4],['.launch','.bolts',.5],['.heist','.vermelho',.6]]){
       const read=()=>page.locator(moving).evaluate(el=>getComputedStyle(el).transform);
-      await advance(scene,.76);
+      await go(scene,at);
       await expect(page.locator(moving)).toBeInViewport();
       const before=await read();
-      await advance(scene,.46);
+      await go(scene,at+.12);
       await expect.poll(read).not.toBe(before);
-      await advance(scene,.76);
+      await go(scene,at);
       await expect.poll(read).toBe(before);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     }

@@ -101,7 +101,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   }
   if(!showHash())showTab("sobre",false);
   // Track the original bookmark only while the reader stays on it. Wait for
-  // layout (including the newly drawn contours) before observing earlier feeds.
+  // layout before observing earlier feeds.
   const landing = document.activeElement;
   const fragment = location.hash;
   const initialY = scrollY;
@@ -161,7 +161,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   const posters=document.querySelectorAll(".film a");
   function reveal(link){
     if (link.querySelector("img"))return;
-    const image=new Image(1672,941);
+    const image=new Image(link.dataset.largura,link.dataset.altura);
     image.alt=link.dataset.description;
     image.decoding="async";
     image.src=link.href;
@@ -176,6 +176,26 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     },{rootMargin:"55% 0px"});
     for(const link of posters)nearby.observe(link);
   }else posters.forEach(reveal);
+
+  // As imagens de cada capítulo esperam em <noscript> até ele ficar a uma tela de distância.
+  // O lazy nativo começa cedo demais aqui e pesaria na primeira visita.
+  const chapters=document.querySelectorAll("#featured-projects article");
+  function unpack(chapter){
+    for(const pending of chapter.querySelectorAll("noscript.perto")){
+      const box=document.createElement("template");
+      box.innerHTML=pending.textContent;
+      pending.replaceWith(box.content);
+    }
+  }
+  if ("IntersectionObserver" in window){
+    const nearby=new IntersectionObserver(entries=>{
+      for (const {target,isIntersecting} of entries)if(isIntersecting){
+        nearby.unobserve(target);
+        unpack(target);
+      }
+    },{rootMargin:"100% 0px"});
+    for(const chapter of chapters)nearby.observe(chapter);
+  }else chapters.forEach(unpack);
 
   const viewer=document.getElementById("art-view");
   if (viewer?.showModal){
@@ -302,25 +322,6 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   }
   update();
 
-  // Curvas de nível criadas uma vez e projetadas na transição para o perfil.
-  const ridges = document.querySelector(".contours");
-  for(let i=0;i<29;i++){
-    const line = document.createElementNS("http://www.w3.org/2000/svg","path");
-    let d="";
-    for(let x=0;x<=720;x+=8){
-      const y = 184 + i*5.4 - (150-3*i)*Math.exp(-((x-327-i*4)**2)/10500)
-        - 96*Math.exp(-((x-555+i*3)**2)/8400) - 65*Math.exp(-((x-110-i*2)**2)/8400)
-        + 8*Math.sin(x*.044+i*.2) + 3*Math.sin(x*.13+i*.32);
-      d+=(x?"L":"M")+(10+x)+" "+Math.round(y);
-    }
-    line.setAttribute("d",d);
-    if(i===8)line.setAttribute("stroke","#ff924d");
-    ridges.append(line);
-  }
-  const skyline = ridges.cloneNode(true);
-  skyline.setAttribute("class","sky-lines");
-  skyline.setAttribute("preserveAspectRatio","none");
-  hero.append(skyline);
   // Keep the name and contact links available even if the portrait fails.
   const background = hero.querySelector(".pro-signature img");
   background.addEventListener("error",()=>hero.classList.add("no-photo"),{once:true});

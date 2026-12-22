@@ -58,30 +58,55 @@ test('opening styles recover if the first download fails', async ({ page }) => {
   expect(count).toBe(2);
 });
 
-for(const width of [320,1280]){
-  test('Creator opening cuts between reel frames without a wireframe canvas at '+width+'px',async({page})=>{
-    await page.setViewportSize({width,height:640});
+for(const [width,height] of [[320,640],[390,844],[1280,640],[844,390],[568,320],[780,290]]){
+  test(`Creator opening parts two GT doors over the real page at ${width}x${height}`,async({page})=>{
+    await page.setViewportSize({width,height});
     await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.clock.install();
     await page.goto('/');
-    const trigger=page.locator('#gt-replay');
-    const dialog=page.locator('#gt-intro');
-    const strip=dialog.locator('.gt-reel-strip');
+    await page.clock.pauseAt(await page.evaluate(()=>Date.now()+60000));
+    const trigger=page.locator('#gt-replay'),dialog=page.locator('#gt-intro');
+    const doors=()=>dialog.locator('.gt-intro-doors i').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().x));
     await trigger.press('Enter');
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator('canvas')).toHaveCount(0);
-    await expect(strip.locator('button')).toHaveCount(6);
-    await expect(strip.locator('[data-current]')).toHaveCount(1);
-    await expect(dialog.locator('.gt-reel-frame')).toHaveText('01');
+    await page.clock.runFor(200);
+    await expect(dialog).toHaveAttribute('data-act','corredor');
+    await expect(dialog.getByRole('button',{name:/Pular abertura/})).toBeInViewport({ratio:1});
+    await expect(dialog.getByRole('button',{name:'Pausar',exact:true})).toBeInViewport({ratio:1});
     const title=await dialog.locator('.gt-intro-title').boundingBox();
     expect(title.x).toBeGreaterThanOrEqual(0);
     expect(title.x+title.width).toBeLessThanOrEqual(width);
-    await expect(dialog.locator('.gt-reel-frame')).toHaveText('02');
-    await expect(strip.locator('button').nth(1)).toHaveAttribute('data-current','');
-    await page.keyboard.press('Escape');
+    const [g,t]=await doors();
+    await page.clock.runFor(3700);
+    await expect(dialog).toHaveAttribute('data-act','portas');
+    const [g2,t2]=await doors();
+    expect(g2).toBeLessThan(g);
+    expect(t2).toBeGreaterThan(t);
+    // O que aparece entre as portas é a capa, sem imagem de cobertura.
+    await expect(dialog).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(page.locator('.creator-hero')).toBeInViewport();
+    await page.clock.runFor(2000);
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
+    expect(await page.evaluate(()=>scrollY)).toBe(0);
   });
 }
+
+test('skipping the opening returns the visitor to the same place',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  const trigger=page.locator('#gt-replay');
+  await trigger.scrollIntoViewIfNeeded();
+  const place=await page.evaluate(()=>scrollY);
+  expect(place).toBeGreaterThan(0);
+  await trigger.press('Enter');
+  await expect(page.locator('#gt-intro')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#gt-intro')).toBeHidden();
+  await expect(trigger).toBeFocused();
+  expect(Math.abs(await page.evaluate(()=>scrollY)-place)).toBeLessThanOrEqual(2);
+});
 
 for(const path of ['/']){
   test('a delayed opening does not interrupt a visitor who moved on: '+path,async({page})=>{
@@ -144,45 +169,6 @@ test('Creator gives feedback during a slow opening and clears it after retry',as
   await page.keyboard.press('Escape');
   await expect(replay).toBeFocused();
 });
-
-for(const [width,height] of [[390,844],[844,390]]){
-  test(`Creator opening separates the reel frame and captions at ${width}x${height}`,async({page})=>{
-    await page.setViewportSize({width,height});
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.goto('/');
-    await page.locator('#gt-replay').press('Enter');
-    const dialog=page.locator('#gt-intro');
-    await expect(dialog.locator('.gt-reel-frame')).toHaveText('02');
-    const copy=await dialog.locator('.gt-intro-copy').boundingBox();
-    const reel=await dialog.locator('.gt-reel-art').boundingBox();
-    const footer=await dialog.locator('.gt-intro-bottom').boundingBox();
-    expect(reel.height).toBeGreaterThan(72);
-    expect(reel.y+reel.height).toBeLessThanOrEqual(copy.y);
-    expect(copy.y+copy.height).toBeLessThanOrEqual(footer.y+1);
-    await expect(dialog.getByRole('button',{name:/Pular abertura/})).toBeInViewport();
-    await expect(dialog.locator('.gt-intro-bottom')).toBeInViewport();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#gt-replay')).toBeFocused();
-  });
-}
-
-for(const [width,height] of [[568,320],[780,290]]){
-  test(`The Creator frame number fits a short display at ${width}x${height}`,async({page})=>{
-    await page.setViewportSize({width,height});
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.goto('/');
-    await page.locator('#gt-replay').press('Enter');
-    const dialog=page.locator('#gt-intro');
-    const number=dialog.locator('.gt-reel-frame');
-    await expect(number).toHaveText('02');
-    const n=await number.boundingBox();
-    const r=await dialog.locator('.gt-reel-art').boundingBox();
-    expect(r.height).toBeGreaterThanOrEqual(75);
-    expect(n.height).toBeGreaterThanOrEqual(16);
-    expect(n.y+n.height).toBeLessThanOrEqual(r.y+r.height-3);
-    await expect(dialog.locator('.gt-intro-bottom')).toBeInViewport();
-  });
-}
 
 test('a stalled opening stylesheet times out and can be retried',async({page})=>{
   await page.setViewportSize({width:390,height:844});
@@ -248,85 +234,51 @@ test('an unresponsive intro script can be retried without a late duplicate openi
   }finally{release()}
 });
 
-test('Creator displays a different illuminated composition in each of the six opening frames',async({page})=>{
-  await page.setViewportSize({width:390,height:760});
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.clock.install();
-  await page.goto('/');
-  await page.clock.pauseAt(new Date(Date.now()+1000));
-  const trigger=page.locator('#gt-replay');
-  const dialogue=page.locator('#gt-intro');
-  const frame=dialogue.locator('.gt-reel-frame');
-  const art=dialogue.locator('.gt-frame-illustration');
-  const active=art.locator('[data-frame-art][data-active]');
-  await trigger.press('Enter');
-  await expect(dialogue).toBeVisible();
-  await page.clock.runFor(100);
-  await expect(art).toHaveAttribute('aria-hidden','true');
-  await expect(art.locator('[data-frame-art]')).toHaveCount(6);
-  const shapes=['origem','jogos','fe','disciplina','resenha','identidade'];
-  for(const [i,shape] of shapes.entries()){
-    await expect(frame).toHaveText(String(i+1).padStart(2,'0'));
-    await expect(active).toHaveCount(1);
-    await expect(active).toHaveAttribute('data-frame-art',shape);
-    await expect(active).toHaveCSS('display','inline');
-    const size=await active.evaluate(el=>el.getBBox().width);
-    expect(size).toBeGreaterThan(150);
-    if(i<shapes.length-1)await page.clock.runFor(1750);
-  }
-  await page.keyboard.press('Escape');
-  await expect(dialogue).toBeHidden();
-  await expect(trigger).toBeFocused();
-});
-
 for(const [width,height] of [[320,640],[780,290]]){
-  test(`Creator can pause a reel frame and resume without skipping it at ${width}×${height}`,async({page})=>{
+  test(`Creator can pause the opening and resume without losing the place at ${width}×${height}`,async({page})=>{
     await page.setViewportSize({width,height});
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.clock.install();
     await page.goto('/');
     await page.clock.pauseAt(await page.evaluate(()=>Date.now()+60000));
-    const play=page.locator('#gt-replay'), dialog=page.locator('#gt-intro');
-    const frame=dialog.locator('.gt-reel-frame'), progress=dialog.locator('.gt-intro-progress span');
+    const play=page.locator('#gt-replay'),dialog=page.locator('#gt-intro'),progress=dialog.locator('.gt-intro-progress span');
+    const at=()=>progress.evaluate(el=>parseFloat(el.style.transform.slice(7)));
     await play.press('Enter');
     await expect(dialog).toBeVisible();
-    await page.clock.runFor(120);
-    await expect(frame).toHaveText('01');
+    await page.clock.runFor(1000);
     const pause=dialog.getByRole('button',{name:'Pausar',exact:true});
     const skip=dialog.getByRole('button',{name:/Pular abertura/});
-    await expect(pause).toBeInViewport();
-    await expect(skip).toBeInViewport();
     await pause.press('Enter');
     const resume=dialog.getByRole('button',{name:'Continuar',exact:true});
     await expect(resume).toBeFocused();
-    const stopped=await progress.evaluate(el=>el.style.transform);
+    const stopped=await at();
+    expect(stopped).toBeGreaterThan(.1);
+    expect(stopped).toBeLessThan(.3);
     await page.clock.fastForward(12000);
     await expect(dialog).toBeVisible();
-    await expect(frame).toHaveText('01');
-    expect(await progress.evaluate(el=>el.style.transform)).toBe(stopped);
+    expect(await at()).toBe(stopped);
     await resume.press('Enter');
     await expect(pause).toBeFocused();
-    await expect(frame).toHaveText('01');
-    await page.clock.fastForward(2100);
-    await expect(frame).toHaveText('02');
-    await pause.press('Enter');
+    await page.clock.runFor(500);
+    expect(await at()).toBeGreaterThan(stopped);
+    expect(await at()).toBeLessThan(.5);
     await skip.click();
     await expect(dialog).toBeHidden();
     await expect(play).toBeFocused();
     await play.press('Enter');
     await expect(pause).toBeVisible();
-    await page.clock.runFor(120);
-    await expect(frame).toHaveText('01');
+    await page.clock.runFor(100);
+    expect(await at()).toBeLessThan(.1);
   });
 }
 
-test('Creator keeps the current frame while the page is hidden and waits for Continuar',async({page})=>{
+test('Creator holds the opening while the page is hidden and waits for Continuar',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.clock.install();
   await page.goto('/');
   await page.clock.pauseAt(await page.evaluate(()=>Date.now()+60000));
-  const play=page.locator('#gt-replay'),dialog=page.locator('#gt-intro'),frame=dialog.locator('.gt-reel-frame');
+  const play=page.locator('#gt-replay'),dialog=page.locator('#gt-intro');
   const progress=dialog.locator('.gt-intro-progress span');
   const setHidden=async hidden=>page.evaluate(value=>{
     Object.defineProperty(document,'hidden',{value,configurable:true});
@@ -334,40 +286,32 @@ test('Creator keeps the current frame while the page is hidden and waits for Con
   },hidden);
   await play.press('Enter');
   await expect(dialog).toBeVisible();
-  await page.clock.runFor(1950);
-  await expect(frame).toHaveText('02');
+  await page.clock.runFor(1500);
   const stopped=await progress.evaluate(el=>el.style.transform);
   await setHidden(true);
   await page.clock.fastForward(15000);
   await setHidden(false);
   const resume=dialog.getByRole('button',{name:'Continuar',exact:true});
-  await expect(dialog).toBeVisible({timeout:2000});
   await expect(resume).toBeVisible();
   await page.clock.fastForward(2500);
-  await expect(frame).toHaveText('02');
   expect(await progress.evaluate(el=>el.style.transform)).toBe(stopped);
   await resume.press('Enter');
-  await page.clock.fastForward(1700);
-  await expect(frame).toHaveText('03');
+  await page.clock.runFor(1700);
+  await expect(dialog).toHaveAttribute('data-act','portas');
   await page.keyboard.press('Escape');
   await expect(play).toBeFocused();
 });
 
-test('Creator shows frame one before animation callbacks, including on replay',async({page})=>{
+test('Creator paints the closed doors before animation callbacks, including on replay',async({page})=>{
   await page.setViewportSize({width:390,height:640});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.clock.install();
   await page.goto('/');
   const dialog=page.locator('#gt-intro');
-  const snapshot=()=>dialog.evaluate(el=>({
-    frame:el.querySelector('.gt-reel-frame').textContent,
-    art:el.querySelector('[data-frame-art][data-active]')?.dataset.frameArt,
-    title:el.querySelector('.gt-intro-title').textContent,
-    progress:el.querySelector('.gt-intro-progress span').style.transform,
-  }));
-  const expectFirst=()=>expect(snapshot()).resolves.toEqual({
-    frame:'01',art:'origem',title:'Bem-vindo ao Universo GT.',progress:'scaleX(0)',
-  });
+  const expectFirst=()=>expect(dialog.evaluate(el=>({
+    act:el.dataset.act,progress:el.querySelector('.gt-intro-progress span').style.transform,
+    doors:[...el.querySelectorAll('.gt-intro-doors i')].map(door=>door.getBoundingClientRect().x),
+  }))).resolves.toEqual({act:'corredor',progress:'scaleX(0)',doors:[0,195]});
   const playBeforeNextFrame=async()=>{
     await page.evaluate(async()=>{
       const raf=window.requestAnimationFrame;
@@ -384,52 +328,9 @@ test('Creator shows frame one before animation callbacks, including on replay',a
     });
     await expect(dialog).toBeVisible();
   };
-
   await playBeforeNextFrame();
   await expectFirst();
-  await page.keyboard.press('Escape');
-  await page.locator('#gt-replay').press('Enter');
-  await expect(dialog).toBeVisible();
-  await page.clock.fastForward(2050);
-  await expect(dialog.locator('.gt-reel-frame')).toHaveText('02');
   await page.keyboard.press('Escape');
   await playBeforeNextFrame();
   await expectFirst();
 });
-
-
-for(const [width,height] of [[320,640],[780,290]]){
-  test(`Creator can choose and hold any opening frame at ${width}×${height}`,async({page})=>{
-    await page.setViewportSize({width,height});
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.clock.install();
-    await page.goto('/');
-    await page.clock.pauseAt(await page.evaluate(()=>Date.now()+60000));
-    const play=page.locator('#gt-replay'),dialog=page.locator('#gt-intro');
-    const chooser=dialog.getByRole('group',{name:'Cenas da abertura'});
-    await play.press('Enter');
-    const fourth=chooser.getByRole('button',{name:'Cena 4: Disciplina'});
-    await expect(fourth).toBeInViewport();
-    const last=chooser.getByRole('button',{name:'Cena 6: Identidade'});
-    await expect(last).toBeInViewport();
-    expect((await last.boundingBox()).width).toBeGreaterThanOrEqual(28);
-    expect((await last.boundingBox()).height).toBeGreaterThanOrEqual(28);
-    await fourth.press('Enter');
-    await expect(fourth).toBeFocused();
-    await expect(fourth).toHaveAttribute('aria-current','step');
-    await expect(dialog.locator('.gt-reel-frame')).toHaveText('04');
-    await expect(dialog.locator('[data-frame-art][data-active]')).toHaveAttribute('data-frame-art','disciplina');
-    await page.clock.fastForward(12000);
-    await expect(dialog.locator('.gt-reel-frame')).toHaveText('04');
-    await last.click();
-    await expect(dialog.locator('.gt-reel-frame')).toHaveText('06');
-    await expect(last).toHaveAttribute('aria-current','step');
-    await expect(fourth).not.toHaveAttribute('aria-current');
-    await fourth.press('Space');
-    await dialog.getByRole('button',{name:'Continuar',exact:true}).press('Enter');
-    await page.clock.fastForward(1840);
-    await expect(dialog.locator('.gt-reel-frame')).toHaveText('05');
-    await page.keyboard.press('Escape');
-    await expect(play).toBeFocused();
-  });
-}
