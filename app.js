@@ -68,7 +68,9 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     if(expand)reposEl.querySelector("article:nth-of-type(4) a")?.focus();
     else more.scrollIntoView({block:"nearest"});
   });
-  document.querySelector('.tabs a[href="#contato"]').addEventListener("click",closeMenu);
+  const contactLink = document.querySelector('.tabs a[href="#contato"]');
+  const contact = document.getElementById("contato");
+  contactLink.addEventListener("click",closeMenu);
   function repoCard(r) {
     var lang = r.language ? " · " + escapeHtml(r.language) : "";
     var desc = r.description ? r.description : "Sem descrição.";
@@ -252,19 +254,20 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     });
   }
   if(!showHash())showTab("sobre",false);
-  // The webfont can reflow all the preceding cases on the first direct visit.
+  // Track the original bookmark only while the reader stays on it. Wait for
+  // layout (including the newly drawn contours) before observing earlier feeds.
   const landing = document.activeElement;
-  if (location.hash && landing?.matches("main h2,main h3")) {
-    const fragment = location.hash;
-    const initialY = scrollY;
-    document.fonts?.ready.then(()=>{
-      if(location.hash!==fragment || document.activeElement!==landing || Math.abs(scrollY-initialY)>1)return;
-      const bounds = landing.getBoundingClientRect();
-      if(bounds.top < document.querySelector(".topbar").offsetHeight || bounds.bottom>innerHeight){
-        landing.scrollIntoView({behavior:"instant",block:"center"});
-      }
+  const fragment = location.hash;
+  const initialY = scrollY;
+  const positioned = new Promise(resolve=>requestAnimationFrame(resolve))
+    .then(()=>document.fonts?.ready)
+    .then(()=>{
+      if(!fragment || location.hash!==fragment || document.activeElement!==landing ||
+        Math.abs(scrollY-initialY)>1 || !landing?.matches("main h2,main h3"))return;
+      const isProject = landing.matches("h3");
+      const destination = isProject ? landing : landing.closest(".panel");
+      destination?.scrollIntoView({behavior:"instant",block:isProject?"center":"start"});
     });
-  }
   addEventListener("hashchange",()=>{if(!showHash()&&!location.hash)showTab("sobre",false)});
 
   // Changing a demo never sends a request or stores any data.
@@ -298,8 +301,10 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     // A destination just below an empty feed must not request the feed
     // behind the fixed navigation bar and push that destination away.
     }, {rootMargin:"-80px 0px 0px"});
-    lazy.observe(reposEl);
-    lazy.observe(postsEl);
+    positioned.then(()=>{
+      lazy.observe(reposEl);
+      lazy.observe(postsEl);
+    });
   } else {
     loadProjects();
     loadPosts();
@@ -320,13 +325,16 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     const h = window.innerHeight;
     const moving = motionAllowed();
     const selected = panels.filter(p=>!p.hidden && p.getBoundingClientRect().top<=h*.36).pop();
-    const visible = [...scenes].map(scene=>{
+    const visible = moving ? [...scenes].map(scene=>{
       const figure = scene.querySelector(".study");
       return [scene,scene.getBoundingClientRect(),figure?.getBoundingClientRect()];
-    });
+    }) : [];
     document.body.classList.toggle("at-peak",window.scrollY < 36);
+    const atContact = contact.getBoundingClientRect().top <= h*.36;
+    if(atContact)contactLink.setAttribute("aria-current","location");
+    else contactLink.removeAttribute("aria-current");
     for(const tab of tabs){
-      if(selected?.id === "panel-"+tab.dataset.tab)tab.setAttribute("aria-current","location");
+      if(!atContact && selected?.id === "panel-"+tab.dataset.tab)tab.setAttribute("aria-current","location");
       else tab.removeAttribute("aria-current");
     }
     if(!moving)return;

@@ -108,7 +108,7 @@ h1 span+span{transform-origin:left center;transform:perspective(65vw) rotateY(ca
   position:absolute;z-index:2;inset:auto var(--pad) clamp(32px,8svh,104px);
   display:flex;align-items:end;justify-content:space-between;gap:1.3rem;
 }
-.hero-caption p{font-size:clamp(1.15rem,2vw,2rem);line-height:1.25;font-weight:500;letter-spacing:-.025em}
+.hero-caption p{width:max-content;max-width:100%;text-wrap:wrap;font-size:clamp(1.15rem,2vw,2rem);line-height:1.25;font-weight:500;letter-spacing:-.025em}
 .hero-caption p span{font-size:.76em;color:#d9e4ef;letter-spacing:normal}
 .hero-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .hero-actions .btn span{font-size:1.3rem;line-height:1}
