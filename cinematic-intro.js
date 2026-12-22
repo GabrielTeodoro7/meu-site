@@ -23,7 +23,7 @@ await new Promise((resolve,reject)=>{
 });
 const dlg=document.getElementById("gt-intro");
 const ui=document.createElement("template");
-ui.innerHTML=`<div class="gt-intro-doors" aria-hidden="true"><i>G</i><i>T</i></div><div class="gt-intro-ui"><div class="gt-intro-top"><span>Universo GT</span><div class="gt-intro-actions"><button data-pause type="button">Pausar</button><button data-skip type="button">Pular abertura ↗</button></div></div><div class="gt-intro-copy"><p class="gt-intro-title">Bem-vindo ao Universo GT.</p><p class="gt-intro-sub">Gameplay. Resenha. Vida real.</p></div><div class="gt-intro-progress" aria-hidden="true"><span></span></div></div>`;
+ui.innerHTML=`<div class="gt-intro-doors" aria-hidden="true"><i><svg viewBox="0 0 413 452"><path d="M413 0H103L0 103v90l206 223v-93L60 168v-41l65-66h228z"/></svg></i><i><svg viewBox="0 0 413 452"><path d="M413 155H106l58 60h74v237l60-62V215h59z"/></svg></i></div><div class="gt-intro-ui"><div class="gt-intro-top"><span>Universo GT</span><div class="gt-intro-actions"><button data-pause type="button">Pausar</button><button data-skip type="button">Pular abertura ↗</button></div></div><div class="gt-intro-copy"><p class="gt-intro-title">Bem-vindo ao Universo GT.</p><p class="gt-intro-sub">Gameplay. Resenha. Vida real.</p></div><div class="gt-intro-progress" aria-hidden="true"><span></span></div></div>`;
 dlg.append(ui.content);
 const skip=dlg.querySelector("[data-skip]"),pause=dlg.querySelector("[data-pause]"),copy=dlg.querySelector(".gt-intro-copy"),progress=dlg.querySelector(".gt-intro-progress span"),doors=dlg.querySelectorAll(".gt-intro-doors i");
 const motion=document.getElementById("gt-motion-pref"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -57,7 +57,8 @@ async function createFilm(){
     const k=Math.min(devicePixelRatio||1,2,Math.sqrt(budget/(w*h))),x=Math.max(2,Math.round(w*k)),y=Math.max(2,Math.round(h*k));
     if(canvas.width!==x||canvas.height!==y){canvas.width=x;canvas.height=y}
     const plan=scene.plano({T:t*.665,tela:w/h,tempo:now/1000});
-    plan.giro[1]=plan.giro[5]=plan.homem[3]=0;
+    // No Creator, atrás das portas está a própria página: sem estúdio nem retrato, com luz de brasa.
+    plan.giro[1]=plan.giro[5]=plan.homem[3]=plan.brilho=0;plan.luz=[1,.33,.07];
     draw(plan,now/1000,1);
   };
 }

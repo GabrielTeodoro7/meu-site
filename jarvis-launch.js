@@ -134,4 +134,6 @@
       button.removeAttribute('aria-busy');
     }
   }
+  // O Modo Pro não carrega o guia: manda quem quer perguntar para cá, com a conversa aberta.
+  if (location.hash==='#gt-chat') launch();
 })();

@@ -41,7 +41,7 @@
 <body data-experience="pro">
 <a class="skip-link" href="#inicio">Pular para conteúdo</a>
 <header class="topbar">
-  <a class="brand" href="#inicio"><strong>GT</strong> <span>Modo Pro</span></a>
+  <a class="brand" href="#inicio" aria-label="GT, Modo Pro: início"><svg viewBox="0 0 413 452" aria-hidden="true"><path d="M413 0H103L0 103v90l206 223v-93L60 168v-41l65-66h228zM413 155H106l58 60h74v237l60-62V215h59z"/></svg> <span>Modo Pro</span></a>
   <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   <nav id="site-nav" class="tabs" aria-label="Seções do site">
     <button class="tab" data-tab="sobre" type="button">Sobre mim</button>
@@ -58,7 +58,7 @@
   <div class="ascent" data-scene>
   <section class="hero" aria-label="Gabriel Teodoro">
     <div class="pro-signature">
-      <img src="assets/serra/gabriel-recorte.webp" alt="Gabriel Teodoro sorrindo, de óculos e camiseta preta" width="1152" height="1053" fetchpriority="high">
+      <img src="assets/serra/gabriel-branco.webp" alt="Gabriel Teodoro sorrindo, de óculos e camiseta preta" width="1344" height="1228" fetchpriority="high">
     </div>
     <div class="hero-copy">
       <h1><span>Gabriel</span> <span>Teodoro</span></h1>
@@ -165,7 +165,7 @@
           </div>
           <figcaption>
             <span class="demo-label">Simulação local</span>
-            <span class="demo-caption" aria-live="polite" data-next="A cozinha recebe a comanda com os itens e o total.">O pedido #1001 está pronto para sair do celular.</span>
+            <span class="demo-caption" aria-live="polite" data-next="A cozinha recebe a comanda com os itens e o total.">O pedido #1001 passa por três telas.</span>
             <button type="button" class="simulate" hidden>Enviar à cozinha</button>
           </figcaption>
         </figure>
@@ -179,6 +179,12 @@
           <p>Refiz esse painel aqui a partir do código do repositório. As chaves mudam este capítulo inteiro.</p>
           <a href="https://github.com/GabrielTeodoro7/aprimore6.0" target="_blank" rel="noopener">Ver no GitHub<i class="external" aria-hidden="true"></i></a>
           <a href="https://github.com/GabrielTeodoro7/aprimore6.0/blob/a6df415ddd1ec4fbc373341dcf76a35aa91d2294/aprimore6.0/README.md#L1-L20">Ver documentação técnica<i class="external" aria-hidden="true"></i></a>
+          <div class="film">
+            <a href="assets/pro/cenas/aprimore-inicio.webp" aria-label="Ampliar a página inicial do Aprimore" data-description="Página inicial do Aprimore Educação aberta no navegador" data-largura="1280" data-altura="800">
+              <div class="film-crop"><noscript><img src="assets/pro/cenas/aprimore-inicio.webp" width="1280" height="800" alt="Página inicial do Aprimore Educação, com a frase “Toda criança aprende do seu jeito.”" loading="lazy" decoding="async"></noscript></div>
+              <span>Tela real, capturada do projeto no ar</span>
+            </a>
+          </div>
         </div>
         <figure class="study">
           <div class="illustration">
@@ -212,6 +218,7 @@
           <p>O LaunchControl reúne solicitações de manutenção e orçamentos entre clientes, oficinas e fornecedores. Desenvolvemos o projeto em equipe na UNICEPLAC, com Java, Spring Boot, MySQL, HTML, CSS e JavaScript.</p>
           <p>Minha parte incluiu o menu para celular e a redefinição de senha. Fiz a lista de requisitos reagir à digitação para a pessoa poder corrigir a senha antes de enviar o formulário.</p>
           <a href="https://github.com/GabrielTeodoro7/projeto-integrador" target="_blank" rel="noopener">Ver no GitHub<i class="external" aria-hidden="true"></i></a>
+          <a href="https://youtu.be/C5ngAb8KTms" target="_blank" rel="noopener">Assistir ao pitch, 3min51<i class="external" aria-hidden="true"></i></a>
           <details>
             <summary>Contribuições no LaunchControl</summary>
             <p>Também contribuí na página inicial. Confira duas das minhas alterações e os créditos do projeto.</p>
@@ -293,6 +300,10 @@
             </div>
             <p class="demo-label">Simulação local · Sem bots · Arte conceitual, não é captura do jogo</p>
           </fieldset>
+          <figure class="mesa">
+            <noscript class="perto"><img src="assets/pro/cenas/mesa.webp" width="1086" height="1448" alt="Minha mesa: monitor com a arte do DEU BICHO! na tela, teclado mecânico e uma fogueira de madeira ao lado" decoding="async"></noscript>
+            <figcaption>A mesa onde eu programo.<span>Foto minha, com a arte do jogo aplicada na tela.</span></figcaption>
+          </figure>
           <div class="porta" aria-hidden="true"><b>DOCA <i>07</i></b></div>
         </div>
       </article>
@@ -336,7 +347,7 @@
   </section>
 
   <section class="contact" id="contato" tabindex="-1" aria-label="Contato" data-scene>
-    <div class="final">
+    <div class="final"><div class="convite">
       <h2>Vamos conversar?</h2>
       <p>Quer conversar sobre uma vaga, um projeto ou uma parceria? Me encontre no LinkedIn ou no Instagram.</p>
       <div class="contatos">
@@ -346,13 +357,14 @@
         <a class="btn ghost" href="assets/pro/Gabriel-Teodoro.pdf" download>Currículo (PDF)</a>
         <a class="btn ghost" href="#panel-projetos">Rever os projetos ↑</a>
       </div>
-    </div>
+    </div></div>
   </section>
 </main>
 <footer>
   <a href="https://github.com/GabrielTeodoro7/meu-site" target="_blank" rel="noopener">Gabriel Teodoro · Universo GT<i class="external" aria-hidden="true"></i></a>
   <button class="btn ghost" id="gt-customize" type="button">Personalizar experiência</button>
-  <button id="command-open" class="btn ghost" type="button">Navegação rápida · Ctrl + K</button>
+  <button id="command-open" class="btn ghost" type="button">Navegação rápida<span class="tecla"> · Ctrl + K</span></button>
+  <a href="index.html#gt-chat">Perguntar ao J.A.R.V.I.S.</a>
   <details class="shortcuts">
     <summary>Atalhos por texto</summary>
     <form id="terminal-form">
