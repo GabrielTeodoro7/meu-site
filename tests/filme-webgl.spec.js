@@ -3,7 +3,8 @@ const {test,expect}=require('@playwright/test');
 // O CI não tem placa de vídeo. Aqui o Chromium desenha o WebGL no processador, só para
 // garantir que os shaders compilam, que a cena aparece e que a página sobrevive sem ela.
 test.use({launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}});
-test.setTimeout(180000);
+// No servidor do CI, montar uma cena já passou de 25 segundos. Os limites medem travamento, não velocidade.
+test.setTimeout(300000);
 
 async function comWebGL(page){
   const erros=[];
@@ -44,14 +45,14 @@ test('A abertura e o freio desenham em WebGL sem erro e dentro do peso previsto'
   // Os contatos ficam prontos durante a abertura, sem esperar a cena terminar.
   await expect(page.locator('.hero').getByRole('link',{name:'LinkedIn'})).toBeInViewport({ratio:1});
   await expect(page.locator('.hero .cv-link')).toBeInViewport({ratio:1});
-  await expect.poll(()=>cores(page),{timeout:30000}).toBeGreaterThan(12);
+  await expect.poll(()=>cores(page),{timeout:60000}).toBeGreaterThan(12);
   const bytes=await page.evaluate(origem=>Object.values(Object.fromEntries([...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')]
     .filter(e=>e.name.startsWith(origem)).map(e=>[e.name,e.decodedBodySize]))).reduce((a,b)=>a+b,0),new URL(baseURL).origin);
   expect(bytes,'primeira visita com a cena 3D, sem compressão').toBeLessThanOrEqual(224*1024);
   await page.locator('.launch').evaluate(el=>scrollBy({top:el.getBoundingClientRect().top+(el.offsetHeight-innerHeight)*.5,behavior:'instant'}));
   await expect(raiz).toHaveClass(/freio/,{timeout:40000});
   await expect(page.locator('.launch .illustration')).toHaveCSS('visibility','hidden');
-  await expect.poll(()=>cores(page),{timeout:30000}).toBeGreaterThan(12);
+  await expect.poll(()=>cores(page),{timeout:60000}).toBeGreaterThan(12);
   expect(await page.evaluate(()=>window.glDeTeste.getError())).toBe(0);
   expect(erros).toEqual([]);
 });
@@ -82,10 +83,10 @@ test('A cidade, o caderno e a mesa aparecem na ordem da rolagem e voltam com ela
   const descida=Array.from({length:21},(_,i)=>.24+i*.021);
   expect(await paradas(descida)).toEqual([0,1,2]);
   await ir('.pede',.42);
-  await expect.poll(()=>cores(page),{timeout:30000}).toBeGreaterThan(12);
+  await expect.poll(()=>cores(page),{timeout:60000}).toBeGreaterThan(12);
   expect(await paradas(descida.reverse())).toEqual([2,1,0]);
   await ir('.aprimore',.45);
-  await expect.poll(()=>cores(page),{timeout:30000}).toBeGreaterThan(12);
+  await expect.poll(()=>cores(page),{timeout:60000}).toBeGreaterThan(12);
   // No fim do capítulo do jogo, a arte encolhe até caber no monitor da mesa.
   await ir('.heist',.99);
   await expect(page.locator('.mesa')).toHaveCSS('visibility','visible');
@@ -121,11 +122,11 @@ test('O boneco senta no nome e a estrada da Trajetória leva até o contato',asy
   const ir=f=>trajetoria.evaluate((el,f)=>{const r=el.getBoundingClientRect();scrollBy({top:r.top+f*(r.height-innerHeight),behavior:'instant'})},f);
   const opacidade=i=>marcos.nth(i).evaluate(el=>Number(getComputedStyle(el).opacity));
   await ir(.25);
-  await expect.poll(()=>opacidade(0),{timeout:30000}).toBeGreaterThan(.9);
+  await expect.poll(()=>opacidade(0),{timeout:60000}).toBeGreaterThan(.9);
   expect(await opacidade(1)).toBeLessThan(.1);
-  await expect.poll(()=>cores(page),{timeout:30000}).toBeGreaterThan(12);
+  await expect.poll(()=>cores(page),{timeout:60000}).toBeGreaterThan(12);
   await ir(.66);
-  await expect.poll(()=>opacidade(1),{timeout:30000}).toBeGreaterThan(.9);
+  await expect.poll(()=>opacidade(1),{timeout:60000}).toBeGreaterThan(.9);
   await ir(1);
   await page.locator('#contato').evaluate(el=>el.scrollIntoView({block:'end',behavior:'instant'}));
   await expect(page.locator('#contato').getByRole('link',{name:'LinkedIn'})).toBeInViewport();
