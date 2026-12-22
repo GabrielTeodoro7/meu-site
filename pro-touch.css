@@ -408,6 +408,7 @@ body.tracking .heist>.case-copy{text-shadow:0 2px 18px #0a0c10,0 0 2px #0a0c10}
 :root:not(.filme) .final::after{content:"";position:absolute;z-index:-2;left:50%;bottom:-4svh;height:min(94svh,150vw);aspect-ratio:1408/1287;translate:-50% 0;background:url(assets/serra/gabriel-branco.webp) 50% 100%/contain no-repeat}
 .contact h2{font-size:clamp(2.2rem,3.9vw,4.6rem)}
 .contact p{margin:.5rem auto 1.1rem;max-width:46ch}
+@media(min-width:1025px){.contact .convite p{max-width:none}}
 .contatos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px}
 footer{background:var(--night);color:var(--ivory);--text:var(--ivory);--bg:var(--night);--mark:var(--warm);--muted:#b4c2cf;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:28px var(--pad) 44px;font-size:.95rem}
 footer .btn{padding-inline:0}
@@ -446,10 +447,15 @@ body:has(#art-view[open]){overflow:hidden}
 }
 /* Em pé: o nome se empilha e os capítulos ganham enquadramento próprio. */
 @media(max-aspect-ratio:1/1){
-  .pro-signature{height:max(82svh,150vw);bottom:auto;top:25svh}
+  /* Sem WebGL: a camiseta segue até embaixo para o texto se apoiar nela. */
+  .hero{--foto:max(59svh,92vw)}
+  .hero::before{content:"";position:absolute;inset:calc(25svh + var(--foto) - 1px) 0 0;background:#18191b}
+  :is(.filme,.filme-espera) .hero::before{display:none}
+  .pro-signature{height:var(--foto);bottom:auto;top:25svh}
+  :root:not(.filme) .final::before{display:block}
   h1{font-size:min(30vw,17svh)}
   h1 span:first-child{top:13svh;right:auto;left:50%;transform-origin:right center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*-150vw),0,0) rotateY(calc(var(--camera)*48deg))}
-  h1 span+span{top:56svh;left:50%;z-index:3;transform-origin:left center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*150vw),0,0) rotateY(calc(var(--camera)*-48deg))}
+  h1 span+span{top:min(61svh,100svh - 258px);left:50%;z-index:3;transform-origin:left center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*150vw),0,0) rotateY(calc(var(--camera)*-48deg))}
   .hero::after{height:34svh}
   .hero-caption{bottom:max(8px,1.6svh)}
 }
@@ -558,6 +564,7 @@ body:has(#art-view[open]){overflow:hidden}
   .final{min-height:max(330px,100svh)}
   .contact h2{font-size:1.8rem}
   .contact p{display:none}
+  .convite{padding:10px 16px;background:#070b12e6}
   .contact .contatos{margin-top:6px}
   .tracking .study>figcaption :is(.demo-label,.demo-caption),.tracking .loja .crew .demo-label{display:none}
   .tracking .frase{top:46%;font-size:min(9vw,17svh)}

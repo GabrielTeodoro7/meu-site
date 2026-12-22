@@ -20,8 +20,8 @@ const ap={quadro:$(".study",cap.aprimore),linhas:$$(".frase span",cap.aprimore),
 const la={etapas:$$(".etapas li",cap.launch),porta:$(".porta",cap.launch),disco:$(".rotor",cap.launch),porcas:$(".bolts",cap.launch),cubo:$(".hub-back",cap.launch),pinca:$(".caliper",cap.launch)};
 const he={porta:$(".porta",cap.heist),loja:$(".loja",cap.heist),planos:$$(".plano",cap.heist),equipe:$$(".crew input",cap.heist),saldo:$(".crew-result",cap.heist),mesa:$(".mesa",cap.heist),cena:$(".diorama",cap.heist),painel:$(".crew",cap.heist)};
 const legenda=$(".hero-caption"),convite=$(".convite");
-// Quanto a cena sobe para o texto de baixo não encostar no nome, em telas em pé.
-const folga=(el,livre)=>W<H?lim((el.offsetHeight/H-livre)/.125,0,2.4):0;
+// Quanto a cena sobe para o texto de baixo não encostar no nome, em telas em pé. No celular deitado ela desce.
+const folga=(el,livre)=>W<H?lim((el.offsetHeight/H-livre)/.125,0,2.4):H<520?-.5:0;
 const iris=document.createElement("div");iris.className="iris";$("main").before(iris);
 const dobra=document.createElement("div");dobra.className="dobra";cap.aprimore.prepend(dobra);
 
