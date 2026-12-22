@@ -3,7 +3,7 @@
 const tabs=[...document.querySelectorAll("[data-tab]")], panels=[...document.querySelectorAll(".panel")], menu=document.getElementById("menu-toggle"), nav=document.getElementById("site-nav");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 function closeMenu(){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}
-// Keep this breakpoint aligned with the collapsed Pro navigation in responsive.css.
+// Keep this breakpoint aligned with the collapsed Pro navigation in pro-touch.css.
 matchMedia("(width > 1200px)").addEventListener("change",({matches})=>{
   if(matches)closeMenu();
 });
@@ -22,30 +22,28 @@ function focusPanelHeading(panel){
   }
   heading.focus({preventScroll:true});
 }
-function showTab(name,scroll){
+function showTab(name,scroll,keyboard=false){
   const panel=panels.find(p=>p.id==="panel-"+name);
   if(!panel)return;
-  tabs.forEach(t=>{
-    const active=t.dataset.tab===name;
-    t.classList.toggle("active",active);
-    t.setAttribute("aria-pressed",String(active));
-  });
-  panels.forEach(p=>{
-    const active=p===panel;
-    p.classList.toggle("active",active);
-    p.hidden=!active;
-  });
+  // The full portfolio stays in document order, including without scripts.
+  // Only the legacy Creator handoff is conditional.
+  const handoff = document.getElementById("panel-aovivo");
+  handoff.hidden = panel !== handoff;
   closeMenu();
   if(scroll){
     if(location.hash!=="#"+name)history.pushState(null,"","#"+name);
-    panel.scrollIntoView({behavior:reduced.matches||document.documentElement.dataset.gtMotion==="off"?"instant":"smooth",block:"start"});
+    // Keyboard jumps and distant destinations go straight to the target. A long
+    // smooth jump through lazy content can leave the focused heading off screen.
+    const near = Math.abs(panel.getBoundingClientRect().top) < 1.8 * innerHeight;
+    const animate = near && !keyboard && !reduced.matches && document.documentElement.dataset.gtMotion!=="off";
+    panel.scrollIntoView({behavior:animate?"smooth":"instant",block:"start"});
     focusPanelHeading(panel);
   }
   if(name==="projetos")loadProjects();
   if(name==="resenha")loadPosts();
 }
-tabs.forEach(t=>t.addEventListener("click",()=>showTab(t.dataset.tab,true)));
-document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.goto,true)));
+tabs.forEach(t=>t.addEventListener("click",event=>showTab(t.dataset.tab,true,event.detail===0)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",event=>showTab(b.dataset.goto,true,event.detail===0)));
 document.addEventListener("click",e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
 document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
 
@@ -55,10 +53,11 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     var lang = r.language ? " · " + escapeHtml(r.language) : "";
     var desc = r.description ? r.description : "Sem descrição.";
     var repoUrl = "https://github.com/GabrielTeodoro7/" + encodeURIComponent(r.name);
-    var updated = r.updated_at ? new Date(r.updated_at).toLocaleDateString("pt-BR") : "";
+    const date = new Date(r.updated_at);
+    const updated = r.updated_at && Number.isFinite(date.getTime()) ? " · atualizado em " + date.toLocaleDateString("pt-BR") : "";
     return '<article class="card repo"><h3>' + escapeHtml(r.name) + '</h3>' +
       "<p>" + escapeHtml(desc) + "</p>" +
-      "<p><small>" + (r.private ? "Privado" : "Público") + lang + " · atualizado em " + updated + "</small></p>" +
+      "<p><small>" + "Público" + lang + updated + "</small></p>" +
       '<a href="' + escapeHtml(repoUrl) + '" target="_blank" rel="noopener">Ver no GitHub →</a></article>';
   }
   function escapeHtml(s) {
@@ -213,12 +212,142 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     const panel=panels.find(p=>p.id==="panel-"+name);
     if(!panel)return false;
     showTab(name,false);
-    if(name==="resenha"||name==="conquistas"){
+    if(name==="resenha"||name==="conquistas"||name==="sobre"){
       panel.scrollIntoView({behavior:"instant",block:"start"});
       focusPanelHeading(panel);
     }else if(name==="aovivo"||name==="projetos")panel.scrollIntoView({behavior:"instant",block:"start"});
     return true;
   }
+  document.body.classList.add("enhanced");
+  // Resolve explicit project jumps synchronously. Hashchange otherwise races
+  // the next Tab key and restores focus to a heading the reader already left.
+  for (const link of document.querySelectorAll('a[href^="#projeto-"]')) {
+    link.addEventListener("click", event=>{
+      if(event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+      event.preventDefault();
+      if(location.hash !== link.hash)history.pushState(null,"",link.hash);
+      showHash();
+    });
+  }
   if(!showHash())showTab("sobre",false);
   addEventListener("hashchange",()=>{if(!showHash()&&!location.hash)showTab("sobre",false)});
+
+  // Changing a demo never sends a request or stores any data.
+  for(const figure of document.querySelectorAll(".study")){
+    const button = figure.querySelector(".simulate");
+    const caption = figure.querySelector(".demo-caption");
+    const start = caption.textContent;
+    const action = button.textContent;
+    button.addEventListener("click",()=>{
+      const preview = figure.classList.toggle("preview");
+      caption.textContent = preview ? caption.dataset.next : start;
+      button.textContent = preview ? "Reiniciar" : action;
+    });
+    button.hidden = false;
+  }
+
+  // Scroll, keyboard shortcuts and explicit fragments share one set of requests.
+  for (const [id,load] of [["repo-search",loadProjects],["post-search",loadPosts]]) {
+    const search=document.getElementById(id);
+    search.addEventListener("focus",()=>load(),{once:true});
+    search.addEventListener("input",()=>load(),{once:true});
+  }
+  if ("IntersectionObserver" in window) {
+    const lazy = new IntersectionObserver(entries=>{
+      for (const {target,isIntersecting} of entries) {
+        if(!isIntersecting)continue;
+        lazy.unobserve(target);
+        if(target===reposEl)loadProjects();
+        if(target===postsEl)loadPosts();
+      }
+    });
+    lazy.observe(reposEl);
+    lazy.observe(postsEl);
+  } else {
+    loadProjects();
+    loadPosts();
+  }
+
+  // A single, scroll-driven camera. Read all bounds before changing any layer.
+  const hero = document.querySelector(".hero");
+  const scenes = new Set();
+  const stages = [...document.querySelectorAll("[data-scene]")];
+  let frame = 0, pointer = 0;
+  function motionAllowed(){
+    return !reduced.matches && document.documentElement.dataset.gtMotion!=="off";
+  }
+  function update(){
+    frame = 0;
+    const h = window.innerHeight;
+    const moving = motionAllowed();
+    const selected = panels.filter(p=>!p.hidden && p.getBoundingClientRect().top<=h*.36).pop();
+    const visible = [...scenes].map(scene=>[scene,scene.getBoundingClientRect()]);
+    document.body.classList.toggle("at-peak",window.scrollY < 36);
+    for(const tab of tabs){
+      if(selected?.id === "panel-"+tab.dataset.tab)tab.setAttribute("aria-current","location");
+      else tab.removeAttribute("aria-current");
+    }
+    if(!moving)return;
+    for(const [scene,box] of visible){
+      if(!box.height || box.bottom<0 || box.top>h)continue;
+      if(scene===hero){
+        hero.style.setProperty("--camera",Math.min(1,Math.max(0,-box.top / box.height)).toFixed(4));
+        hero.style.setProperty("--pointer",pointer.toFixed(3));
+      }else{
+        const delta = (h*.5 - (box.top+box.height*.5))/(h+box.height);
+        scene.style.setProperty("--depth",delta.toFixed(4));
+      }
+    }
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+  function reset(){
+    if(!motionAllowed()){
+      for(const el of stages)el.style.removeProperty("--depth");
+      hero.style.removeProperty("--pointer");
+      hero.style.removeProperty("--camera");
+    }
+    schedule();
+  }
+  if ("IntersectionObserver" in window){
+    const observer = new IntersectionObserver(entries=>{
+      for (const {target,isIntersecting} of entries) {
+        if(isIntersecting)scenes.add(target);
+        else scenes.delete(target);
+      }
+      schedule();
+    });
+    for(const el of stages)observer.observe(el);
+  }else{
+    for(const el of stages)scenes.add(el);
+  }
+  if("ResizeObserver" in window)new ResizeObserver(schedule).observe(document.querySelector("main"));
+  addEventListener("scroll",schedule,{passive:true});
+  addEventListener("resize",schedule);
+  reduced.addEventListener("change", reset);
+  new MutationObserver(reset).observe(document.documentElement,{attributes:true,attributeFilter:["data-gt-motion"]});
+  if (matchMedia("(pointer:fine)").matches) {
+    hero.addEventListener("pointermove",event=>{
+      if(!motionAllowed())return;
+      pointer = (event.clientX/innerWidth-.5)*2;
+      schedule();
+    });
+    hero.addEventListener("pointerleave",()=>{pointer=0;schedule()});
+  }
+  update();
+
+  // Original relief study. Lines are built once; the complete plane moves on scroll.
+  const ridges = document.querySelector(".contours");
+  for(let i=0;i<29;i++){
+    const line = document.createElementNS("http://www.w3.org/2000/svg","path");
+    let d="";
+    for(let x=0;x<=720;x+=8){
+      const y = 184 + i*5.4 - (150-3*i)*Math.exp(-((x-327-i*4)**2)/10500)
+        - 96*Math.exp(-((x-555+i*3)**2)/8400) - 65*Math.exp(-((x-110-i*2)**2)/8400)
+        + 8*Math.sin(x*.044+i*.2) + 3*Math.sin(x*.13+i*.32);
+      d+=(x?"L":"M")+(10+x)+" "+Math.round(y);
+    }
+    line.setAttribute("d",d);
+    if(i===8)line.setAttribute("stroke","#ff924d");
+    ridges.append(line);
+  }
 })();

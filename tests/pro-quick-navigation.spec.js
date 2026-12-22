@@ -13,8 +13,9 @@ test('Pro quick search opens the Creator agenda from the keyboard',async({page})
   await expect(page.locator('#aovivo')).toBeInViewport();
 });
 
-test('the live terminal command opens the same Creator agenda',async({page})=>{
+test('the optional text shortcut opens the same Creator agenda',async({page})=>{
   await page.goto('/pro.html');
+  await page.getByText('Atalhos por texto',{exact:true}).press('Enter');
   const input=page.getByRole('textbox',{name:'Comando'});
   await input.fill('live');
   await input.press('Enter');
@@ -110,7 +111,7 @@ for(const [width,source] of [[320,'hero'],[1280,'header']]){
 }
 
 for(const width of [320,1280]){
-  test(`Pro has a static, fully visible masthead at ${width}px`,async({page})=>{
+  test(`Pro opens with the name and controls already visible at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:800});
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.goto('/pro.html');
@@ -120,31 +121,97 @@ for(const width of [320,1280]){
     await expect(hero.locator('.hero-copy')).toHaveCSS('animation-name','none');
     await expect(hero.locator('.pro-signature')).toHaveCSS('animation-name','none');
     await expect(hero.locator('.ring')).toHaveCount(0);
-    await expect(page.locator('#gt-intro')).not.toBeVisible();
+    await expect(hero.getByRole('heading',{level:1})).toBeInViewport({ratio:1});
+    await expect(hero.getByRole('button',{name:/Explorar projetos/})).toBeInViewport({ratio:1});
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   });
 }
 
-for(const width of [320,1280]){
-  test(`Pro presents its active section before the optional scroll artwork at ${width}px`,async({page})=>{
+for (const width of [320,1280]){
+  test(`Pro follows scrolling in both directions and stops when requested at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:800});
     await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
-    await page.goto('/pro.html#projetos');
-    const projects=page.locator('#panel-projetos');
-    const story=page.locator('.motion-story');
-    const summary=story.locator('summary');
-    const canvas=story.locator('canvas');
-    await expect(projects).toBeVisible();
-    expect(await projects.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.motion-story'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-    await expect(canvas).not.toBeVisible();
-    expect(await canvas.evaluate(el=>[el.width,el.height])).toEqual([300,150]);
-    await summary.press('Enter');
-    await expect(canvas).toBeVisible();
-    await expect.poll(()=>canvas.evaluate(el=>el.getContext('2d').getImageData(0,0,1,1).data[3])).toBe(255);
+    await page.goto('/pro.html');
+    const hero=page.locator('.pro-signature');
+    const transform=locator=>locator.evaluate(el=>getComputedStyle(el).transform);
+    const original=await transform(hero);
+    await page.evaluate(()=>scrollTo(0,200));
+    await expect.poll(()=>transform(hero)).not.toEqual(original);
+    await page.evaluate(()=>scrollTo(0,0));
+    await expect.poll(()=>transform(hero)).toEqual(original);
+    const planner=page.locator('.agenda');
+    await planner.evaluate(el=>el.scrollIntoView({block:'center'}));
+    await expect(planner).toBeInViewport();
+    await expect.poll(()=>planner.evaluate(el=>el.closest('article').style.getPropertyValue('--depth'))).not.toBe('');
+    const before=await transform(planner);
+    await page.evaluate(()=>scrollBy(0,112));
+    await expect.poll(()=>transform(planner)).not.toEqual(before);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect.poll(()=>planner.evaluate(el=>el.closest('article').style.getPropertyValue('--depth'))).toBe('');
+    const still=await transform(planner);
+    await page.evaluate(()=>scrollBy(0,-112));
+    await expect.poll(()=>transform(planner)).toEqual(still);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-    await summary.press('Enter');
-    await expect(summary).toBeFocused();
-    await expect(canvas).not.toBeVisible();
+  });
+}
+
+test('Pro project demos respond to the keyboard, reset and send no data',async({page})=>{
+  const writes=[];
+  page.on('request',request=>{if(request.method()!=='GET')writes.push(request.url())});
+  await page.route('https://api.github.com/**',r=>r.fulfill({status:503}));
+  await page.goto('/pro.html#projetos');
+  for(const [action,result] of [
+    ['Enviar à cozinha','A cozinha recebe'],
+    ['Concluir leitura','Leitura concluída'],
+    ['Consultar oficina','A oficina recebe']
+  ]){
+    const button=page.getByRole('button',{name:action});
+    const caption=button.locator('..').locator('.demo-caption');
+    const original=await caption.textContent();
+    await button.press('Enter');
+    const reset=page.getByRole('button',{name:'Reiniciar',exact:true});
+    await expect(reset).toBeFocused();
+    await expect(reset.locator('..')).toContainText(result);
+    await reset.press('Enter');
+    await expect(caption).toHaveText(original);
+  }
+  expect(writes).toEqual([]);
+});
+
+test('Pro projects, contribution links and navigation survive loss of images and scripts',async({browser,baseURL})=>{
+  const page=await browser.newPage({baseURL,javaScriptEnabled:false,viewport:{width:320,height:700}});
+  try{
+    await page.route('**/*.webp',r=>r.abort());
+    await page.goto('/pro.html');
+    await expect(page.getByRole('heading',{level:1})).toBeInViewport();
+    await page.getByRole('link',{name:/Explorar projetos/}).click();
+    await expect(page.locator('#panel-projetos h2')).toBeInViewport();
+    await expect(page.locator('#featured-projects article')).toHaveCount(3);
+    await expect(page.getByRole('link',{name:/Ver no GitHub/})).toHaveCount(3);
+    await page.locator('.launch summary').press('Enter');
+    await expect(page.getByRole('link',{name:'Créditos de desenvolvimento'})).toBeVisible();
+    await expect(page.locator('.admin-link')).toHaveAttribute('href','index.html');
+  }finally{await page.close()}
+});
+
+for (const width of [320, 1440]) {
+  test('Pro opens directly even with the old opt-in saved at ' + width, async ({page}) => {
+    await page.setViewportSize({width,height:760});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.addInitScript(()=>localStorage.setItem('gt-auto-intro','on'));
+    const requests=[];
+    page.on('request',r=>requests.push(new URL(r.url()).pathname));
+    await page.goto('/pro.html',{waitUntil:'networkidle'});
+    await expect(page.getByRole('heading',{level:1})).toBeInViewport();
+    await expect(page.locator('#gt-replay,#gt-intro,#gt-auto-intro,dialog[open]')).toHaveCount(0);
+    expect(requests.filter(path=>/cinematic-intro|\/media\//.test(path))).toEqual([]);
+    await page.locator('#gt-customize').click();
+    await page.locator('#gt-accent').selectOption('violet');
+    await page.locator('#gt-motion-pref').uncheck();
+    await page.getByRole('button',{name:'Concluir',exact:true}).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-gt-motion','off');
+    await expect(page.locator('html')).toHaveAttribute('data-accent','violet');
   });
 }

@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 
-for (const route of ['/', '/pro.html']) {
+for (const route of ['/']) {
   test('3D intro is fetched only when requested and skips cleanly on '+route,async({page})=>{
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'no-preference'});
@@ -83,7 +83,7 @@ for(const width of [320,1280]){
   });
 }
 
-for(const path of ['/', '/pro.html']){
+for(const path of ['/']){
   test('a delayed opening does not interrupt a visitor who moved on: '+path,async({page})=>{
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'no-preference'});
