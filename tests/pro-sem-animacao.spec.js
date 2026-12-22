@@ -58,8 +58,8 @@ test('sem animação, cada capítulo baixa as próprias fotos só quando chega p
   await expect.poll(() => nomes.filter(n => !lista.some(p => p.endsWith(`/fotos/${n}.webp`)))).toEqual([]);
   // As telas soltas dos celulares já estão dentro das fotos.
   expect(lista.filter(p => p.includes('pede-recebido'))).toEqual([]);
-  const semTexto = await page.locator('.foto img').evaluateAll(l => l.filter(i => !i.alt.trim() || !i.naturalWidth).length);
-  expect(semTexto).toBe(0);
+  // A última foto pode ter sido pedida e ainda estar a caminho.
+  await expect.poll(() => page.locator('.foto img').evaluateAll(l => l.filter(i => !i.alt.trim() || !i.naturalWidth).length)).toBe(0);
 });
 
 for (const [largura, altura] of [[320, 640], [390, 844], [768, 1024], [844, 390], [1440, 900]]) {
