@@ -152,7 +152,7 @@ test('Modo Pro closes the mobile menu after Tab, without interrupting project na
   await menu.press('Enter');
   await nav.getByRole('button',{name:'Conquistas',exact:true}).focus();
   await page.keyboard.press('Tab');
-  await expect(page.locator('#theme-toggle')).toBeFocused();
+  await expect(page.locator('#anima')).toBeFocused();
   await expect(menu).toHaveAttribute('aria-expanded','false',{timeout:1500});
   await expect(nav).toBeHidden();
   await menu.press('Enter');

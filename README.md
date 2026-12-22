@@ -30,8 +30,9 @@ O 3D é WebGL2 escrito à mão em `assets/filme/`, sem biblioteca, modelo ou ví
 | `malha.js`, `glifos.js`, `carro.js` | Geometria, letras e carro montados na hora |
 | `mundo.js`, `cidade.js`, `caderno.js` | Luz e materiais, a rua do PedeON e a mesa do Aprimore |
 | `freio.js` | Roda e freio do LaunchControl |
+| `bicho.js` | Planos da arte do DEU BICHO! e o recuo até a mesa |
 
-Sem WebGL, com movimento reduzido ou com economia de dados, os mesmos capítulos aparecem em HTML e CSS. As telas de PedeON, Aprimore e LaunchControl são capturas reais dos projetos, com dados de exemplo. A arte do DEU BICHO! é conceitual e a página diz isso. A rua, as letras e o freio são ilustrações, não telas dos produtos. A simulação de DEU BICHO! reproduz quatro configurações sem bots da [regra pública em C++](https://github.com/GabrielTeodoro7/Deu-Bicho/blob/5aab3783024180bf586eb81034143cadcf68676d/Source/DeuBicho/Private/HeistRules.cpp). A rolagem nativa funciona nos dois sentidos. O site respeita a preferência de movimento do dispositivo, a escolha no rodapé e o modo de economia de dados sinalizado pelo navegador.
+O botão de pausa no topo desliga a animação. A página então conta a mesma história em fotos tiradas das próprias cenas (`assets/pro/fotos.js`, `fotos.css` e `fotos/`), sem baixar o código do filme, e mantém o capítulo em que a pessoa estava. Quem usa o aparelho com movimento reduzido já entra nessa versão e pode ligar a animação pelo mesmo botão. Sem WebGL ou com economia de dados, os capítulos aparecem em HTML e CSS. As telas de PedeON, Aprimore e LaunchControl são capturas reais dos projetos, com dados de exemplo. A arte do DEU BICHO! é conceitual e a página diz isso. A rua, as letras e o freio são ilustrações, não telas dos produtos. A simulação de DEU BICHO! reproduz quatro configurações sem bots da [regra pública em C++](https://github.com/GabrielTeodoro7/Deu-Bicho/blob/5aab3783024180bf586eb81034143cadcf68676d/Source/DeuBicho/Private/HeistRules.cpp). A rolagem nativa funciona nos dois sentidos. O site respeita a preferência de movimento do dispositivo, a escolha no topo ou no rodapé e o modo de economia de dados sinalizado pelo navegador.
 
 O currículo fica em `assets/pro/Gabriel-Teodoro.pdf`. Para atualizá-lo, edite `docs/pro-curriculo.html` e exporte uma página A4 com os fundos ativados, sem cabeçalhos ou rodapés do navegador. Confira o texto e os links antes da publicação. A prévia para redes sociais é uma captura em 1200 × 630 do próprio portfólio.
 
@@ -84,7 +85,7 @@ A verificação não altera arquivos nem substitui os testes no navegador.
 
 A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **122 KiB de código, 102 KiB de arte e 14 requisições**, e a soma de 224 KiB também vale com a abertura em WebGL ligada. A cidade, o caderno e o freio só são pedidos quando a rolagem se aproxima. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
 
-Linha de base local do Pro: **170,7 KiB / 12** sem WebGL e **223,0 KiB / 15** com WebGL. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
+Linha de base local do Pro: **172,4 KiB / 12** sem WebGL, **222,7 KiB / 15** com WebGL e **162,1 KiB / 12** na versão em fotos. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
 
 ### Entradas animadas em telas largas
 

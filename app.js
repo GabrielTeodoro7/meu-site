@@ -35,7 +35,7 @@ function showTab(name,scroll,keyboard=false){
     // Keyboard jumps and distant destinations go straight to the target. A long
     // smooth jump through lazy content can leave the focused heading off screen.
     const near = Math.abs(panel.getBoundingClientRect().top) < 1.8 * innerHeight;
-    const animate = near && !keyboard && !reduced.matches && document.documentElement.dataset.gtMotion!=="off";
+    const animate = near && !keyboard && gtAnima();
     panel.scrollIntoView({behavior:animate?"smooth":"instant",block:"start"});
     focusPanelHeading(panel);
   }
@@ -88,7 +88,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     return true;
   }
   document.body.classList.add("enhanced");
-  document.body.classList.toggle("tracking",motionAllowed());
+  document.body.classList.toggle("tracking",gtAnima());
   // Resolve explicit project jumps synchronously. Hashchange otherwise races
   // the next Tab key and restores focus to a heading the reader already left.
   for (const link of document.querySelectorAll('a[href^="#projeto-"]')) {
@@ -124,11 +124,24 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     const action = button.textContent;
     button.addEventListener("click",()=>{
       const preview = figure.classList.toggle("preview");
+      // No Aprimore, o botão e a chave de alto contraste são a mesma coisa.
+      const contrast = figure.querySelector("[value=preview]");
+      if(contrast)contrast.checked = preview;
       caption.textContent = preview ? caption.dataset.next : start;
       button.textContent = preview ? "Reiniciar" : action;
     });
     button.hidden = false;
   }
+
+  // Controles do capítulo Aprimore: mesmas opções e limites do painel original.
+  const access=document.querySelector(".acesso"), board=access.closest(".study");
+  access.hidden=false;
+  access.addEventListener("input",({target})=>{
+    if(target.type==="range"){
+      board.style.setProperty("--escala",target.value/100);
+      access.querySelector("label b").textContent=target.value+"%";
+    }else board.classList.toggle(target.value,target.checked);
+  });
 
   // Scroll, keyboard shortcuts and explicit fragments share one set of requests.
   for (const [id,load] of [["repo-search",loadProjects],["post-search",loadPosts]]) {
@@ -189,12 +202,15 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   }
   if ("IntersectionObserver" in window){
     const nearby=new IntersectionObserver(entries=>{
-      for (const {target,isIntersecting} of entries)if(isIntersecting){
+      for (const {target,isIntersecting} of entries)if(isIntersecting && (gtAnima() || !target.matches(".pede"))){
         nearby.unobserve(target);
         unpack(target);
       }
     },{rootMargin:"100% 0px"});
     for(const chapter of chapters)nearby.observe(chapter);
+    // Religada a animação, o PedeON volta a precisar das telas soltas.
+    new MutationObserver(()=>{nearby.unobserve(chapters[0]);nearby.observe(chapters[0])})
+      .observe(document.documentElement,{attributes:true,attributeFilter:["data-gt-motion"]});
   }else chapters.forEach(unpack);
 
   const viewer=document.getElementById("art-view");
@@ -213,7 +229,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
       full.replaceChildren(photo.cloneNode());
       link.focus({preventScroll:true});
       viewer.showModal();
-      if(!motionAllowed()||!viewer.animate)return;
+      if(!gtAnima()||!viewer.animate)return;
       const last=full.getBoundingClientRect();
       const x=first.left+first.width/2-last.left-last.width/2;
       const y=first.top+first.height/2-last.top-last.height/2;
@@ -231,15 +247,20 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   const ascent = document.querySelector(".ascent");
   const scenes = new Set();
   const stages = [...document.querySelectorAll("[data-scene]")];
+  const switcher = document.getElementById("anima");
   let frame = 0, pointer = 0;
-  function motionAllowed(){
-    return !reduced.matches && document.documentElement.dataset.gtMotion!=="off" &&
-      !navigator.connection?.saveData;
+  // Com animação entra a direção do filme. Sem ela, a mesma história vem em fotos.
+  function stage(moving){
+    switcher.textContent = switcher.title = moving ? "Parar animação" : "Ligar animação";
+    const sheet = document.getElementById("fotos-css");
+    if(sheet)sheet.media = moving ? "not all" : "all";
+    if(moving)import("./assets/filme/direcao.js?v=2").catch(()=>{});
+    else if(!navigator.connection?.saveData)import("./assets/pro/fotos.js?v=1").catch(()=>{});
   }
   function update(){
     frame = 0;
     const h = window.innerHeight;
-    const moving = motionAllowed();
+    const moving = gtAnima();
     // A pending scroll frame can observe a media change before its event.
     // Reconcile the animation state in that same frame, even if delivery lags.
     if (document.body.classList.contains("tracking") !== moving) setTracking(moving);
@@ -281,6 +302,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   function schedule(){if(!frame)frame=requestAnimationFrame(update)}
   function setTracking(moving){
     document.body.classList.toggle("tracking",moving);
+    stage(moving);
     if(!moving){
       for(const el of stages){
         el.style.removeProperty("--depth");
@@ -292,7 +314,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     }
   }
   function reset(){
-    setTracking(motionAllowed());
+    setTracking(gtAnima());
     schedule();
   }
   if ("IntersectionObserver" in window){
@@ -314,13 +336,14 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   new MutationObserver(reset).observe(document.documentElement,{attributes:true,attributeFilter:["data-gt-motion"]});
   if (matchMedia("(pointer:fine)").matches) {
     hero.addEventListener("pointermove",event=>{
-      if(!motionAllowed())return;
+      if(!gtAnima())return;
       pointer = (event.clientX/innerWidth-.5)*2;
       schedule();
     });
     hero.addEventListener("pointerleave",()=>{pointer=0;schedule()});
   }
   update();
+  stage(gtAnima());
 
   // Keep the name and contact links available even if the portrait fails.
   const background = hero.querySelector(".pro-signature img");

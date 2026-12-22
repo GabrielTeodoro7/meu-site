@@ -30,12 +30,22 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/serra/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="cinematic.css?v=40">
-  <link rel="stylesheet" href="pro-touch.css?v=13">
+  <link rel="stylesheet" href="pro-touch.css?v=14">
   <script src="theme.js?v=2"></script>
   <script>
-    // Evita mostrar a capa estática por um instante antes da abertura. Se nada desenhar, ela volta.
-    (r=>{if(self.WebGL2RenderingContext&&r.dataset.gtMotion!=="off"&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!navigator.connection?.saveData&&!location.hash){
-      r.classList.add("filme-espera");setTimeout(()=>r.classList.remove("filme-espera"),3500)}})(document.documentElement)
+    // Filme ou fotos: a decisão sai antes da primeira pintura e vale para a página toda.
+    // Quem liga a animação aqui é atendido mesmo que o aparelho peça menos movimento.
+    (r=>{
+      const poupa=navigator.connection?.saveData;
+      try{if(localStorage.getItem("gt-motion-pref")==="sempre")r.dataset.gtMotion="sempre"}catch{}
+      self.gtAnima=()=>{const m=r.dataset.gtMotion;return m==="sempre"||m!=="off"&&!poupa&&!matchMedia("(prefers-reduced-motion: reduce)").matches};
+      if(gtAnima()){
+        const l=document.createElement("link");l.rel="modulepreload";l.href="assets/filme/direcao.js?v=2";document.head.append(l);
+        // Evita mostrar a capa estática por um instante antes da abertura. Se nada desenhar, ela volta.
+        if(self.WebGL2RenderingContext&&!location.hash){r.classList.add("filme-espera");setTimeout(()=>r.classList.remove("filme-espera"),3500)}
+      // Escrita aqui, a folha das fotos vale antes de qualquer medida: quem chega por um link cai no lugar certo.
+      }else if(!poupa)document.write('<link id="fotos-css" rel="stylesheet" href="assets/pro/fotos.css?v=1">');
+    })(document.documentElement)
   </script>
 </head>
 <body data-experience="pro">
@@ -51,6 +61,7 @@
     <button class="tab" data-tab="resenha" type="button">Resenha</button>
     <button class="tab" data-tab="conquistas" type="button">Conquistas</button>
   </nav>
+  <button id="anima" class="tab" type="button">Parar animação</button>
   <button id="theme-toggle" class="tab" type="button" aria-label="Alternar tema">Tema</button>
   <a class="admin-link" href="index.html">← Creator</a>
 </header>
@@ -402,10 +413,9 @@
   </form>
   <a target="_blank" rel="noopener" aria-label="Abrir imagem em tamanho original"></a>
 </dialog>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 <script src="search.js?v=4"></script>
 <script src="hub.js?v=3" defer></script>
-<script src="assets/pro/preferences.js?v=1" defer></script>
-<script type="module" src="assets/filme/direcao.js?v=1"></script>
+<script src="assets/pro/preferences.js?v=2" defer></script>
 </body>
 </html>

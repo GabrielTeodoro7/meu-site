@@ -1,0 +1,91 @@
+// Modo Pro sem animação: a mesma história em fotos das próprias cenas 3D da página.
+// Só carrega com o movimento desligado, ou quando alguém usa o botão do topo.
+const raiz=document.documentElement,$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const url=nome=>new URL(`./fotos/${nome}.webp`,import.meta.url).href;
+
+function foto(nome,alt,w,h,retrato){
+  const quadro=document.createElement("picture"),imagem=new Image(w,h);
+  quadro.className="foto";
+  if(retrato){
+    const em_pe=document.createElement("source");
+    em_pe.media="(max-aspect-ratio:1/1)";em_pe.width=880;em_pe.height=1100;quadro.append(em_pe);
+  }
+  imagem.decoding="async";imagem.alt=alt;imagem.dataset.foto=nome;quadro.append(imagem);
+  return quadro;
+}
+// Cada capítulo busca as próprias fotos a uma tela de distância. O lazy nativo começaria já na capa.
+const olheiro=new IntersectionObserver(vistos=>{
+  for(const {target,isIntersecting} of vistos)if(isIntersecting&&!gtAnima()){
+    olheiro.unobserve(target);
+    for(const i of $$("[data-foto]",target)){const n=i.dataset.foto,s=i.previousElementSibling;if(s)s.srcset=url(n+"-p");i.src=url(n);i.removeAttribute("data-foto")}
+  }
+},{rootMargin:"100% 0px"});
+const vigiar=()=>{for(const n of ["pede","aprimore","launch"]){const a=$("."+n);olheiro.unobserve(a);olheiro.observe(a)}};
+function capa(capitulo,...fotos){
+  const quadro=document.createElement("div"),credito=document.createElement("small");
+  quadro.className="capa foto";credito.textContent="Cena em 3D feita para esta página";
+  quadro.append(...fotos,credito);$("."+capitulo).prepend(quadro);
+}
+function montar(){
+  capa("pede",foto("pede","Rua vista do alto no fim da tarde. Um risco de luz leva o pedido dos telhados até o restaurante.",1760,990,true));
+  capa("aprimore",foto("aprimore","Caderno aberto com a frase “Toda criança aprende do seu jeito.” em letras coloridas de brinquedo.",1760,990,true),
+    foto("aprimore-contraste","O mesmo caderno em alto contraste, com letras amarelas sobre folha preta.",1760,990,true));
+  capa("launch",foto("launch","Freio desmontado no ar: disco perfurado, pastilhas, parafusos e pinça laranja.",1680,945,true));
+  const rua=$$(".pede .aparelho"),passos=$$(".etapas li");
+  ["Fim de tarde. No celular do cliente, o cardápio do PedeON.","Começo da noite. Em frente ao restaurante, a fila com o pedido 1001.","Noite fechada. A área do entregador com o pedido pronto para retirada."]
+    .forEach((alt,i)=>rua[i].prepend(foto("pede-"+(i+1),alt,840,1260)));
+  ["Roda montada, com a pinça laranja atrás dos raios.","Roda fora: disco, parafusos e pinça se separando.","Disco, pastilha gasta e pinça lado a lado.","Pastilha nova chegando ao disco.","Freio montado de novo."]
+    .forEach((alt,i)=>passos[i].prepend(foto("launch-"+(i+1),alt,600,450)));
+}
+// Parado, o HappyMart aparece com a turma completa.
+const turma=()=>{$('.crew [value="4"]').checked=true};
+
+function folha(){
+  let l=document.getElementById("fotos-css");
+  if(!l){l=document.createElement("link");l.id="fotos-css";l.rel="stylesheet";l.media=gtAnima()?"not all":"all";l.href=new URL("./fotos.css?v=1",import.meta.url).href;document.head.append(l)}
+  return l.sheet?Promise.resolve():new Promise(pronto=>{l.addEventListener("load",pronto,{once:true});l.addEventListener("error",pronto,{once:true})});
+}
+
+// Marca o título de quem chegou por um link, ou o texto mais perto do meio da tela,
+// e devolve a página a ele depois que a altura muda. Na chegada vale o primeiro texto visível.
+function marcar(chegando){
+  if(scrollY<innerHeight*.3)return()=>{};
+  // Sem a âncora automática do navegador, que faria a mesma correção de novo.
+  raiz.style.overflowAnchor="none";
+  const foco=document.activeElement,f=foco?.matches("main :is(h2,h3)")&&foco.getBoundingClientRect(),chegada=f&&f.bottom>0&&f.top<innerHeight;
+  let alvo=chegada?[foco,f.top]:null,menor=1/0;
+  if(!chegada)for(const el of $$("main :is(h1,h2,h3,p,dt,strong,legend,figcaption,summary)")){
+    const r=el.getBoundingClientRect(),d=chegando?r.bottom:Math.abs((r.top+r.bottom-innerHeight)/2);
+    if(r.height&&r.bottom>90&&r.top<innerHeight-20&&d<menor&&(!el.checkVisibility||el.checkVisibility({opacityProperty:true,visibilityProperty:true}))){menor=d;alvo=[el,r.top]}
+  }
+  return()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{raiz.style.overflowAnchor=""}));
+    if(!alvo)return;
+    const [el,topo]=alvo,r=el.getBoundingClientRect(),cena=el.closest(".study,.loja"),rua=el.closest(".aparelho"),capitulo=el.closest("article,section,main");
+    // No filme a cena fica presa à tela: quem estava numa foto volta para o começo dela.
+    // Nas fotos, quem estava numa parada da rua encontra a foto da mesma parada.
+    const y=gtAnima()&&cena?$(".case-copy",capitulo).getBoundingClientRect().bottom-innerHeight*.15:rua?rua.getBoundingClientRect().top-70:r.height?r.top-topo:capitulo.getBoundingClientRect().top;
+    scrollBy({top:y,behavior:"instant"});
+  };
+}
+
+const aviso=document.createElement("p");let relogio;
+aviso.setAttribute("role","status");
+aviso.style.cssText="position:fixed;z-index:11;top:calc(var(--bar) + 10px);right:var(--pad);max-width:min(100vw - 40px,340px);padding:12px 18px;background:#070b12;color:#fff6e8;border:1px solid #ffffff59;font-size:1rem;line-height:1.4";
+aviso.hidden=true;document.body.append(aviso);
+function avisar(texto){
+  aviso.textContent="";aviso.hidden=false;clearTimeout(relogio);
+  requestAnimationFrame(()=>{aviso.textContent=texto});relogio=setTimeout(()=>{aviso.hidden=true},5000);
+}
+
+export async function trocar(aplicar){
+  const liga=!gtAnima();
+  if(!liga){await folha();turma()}
+  const voltar=marcar();
+  aplicar(liga);await null; // app.js e direcao.js reagem à troca antes da medida
+  voltar();vigiar();avisar(liga?"Animação ligada.":"Animação desligada. Agora em fotos.");
+}
+
+const voltar=marcar(true);montar();voltar();
+if(!gtAnima()){turma();folha()}
+vigiar();

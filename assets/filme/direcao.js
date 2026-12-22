@@ -2,8 +2,7 @@
 // A página continua completa sem este arquivo.
 import {abrirWebGL} from "./placa.js?v=1";
 const raiz=document.documentElement,corpo=document.body,$=(s,e=document)=>e?.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-const reduz=matchMedia("(prefers-reduced-motion: reduce)");
-const pode=()=>!reduz.matches&&raiz.dataset.gtMotion!=="off"&&!navigator.connection?.saveData;
+const pode=self.gtAnima;
 const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
 const suave=(a,b,x)=>{const t=lim((x-a)/(b-a));return t*t*(3-2*t)};
 // Quadros-chave [instante, ...valores], com saída e chegada macias.
@@ -120,47 +119,11 @@ function cenaLaunch({p,t,r,texto}){
   por(la.cubo,"transform",`${eixo} translateZ(${(-abre*170).toFixed(1)}px)`);
   por(la.pinca,"transform",`translateX(${(abre*112).toFixed(1)}%) rotate(${(abre*9).toFixed(2)}deg)`);
 }
-// DEU BICHO!: a arte do jogo separada em planos. A câmera entra na cena e cada plano anda na própria profundidade.
-// A equipe cresce com a rolagem até alguém escolher um número.
-// Cantos da tela do monitor na foto da mesa, em pixels do arquivo.
-const MONITOR=[[37.4,150.4],[1064,274.4],[1038,862.2],[35.2,920.6]],FOTO=[1086,1448];
-// Matriz que leva quatro cantos a outros quatro.
-function perspectiva(de,para){
-  const base=([a,b,c,d])=>{
-    const m=[a[0],b[0],c[0],a[1],b[1],c[1],1,1,1],i=adj(m),v=[0,1,2].map(k=>i[k*3]*d[0]+i[k*3+1]*d[1]+i[k*3+2]);
-    return m.map((x,k)=>x*v[k%3]);
-  };
-  const m=vezes(base(para),adj(base(de))).map((x,_,t)=>x/t[8]);
-  return `matrix3d(${[m[0],m[3],0,m[6],m[1],m[4],0,m[7],0,0,1,0,m[2],m[5],0,m[8]].map(x=>+x.toFixed(9)).join()})`;
-}
-const adj=m=>[m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m[2]*m[4],m[5]*m[6]-m[3]*m[8],m[0]*m[8]-m[2]*m[6],m[2]*m[3]-m[0]*m[5],m[3]*m[7]-m[4]*m[6],m[1]*m[6]-m[0]*m[7],m[0]*m[4]-m[1]*m[3]];
-const vezes=(a,b)=>Array.from({length:9},(_,k)=>[0,1,2].reduce((s,i)=>s+a[(k/3|0)*3+i]*b[i*3+k%3],0));
-// A câmera recua e o jogo aparece onde ele nasce: na tela do monitor, em cima da mesa.
-function cenaMesa(q){
-  por(he.mesa,"visibility",q>0?"visible":"");
-  por(he.mesa,"opacity",suave(0,.16,q).toFixed(3));por(he.painel,"visibility",q>.02?"hidden":"");
-  if(q<=0)return;
-  const foto=$("img",he.mesa);if(!foto)return;
-  const c=celular(),k=c?W*1.05/FOTO[0]:Math.min(H*1.14/FOTO[1],W*.62/FOTO[0]),x=c?-W*.025:W*.60-FOTO[0]*k/2,y=(c?H*.45:H*.475)-FOTO[1]*k*.5;
-  const fim=MONITOR.map(([a,b])=>[a*k+x,b*k+y]),w=Math.max(W,H*16/9)*1.02,h=w*9/16,ini=[[W/2-w/2,H/2-h/2],[W/2+w/2,H/2-h/2],[W/2+w/2,H/2+h/2],[W/2-w/2,H/2+h/2]];
-  // Recuo com velocidade constante para o olho: o tamanho cai na mesma proporção a cada passo.
-  const r=(fim[1][0]-fim[0][0])/w,t=(r**suave(.04,.94,q)-1)/(r-1);
-  por(foto,"transform",perspectiva(MONITOR,ini.map((p,i)=>[mix(p[0],fim[i][0],t),mix(p[1],fim[i][1],t)])));
-  por(he.mesa,"--legenda",suave(.72,.94,q).toFixed(3));
-}
-function cenaHeist({p:todo}){
-  const p=lim(todo/.70);cenaMesa(lim((todo-.70)/.30));
-  por(he.porta,"transform",`translateY(${(-102*(celular()?suave(.10,.34,p):suave(.02,.30,p))).toFixed(2)}%)`);
-  const avanco=mix(-.5,1.25,suave(.02,1,p)),lado=mix(.32,-.32,suave(.1,1,p))+olhar[0]*.16,alto=olhar[1]*.07;
-  for(const el of he.planos){
-    const d=+el.dataset.longe,k=d/(d-avanco),f=(k/d)*W*.16;
-    por(el,"transform",`translate3d(${(lado*f).toFixed(2)}px,${(-alto*f).toFixed(2)}px,0) scale(${k.toFixed(4)})`);
-  }
-  por(he.loja,"--titulo",(1-suave(.40,.52,p)).toFixed(3));
-  if(!he.manual){
-    const n=p<.46?0:p<.60?1:p<.74?2:3;
-    if(!he.equipe[n].checked)he.equipe[n].checked=true;
-  }
+// DEU BICHO! mora em bicho.js e entra quando o capítulo se aproxima.
+let cenaHeist=null,pedindoBicho=false;
+function chamarBicho(){
+  if(pedindoBicho)return;pedindoBicho=true;
+  import("./bicho.js?v=1").then(m=>{cenaHeist=m.criarBicho(he,por,()=>({W,H,olhar,c:celular()}));acordar()}).catch(()=>{});
 }
 const autoEquipe=liga=>{he.manual=!liga;he.saldo.setAttribute("aria-live",liga?"off":"polite")};
 
@@ -236,7 +199,8 @@ function quadro(agora){
   if(m.pede.vivo)cenaPede(m.pede);
   if(m.aprimore.r.height&&m.aprimore.r.top<H*1.2&&m.aprimore.r.bottom>0)cenaAprimore(m.aprimore);
   if(m.launch.vivo)cenaLaunch(m.launch);
-  if(m.heist.vivo)cenaHeist(m.heist);else if(he.manual)autoEquipe(true);
+  if(m.launch.r.height&&m.launch.r.top<H*2||m.heist.r.height&&m.heist.r.top<H*3)chamarBicho();
+  if(m.heist.vivo)cenaHeist?.(m.heist);else if(he.manual)autoEquipe(true);
   // O laranja do PedeON nasce na borda de baixo e cobre o estúdio.
   const abre=lim((H*.98-topo)/(H*.86)),abrindo=abre>0&&topo>-H*.02;
   corpo.classList.toggle("abrindo",abrindo);
@@ -332,14 +296,8 @@ $(".simulate",cap.pede).addEventListener("click",()=>{
 autoEquipe(true);
 he.equipe[0].closest("fieldset").addEventListener("input",()=>autoEquipe(false));
 
-/* Controles do capítulo Aprimore: mesmas opções e limites do painel original. */
-ap.acesso.hidden=false;
-ap.acesso.addEventListener("input",ev=>{
-  ap.manual=true;const el=ev.target;
-  if(el.type==="range"){ap.quadro.style.setProperty("--escala",el.value/100);$("label b",ap.acesso).textContent=el.value+"%"}
-  else ap.quadro.classList.toggle(el.value,el.checked);
-});
-$(".simulate",cap.aprimore).addEventListener("click",()=>{ap.manual=true;$("[value=preview]",ap.acesso).checked=ap.quadro.classList.contains("preview")});
+// Quem mexe nas chaves do Aprimore assume o controle, e a cena redesenha na hora.
+for(const [el,ev] of [[ap.acesso,"input"],[$(".simulate",cap.aprimore),"click"]])el.addEventListener(ev,()=>{ap.manual=true;acordar()});
 
 function semFilme(){
   raiz.classList.remove("filme-espera");
@@ -352,8 +310,9 @@ function semFilme(){
 let ligando=null;
 function comecar(){
   acordar();
-  if(!pode()){limpar();raiz.classList.remove("filme","freio","filme-espera");return}
-  if(filme){filme.nitido=false;raiz.classList.toggle("freio",!!freio);raiz.classList.toggle("mundo",mundo.ligado);return}
+  if(!pode()){limpar();corte=null;raiz.classList.remove("filme","freio","filme-espera");return}
+  // Religado no topo, o filme recomeça pelas portas.
+  if(filme){if(scrollY<H*.3)T=0;filme.nitido=false;raiz.classList.toggle("freio",!!freio);raiz.classList.toggle("mundo",mundo.ligado);return}
   ligando??=ligar().then(f=>{
     filme=f;antes=performance.now();
     if(location.hash||scrollY>H*.5)T=1;
@@ -362,6 +321,6 @@ function comecar(){
     acordar();
   }).catch(semFilme);
 }
-reduz.addEventListener("change",comecar);
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",comecar);
 new MutationObserver(comecar).observe(raiz,{attributes:true,attributeFilter:["data-gt-motion"]});
 comecar();

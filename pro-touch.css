@@ -16,7 +16,7 @@
 :root[data-accent]{--mark:var(--blue)}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 *,*::before,*::after{box-sizing:border-box}
-[hidden],body:not(.enhanced) :is([data-goto],#menu-toggle,.tabs,#theme-toggle,.shortcuts,#command-open,#gt-customize,[data-search]),.enhanced .fallback{display:none!important}
+[hidden],body:not(.enhanced) :is([data-goto],#menu-toggle,.tabs,#anima,#theme-toggle,.shortcuts,#command-open,#gt-customize,[data-search]),.enhanced .fallback{display:none!important}
 body{margin:0;background:var(--night);color:var(--text);font:400 clamp(1rem,1.2vw,1.25rem)/1.55 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
 :where(h1,h2,h3,p,figure,ul,ol,dl,dd){margin:0}
 h1,h2,.case-copy h3,.github>h3{font-family:var(--display);font-weight:400;letter-spacing:-.012em;line-height:1.06}
@@ -51,6 +51,12 @@ summary{padding-block:.7em}
 #theme-toggle{font-size:0;width:44px}
 #theme-toggle::before{content:"";display:block;width:21px;height:21px;border:2px solid currentColor;border-radius:50%;background:linear-gradient(90deg,transparent 50%,currentColor 50%)}
 [data-theme=light] #theme-toggle::before{transform:rotate(180deg)}
+/* Pausa com a animação ligada, play com ela desligada. */
+#anima{gap:10px;white-space:nowrap}
+#anima::before{content:"";width:13px;height:15px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.tracking #anima::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+.tracking .foto{display:none}
+@media(max-width:1439px){#anima{font-size:0;width:44px}}
 .admin-link{font-weight:500;border:1px solid #ffffff80;min-height:44px;padding:8px 16px}
 .admin-link:hover{background:var(--ivory);color:var(--night)}
 
@@ -79,9 +85,9 @@ footer{position:relative;z-index:1}
 .no-photo .pro-signature img{display:none}
 h1{position:absolute;inset:0;font-size:min(11.7vw,31svh);line-height:1;text-transform:uppercase;pointer-events:none;letter-spacing:-.006em}
 /* Cada metade se recorta na própria moldura, para o nome sair de cena sem alargar o título. */
-h1 span{position:absolute;inset:0;z-index:1;overflow:clip;color:#23272e;text-shadow:.022em .016em 0 #090b0e}
+h1 span{position:absolute;inset:0;z-index:1;overflow:clip;color:#23272e;text-shadow:.022em .016em 0 #090b0e,.05em .07em .1em #0003}
 h1 b{position:absolute;top:29svh;white-space:nowrap;font-weight:400}
-h1 span+span{color:#cd4a1c;text-shadow:.022em .016em 0 #7c2608}
+h1 span+span{color:#cd4a1c;text-shadow:.022em .016em 0 #7c2608,.05em .07em .1em #0003}
 /* As duas metades do nome giram em sentidos opostos e deixam a figura no meio. */
 h1 span:first-child b{right:calc(50% + 10.6vw);transform-origin:right center;transform:perspective(70vw) translate3d(calc(var(--camera)*-46vw),0,0) rotateY(calc(var(--camera)*52deg))}
 h1 span+span b{left:calc(50% + 10.6vw);transform-origin:left center;transform:perspective(70vw) translate3d(calc(var(--camera)*46vw),0,0) rotateY(calc(var(--camera)*-52deg))}
@@ -411,8 +417,8 @@ body.tracking .heist>.case-copy{text-shadow:0 2px 18px #0a0c10,0 0 2px #0a0c10}
 .contact h2{font-size:clamp(2.2rem,3.9vw,4.6rem)}
 .contact p{margin:.5rem auto 1.1rem;max-width:46ch}
 @media(min-width:1025px) and (min-height:800px){.contact .convite p{max-width:none}}
-/* Em telas baixas o convite cabe na largura da camiseta. */
-@media(max-height:799px) and (min-aspect-ratio:1/1){.contatos .btn:last-child{display:none}}
+/* Em telas baixas o convite cabe na largura da camiseta: branco sobre branco não se lê. */
+@media(max-height:799px) and (min-aspect-ratio:1/1){.contatos .btn:last-child,.contact .convite p{display:none}.contact .btn{padding-inline:13px}.contact .contatos{margin-top:12px}}
 .contatos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px}
 footer{background:var(--night);color:var(--ivory);--text:var(--ivory);--bg:var(--night);--mark:var(--warm);--muted:#b4c2cf;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:28px var(--pad) 44px;font-size:.95rem}
 footer .btn{padding-inline:0}
@@ -451,12 +457,11 @@ body:has(#art-view[open]){overflow:hidden}
 }
 /* Em pé: o nome se empilha e os capítulos ganham enquadramento próprio. */
 @media(max-aspect-ratio:1/1){
-  /* Sem WebGL: a camiseta segue até embaixo para o texto se apoiar nela. */
+  /* Sem WebGL: a camiseta segue até embaixo, sem emenda, para o texto se apoiar nela. */
   .hero{--foto:max(59svh,92vw)}
-  .hero::before{content:"";position:absolute;inset:calc(25svh + var(--foto) - 1px) 0 0;background:#18191b}
+  .hero::before{content:"";position:absolute;z-index:3;inset:calc(25svh + var(--foto)*.84) 0 0;background:linear-gradient(#18191b00,#18191b calc(var(--foto)*.15))}
   :is(.filme,.filme-espera) .hero::before{display:none}
   .pro-signature{height:var(--foto);bottom:auto;top:25svh}
-  :root:not(.filme) .final::before{display:block}
   h1{font-size:min(30vw,17svh)}
   h1 span:first-child b{top:13svh;right:auto;left:50%;transform-origin:right center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*-150vw),0,0) rotateY(calc(var(--camera)*48deg))}
   h1 span+span{z-index:3}
@@ -487,7 +492,7 @@ body:has(#art-view[open]){overflow:hidden}
   .brand{gap:8px}
   .brand svg{height:1.85rem}
   .topbar{font-size:.85rem;gap:5px;padding-top:env(safe-area-inset-top,0)}
-  #theme-toggle{width:40px}
+  #anima,#theme-toggle{width:40px}
   #menu-toggle{min-width:44px}
   .admin-link{padding-inline:12px;font-size:.85rem}
   .hero-actions .btn{padding-inline:14px;gap:8px;font-size:.9rem}
@@ -540,6 +545,7 @@ body:has(#art-view[open]){overflow:hidden}
   .contact p{margin:.3rem auto .6rem;line-height:1.4}
   .contatos a:last-child{display:none}
   .contatos{display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 4px}
+  :root:not(.filme) .final::before{display:block;height:calc(25svh + 14vw);background:linear-gradient(#18191b00,#18191b 13vw)}
   :root:not(.filme) .final::after{bottom:25svh;height:min(52svh,104vw)}
   .journal .section-intro{align-items:start}
   footer{justify-content:flex-start;gap:0 20px;padding-block:12px 20px;font-size:.88rem}
@@ -579,6 +585,6 @@ body:has(#art-view[open]){overflow:hidden}
   .crew label{width:44px}
 }
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  :root:not([data-gt-motion=sempre]) :is(*,::before,::after){transition:none!important;animation:none!important;scroll-behavior:auto!important}
   ::view-transition-group(*),::view-transition-new(*),::view-transition-old(*){animation:none!important}
 }

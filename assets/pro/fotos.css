@@ -1,0 +1,99 @@
+/* Modo Pro sem animação. Cada projeto abre com uma foto da própria cena 3D e o movimento vira sequência:
+   três horas da mesma rua, um caderno em duas leituras, cinco passos de um freio.
+   Esta folha só vale com o movimento desligado. Nada aqui se mexe. */
+.origin{min-height:0;display:block;padding:clamp(60px,9vw,160px) var(--pad)}
+.origin::before,.origin-copy::before{display:none}
+.origin-copy{width:auto;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:clamp(36px,7vw,140px);align-items:start}
+.origin-copy>*{grid-column:2}
+.origin-copy>:is(h2,.lede){grid-column:1}
+.origin h2{grid-row:1;margin:0 0 .5em;font-size:clamp(1.7rem,2.6vw,3.2rem);line-height:1;color:#b93d10}
+.origin-copy .lede{grid-row:2/span 7;max-width:none;font:400 clamp(2.4rem,5.3vw,6.6rem)/1.06 var(--display);letter-spacing:-.012em;color:#23272e}
+
+.featured{grid-template-columns:minmax(0,1fr);gap:0;align-items:start;padding:0 0 clamp(64px,8vw,140px);--alta:clamp(380px,min(88svh,56.25vw),1080px);--sobe:clamp(88px,15vw,250px)}
+.foto img{display:block;width:100%;height:auto;object-fit:cover}
+.capa{position:relative;height:var(--alta);overflow:hidden}
+.capa :is(.foto,img){position:absolute;inset:0;display:block;width:100%;height:100%}
+.capa::after,.diorama::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,var(--field) 98%)}
+.capa small{position:absolute;z-index:2;right:var(--pad);top:calc(var(--alta) - var(--sobe) - 2.4em);font-size:.82rem;color:#fff;text-shadow:0 0 8px #000,0 0 2px #000}
+
+.featured>.case-copy{position:relative;z-index:1;padding:0 var(--pad);columns:2;column-gap:clamp(36px,7vw,140px)}
+/* O título só sobe na foto quando ela existe. */
+.capa~.case-copy,.heist>.case-copy{margin-top:calc(var(--sobe)*-1)}
+.case-copy>*{break-inside:avoid}
+.case-copy>:is(h3,.case-summary,.game-status){column-span:all}
+.case-copy h3{font-size:clamp(2.7rem,10.6vw,13rem);line-height:1;letter-spacing:-.02em}
+.case-copy .case-summary{max-width:34ch;margin:.55em 0 1.7em;font-size:clamp(1.4rem,2.2vw,2.5rem)}
+.study{margin-top:clamp(44px,6vw,110px);justify-items:stretch;gap:0}
+.study>figcaption{max-width:none}
+
+/* PedeON: a mesma rua às cinco, às sete e às nove. */
+.pede .case-copy h3{text-shadow:0 .03em .28em #2a0c02a6}
+.trilho{gap:0}
+.aparelho{text-align:left}
+.aparelho .tela{display:none}
+.aparelho .palavra{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.aparelho .foto img{aspect-ratio:2/3}
+.aparelho p{position:absolute;inset:0 0 auto;max-width:none;margin:0;padding:clamp(18px,2vw,40px) clamp(18px,2.2vw,44px) 5em;background:linear-gradient(#1a0a20d9,#1a0a2000);font-size:clamp(1.1rem,1.5vw,1.7rem);line-height:1.3;text-wrap:balance}
+.ticket{position:absolute;z-index:2;right:calc(var(--pad) + 1vw);bottom:-170px;margin:0;rotate:4deg}
+.pede .study>figcaption{min-height:200px;align-content:center;justify-content:start;grid-template-columns:auto auto;gap:.3em 2.4em;padding:clamp(24px,3vw,48px) calc(var(--pad) + 300px) 0 var(--pad)}
+
+/* Aprimore: o corte mostra as duas leituras. A chave de alto contraste muda o capítulo inteiro. */
+.aprimore{--field:#f2efe7;--sobe:0px}
+.aprimore:has(.preview){--field:#101217;--text:#fff}
+.aprimore .capa::after{display:none}
+.aprimore .capa small{top:auto;bottom:14px}
+.aprimore .capa .foto+.foto{clip-path:polygon(56% 0,100% 0,100% 100%,8% 100%)}
+.aprimore:has(.preview) .capa .foto+.foto{clip-path:none}
+.aprimore>.case-copy{padding-top:clamp(28px,4vw,70px)}
+.aprimore .study{grid-template-columns:repeat(2,minmax(0,430px));justify-content:center;align-items:center;gap:clamp(24px,5vw,90px);padding:0 var(--pad)}
+.aprimore .study.preview{background:none}
+.aprimore .frase{display:none}
+.aprimore .acesso{width:100%}
+.aprimore .study>figcaption{grid-column:1/-1}
+
+/* LaunchControl: o conserto em cinco quadros, na ordem do sistema. */
+.launch{--field:#07090a}
+.launch .illustration{display:none}
+.etapas{max-width:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.etapas li{border:0;padding:0}
+.etapas .foto img{aspect-ratio:4/3}
+.etapas li>:is(strong,span){display:block;padding:0 clamp(12px,1.5vw,32px)}
+.etapas strong{margin:.7em 0 .3em;font-size:clamp(1.25rem,1.8vw,2.3rem);color:var(--text)}
+.launch .study:not(.preview) li:first-child strong,.launch .preview li:nth-child(2) strong{color:#ff9a57}
+.launch .study>figcaption{padding:clamp(28px,3.4vw,56px) var(--pad) 0;grid-template-columns:auto auto;justify-content:start;gap:.3em 2.4em}
+
+/* DEU BICHO!: a turma inteira na porta do mercado. */
+.heist{grid-template-columns:minmax(0,1fr) minmax(0,1fr);--alta:clamp(380px,min(94svh,56.28vw),1100px)}
+.heist>.case-copy,.diorama{grid-column:1/-1}
+.loja{display:contents}
+.diorama{order:-1;aspect-ratio:auto;height:var(--alta);margin:0}
+.diorama::before{content:"Arte conceitual";position:absolute;z-index:2;right:var(--pad);top:calc(var(--alta) - var(--sobe) - 2.4em);font-size:.82rem;text-shadow:0 0 8px #000}
+.plano{inset:0 auto auto 50%;width:max(100%,calc(var(--alta)*1.777));aspect-ratio:1672/941;translate:-50% 0}
+.crew{align-self:center;margin:clamp(44px,6vw,110px) auto 0}
+.mesa{max-width:none;margin:clamp(44px,6vw,110px) var(--pad) 0 0}
+
+@media(max-width:1100px){
+  .etapas{grid-template-columns:minmax(0,1fr);gap:2px}
+  .etapas li{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;align-items:end}
+  .etapas .foto{grid-row:1/-1}
+  .etapas strong{grid-area:2/2;margin:0 0 .25em}
+  .etapas li>span{grid-area:3/2;font-size:.98rem;line-height:1.4}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  .origin-copy{display:block}
+  .origin-copy .lede{margin-bottom:1.1em}
+  .featured{--alta:min(125vw,86svh);--sobe:calc(17vw + 40px)}
+  .aprimore{--sobe:0px}
+  .featured>.case-copy{columns:auto}
+  .case-copy h3{font-size:clamp(2.6rem,11.6vw,7rem)}
+  .aprimore .capa .foto+.foto{clip-path:polygon(66% 0,100% 0,100% 100%,0 100%,0 84%)}
+  .trilho{grid-template-columns:minmax(0,1fr)}
+  .aparelho p{font-size:clamp(1.25rem,5.4vw,2.2rem);padding:22px var(--pad) 6em}
+  .ticket{position:relative;right:auto;bottom:auto;margin:-84px auto 0;rotate:3deg}
+  .pede .study>figcaption{min-height:0;padding:28px var(--pad) 0}
+  .study>figcaption,.pede .study>figcaption,.launch .study>figcaption{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .aprimore .study{grid-template-columns:minmax(0,1fr)}
+  .heist{grid-template-columns:minmax(0,1fr);--alta:min(112vw,80svh)}
+  .mesa{margin-inline:0}
+  .mesa figcaption{padding:0 var(--pad)}
+}
