@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1116">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="author" content="Gabriel Teodoro">
   <title>Gabriel Teodoro — Engenharia de Software | Universo GT</title>
   <meta name="description" content="Portfólio de Gabriel Teodoro. Conheça o desenvolvimento do PedeON, Aprimore 7.0 e LaunchControl, minha formação em Engenharia de Software e meus estudos em cibersegurança.">
@@ -18,11 +19,18 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Modo Pro de Gabriel Teodoro, Engenharia de Software e Segurança.">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"ProfilePage",
+     "url":"https://gabrielteodoro7.github.io/meu-site/pro.html",
+     "mainEntity":{"@type":"Person","name":"Gabriel Teodoro","alternateName":"TH",
+       "sameAs":["https://github.com/GabrielTeodoro7","https://www.instagram.com/ugabrielteodoro"],
+       "knowsAbout":["Desenvolvimento full stack","Java","JavaScript","SQL","Engenharia de Software"]}}
+  </script>
   <link rel="canonical" href="https://gabrielteodoro7.github.io/meu-site/pro.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/serra/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="cinematic.css?v=40">
-  <link rel="stylesheet" href="pro-touch.css?v=5">
+  <link rel="stylesheet" href="pro-touch.css?v=6">
   <script src="theme.js?v=2"></script>
 </head>
 <body data-experience="pro">
@@ -31,9 +39,10 @@
   <a class="brand" href="#inicio"><strong>GT</strong> <span>Modo Pro</span></a>
   <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   <nav id="site-nav" class="tabs" aria-label="Seções do site">
-    <a class="tab" id="pro-live-link" href="index.html#aovivo">Ao Vivo no Creator</a>
     <button class="tab" data-tab="sobre" type="button">Sobre mim</button>
     <button class="tab" data-tab="projetos" type="button">Projetos</button>
+    <a class="tab" href="#contato">Contato</a>
+    <a class="tab" id="pro-live-link" href="index.html#aovivo">Ao Vivo no Creator</a>
     <button class="tab" data-tab="resenha" type="button">Resenha</button>
     <button class="tab" data-tab="conquistas" type="button">Conquistas</button>
   </nav>
@@ -41,7 +50,8 @@
   <a class="admin-link" href="index.html">← Creator</a>
 </header>
 <main id="inicio" tabindex="-1">
-  <section class="hero" aria-label="Gabriel Teodoro" data-scene>
+  <div class="ascent" data-scene>
+  <section class="hero" aria-label="Gabriel Teodoro">
     <div class="pro-signature" aria-hidden="true">
       <img src="assets/serra/summit.webp" alt="" width="1440" height="810" fetchpriority="high">
     </div>
@@ -52,7 +62,7 @@
         <div class="hero-actions">
           <button class="btn primary" data-goto="projetos" type="button">Explorar projetos <span aria-hidden="true">↓</span></button>
           <a href="#panel-projetos" class="btn primary fallback">Explorar projetos ↓</a>
-          <button class="btn ghost" data-goto="resenha" type="button">Ler a Resenha</button>
+          <a class="btn ghost cv-link" href="assets/pro/Gabriel-Teodoro.pdf" download>Currículo (PDF)</a>
         </div>
       </div>
     </div>
@@ -65,7 +75,13 @@
       </svg>
       <img src="assets/serra/summit.webp" alt="" width="1440" height="810" decoding="async">
     </div>
+    <a class="descent" href="#panel-sobre" aria-label="Continuar até Sobre mim">
+      <svg width="24" height="38" viewBox="0 0 24 38" fill="none" aria-hidden="true">
+        <path d="M12 2v31m-8-9 8 9 8-9" stroke="currentColor" stroke-width="1.6"/>
+      </svg>
+    </a>
   </section>
+  </div>
 
   <section class="panel handoff" id="panel-aovivo" aria-label="Ao Vivo" hidden>
     <h2>Ao vivo no Creator</h2>
@@ -80,10 +96,10 @@
       <p>Cidade Ocidental, Goiás</p>
     </div>
     <div class="origin-copy">
-      <p class="lede">Sou o Gabriel. Na live me chamam de TH. Quando desligo a câmera, abro o editor de código.</p>
-      <p>Estudo Engenharia de Software, trabalho com TI e sou o idealizador da GATEON. No PedeON, trabalho num problema comum em restaurantes. Como fazer o pedido que alguém escolhe no celular chegar à cozinha sem que ninguém precise digitá-lo de novo?</p>
-      <p>Gosto de acompanhar esse caminho inteiro, da interface ao banco de dados. Uso JavaScript, HTML, CSS, React e Angular no front-end. Em Java, usei Jakarta Servlet no Aprimore e Spring Boot no LaunchControl. Também trabalho com MySQL, PostgreSQL, Supabase e Python.</p>
-      <p>Fora da tela, sou professor de Muay Thai. Também treino jiu-jítsu, curto MMA, academia e games, jogo Roblox e torço pelo Botafogo.</p>
+      <p class="lede">Como fazer um pedido sair do celular e chegar à cozinha sem que alguém precise digitá-lo de novo?</p>
+      <p>É o problema que estou resolvendo no PedeON. Sou o idealizador da GATEON, onde desenvolvo o projeto. Estudo Engenharia de Software, trabalho com TI e desenvolvo aplicações da interface ao banco de dados.</p>
+      <p>Uso JavaScript, HTML, CSS, React e Angular no front-end. Em Java, usei Jakarta Servlet no Aprimore e Spring Boot no LaunchControl. Também trabalho com MySQL, PostgreSQL, Supabase e Python.</p>
+      <p>Fora do código, sou professor de Muay Thai, treino jiu-jítsu e torço pelo Botafogo. Nas lives, pode me chamar de TH.</p>
       <ul class="list" aria-label="Atalhos para os projetos">
         <li><a href="#projeto-pedeon">PedeON by GATEON</a></li>
         <li><a href="#projeto-aprimore">Aprimore 7.0</a></li>
@@ -93,7 +109,7 @@
   </section>
 
   <section class="panel projects" id="panel-projetos" aria-label="Projetos">
-    <div class="section-intro">
+    <div class="section-intro" data-scene>
       <h2>Projetos</h2>
       <div class="finder" data-search>
         <label for="repo-search">Buscar projetos</label>
@@ -105,9 +121,9 @@
       <article class="repo featured pede" data-scene>
         <div class="case-copy">
           <h3 id="projeto-pedeon" tabindex="-1">PedeON by GATEON</h3>
-          <p class="case-question">O que o restaurante precisa saber quando alguém pede um lanche?</p>
-          <p><strong>Em desenvolvimento.</strong> No protótipo demonstrativo, o cliente consulta o cardápio e monta o pedido. O restaurante tem um painel conectado ao Supabase para gerenciar o cardápio e os pedidos. Sem lançamento comercial.</p>
-          <a href="https://github.com/GabrielTeodoro7/PedeON-by-GATEON" target="_blank" rel="noopener">Ver no GitHub ↗︎</a>
+          <p class="case-question">Como garantir que o “sem cebola” chegue a quem prepara o lanche?</p>
+          <p><strong>Em desenvolvimento.</strong> No protótipo demonstrativo, o cliente escolhe os itens pelo celular. O restaurante gerencia o cardápio e recebe os pedidos em um painel conectado ao Supabase. Sem lançamento comercial.</p>
+          <a href="https://github.com/GabrielTeodoro7/PedeON-by-GATEON" target="_blank" rel="noopener">Ver no GitHub<i class="external" aria-hidden="true"></i></a>
         </div>
         <figure class="study">
           <div class="illustration" aria-hidden="true">
@@ -130,11 +146,11 @@
       <article class="repo featured aprimore" data-scene>
         <div class="case-copy">
           <h3 id="projeto-aprimore" tabindex="-1">Aprimore 7.0</h3>
-          <p class="case-question">Qual atividade vence primeiro?</p>
+          <p class="case-question">O que preciso entregar hoje?</p>
           <p>O Aprimore Educação ajuda estudantes e educadores a organizar as atividades escolares e acompanhar prazos.</p>
           <p>Gabriel contribuiu com a migração para Java 25, Jakarta Servlet e MySQL. A interface usa HTML, CSS e JavaScript.</p>
-          <a href="https://github.com/GabrielTeodoro7/aprimore7.0" target="_blank" rel="noopener">Ver no GitHub ↗︎</a>
-          <a href="https://github.com/GabrielTeodoro7/aprimore7.0/blob/b8e4bb1a8d70a049cc8e3700a1fc04da64d21d19/README.md#L28-L35">Ver documentação técnica ↗︎</a>
+          <a href="https://github.com/GabrielTeodoro7/aprimore7.0" target="_blank" rel="noopener">Ver no GitHub<i class="external" aria-hidden="true"></i></a>
+          <a href="https://github.com/GabrielTeodoro7/aprimore7.0/blob/b8e4bb1a8d70a049cc8e3700a1fc04da64d21d19/README.md#L28-L35">Ver documentação técnica<i class="external" aria-hidden="true"></i></a>
         </div>
         <figure class="study">
           <div class="illustration" aria-hidden="true">
@@ -167,11 +183,11 @@
         <div class="case-copy">
           <h3 id="projeto-launchcontrol" tabindex="-1">LaunchControl</h3>
           <p class="case-question">Como transformar um relato de falha em orçamento?</p>
-          <p>Este projeto acadêmico centraliza solicitações de manutenção e orçamentos entre clientes, oficinas e fornecedores. A interface em HTML, CSS e JavaScript se comunica com uma aplicação Java, Spring Boot e MySQL.</p>
-          <a href="https://github.com/GabrielTeodoro7/projeto-integrador" target="_blank" rel="noopener">Ver no GitHub ↗︎</a>
+          <p>O LaunchControl centraliza solicitações de manutenção e orçamentos entre clientes, oficinas e fornecedores. Neste projeto acadêmico, trabalhei no menu para celular e na redefinição de senha. Usamos Java, Spring Boot, MySQL, HTML, CSS e JavaScript.</p>
+          <a href="https://github.com/GabrielTeodoro7/projeto-integrador" target="_blank" rel="noopener">Ver no GitHub<i class="external" aria-hidden="true"></i></a>
           <details>
             <summary>Contribuições no LaunchControl</summary>
-            <p>Gabriel trabalhou na página inicial, no menu para celular e nos avisos das regras de senha na tela de redefinição.</p>
+            <p>Também contribuí na página inicial. Confira duas das minhas alterações e os créditos do projeto.</p>
             <ul>
               <li><a href="https://github.com/GabrielTeodoro7/projeto-integrador/commit/d30c71cd461e8ded53d51f4c6d0fc25d3cbe3499">Menu no celular</a></li>
               <li><a href="https://github.com/GabrielTeodoro7/projeto-integrador/commit/0dce9f35876c776b337e73297be972100426d321">Feedback das regras de senha</a></li>
@@ -182,6 +198,7 @@
         </div>
         <figure class="study">
           <div class="illustration" aria-hidden="true">
+            <div class="hub-back"></div>
             <svg class="rotor" viewBox="-210 -210 420 420">
               <defs>
                 <linearGradient id="steel" x1="0" x2="1" y1=".1" y2=".8">
@@ -193,7 +210,10 @@
                 </g>
                 <g id="sector"><use href="#vents"/><use href="#vents" transform="rotate(30)"/></g>
                 <g id="pair"><use href="#sector"/><use href="#sector" transform="rotate(60)"/></g>
-                <circle id="nut" r="10" cy="-64" fill="#111923" stroke="#afb7b9" stroke-width="2"/>
+                <g id="nut" transform="translate(0,-64)">
+                  <circle r="12" fill="#111923" stroke="#afb7b9" stroke-width="2"/>
+                  <path d="M0-8 7-4V4L0 8-7 4V-4Z" fill="url(#steel)"/>
+                </g>
               </defs>
               <circle r="178" fill="url(#steel)" stroke="#414b54" stroke-width="3"/>
               <circle r="168" fill="none" stroke="#38424a" opacity=".5"/>
@@ -201,6 +221,8 @@
               <use href="#pair"/><use href="#pair" transform="rotate(120)"/><use href="#pair" transform="rotate(240)"/>
               <circle r="92" fill="#29333b" stroke="#172128" stroke-width="9"/>
               <circle r="37" fill="#101920" stroke="url(#steel)" stroke-width="8"/>
+            </svg>
+            <svg class="bolts" viewBox="-210 -210 420 420">
               <use href="#nut"/><use href="#nut" transform="rotate(72)"/><use href="#nut" transform="rotate(144)"/>
               <use href="#nut" transform="rotate(216)"/><use href="#nut" transform="rotate(288)"/>
             </svg>
@@ -214,11 +236,12 @@
         </figure>
       </article>
     </div>
-    <div class="github">
+    <div class="github" data-scene>
       <h3>Repositórios do GitHub</h3>
-      <p>Veja os projetos públicos de <a href="https://github.com/GabrielTeodoro7" target="_blank" rel="noopener">GabrielTeodoro7 ↗︎</a>.</p>
+      <p>Veja os projetos públicos de <a href="https://github.com/GabrielTeodoro7" target="_blank" rel="noopener">GabrielTeodoro7<i class="external" aria-hidden="true"></i></a>.</p>
       <div id="github-stats" aria-live="polite"></div>
       <div id="repos" aria-live="polite" tabindex="-1"></div>
+      <button id="repos-more" class="btn ghost" type="button" aria-controls="repos" aria-expanded="false" hidden>Ver todos os repositórios</button>
       <button id="projects-retry" type="button" class="btn ghost" hidden>Tentar carregar novamente</button>
     </div>
   </section>
@@ -238,28 +261,32 @@
   </section>
 
   <section class="panel track" id="panel-conquistas" aria-label="Conquistas e formação" data-scene>
-    <h2>Trajetória</h2>
+    <div class="track-title">
+      <h2>Trajetória</h2>
+      <a class="cv-link" href="assets/pro/Gabriel-Teodoro.pdf" download>Baixar currículo em PDF</a>
+    </div>
     <div>
       <h3>Formação em andamento</h3>
       <p>Curso Engenharia de Software e faço um curso técnico de cibersegurança. Na prática, uma das minhas contribuições no LaunchControl foi mostrar ao usuário quais requisitos de senha ainda faltam durante a redefinição.</p>
       <h3>Projetos com código publicado</h3>
-      <p>Meus projetos incluem o protótipo do PedeON, minha participação no Aprimore e o trabalho em equipe no LaunchControl.</p>
-      <a href="#projeto-launchcontrol">Conhecer minha contribuição ↗︎</a>
+      <p>Com o Aprimore, participei da migração de uma aplicação para Java 25. No LaunchControl, desenvolvi interfaces em equipe. No PedeON, assumo também a definição do produto.</p>
+      <a href="#projeto-launchcontrol">Conhecer minha contribuição<i class="external" aria-hidden="true"></i></a>
     </div>
   </section>
 
-  <section class="contact" aria-label="Contato" data-scene>
+  <section class="contact" id="contato" tabindex="-1" aria-label="Contato" data-scene>
     <img src="assets/serra/cabin.webp" alt="" width="1440" height="618" loading="lazy" decoding="async">
     <div>
       <h2>Vamos conversar?</h2>
-      <p>Se você tem uma ideia de projeto ou quer conversar sobre uma parceria, me chama no Instagram.</p>
-      <a class="btn primary" href="https://www.instagram.com/ugabrielteodoro" target="_blank" rel="noopener">Falar com o Gabriel ↗︎</a>
-      <a class="btn ghost" href="index.html">Voltar ao Creator</a>
+      <p>Para conversar sobre uma vaga, um projeto ou uma parceria, me chame pelo Instagram.</p>
+      <a class="btn primary" href="https://www.instagram.com/ugabrielteodoro" target="_blank" rel="noopener">Falar no Instagram<i class="external" aria-hidden="true"></i></a>
+      <a class="btn ghost" href="https://github.com/GabrielTeodoro7" target="_blank" rel="noopener">GitHub<i class="external" aria-hidden="true"></i></a>
+      <a class="btn ghost" href="#inicio">Voltar ao topo ↑</a>
     </div>
   </section>
 </main>
 <footer>
-  <a href="https://github.com/GabrielTeodoro7/meu-site" target="_blank" rel="noopener">Gabriel Teodoro · Universo GT ↗︎</a>
+  <a href="https://github.com/GabrielTeodoro7/meu-site" target="_blank" rel="noopener">Gabriel Teodoro · Universo GT<i class="external" aria-hidden="true"></i></a>
   <button class="btn ghost" id="gt-customize" type="button">Personalizar experiência</button>
   <button id="command-open" class="btn ghost" type="button">Navegação rápida · Ctrl + K</button>
   <details class="shortcuts">
@@ -292,7 +319,7 @@
   <div id="command-items"></div>
   <form method="dialog"><button class="btn ghost">Fechar</button></form>
 </dialog>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script src="search.js?v=4"></script>
 <script src="hub.js?v=3" defer></script>
 <script src="assets/pro/preferences.js?v=1" defer></script>

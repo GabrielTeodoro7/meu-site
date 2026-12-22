@@ -49,6 +49,26 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
 
   // ---- Projetos: GitHub API ao vivo ----
   var reposEl = document.getElementById("repos");
+  // The complete set stays searchable even when only the latest three are shown.
+  const more = document.getElementById("repos-more");
+  const searchBox = document.getElementById("repo-search");
+  function visibleRepos() {
+    const rows = reposEl.querySelectorAll("article");
+    const compact = rows.length > 3 && !searchBox.value.trim();
+    const expanded = more.getAttribute("aria-expanded") === "true";
+    more.hidden = !compact;
+    reposEl.classList.toggle("compact",compact && !expanded);
+    more.textContent = expanded ? "Mostrar só os mais recentes" : "Ver todos os repositórios (" + rows.length + ")";
+  }
+  searchBox.addEventListener("input",visibleRepos);
+  more.addEventListener("click",()=>{
+    const expand = more.getAttribute("aria-expanded") !== "true";
+    more.setAttribute("aria-expanded",String(expand));
+    visibleRepos();
+    if(expand)reposEl.querySelector("article:nth-of-type(4) a")?.focus();
+    else more.scrollIntoView({block:"nearest"});
+  });
+  document.querySelector('.tabs a[href="#contato"]').addEventListener("click",closeMenu);
   function repoCard(r) {
     var lang = r.language ? " · " + escapeHtml(r.language) : "";
     var desc = r.description ? r.description : "Sem descrição.";
@@ -95,6 +115,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
       repos.sort(function (a, b) { return new Date(b.updated_at) - new Date(a.updated_at); });
       reposEl.innerHTML = repos.map(repoCard).join("") ||
         "<p class='muted'>Nenhum repositório público encontrado.</p>";
+      visibleRepos();
       projectsState = "loaded";
       reposEl.dataset.listState = "loaded";
       if (projectsRetry) {
@@ -219,6 +240,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     return true;
   }
   document.body.classList.add("enhanced");
+  document.body.classList.toggle("tracking",motionAllowed());
   // Resolve explicit project jumps synchronously. Hashchange otherwise races
   // the next Tab key and restores focus to a heading the reader already left.
   for (const link of document.querySelectorAll('a[href^="#projeto-"]')) {
@@ -230,6 +252,19 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     });
   }
   if(!showHash())showTab("sobre",false);
+  // The webfont can reflow all the preceding cases on the first direct visit.
+  const landing = document.activeElement;
+  if (location.hash && landing?.matches("main h2,main h3")) {
+    const fragment = location.hash;
+    const initialY = scrollY;
+    document.fonts?.ready.then(()=>{
+      if(location.hash!==fragment || document.activeElement!==landing || Math.abs(scrollY-initialY)>1)return;
+      const bounds = landing.getBoundingClientRect();
+      if(bounds.top < document.querySelector(".topbar").offsetHeight || bounds.bottom>innerHeight){
+        landing.scrollIntoView({behavior:"instant",block:"center"});
+      }
+    });
+  }
   addEventListener("hashchange",()=>{if(!showHash()&&!location.hash)showTab("sobre",false)});
 
   // Changing a demo never sends a request or stores any data.
@@ -260,7 +295,9 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
         if(target===reposEl)loadProjects();
         if(target===postsEl)loadPosts();
       }
-    });
+    // A destination just below an empty feed must not request the feed
+    // behind the fixed navigation bar and push that destination away.
+    }, {rootMargin:"-80px 0px 0px"});
     lazy.observe(reposEl);
     lazy.observe(postsEl);
   } else {
@@ -270,39 +307,56 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
 
   // A single, scroll-driven camera. Read all bounds before changing any layer.
   const hero = document.querySelector(".hero");
+  const ascent = document.querySelector(".ascent");
   const scenes = new Set();
   const stages = [...document.querySelectorAll("[data-scene]")];
   let frame = 0, pointer = 0;
   function motionAllowed(){
-    return !reduced.matches && document.documentElement.dataset.gtMotion!=="off";
+    return !reduced.matches && document.documentElement.dataset.gtMotion!=="off" &&
+      !navigator.connection?.saveData;
   }
   function update(){
     frame = 0;
     const h = window.innerHeight;
     const moving = motionAllowed();
     const selected = panels.filter(p=>!p.hidden && p.getBoundingClientRect().top<=h*.36).pop();
-    const visible = [...scenes].map(scene=>[scene,scene.getBoundingClientRect()]);
+    const visible = [...scenes].map(scene=>{
+      const figure = scene.querySelector(".study");
+      return [scene,scene.getBoundingClientRect(),figure?.getBoundingClientRect()];
+    });
     document.body.classList.toggle("at-peak",window.scrollY < 36);
     for(const tab of tabs){
       if(selected?.id === "panel-"+tab.dataset.tab)tab.setAttribute("aria-current","location");
       else tab.removeAttribute("aria-current");
     }
     if(!moving)return;
-    for(const [scene,box] of visible){
+    for(const [scene,box,object] of visible){
       if(!box.height || box.bottom<0 || box.top>h)continue;
-      if(scene===hero){
+      if(scene===ascent){
         hero.style.setProperty("--camera",Math.min(1,Math.max(0,-box.top / box.height)).toFixed(4));
         hero.style.setProperty("--pointer",pointer.toFixed(3));
       }else{
         const delta = (h*.5 - (box.top+box.height*.5))/(h+box.height);
         scene.style.setProperty("--depth",delta.toFixed(4));
+        if (object) {
+          // A case can exceed one screen on a phone. Synchronize with the
+          // physical study, so it assembles while it is actually in view.
+          const center = (h - object.top - object.height*.5)/h;
+          const progress = Math.min(1,Math.max(0,center));
+          const t = progress*progress*(3-2*progress);
+          scene.style.setProperty("--turn",(t-.5).toFixed(4));
+        }
       }
     }
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update)}
   function reset(){
+    document.body.classList.toggle("tracking",motionAllowed());
     if(!motionAllowed()){
-      for(const el of stages)el.style.removeProperty("--depth");
+      for(const el of stages){
+        el.style.removeProperty("--depth");
+        el.style.removeProperty("--turn");
+      }
       hero.style.removeProperty("--pointer");
       hero.style.removeProperty("--camera");
     }
@@ -350,4 +404,12 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     if(i===8)line.setAttribute("stroke","#ff924d");
     ridges.append(line);
   }
+  const skyline = ridges.cloneNode(true);
+  skyline.setAttribute("class","sky-lines");
+  skyline.setAttribute("preserveAspectRatio","none");
+  hero.append(skyline);
+  // Cross-fade the outline with the landscape only after the local photo decodes.
+  const background = hero.querySelector(".pro-signature img");
+  background.addEventListener("error",()=>hero.classList.add("no-photo"),{once:true});
+  if(background.complete && !background.naturalWidth)hero.classList.add("no-photo");
 })();

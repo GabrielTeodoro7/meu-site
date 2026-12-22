@@ -1,0 +1,100 @@
+const {test,expect}=require('@playwright/test');
+
+test('Curriculum and professional contact work from the first screen', async ({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.goto('/pro.html');
+  const cv=page.locator('.hero .cv-link');
+  await expect(cv).toBeInViewport({ratio:1});
+  const [download]=await Promise.all([page.waitForEvent('download'), cv.click()]);
+  expect(download.suggestedFilename()).toBe('Gabriel-Teodoro.pdf');
+  const file = require('node:fs').readFileSync(await download.path());
+  expect(file.subarray(0,5).toString()).toBe('%PDF-');
+  await page.locator('#menu-toggle').press('Enter');
+  await page.getByRole('link',{name:'Contato',exact:true}).press('Enter');
+  await expect(page.locator('#contato')).toBeInViewport();
+  await expect(page.getByRole('link',{name:'Falar no Instagram'})).toHaveAttribute('href','https://www.instagram.com/ugabrielteodoro');
+  await expect(page.locator('#menu-toggle')).toHaveAttribute('aria-expanded','false');
+  await expect(page.locator('#contato')).toBeFocused();
+});
+
+test('The full GitHub list stays searchable and reachable by keyboard', async ({page})=>{
+  await page.route('https://api.github.com/**',route=>route.fulfill({
+    json:new URL(route.request().url()).pathname.endsWith('/repos')
+      ? Array.from({length:8},(_,i)=>({name:'Exemplo-'+i,description:'Especialidade '+i})) : {}
+  }));
+  await page.goto('/pro.html#projetos');
+  const rows=page.locator('#repos article:visible');
+  const more=page.locator('#repos-more');
+  await expect(rows).toHaveCount(3);
+  await more.press('Enter');
+  await expect(rows).toHaveCount(8);
+  await expect(rows.nth(3).locator('a')).toBeFocused();
+  await more.press('Enter');
+  await expect(rows).toHaveCount(3);
+  await page.locator('#repo-search').fill('Especialidade 7');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Exemplo-7');
+  await expect(more).toBeHidden();
+  await page.locator('#repo-search').clear();
+  await expect(rows).toHaveCount(3);
+});
+
+for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],[1024,768],[1440,900],[1920,1080]]){
+  test('Pro camera travels from the ridge to the workshop and back at '+width,async({page})=>{
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.setViewportSize({width,height});
+    await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
+    await page.goto('/pro.html');
+    await page.evaluate(()=>document.fonts.ready);
+    const advance=async(selector,frac)=>page.locator(selector).evaluate(async(el,f)=>{
+      const box=el.getBoundingClientRect();
+      scrollBy({top:box.top+box.height*.5-innerHeight*f,behavior:'instant'});
+      for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);
+    },frac);
+    for(const [scene,moving] of [['.pede .study','.ticket'],['.aprimore .study','.agenda'],['.launch .study','.bolts']]){
+      const read=()=>page.locator(moving).evaluate(el=>getComputedStyle(el).transform);
+      await advance(scene,.76);
+      await expect(page.locator(moving)).toBeInViewport();
+      const before=await read();
+      await advance(scene,.46);
+      await expect.poll(read).not.toBe(before);
+      await advance(scene,.76);
+      await expect.poll(read).toBe(before);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect(page.locator('body')).not.toHaveClass(/tracking/);
+    expect(await page.locator('[data-scene]').evaluateAll(nodes=>nodes.every(el=>
+      !el.style.getPropertyValue('--depth')&&!el.style.getPropertyValue('--turn')))).toBe(true);
+  });
+}
+
+test('The GitHub list behind the fixed bar does not move a direct journal visit',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  const calls=[];
+  await page.route('https://api.github.com/**',route=>{
+    calls.push(route.request().url());
+    return route.fulfill({json:[]});
+  });
+  await page.goto('/pro.html#resenha',{waitUntil:'networkidle'});
+  expect(calls).toEqual([]);
+  await expect(page.locator('#panel-resenha h2')).toBeInViewport({ratio:1});
+  await page.locator('.github').evaluate(section=>section.scrollIntoView({block:'center'}));
+  await expect.poll(()=>calls.length).toBe(2);
+});
+
+test('Opting out of motion keeps every case accessible offline from external services',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.route('https://**',r=>r.abort());
+  await page.goto('/pro.html#projetos');
+  await expect(page.locator('.study .simulate')).toHaveCount(3);
+  await expect(page.locator('body')).not.toHaveClass(/tracking/);
+  for(const sel of ['.pede','.aprimore','.launch']){
+    const item=page.locator(sel);
+    await item.scrollIntoViewIfNeeded();
+    await item.locator('.simulate').click();
+    await expect(item.locator('.study')).toHaveClass(/preview/);
+    await expect(item.locator('.case-copy h3')).toBeVisible();
+    await expect(item.locator('.illustration')).toHaveCSS('transition-duration','0s');
+  }
+});

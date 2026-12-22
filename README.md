@@ -4,8 +4,16 @@
 
 - **TH (Gabriel Teodoro)** é o creator do Universo GT. A entrada principal reúne: transmissões, melhores momentos, fé, lifestyle, resenha e GT Arcade. A abertura cinematográfica pode ser iniciada manualmente; a reprodução automática fica nas preferências. Preferências, favoritos e recordes ficam no dispositivo.
 - **J.A.R.V.I.S.** funciona por texto e ajuda a encontrar seções e conteúdos do próprio site. Não usa microfone nem oferece voz na versão publicada.
-- **Modo Pro** mantém o portfólio profissional separado. Os projetos públicos são consultados pela API do GitHub ao abrir a aba Projetos.
+- **[Portfólio profissional](https://gabrielteodoro7.github.io/meu-site/pro.html)** abre diretamente no trabalho de Gabriel Teodoro. Inclui o [currículo em PDF](https://gabrielteodoro7.github.io/meu-site/assets/pro/Gabriel-Teodoro.pdf), três demonstrações locais e um [contato para oportunidades](https://gabrielteodoro7.github.io/meu-site/pro.html#contato). Os dados públicos do GitHub são consultados ao entrar em Projetos ou chegar à lista pela rolagem.
 - **GT Studio** permite preparar publicações, visualizar o texto e editar a configuração de canais e agenda. Dados publicados estão em `posts/`, `posts.json` e `creator.json`.
+
+## Portfólio de Gabriel Teodoro
+
+O Modo Pro em `pro.html` tem uma única página rolável. O atalho `#projetos` abre a busca. Também é possível compartilhar um estudo específico com `#projeto-pedeon`, `#projeto-aprimore` ou `#projeto-launchcontrol`. O texto, o currículo, os créditos e os links dos projetos continuam disponíveis sem JavaScript. Os exemplos interativos funcionam no navegador, sem pedidos, tarefas ou orçamentos reais.
+
+A câmera usa a posição da página e de cada ilustração. A serra e o recorte do casaco usam a mesma imagem em cache. A comanda, a agenda e o freio se movem conforme entram na tela. A rolagem nativa funciona nos dois sentidos. O site respeita a preferência de movimento do dispositivo, a escolha no rodapé e o modo de economia de dados sinalizado pelo navegador.
+
+O currículo fica em `assets/pro/Gabriel-Teodoro.pdf`. Para atualizá-lo, edite `docs/pro-curriculo.html` e exporte uma página A4 com os fundos ativados, sem cabeçalhos ou rodapés do navegador. Confira o texto e os links antes da publicação. A prévia para redes sociais é uma captura em 1200 × 630 do próprio portfólio.
 
 ## Canais oficiais do TH
 
