@@ -39,6 +39,8 @@ test('memory game keeps the best local result without losing it on restart',asyn
   await expect(page.locator('#memory-attempts')).toHaveText('0');
   await expect(cards.first()).toHaveAttribute('aria-label','Carta 1, fechada');
   await page.reload();
+  // O jogo só carrega perto da tela, e o navegador nem sempre devolve a rolagem depois de recarregar.
+  await page.locator('#gt-memory').evaluate(el=>el.scrollIntoView());
   await expect(page.locator('#memory-record')).toHaveText('6');
 });
 
@@ -72,6 +74,7 @@ test('eight-pair challenge fits mobile, completes, and saves its own best result
   await expect(page.locator('#memory-record')).toHaveText('8');
   expect(await page.evaluate(()=>localStorage.getItem('gt-memory-best'))).toBe('7');
   await page.reload();
+  await page.locator('#gt-memory').evaluate(el=>el.scrollIntoView());
   await expect(page.locator('#memory-record')).toHaveText('7');
   await mode.press('Enter');
   await expect(page.locator('#memory-record')).toHaveText('8');
