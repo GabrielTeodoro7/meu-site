@@ -109,6 +109,7 @@ function togglePause(){
 pause.addEventListener("click",togglePause);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&active&&pausedAt===null)togglePause();});
 function playIntro(){
+  if(active&&!dlg.open)finish();
   if(active||reduced.matches||!motion.checked||!dlg.showModal)return;
   previousFocus=document.activeElement;oldOverflow=document.body.style.overflow;active=true;
   dlg.classList.toggle("has-film",Boolean(film));
@@ -118,6 +119,8 @@ function playIntro(){
 }
 skip.addEventListener("click",()=>finish());
 dlg.addEventListener("cancel",e=>{e.preventDefault();finish();});
+// Sem gesto anterior, o navegador fecha com Esc sem avisar por "cancel".
+dlg.addEventListener("close",()=>finish());
 addEventListener("resize",()=>{if(active&&pausedAt!==null)render(pausedAt,true)});
 addEventListener("pagehide",()=>finish());
 reduced.addEventListener?.("change",e=>{if(e.matches)finish()});
