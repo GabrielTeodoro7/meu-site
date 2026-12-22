@@ -8,8 +8,8 @@ test('A capa usa o retrato autorizado e os dois contatos profissionais',async({p
   expect(urls).not.toContain('/assets/serra/summit.webp');
   expect(urls.some(url=>url.endsWith('feeds.js')||url.endsWith('pedeon.webp')||url.startsWith('/assets/pro/')&&/\.(svg|webp)$/.test(url))).toBe(false);
   const photo=page.locator('.pro-signature img');
-  await expect(photo).toHaveAttribute('src','assets/serra/gabriel-recorte.webp');
-  expect(await photo.evaluate(i=>[i.naturalWidth,i.naturalHeight])).toEqual([1152,1053]);
+  await expect(photo).toHaveAttribute('src','assets/serra/gabriel-branco.webp');
+  expect(await photo.evaluate(i=>[i.naturalWidth,i.naturalHeight])).toEqual([1344,1228]);
   for(const area of ['.hero','#contato']){
     const group=page.locator(area);
     for(const [name,href] of [['LinkedIn','https://www.linkedin.com/in/gabriel-teodoro-07718a37b'],['GitHub','https://github.com/GabrielTeodoro7']]){
@@ -52,7 +52,7 @@ for(const width of [320,1440]){
     await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
     await page.goto('/pro.html#projetos');
     const films=page.locator('.film a');
-    await expect(films).toHaveCount(3);
+    await expect(films).toHaveCount(4);
     for(const link of await films.all()){
       await link.evaluate(el=>el.scrollIntoView({block:'center'}));
       await expect.poll(()=>link.evaluate(a=>[a.querySelector('img')?.naturalWidth,Number(a.dataset.largura)])
@@ -75,7 +75,8 @@ test('O retrato continua visível e os estudos permanecem acessíveis sem JavaSc
   try{
     await page.goto('/pro.html');
     await expect(page.locator('.pro-signature img')).toBeInViewport();
-    await expect(page.locator('.film img')).toHaveCount(3);
+    await expect(page.locator('.film img')).toHaveCount(4);
+    await expect(page.locator('.mesa img')).toHaveCount(1);
     await expect(page.locator('.aparelho img')).toHaveCount(4);
     await expect(page.locator('.diorama img')).toHaveCount(7);
     await page.locator('a[href="#projeto-deu-bicho"]').click();

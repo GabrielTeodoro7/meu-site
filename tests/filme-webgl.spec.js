@@ -3,7 +3,7 @@ const {test,expect}=require('@playwright/test');
 // O CI não tem placa de vídeo. Aqui o Chromium desenha o WebGL no processador, só para
 // garantir que os shaders compilam, que a cena aparece e que a página sobrevive sem ela.
 test.use({launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}});
-test.setTimeout(120000);
+test.setTimeout(180000);
 
 async function comWebGL(page){
   const erros=[];
@@ -56,6 +56,47 @@ test('A abertura e o freio desenham em WebGL sem erro e dentro do peso previsto'
   expect(erros).toEqual([]);
 });
 
+test('A cidade, o caderno e a mesa aparecem na ordem da rolagem e voltam com ela',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  const erros=await comWebGL(page);
+  await page.goto('/pro.html');
+  const raiz=page.locator('html');
+  await expect(raiz).toHaveClass(/filme/,{timeout:40000});
+  await page.evaluate(()=>scrollTo({top:innerHeight,behavior:'instant'}));
+  // A cena 3D só troca de lugar com a ilustração quando está pronta.
+  await expect(raiz).toHaveClass(/mundo/,{timeout:60000});
+  const ir=(capitulo,f)=>page.locator(capitulo).evaluate((el,f)=>{const r=el.getBoundingClientRect();scrollBy({top:r.top+f*(r.height-innerHeight),behavior:'instant'})},f);
+  // Legendas de cada parada da rua, na ordem em que aparecem ao rolar.
+  const paradas=async passos=>{
+    const vistas=[];
+    for(const f of passos){
+      await ir('.pede',f);
+      const i=await page.evaluate(async()=>{
+        for(let k=0;k<2;k++)await new Promise(requestAnimationFrame);
+        return [...document.querySelectorAll('.aparelho p')].findIndex(p=>Number(getComputedStyle(p).opacity)>.9);
+      });
+      if(i>=0&&vistas.at(-1)!==i)vistas.push(i);
+    }
+    return vistas;
+  };
+  const descida=Array.from({length:21},(_,i)=>.24+i*.021);
+  expect(await paradas(descida)).toEqual([0,1,2]);
+  await ir('.pede',.42);
+  await expect.poll(()=>cores(page),{timeout:30000}).toBeGreaterThan(12);
+  expect(await paradas(descida.reverse())).toEqual([2,1,0]);
+  await ir('.aprimore',.45);
+  await expect.poll(()=>cores(page),{timeout:30000}).toBeGreaterThan(12);
+  // No fim do capítulo do jogo, a arte encolhe até caber no monitor da mesa.
+  await ir('.heist',.99);
+  await expect(page.locator('.mesa')).toHaveCSS('visibility','visible');
+  await expect.poll(()=>page.locator('.mesa figcaption').evaluate(el=>Number(getComputedStyle(el).opacity))).toBeGreaterThan(.9);
+  await ir('.heist',.3);
+  await expect(page.locator('.mesa')).toHaveCSS('visibility','hidden');
+  expect(await page.evaluate(()=>window.glDeTeste.getError())).toBe(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  expect(erros).toEqual([]);
+});
+
 test('Perder o contexto de vídeo devolve a capa em CSS com retrato e nome',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await comWebGL(page);
@@ -65,7 +106,7 @@ test('Perder o contexto de vídeo devolve a capa em CSS com retrato e nome',asyn
   await expect(page.locator('html')).not.toHaveClass(/filme/);
   await expect(page.locator('canvas.filme-tela')).toHaveCount(0);
   await expect(page.locator('.pro-signature img')).toBeVisible();
-  await expect(page.locator('h1 span').first()).toHaveCSS('color','rgb(255, 246, 232)');
+  await expect(page.locator('h1 span').first()).toHaveCSS('color','rgb(35, 39, 46)');
 });
 
 test('A abertura do Creator também desenha o corredor quando há vídeo',async({page})=>{

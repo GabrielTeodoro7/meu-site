@@ -4,9 +4,9 @@ const { test, expect } = require('@playwright/test');
 // sizes so compression/CDN settings cannot mask an oversized first load.
 const routes = [
   { path: '/', name: 'Creator', maxKiB: 110, maxRequests: 18 },
-  // O filme trocou arte por código. A soma continua em 224 KiB, o mesmo teto de antes.
+  // O filme trocou arte por código: 122 KiB de código e 102 de arte. A soma continua em 224 KiB.
   // filme-webgl.spec.js confere esse teto com a cena 3D ligada.
-  { path: '/pro.html', name: 'Pro', maxKiB: 112, maxRequests: 14 },
+  { path: '/pro.html', name: 'Pro', maxKiB: 122, maxRequests: 14 },
   { path: '/admin.html', name: 'GT Studio', maxKiB: 58, maxRequests: 12 },
 ];
 
@@ -48,7 +48,7 @@ for (const { path, name, maxKiB, maxRequests } of routes) {
 
     const decoded = sizes.reduce((total, entry) => total + entry.bytes, 0);
     const sceneBytes = sizes.filter(entry=>art(entry.file)).reduce((sum,entry)=>sum+entry.bytes,0);
-    const artLimit = ({Creator:92, Pro:112, 'GT Studio':0})[name]*1024;
+    const artLimit = ({Creator:92, Pro:102, 'GT Studio':0})[name]*1024;
     expect(sceneBytes).toBeLessThanOrEqual(artLimit);
     expect(decoded-sceneBytes).toBeLessThanOrEqual(maxKiB*1024);
     const limit = maxKiB * 1024 + artLimit;

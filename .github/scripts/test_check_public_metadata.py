@@ -15,6 +15,7 @@ class PublicMetadataTests(unittest.TestCase):
         (self.root / "assets").mkdir()
         shutil.copytree(checkout / "assets/serra", self.root / "assets/serra")
         shutil.copytree(checkout / "assets/pro", self.root / "assets/pro")
+        shutil.copytree(checkout / "assets/filme", self.root / "assets/filme")
         for name in ("index.html", "pro.html", "admin.html", "sitemap.xml",
                      "assets/share-creator.png", "assets/share-pro.png"):
             shutil.copyfile(checkout / name, self.root / name)

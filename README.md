@@ -11,7 +11,27 @@
 
 O Modo Pro em `pro.html` tem uma única página rolável. O atalho `#projetos` abre a busca. Também é possível compartilhar um estudo específico com `#projeto-pedeon`, `#projeto-aprimore`, `#projeto-launchcontrol` ou `#projeto-deu-bicho`. O texto, o currículo, os créditos e os links dos projetos continuam disponíveis sem JavaScript. Os exemplos interativos funcionam no navegador, sem pedidos, tarefas ou orçamentos reais.
 
-A câmera usa a posição da página e de cada ilustração. A capa usa o retrato original de Gabriel. A comanda, a agenda, o freio e a arte do HappyMart se movem conforme entram na tela. As imagens dos projetos são estudos visuais e carregam por proximidade. A simulação de DEU BICHO! reproduz quatro configurações sem bots da [regra pública em C++](https://github.com/GabrielTeodoro7/Deu-Bicho/blob/5aab3783024180bf586eb81034143cadcf68676d/Source/DeuBicho/Private/HeistRules.cpp). A rolagem nativa funciona nos dois sentidos. O site respeita a preferência de movimento do dispositivo, a escolha no rodapé e o modo de economia de dados sinalizado pelo navegador.
+A rolagem conduz uma sequência só, nos dois sentidos:
+
+1. **Abertura e Sobre mim:** um corredor escuro termina nas portas do logo GT, que abrem para um estúdio branco com o retrato original de Gabriel.
+2. **PedeON:** o pedido sai do celular, corre pelos fios de uma rua em 3D, chega à lanchonete e vai de carro até a casa de quem pediu.
+3. **Aprimore 6.0:** a câmera entra pela janela e chega ao caderno. As chaves de acessibilidade mudam a cena inteira.
+4. **LaunchControl:** a roda do carrinho sai e o freio se desmonta para explicar cada etapa do serviço.
+5. **DEU BICHO!:** a arte do jogo se separa em planos e, no fim, aparece no monitor da mesa de Gabriel.
+6. **Contato:** as portas abrem de novo e o nome se junta.
+
+O 3D é WebGL2 escrito à mão em `assets/filme/`, sem biblioteca, modelo ou vídeo externo:
+
+| Arquivo | Papel |
+| --- | --- |
+| `direcao.js` | Liga a rolagem às cenas e escolhe o que desenhar |
+| `placa.js` | Pede o WebGL e recusa desenho por software |
+| `corredor.js` | Corredor, portas e estúdio branco. Também abre o Creator |
+| `malha.js`, `glifos.js`, `carro.js` | Geometria, letras e carro montados na hora |
+| `mundo.js`, `cidade.js`, `caderno.js` | Luz e materiais, a rua do PedeON e a mesa do Aprimore |
+| `freio.js` | Roda e freio do LaunchControl |
+
+Sem WebGL, com movimento reduzido ou com economia de dados, os mesmos capítulos aparecem em HTML e CSS. As telas de PedeON, Aprimore e LaunchControl são capturas reais dos projetos, com dados de exemplo. A arte do DEU BICHO! é conceitual e a página diz isso. A rua, as letras e o freio são ilustrações, não telas dos produtos. A simulação de DEU BICHO! reproduz quatro configurações sem bots da [regra pública em C++](https://github.com/GabrielTeodoro7/Deu-Bicho/blob/5aab3783024180bf586eb81034143cadcf68676d/Source/DeuBicho/Private/HeistRules.cpp). A rolagem nativa funciona nos dois sentidos. O site respeita a preferência de movimento do dispositivo, a escolha no rodapé e o modo de economia de dados sinalizado pelo navegador.
 
 O currículo fica em `assets/pro/Gabriel-Teodoro.pdf`. Para atualizá-lo, edite `docs/pro-curriculo.html` e exporte uma página A4 com os fundos ativados, sem cabeçalhos ou rodapés do navegador. Confira o texto e os links antes da publicação. A prévia para redes sociais é uma captura em 1200 × 630 do próprio portfólio.
 
@@ -62,9 +82,9 @@ A verificação não altera arquivos nem substitui os testes no navegador.
 
 ### Orçamento da primeira visita
 
-A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **80 KiB e 14 requisições**. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
+A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **122 KiB de código, 102 KiB de arte e 14 requisições**, e a soma de 224 KiB também vale com a abertura em WebGL ligada. A cidade, o caderno e o freio só são pedidos quando a rolagem se aproxima. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
 
-Linha de base local: **88,8 KiB / 15** no Creator e **63,6 KiB / 11** no Pro. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
+Linha de base local do Pro: **170,7 KiB / 12** sem WebGL e **223,0 KiB / 15** com WebGL. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
 
 ### Entradas animadas em telas largas
 

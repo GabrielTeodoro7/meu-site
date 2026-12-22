@@ -46,6 +46,10 @@ for(const width of [320,390,1280]){
     await page.keyboard.press('Tab');
     await expect(card.getByRole('link',{name:/Ver no GitHub/})).toBeFocused();
     await page.keyboard.press('Tab');
+    const pitch=card.getByRole('link',{name:/Assistir ao pitch/});
+    await expect(pitch).toBeFocused();
+    await expect(pitch).toHaveAttribute('href','https://youtu.be/C5ngAb8KTms');
+    await page.keyboard.press('Tab');
     const summary=card.locator('summary');
     await expect(summary).toBeFocused();
     await page.keyboard.press('Enter');
