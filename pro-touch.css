@@ -98,7 +98,11 @@ h1{font-size:min(13.5vw,19svh);line-height:1.02;letter-spacing:-.03em;text-trans
 h1 span{display:block;transform-origin:left;transform:perspective(80vw) translate3d(calc(var(--travel)*-44%),calc(var(--travel)*-40%),0) rotateY(calc(var(--travel)*63deg))}
 h1 span+span{transform:translateX(calc(var(--travel)*-72%))}
 h1 span+span:after{content:"";display:inline-block;width:.18em;height:.18em;margin-left:.045em;background:#ed5923;border-radius:50%}
-.hero-caption{margin-top:clamp(14px,4svh,48px);transform:translateX(calc(var(--travel)*-45%));opacity:clamp(0,1.7 - var(--travel)*2,1)}
+.hero-caption{margin-top:clamp(14px,4svh,48px)}
+.tracking .hero-caption{
+  transform:translateY(calc(var(--travel)*-32%)) scale(calc(1 - var(--travel)*.18));
+  opacity:clamp(0,1.7 - var(--travel)*2,1)
+}
 .hero-copy:has(:focus-visible){z-index:4}
 .hero-caption:has(:focus-visible){opacity:1;transform:none;background:var(--paper);color:var(--ink)}
 .hero-caption p{font-size:clamp(1.2rem,2vw,2rem);line-height:1.24;letter-spacing:-.028em}

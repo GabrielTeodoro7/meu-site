@@ -51,6 +51,17 @@ for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],
       scrollBy({top:box.top+box.height*.5-innerHeight*f,behavior:'instant'});
       for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);
     },frac);
+    const portrait=()=>page.locator('.pro-signature').evaluate(el=>getComputedStyle(el).transform);
+    const initial=await portrait();
+    await advance('.ascent',.46);
+    await expect.poll(portrait).not.toBe(initial);
+    for(const link of await page.locator('.hero-caption :is(button,a):visible').all()){
+      const box=await link.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x+box.width).toBeLessThanOrEqual(width+1);
+    }
+    await page.evaluate(()=>scrollTo(0,0));
+    await expect.poll(portrait).toBe(initial);
     for(const [scene,moving] of [['.pede .study','.ticket'],['.aprimore .study','.agenda'],['.launch .study','.bolts']]){
       const read=()=>page.locator(moving).evaluate(el=>getComputedStyle(el).transform);
       await advance(scene,.76);
