@@ -9,7 +9,7 @@
 .origin h2{grid-row:1;margin:0 0 .5em;font-size:clamp(1.7rem,2.6vw,3.2rem);line-height:1;color:#b93d10}
 .origin-copy .lede{grid-row:2/span 7;max-width:none;font:400 clamp(2.4rem,5.3vw,6.6rem)/1.06 var(--display);letter-spacing:-.012em;color:#23272e}
 
-.featured{grid-template-columns:minmax(0,1fr);gap:0;align-items:start;padding:0 0 clamp(64px,8vw,140px);--alta:clamp(380px,min(88svh,56.25vw),1080px);--sobe:clamp(88px,15vw,250px)}
+.featured,.track{grid-template-columns:minmax(0,1fr);gap:0;align-items:start;padding:0 0 clamp(64px,8vw,140px);--alta:clamp(380px,min(88svh,56.25vw),1080px);--sobe:clamp(88px,15vw,250px)}
 .foto img{display:block;width:100%;height:auto;object-fit:cover}
 .capa{position:relative;height:var(--alta);overflow:hidden}
 .capa :is(.foto,img){position:absolute;inset:0;display:block;width:100%;height:100%}
@@ -72,6 +72,13 @@
 .crew{align-self:center;margin:clamp(44px,6vw,110px) auto 0}
 .mesa{max-width:none;margin:clamp(44px,6vw,110px) var(--pad) 0 0}
 
+/* Trajetória: a estrada parada no pórtico dos quatro projetos. */
+.track{--field:#1b1119;--text:#fff6e8;--mark:#ffb27a;background:var(--field)}
+.track-title{position:relative;z-index:1;margin-top:calc(var(--sobe)*-1);padding:0 var(--pad)}
+.track h2{font-size:clamp(2.7rem,10.6vw,13rem);line-height:1;text-shadow:0 .03em .28em #0a0408a6}
+.marcos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,7vw,140px);padding:clamp(20px,3vw,50px) var(--pad) 0}
+.marcos div+div{margin:0}
+
 @media(max-width:1100px){
   .etapas{grid-template-columns:minmax(0,1fr);gap:2px}
   .etapas li{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;align-items:end}
@@ -82,7 +89,8 @@
 @media(max-width:760px),(max-aspect-ratio:1/1){
   .origin-copy{display:block}
   .origin-copy .lede{margin-bottom:1.1em}
-  .featured{--alta:min(125vw,86svh);--sobe:calc(17vw + 40px)}
+  .featured,.track{--alta:min(125vw,86svh);--sobe:calc(17vw + 40px)}
+  .marcos{grid-template-columns:minmax(0,1fr);gap:30px}
   .aprimore{--sobe:0px}
   .featured>.case-copy{columns:auto}
   .case-copy h3{font-size:clamp(2.6rem,11.6vw,7rem)}

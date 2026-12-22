@@ -97,6 +97,38 @@ test('A cidade, o caderno e a mesa aparecem na ordem da rolagem e voltam com ela
   expect(erros).toEqual([]);
 });
 
+test('O boneco senta no nome e a estrada da Trajetória leva até o contato',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  const erros=await comWebGL(page),pedidos=[];
+  page.on('request',r=>pedidos.push(new URL(r.url()).pathname));
+  await page.goto('/pro.html');
+  const raiz=page.locator('html'),boneco=page.locator('.hero').getByRole('link',{name:'Vamos conversar?'});
+  await expect(boneco).toHaveClass(/fala/,{timeout:60000});
+  await expect(boneco.locator('canvas')).toHaveAttribute('aria-hidden','true');
+  await expect(boneco.locator('span')).toBeInViewport({ratio:1});
+  // Com o boneco vivo, a foto dele não é baixada. A estrada só chega perto do fim.
+  expect(pedidos.filter(p=>/mini-gabriel|estrada/.test(p))).toEqual([]);
+  await page.evaluate(()=>scrollTo({top:innerHeight*1.5,behavior:'instant'}));
+  await expect(raiz).toHaveClass(/mundo/,{timeout:90000});
+  await page.locator('.heist').evaluate(el=>scrollBy({top:el.getBoundingClientRect().top,behavior:'instant'}));
+  await expect(raiz).toHaveClass(/estrada/,{timeout:90000});
+  const trajetoria=page.locator('#panel-conquistas'),marcos=trajetoria.locator('.marcos>div');
+  const ir=f=>trajetoria.evaluate((el,f)=>{const r=el.getBoundingClientRect();scrollBy({top:r.top+f*(r.height-innerHeight),behavior:'instant'})},f);
+  const opacidade=i=>marcos.nth(i).evaluate(el=>Number(getComputedStyle(el).opacity));
+  await ir(.25);
+  await expect.poll(()=>opacidade(0),{timeout:30000}).toBeGreaterThan(.9);
+  expect(await opacidade(1)).toBeLessThan(.1);
+  await expect.poll(()=>cores(page),{timeout:30000}).toBeGreaterThan(12);
+  await ir(.66);
+  await expect.poll(()=>opacidade(1),{timeout:30000}).toBeGreaterThan(.9);
+  await ir(1);
+  await page.locator('#contato').evaluate(el=>el.scrollIntoView({block:'end',behavior:'instant'}));
+  await expect(page.locator('#contato').getByRole('link',{name:'LinkedIn'})).toBeInViewport();
+  expect(await page.evaluate(()=>window.glDeTeste.getError())).toBe(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  expect(erros).toEqual([]);
+});
+
 test('Perder o contexto de vídeo devolve a capa em CSS com retrato e nome',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await comWebGL(page);

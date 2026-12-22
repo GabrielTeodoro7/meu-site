@@ -21,7 +21,7 @@
     save("gt-motion-pref", root.dataset.gtMotion);
   }
   // fotos.js mantém o ponto da leitura. Sem ele, a troca acontece do mesmo jeito.
-  const swap = () => import("./fotos.js?v=1").then(photos => photos.trocar(animate), () => animate(!gtAnima()));
+  const swap = () => import("./fotos.js?v=2").then(photos => photos.trocar(animate), () => animate(!gtAnima()));
   motion.addEventListener("change", swap);
   document.querySelector("#anima").addEventListener("click", swap);
   document.querySelector("#gt-customize").onclick = () => panel.showModal();

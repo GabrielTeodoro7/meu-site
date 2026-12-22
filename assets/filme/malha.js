@@ -111,7 +111,7 @@ export class Malha{
     const vao=gl.createVertexArray();gl.bindVertexArray(vao);
     const buf=(alvo,d)=>{gl.bindBuffer(alvo,gl.createBuffer());gl.bufferData(alvo,d,gl.STATIC_DRAW)};
     buf(gl.ARRAY_BUFFER,new Float32Array(this.p));gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
-    buf(gl.ARRAY_BUFFER,new Int8Array(this.n.map(v=>v*127)));gl.vertexAttribPointer(1,3,gl.BYTE,true,0,0);
+    const n=new Int8Array(this.n.length);for(let i=0;i<n.length;i++)n[i]=this.n[i]*127;buf(gl.ARRAY_BUFFER,n);gl.vertexAttribPointer(1,3,gl.BYTE,true,0,0);
     buf(gl.ARRAY_BUFFER,new Uint8Array(this.c));gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,8,0);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,8,4);
     for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
     buf(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(this.i));gl.bindVertexArray(null);

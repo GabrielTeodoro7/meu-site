@@ -1,10 +1,10 @@
 // Cena do PedeON: a rua por onde o pedido passa. Sai do celular, corre pelos fios,
 // acende os postes, chega à lanchonete e vai de carro até a casa de quem pediu.
-import {LOGO} from "./corredor.js?v=1";
-import {ID,Malha,ap,contorno,glifo,largura,mul,pose,sub,uni} from "./malha.js?v=1";
-import {fitas,textura} from "./mundo.js?v=1";
+import {LOGO} from "./corredor.js?v=2";
+import {ID,Malha,ap,contorno,glifo,largura,mul,pose,sub,uni} from "./malha.js?v=2";
+import {fitas,textura} from "./mundo.js?v=2";
 import {ANTON} from "./glifos.js?v=1";
-import {RAIO,RODAS,corpo,freioDaRoda,roda} from "./carro.js?v=1";
+import {RAIO,RODAS,corpo,freioDaRoda,roda} from "./carro.js?v=2";
 
 const PI=Math.PI,lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
 const suave=(a,b,x)=>{const t=lim((x-a)/(b-a));return t*t*(3-2*t)};
@@ -160,14 +160,14 @@ export async function criarCidade(gl,mundo,telas,respiro=async()=>{}){
   for(const s of [-1,1])for(const [a,b] of [[-1.3,47.4],[54.6,117.4]]){g.caixa([s*4.55,(a+b)/2,.07],[1.7,b-a,.16],undefined,["9a948a",.95,0]);g.caixa([s*3.66,(a+b)/2,.085],[.14,b-a,.19],undefined,CLARO)}
   for(const [y,s] of [[-1.05,1],[47.0,-1],[55.2,1]])g.caixa([14,y,.07],[20.4,1.5,.16],undefined,["9a948a",.95,0]);
   // Primeira fila: a casa de quem pede.
-  por(9.4,.6,0,{w:7.8,f:8,n:2,cor:"d98b3a",tijolo:false,teto:"laje",garagem:false});por(17.6,.6,0,{w:8,f:8,n:2,cor:"6f9fa0",tijolo:false,teto:"laje",garagem:true});por(26.4,1,0,{w:8,f:8,n:1,teto:"telha",tijolo:false});
+  por(9.4,.6,0,{w:7.8,f:8,n:2,cor:"d98b3a",tijolo:false,teto:"laje",garagem:false});await respiro();por(17.6,.6,0,{w:8,f:8,n:2,cor:"6f9fa0",tijolo:false,teto:"laje",garagem:true});await respiro();por(26.4,1,0,{w:8,f:8,n:1,teto:"telha",tijolo:false});
   await respiro();
   // Lado direito da rua até o cruzamento.
   for(const [y,w,o] of [[13.2,7,{n:1,teto:"telha",cor:"e6cf9b",tijolo:false}],[20.6,7,{n:2,teto:"laje"}],[28.0,7,{n:1,teto:"zinco",cor:"b7c4a4",tijolo:false}]]){por(5.5,y,-PI/2,{w,f:8,...o});await respiro()}
   // Lado esquerdo: mercadinho, CT, barbearia e casas.
   por(-5.5,3.4,PI/2,{w:8,f:9,n:2,cor:"d9b9a0",teto:"laje",tijolo:false});
   g.em(pose([-5.5,3.4,0],[0,0,PI/2]),()=>{placa(g,"mercado",[1.2,-.16,2.95],4.4,.62);g.caixa([1.2,-.75,2.5],[5,1.5,.06],[.24,0,0],["e0a51e",.7,0])});
-  por(-5.5,12,PI/2,{w:7,n:1,teto:"telha",cor:"7d93b5",tijolo:false});por(-5.5,19.6,PI/2,{w:7,n:2,teto:"laje",tijolo:true});por(-5.5,27,PI/2,{w:6.8,n:1,teto:"zinco",cor:"e8e0cf",tijolo:false});
+  por(-5.5,12,PI/2,{w:7,n:1,teto:"telha",cor:"7d93b5",tijolo:false});await respiro();por(-5.5,19.6,PI/2,{w:7,n:2,teto:"laje",tijolo:true});await respiro();por(-5.5,27,PI/2,{w:6.8,n:1,teto:"zinco",cor:"e8e0cf",tijolo:false});
   g.em(pose([-5.5,27,0],[0,0,PI/2]),()=>placa(g,"dindin",[2.0,-.08,1.35],1.5,.42,.2));
   await respiro();
   por(-5.5,37.4,PI/2,{w:11,f:11,n:2,cor:"23282f",teto:"laje",tijolo:false,garagem:false});
@@ -175,10 +175,10 @@ export async function criarCidade(gl,mundo,telas,respiro=async()=>{}){
   // Mural com o logo na empena do CT, de frente para quem vem pela rua.
   g.em(pose([-10.9,31.88,.75]),()=>{for(const d of [LOGO.G,LOGO.T])g.chapa(contorno(d,452),{k:4.1,x:-1.87,esp:.10,ch:.02,frente:["ffa23e",.7,0],tipo:11})});
   por(-5.5,60.4,PI/2,{w:8.4,n:2,cor:"6f9fa0",teto:"laje",tijolo:false});g.em(pose([-5.5,60.4,0],[0,0,PI/2]),()=>{placa(g,"barba",[1.4,-.16,2.95],4.2,.62);g.tubo([[-2.8,-.32,1.3],[-2.8,-.32,2.3]],[.12,.12],["e8e2d4",.3,0],0,12)});
-  por(-5.5,68.6,PI/2,{w:7,n:1,teto:"telha",cor:"d6a13c",tijolo:false});por(-5.5,76.4,PI/2,{w:7.4,n:3,teto:"laje",tijolo:true});por(-5.5,84.4,PI/2,{w:7,n:1,teto:"zinco"});
+  por(-5.5,68.6,PI/2,{w:7,n:1,teto:"telha",cor:"d6a13c",tijolo:false});await respiro();por(-5.5,76.4,PI/2,{w:7.4,n:3,teto:"laje",tijolo:true});await respiro();por(-5.5,84.4,PI/2,{w:7,n:1,teto:"zinco"});
   g.em(pose([-5.5,84.4,0],[0,0,PI/2]),()=>placa(g,"celular",[1.6,-.08,2.25],2.9,.42,.4));
   await respiro();
-  por(-5.5,92,PI/2,{w:7,n:2,teto:"laje",cor:"d9b9a0",tijolo:false});por(-5.5,112,PI/2,{w:8,n:2,teto:"laje",cor:"b7c4a4",tijolo:false});
+  por(-5.5,92,PI/2,{w:7,n:2,teto:"laje",cor:"d9b9a0",tijolo:false});await respiro();por(-5.5,112,PI/2,{w:8,n:2,teto:"laje",cor:"b7c4a4",tijolo:false});
   // Igrejinha recuada, com a cruz no alto.
   g.em(pose([-12,102,0],[0,0,PI/2]),()=>{const b=["f0ebdf",.9,0],q=["2d5c9e",.8,0];g.caixa([0,5,2.4],[6,10,4.8],undefined,b);g.tipo=6;for(const s of [-1,1])g.caixa([s*1.7,5,5.55],[4.0,10.6,.12],[0,s*.42,0],["b4512c",.9,0,.085]);g.tipo=0;
     g.face([[-3,0,4.8],[3,0,4.8],[0,0,6.4]],b,0,0);g.caixa([0,.6,4.6],[2.3,2.2,9.2],undefined,b);g.tubo([[0,.6,9.2],[0,.6,11.4]],[1.55,.03],q,0,4);
@@ -188,15 +188,15 @@ export async function criarCidade(gl,mundo,telas,respiro=async()=>{}){
   // Pracinha em frente à lanchonete.
   g.caixa([13.2,39.4,.06],[15.6,13,.14],undefined,["a3907a",.95,0]);for(const [x,y] of [[7.2,35.4],[19.4,35.4],[19.6,43.2]]){g.caixa([x,y,.33],[1.7,.42,.08],undefined,MADEIRA);for(const s of [-1,1])g.caixa([x+s*.7,y,.18],[.08,.4,.32],undefined,CONCRETO)}
   // Lanchonete na esquina.
-  g.em(pose([11.4,56.2,0]),()=>lanchonete(g,r));blocos.push([11.4,60.9,11.4,5]);por(23.2,56.4,0,{w:8,f:8,n:2,teto:"laje",cor:"7d93b5",tijolo:false});
+  g.em(pose([11.4,56.2,0]),()=>lanchonete(g,r));blocos.push([11.4,60.9,11.4,5]);await respiro();por(23.2,56.4,0,{w:8,f:8,n:2,teto:"laje",cor:"7d93b5",tijolo:false});
   await respiro();
   // Campinho de terra com traves, e a fila de casas atrás dele.
   for(const y of [66.9,86.1]){const T=["ded8cb",.8,0];for(const s of [-1,1])g.tubo([[17+s*1.9,y,0],[17+s*1.9,y,2.1]],[.05,.05],T,0,8);g.tubo([[15.1,y,2.1],[18.9,y,2.1]],[.05,.05],T,0,8)}
   bola(g,()=>0,[14.6,74.2,.13],.13,"f1ede2",1,0);g.tubo([[27.6,65.5,0],[27.6,65.5,8]],[.12,.09],["9b968c",.9,0],0,8);g.tipo=7;g.caixa([27.2,65.7,8],[.9,.5,.25],[0,0,.6],["ffe2b4",.9,1,1]);g.tipo=0;
-  for(const [x,w,o] of [[9.4,7.6,{n:2,cor:"c9563a",teto:"laje",tijolo:false}],[17.4,8,{n:2,tijolo:true,teto:"laje"}],[25.8,8,{n:1,cor:"e6cf9b",teto:"telha",tijolo:false}]])por(x,91.4,0,{w,f:8,...o});
+  for(const [x,w,o] of [[9.4,7.6,{n:2,cor:"c9563a",teto:"laje",tijolo:false}],[17.4,8,{n:2,tijolo:true,teto:"laje"}],[25.8,8,{n:1,cor:"e6cf9b",teto:"telha",tijolo:false}]]){por(x,91.4,0,{w,f:8,...o});await respiro()}
   // Bandeira alvinegra na laje.
   g.tubo([[6.4,92.4,5.7],[6.4,92.4,9.6]],[.045,.03],FERRO,0,6);for(let i=0;i<7;i++)for(let k=0;k<6;k++){const a=x=>Math.sin(x*1.5)*.16,z=9.5-i*.19;g.face([[6.45+k*.36,92.4+a(k),z-.19],[6.81+k*.36,92.4+a(k+1),z-.19],[6.81+k*.36,92.4+a(k+1),z],[6.45+k*.36,92.4+a(k),z]],[i%2?"f1efe8":"0b0b0c",.9,0],0,0)}
-  for(const [y,o] of [[103.5,{w:7,n:1,teto:"telha",cor:"d98b3a",tijolo:false}],[111.6,{w:7.4,n:2,teto:"laje",cor:"e8e0cf",tijolo:false}]])por(5.5,y,-PI/2,o);
+  for(const [y,o] of [[103.5,{w:7,n:1,teto:"telha",cor:"d98b3a",tijolo:false}],[111.6,{w:7.4,n:2,teto:"laje",cor:"e8e0cf",tijolo:false}]]){por(5.5,y,-PI/2,o);await respiro()}
   await respiro();
   // Casa de quem recebe: janela sem vidro, com o quarto de estudo aceso.
   g.em(pose([-.6,126.2,0]),()=>{const m=["d9a45c",.9,0],w=9,f=7,H=3;
@@ -235,18 +235,18 @@ export async function criarCidade(gl,mundo,telas,respiro=async()=>{}){
     g.em(pose([.44,1.30,.918],[0,0,2.0],.075),()=>carroParado(g,r,0,-2.2,0,"ee6a1c"));
     g.tubo([[.92,1.62,.915],[.92,1.62,.940]],[.125,.115],ESCURO,0,24);g.tubo([[.92,1.62,.94],[.99,1.62,1.34],[.66,1.58,1.66]],[.013,.013,.013],["d9a23c",.3,.6],0,8);
     L(()=>g.tubo([[.70,1.585,1.69],[.655,1.575,1.64],[.555,1.545,1.52]],[.030,.050,.150],luz("d8481a",.26),0,26));L(()=>g.tubo([[.590,1.552,1.560],[.540,1.538,1.500]],[.060,.060],luz("fff4d8",1),0,18))});
-  blocos.push([-.6,129.7,9,7]);por(8.6,126.4,0,{w:8,n:2,teto:"laje",tijolo:true});por(17,126.4,0,{w:7,n:1,teto:"telha"});por(-9.6,126.4,0,{w:7.6,n:2,teto:"laje",cor:"6f9fa0",tijolo:false});por(-18.4,126.4,0,{w:8,n:1,teto:"telha"});
+  blocos.push([-.6,129.7,9,7]);await respiro();por(8.6,126.4,0,{w:8,n:2,teto:"laje",tijolo:true});await respiro();por(17,126.4,0,{w:7,n:1,teto:"telha"});await respiro();por(-9.6,126.4,0,{w:7.6,n:2,teto:"laje",cor:"6f9fa0",tijolo:false});await respiro();por(-18.4,126.4,0,{w:8,n:1,teto:"telha"});
   await respiro();
   // Quarteirões de trás.
-  let q=0;for(let y=-4;y<150;y+=9.6)for(const x of [-21,-30.5,-40,-49.5,31.5,41,50.5,60]){
+  for(let y=-4;y<150;y+=9.6)for(const x of [-21,-30.5,-40,-49.5,31.5,41,50.5,60]){
     if(Math.abs(y-51)<5||(x<-14&&x>-26&&y>94&&y<112)||(x===-21&&y>30&&y<44)||r()<.10)continue;
-    por(x+r()*1.4,y+r()*1.2,r()<.5?0:r()<.5?PI/2:-PI/2,{w:6.6+r()*1.6,f:7+r(),n:1+(r()*2.4|0),perto:false,flancos:[r()<.5?-1:1]});if(++q%12===0)await respiro();
+    por(x+r()*1.4,y+r()*1.2,r()<.5?0:r()<.5?PI/2:-PI/2,{w:6.6+r()*1.6,f:7+r(),n:1+(r()*2.4|0),perto:false,flancos:[r()<.5?-1:1]});await respiro();
   }
-  for(let y=11;y<118;y+=9.8)if(!(y>26&&y<92))por(20+r()*2,y,r()<.5?0:-PI/2,{w:7,n:1+(r()*2|0),perto:false,flancos:[-1]});
+  for(let y=11;y<118;y+=9.8)if(!(y>26&&y<92)){por(20+r()*2,y,r()<.5?0:-PI/2,{w:7,n:1+(r()*2|0),perto:false,flancos:[-1]});await respiro()}
   // Árvores: ipê amarelo na rua e mangueira nos quintais.
-  for(const [x,y,h,c] of [[-4.7,-9.5,6.4,"f0b414"],[20.4,38.6,5.8,"f0b414"],[5.0,86.4,5.8,"f0b414"],[-4.7,96.6,5.6,"3d5a24"],[-7.4,107,6.2,"f0b414"],[25,-6,6,"3d5a24"],[29.4,80,7,"3d5a24"],[29,72,6,"335022"],[-14,17,6.6,"3d5a24"],[-15.5,50,6.6,"335022"],[-8,121,5.4,"f0b414"],[22,12,6,"335022"],[21,104,6.4,"3d5a24"],[3,-14.5,5.4,"3d5a24"]])arvore(g,r,x,y,h,c);
-  for(const [x,y] of POSTES)poste(g,x,y);
-  for(const [x,y,a,c] of [[-2.7,6.6,0,"d8d5cc"],[2.75,31,PI,"1f4d86"],[-2.7,46,0,"7a1a12"],[-2.7,79.5,0,"3a3f45"],[2.75,100.5,PI,"d9a21c"]])carroParado(g,r,x,y+(a?2.2:-2.2),a,c);
+  for(const [x,y,h,c] of [[-4.7,-9.5,6.4,"f0b414"],[20.4,38.6,5.8,"f0b414"],[5.0,86.4,5.8,"f0b414"],[-4.7,96.6,5.6,"3d5a24"],[-7.4,107,6.2,"f0b414"],[25,-6,6,"3d5a24"],[29.4,80,7,"3d5a24"],[29,72,6,"335022"],[-14,17,6.6,"3d5a24"],[-15.5,50,6.6,"335022"],[-8,121,5.4,"f0b414"],[22,12,6,"335022"],[21,104,6.4,"3d5a24"],[3,-14.5,5.4,"3d5a24"]]){arvore(g,r,x,y,h,c);await respiro()}
+  for(const [x,y] of POSTES){poste(g,x,y);await respiro()}
+  for(const [x,y,a,c] of [[-2.7,6.6,0,"d8d5cc"],[2.75,31,PI,"1f4d86"],[-2.7,46,0,"7a1a12"],[-2.7,79.5,0,"3a3f45"],[2.75,100.5,PI,"d9a21c"]]){carroParado(g,r,x,y+(a?2.2:-2.2),a,c);await respiro()}
   // Lombada no meio do caminho.
   for(let i=0;i<9;i++)g.caixa([-3.1+i*.78,70.5,.05],[.78,.75,.10],undefined,i%2?["1a1a1c",.9,0]:["d9a21c",.8,0]);
   await respiro();
@@ -260,9 +260,9 @@ export async function criarCidade(gl,mundo,telas,respiro=async()=>{}){
   const M=g.gpu(gl),total=g.i.length/3;
   await respiro();
   const sombra=mundo.sombrear([[M]],{sol:SOL,centro:[8,46,2],meia:[70,46],fundo:150});
-  const placas=textura(gl,atlas()),luz=textura(gl,mapaDeLuz(blocos),{mip:false});
-  const pal=[letreiro("PEDIU.",5.4),letreiro("CHEGOU.",4.6),letreiro("SAIU.",5.6)].map(m=>m.gpu(gl)),fone=aparelho(5).gpu(gl);
-  const carro=corpoBase.gpu(gl),rd=roda().gpu(gl),fr=freioDaRoda().gpu(gl);
+  await respiro();const placas=textura(gl,atlas());await respiro();const luz=textura(gl,mapaDeLuz(blocos),{mip:false});await respiro();
+  const pal=[letreiro("PEDIU.",5.4),letreiro("CHEGOU.",4.6),letreiro("SAIU.",5.6)].map(m=>m.gpu(gl)),fone=aparelho(5).gpu(gl);await respiro();
+  const carro=corpoBase.gpu(gl),rd=roda().gpu(gl);await respiro();const fr=freioDaRoda().gpu(gl);await respiro();
   const lum=new Malha();placa(lum,"pede",[0,-.075,1.51],.60,.20,.42);lum.em(pose([0,0,0],[0,0,PI]),()=>placa(lum,"pede",[0,-.075,1.51],.60,.20,.42));lum.em(pose([0,1.80,0]),()=>{});const lumM=lum.gpu(gl);
   const pl=new Malha();placa(pl,"placa",[0,-.055,.545],.40,.12,.25);pl.em(pose([0,-.01,.845]),()=>{for(const d of [LOGO.G,LOGO.T])pl.chapa(contorno(d,452),{k:.13,x:-.059,esp:.02,ch:.003,frente:["e9edf0",.2,1]})});const plM=pl.gpu(gl);
   // Fios com barriga e as descidas para as casas.
@@ -280,8 +280,8 @@ export async function criarCidade(gl,mundo,telas,respiro=async()=>{}){
     return [0,1].map(k=>.5*((2*b[k])+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(3*b[k]-a[k]-3*c[k]+d[k])*u*u*u))};
   const posCarro=t=>{const a=catmull(t),b=catmull(Math.min(1,t+.004)),c=catmull(Math.max(0,t-.004)),d=[b[0]-c[0],b[1]-c[1]];return {p:a,ang:Math.atan2(-d[0],d[1]),dir:uni([...d,0])}};
   const andar=x=>x<.5?2*x*x*.9+x*.1:1-(2*(1-x)**2*.9+(1-x)*.1);
-  const texTela=telas.map(i=>textura(gl,i));
-  return {total,quadro(E){desenhar(E)}};
+  const texTela=[];for(const i of telas){await respiro();texTela.push(textura(gl,i))}
+  return {total,pecas:{carro,rd,fr,plM,placas},quadro(E){desenhar(E)}};
 
   function desenhar({p,ini=1,tela=1.6,ponteiro=[0,0],veu=0,desvio=0,cam}){
     const P0=lim((p-.535)/(.90-.535)),atras=posCarro(andar(lim(P0-.045)));const P={...roteiro(p,ini,tela,atras),...cam},noite=P.noite,cor=mistura(P.dia),pc=lim((p-.535)/(.90-.535)),tc=andar(pc),K=posCarro(tc);
@@ -339,4 +339,4 @@ function roteiro(p,ini,tela,carro){
   return {olho:[0,1,2].map(k=>f(A[1][k],B[1][k],C[1][k],D[1][k])),alvo:[0,1,2].map(k=>f(A[2][k],B[2][k],C[2][k],D[2][k])),fov:f(A[3],B[3],C[3],D[3]),
     dia,noite:suave(.12,.46,p),frente:p<.105?-30:mix(-14,62,suave(.105,.42,p))+suave(.52,.80,p)*90};
 }
-export {LARANJA};
+export {LARANJA,arvore,poste,sorteio};

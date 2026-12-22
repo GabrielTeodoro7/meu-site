@@ -5,13 +5,6 @@ const raiz=document.documentElement,corpo=document.body,$=(s,e=document)=>e?.que
 const pode=self.gtAnima;
 const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
 const suave=(a,b,x)=>{const t=lim((x-a)/(b-a));return t*t*(3-2*t)};
-// Quadros-chave [instante, ...valores], com saída e chegada macias.
-function trilha(p,q){
-  let i=0;while(i<q.length-2&&p>q[i+1][0])i++;
-  const t=suave(q[i][0],q[i+1][0],p);
-  return q[i].slice(1).map((v,k)=>mix(v,q[i+1][k+1],t));
-}
-
 const ascent=$(".ascent"),hero=$(".hero"),sobre=$("#panel-sobre"),projetos=$("#panel-projetos"),fim=$("#contato");
 const cap=Object.fromEntries(["pede","aprimore","launch","heist"].map(n=>[n,$("."+n)]));
 const pe={aparelhos:$$(".aparelho",cap.pede),nota:$(".ticket",cap.pede),selo:$(".stamp",cap.pede),resumo:$(".demo-caption",cap.pede)};
@@ -23,9 +16,8 @@ const legenda=$(".hero-caption"),convite=$(".convite");
 // o rosto caber entre o topo da página e o texto. No celular deitado a cena só desce.
 const enquadra=(el,livre)=>W<H?{recuo:lim((el.offsetHeight/H-livre)/.125,0,2.4)}:H<520?{recuo:-.5}:{longe:3.2*(lim(.66/(.94-(72+el.offsetHeight)/H),1,1.6)-1)};
 const iris=document.createElement("div");iris.className="iris";$("main").before(iris);
-const dobra=document.createElement("div");dobra.className="dobra";cap.aprimore.prepend(dobra);
 
-let W=innerWidth,H=innerHeight,ponteiro=[0,0],olhar=[0,0];
+let W=innerWidth,H=innerHeight,ponteiro=[0,0],olhar=[0,0],cursor=false;
 const celular=()=>W<=760;
 // Só escreve no DOM quando o valor muda.
 const escrito=new Map();
@@ -37,8 +29,8 @@ function por(el,prop,v){
 function limpar(){
   for(const [el,m] of escrito)for(const prop of Object.keys(m))prop.startsWith("--")?el.style.removeProperty(prop):el.style[prop]="";
   escrito.clear();corpo.classList.remove("abrindo");he.saldo.setAttribute("aria-live","polite");
-  if(!ap.manual)chaves({});
-  raiz.classList.remove("mundo");
+  if(!ap.manual)cenas?.chaves({});
+  raiz.classList.remove("mundo","estrada");
   for(const e of la.etapas)e.classList.remove("agora");
 }
 // t: capítulo inteiro. p: a cena depois que o texto passa. e: entrada. s: quanto o próximo capítulo já cobriu.
@@ -55,69 +47,11 @@ function medir(a,coberto=0){
 // Cidade e caderno: entram quando a página está perto deles e só trocam de cena fora da vista.
 const mundo={pedido:false,ligado:false,trocando:false,entra:1,cidade:null,caderno:null};
 
-/* PedeON: o pedido sai de uma tela, atravessa a imagem e chega à outra. */
-function cenaPede({p,t,r,texto}){
-  if(mundo.ligado){
-    // Em 3D, a cidade mostra o caminho. No DOM ficam só as legendas de cada parada.
-    const foco=[[-1,.10],[.40,.525],[.70,.785]].map(([a,b])=>suave(a,a+.035,p)*(1-suave(b,b+.035,p))*(p>0?1:0));
-    pe.aparelhos.forEach((el,i)=>por(el,"--foco",foco[i].toFixed(3)));por(pe.resumo,"opacity",(1-Math.max(...foco)).toFixed(3));
-    return;
-  }
-  const c=celular(),dep=c?Math.max(0,r.top+texto+H*.02-H*.16):0;
-  const [centro,vao,k,dx]=trilha(p,[[0,0,1,1,c?0:.235],[.10,0,1,1,0],[.26,0,1,1,0],[.40,1,1,1,0],[.56,1,1,1,0],[.70,2,1,1,0],[.80,2,1,1,0],[.96,1,c?.29:.25,c?.62:.8,0]]);
-  const leque=c?suave(.80,.96,p):0;
-  pe.aparelhos.forEach((el,i)=>{
-    const d=i-centro;
-    por(el,"transform",`translate3d(${((d*vao+dx)*W).toFixed(1)}px,${dep.toFixed(1)}px,${(-Math.abs(d)*150*vao).toFixed(1)}px) rotateY(${(-d*30*vao-dx*46+(t-.4)*26*(1-Math.min(1,p*3))).toFixed(2)}deg) rotate(${(d*7*leque).toFixed(2)}deg) scale(${k.toFixed(4)})`);
-    por(el,"--letra",suave(.72,.95,vao).toFixed(3));
-    por(el,"--foco",(vao<.6?c?0:1:lim(1-Math.abs(d)*2.4)*(1-dx*4.2)).toFixed(3));
-  });
-  por(pe.aparelhos[1],"--feito",suave(.47,.52,p).toFixed(3));
-  const [x,y,rz,ry,q,a]=trilha(p,c?
-    [[.04,0,.02,0,82,.4,0],[.13,.0,.0,-5,0,.96,1],[.26,.05,.05,-7,-10,1,1],[.40,-.04,.05,6,14,1,1],[.48,.2,-.17,5,0,.72,1],[.56,.2,-.17,5,0,.72,1],[.66,0,.04,-8,-18,1,1],[.76,0,.05,0,-64,.5,1],[.80,0,.06,0,-88,.2,0]]:
-    [[.05,0,.02,0,82,.4,0],[.13,.04,.0,-4,0,.96,1],[.26,.19,.0,-7,-14,1.1,1],[.40,.17,-.02,5,16,1.1,1],[.48,.15,-.16,4,0,.92,1],[.56,.15,-.16,4,0,.92,1],[.66,.0,.02,-9,-18,1.1,1],[.76,0,.05,0,-64,.5,1],[.80,0,.06,0,-88,.2,0]]);
-  por(pe.nota,"transform",`translate3d(${(x*W).toFixed(1)}px,${(y*H+dep).toFixed(1)}px,60px) rotate(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${q.toFixed(4)})`);
-  por(pe.nota,"opacity",a.toFixed(3));
-  const status=p<.47?"Novo pedido":p<.62?"Em preparo":"Pronto";
-  if(pe.selo.dataset.status!==status)pe.selo.dataset.status=status;
-}
-
-/* Aprimore: a rolagem aciona as mesmas chaves que o leitor pode usar. */
-function chaves(estado){
-  for(const el of $$("[role=switch]",ap.acesso)){
-    const liga=!!estado[el.value];
-    if(el.checked!==liga)el.checked=liga;
-    if(ap.quadro.classList.contains(el.value)!==liga)ap.quadro.classList.toggle(el.value,liga);
-  }
-}
-function cenaAprimore({p,t,e,s,vivo,r,texto}){
-  const c=celular(),dep=c?Math.max(0,r.top+texto-H*.06):0,sai=mundo.ligado?(1-suave(.86,.94,p)).toFixed(3):"";
-  por(ap.agenda,"opacity",sai);por(ap.acesso,"opacity",sai);
-  por(dobra,"transform",`perspective(1300px) rotateX(${mix(-178,0,suave(.10,.78,e)).toFixed(2)}deg)`);
-  por(dobra,"filter",`brightness(${mix(.80,1,suave(.42,.8,e)).toFixed(3)})`);
-  ap.linhas.forEach((el,i)=>por(el,"transform",`translate3d(${c?0:((1-suave(.01+i*.035,.17+i*.035,p))*W*.95).toFixed(1)}px,${dep.toFixed(1)}px,0)`));
-  por(ap.agenda,"transform",`translate3d(0,calc(${c?"0%":"-68%"} + ${dep.toFixed(1)}px),0) rotateY(${mix(-46,16,t).toFixed(2)}deg) rotateX(${mix(24,-6,t).toFixed(2)}deg) rotate(${mix(-9,4,t).toFixed(2)}deg)`);
-  por(ap.acesso,"translate",`0 ${(c?dep:(1-suave(.10,.24,p))*H*.5).toFixed(1)}px`);
-  if(!vivo)ap.manual=false;
-  if(!ap.manual)chaves({preview:p>.30&&p<.84,grande:p>.48&&p<.66,dislexia:p>.66&&p<.84});
-  // Facho dos faróis: o corte diagonal descobre o capítulo seguinte.
-  const esq=100-suave(0,.72,s)*132,dir=100-suave(.2,1,s)*132;
-  por(ap.quadro,"clipPath",s>0?`polygon(0 0,100% 0,100% ${Math.max(0,dir).toFixed(2)}%,0 ${Math.max(0,esq).toFixed(2)}%)`:"");
-  por(ap.quadro,"visibility",s>=1?"hidden":"");
-}
-
-function cenaLaunch({p,t,r,texto}){
-  const etapa=p<.02?0:p<.20?0:p<.42?1:p<.58?2:p<.80?3:4;
-  la.etapas.forEach((el,i)=>el.classList.toggle("agora",i===etapa));
-  const c=celular(),mostra=suave(H*(c?.31:.34),H*(c?.16:.10),r.top+texto);
-  por(la.etapas[0].parentElement,"opacity",mostra.toFixed(3));
-  por(la.porta,"transform",`translateY(${(-101*(1-suave(.93,1,p))).toFixed(2)}%)`);
-  const abre=suave(.20,.36,p)-suave(.76,.88,p),giro=t*7+suave(0,.2,p)*6;
-  const eixo=`rotateY(${(-19-abre*16).toFixed(2)}deg)`;
-  por(la.disco,"transform",`${eixo} rotate(${(giro*57.3).toFixed(1)}deg)`);
-  por(la.porcas,"transform",`${eixo} translateZ(${(abre*130).toFixed(1)}px) rotate(${(giro*57.3).toFixed(1)}deg)`);
-  por(la.cubo,"transform",`${eixo} translateZ(${(-abre*170).toFixed(1)}px)`);
-  por(la.pinca,"transform",`translateX(${(abre*112).toFixed(1)}%) rotate(${(abre*9).toFixed(2)}deg)`);
+// A coreografia do PedeON, do Aprimore e do LaunchControl mora em capitulos.js e entra na primeira rolagem.
+let cenas=null,pedindoCenas=false;
+function chamarCenas(){
+  if(pedindoCenas)return;pedindoCenas=true;
+  import("./capitulos.js?v=1").then(m=>{cenas=m.criarCapitulos({pe,ap,la,cap,por,mundo},()=>({W,H,c:celular()}));acordar()}).catch(()=>{});
 }
 // DEU BICHO! mora em bicho.js e entra quando o capítulo se aproxima.
 let cenaHeist=null,pedindoBicho=false;
@@ -135,14 +69,15 @@ async function ligar(){
   if(!gl)throw Error("sem WebGL");
   const retrato=$(".pro-signature img");await retrato.decode();
   const bmp=url=>fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.blob()}).then(b=>createImageBitmap(b,{premultiplyAlpha:"none",colorSpaceConversion:"none"}));
-  const [m,homem,relevo,telas]=await Promise.all([import("./corredor.js?v=1"),createImageBitmap(retrato,{premultiplyAlpha:"none",colorSpaceConversion:"none"}).catch(()=>retrato),bmp("assets/serra/gabriel-relevo.webp"),bmp("assets/serra/telas.webp"),document.fonts.load("100px Anton","GABRIELTEODORO")]);
+  const [m,homem,relevo,telas]=await Promise.all([import("./corredor.js?v=2"),createImageBitmap(retrato,{premultiplyAlpha:"none",colorSpaceConversion:"none"}).catch(()=>retrato),bmp("assets/serra/gabriel-relevo.webp"),bmp("assets/serra/telas.webp"),document.fonts.load("100px Anton","GABRIELTEODORO")]);
   const desenhar=await m.criarCorredor(gl,{homem,relevo,telas});
   tela.addEventListener("webglcontextlost",ev=>{ev.preventDefault();desligar()});
   $("main").before(tela);tela.after(iris);
   return {gl,tela,desenhar,plano:m.plano,qualidade:Math.min(1.5e6,Math.max(5e5,W*H*(devicePixelRatio>1.5?1.1:1))),media:16,nitido:false};
 }
-function desligar(){filme?.tela.remove();filme=freio=mundo.cidade=mundo.caderno=null;mundo.ligado=false;escrito.clear();raiz.classList.remove("filme","freio","filme-espera","mundo");pedir()}
-const respiro=()=>new Promise(r=>setTimeout(r));
+function desligar(){filme?.tela.remove();filme=freio=mundo.cidade=mundo.caderno=mundo.estrada=null;mundo.ligado=false;escrito.clear();raiz.classList.remove("filme","freio","filme-espera","mundo","estrada");pedir()}
+// As cenas se montam em fatias. Depois de alguns milissegundos, a vez volta para a rolagem e os toques.
+let cedeu=0;const respiro=()=>performance.now()-cedeu<6?null:new Promise(r=>setTimeout(()=>{cedeu=performance.now();r()}));
 // Se o capítulo já está à vista, a composição do DOM sai antes e a cena entra por baixo do véu.
 async function trocarMundo(visto){
   mundo.trocando=true;const quadros=[cap.pede,cap.aprimore].map(a=>$(".illustration",a));
@@ -155,15 +90,20 @@ async function trocarMundo(visto){
 async function chamarMundo(){
   if(mundo.pedido||!filme)return;mundo.pedido=true;
   try{
-    const {gl}=filme,[m,c,n]=await Promise.all(["mundo","cidade","caderno"].map(f=>import(`./${f}.js?v=1`)));
+    const {gl}=filme,[m,c,n]=await Promise.all(["mundo.js?v=2","cidade.js?v=2","caderno.js?v=2"].map(f=>import("./"+f)));
     // As telas dos celulares são as mesmas imagens que o capítulo já carrega.
     for(const n of $$("noscript.perto",cap.pede)){const t=document.createElement("template");t.innerHTML=n.textContent;n.replaceWith(t.content)}
     const telas=$$(".tela img",cap.pede);await Promise.all(telas.map(i=>i.decode()));
     const base=await m.criarMundo(gl);
     mundo.cidade=await c.criarCidade(gl,base,telas,respiro);await respiro();
-    mundo.caderno=await n.criarCaderno(gl,base);
+    mundo.caderno=await n.criarCaderno(gl,base,respiro);mundo.base=base;
     if(filme)filme.nitido=false;pedir();
   }catch(e){mundo.cidade=mundo.caderno=null;if(filme)console.warn("Cena 3D indisponível:",e.message)}
+}
+// A estrada da Trajetória entra quando o jogo aparece. Sem ela, a seção continua em texto.
+function chamarEstrada(){
+  if(mundo.viagem||!mundo.base||!filme)return;mundo.viagem=true;
+  import("./estrada.js?v=1").then(m=>m.criarEstrada(filme.gl,mundo.base,mundo.cidade.pecas,respiro)).then(e=>{if(filme){mundo.estrada=e;filme.nitido=false;pedir()}}).catch(e=>console.warn("Estrada indisponível:",e.message));
 }
 // No celular a roda aparece acima do título, sobe com a página e volta depois do texto.
 function altoRoda({r,texto}){
@@ -173,7 +113,7 @@ function altoRoda({r,texto}){
 }
 function chamarFreio(){
   if(pedindoFreio||!filme)return;pedindoFreio=true;
-  import("./freio.js?v=1").then(m=>m.criarFreio(filme.gl)).then(m=>{freio=m;raiz.classList.add("freio");filme.nitido=false;pedir()}).catch(()=>{});
+  import("./freio.js?v=2").then(m=>m.criarFreio(filme.gl)).then(m=>{freio=m;raiz.classList.add("freio");filme.nitido=false;pedir()}).catch(()=>{});
 }
 function ajustar(cheio,pesada){
   const {tela}=filme,w=tela.clientWidth,h=tela.clientHeight,d=Math.min(devicePixelRatio||1,2);
@@ -181,7 +121,7 @@ function ajustar(cheio,pesada){
   if(tela.width!==x||tela.height!==y){tela.width=x;tela.height=y}
   return w/h;
 }
-const liso={S:0,Q:0,L:0,G:0,A:0,f:0,P:0,I:0,V:1,N:0,U:0,c:0,l:0,m:0};
+const liso={E:0,g:0,S:0,Q:0,L:0,G:0,A:0,f:0,P:0,I:0,V:1,N:0,U:0,c:0,l:0,m:0};
 const seguir=(n,v,dt,k=9)=>{const a=liso[n];liso[n]=Math.abs(v-a)<.0004?v:mix(a,v,1-Math.exp(-dt*k/1000));return liso[n]!==v};
 
 let pedido=0,antes=0;
@@ -196,15 +136,16 @@ function quadro(agora){
   const m=Object.fromEntries(Object.entries(cap).map(([n,a])=>[n,medir(a,{pede:1.06,aprimore:1.04}[n])]));
   for(const [el,v] of legendas.splice(0))if(el)por(el,"--legenda",v.toFixed(2));
   if(mundo.caderno&&!mundo.ligado&&!mundo.trocando&&(topo>H*.35||(m.pede.vivo?m.pede.p<=.02:!m.aprimore.vivo||m.aprimore.p<=.02)))trocarMundo(topo<H*.9);
-  if(m.pede.vivo)cenaPede(m.pede);
-  if(m.aprimore.r.height&&m.aprimore.r.top<H*1.2&&m.aprimore.r.bottom>0)cenaAprimore(m.aprimore);
-  if(m.launch.vivo)cenaLaunch(m.launch);
+  if(scrollY>0)chamarCenas();
+  if(m.pede.vivo)cenas?.cenaPede(m.pede);
+  if(m.aprimore.r.height&&m.aprimore.r.top<H*1.2&&m.aprimore.r.bottom>0)cenas?.cenaAprimore(m.aprimore);
+  if(m.launch.vivo)cenas?.cenaLaunch(m.launch);
   if(m.launch.r.height&&m.launch.r.top<H*2||m.heist.r.height&&m.heist.r.top<H*3)chamarBicho();
   if(m.heist.vivo)cenaHeist?.(m.heist);else if(he.manual)autoEquipe(true);
   // O laranja do PedeON nasce na borda de baixo e cobre o estúdio.
   const abre=lim((H*.98-topo)/(H*.86)),abrindo=abre>0&&topo>-H*.02;
   corpo.classList.toggle("abrindo",abrindo);
-  let cena=null;
+  let cena=null,viagem;
   const lado=[(ponteiro[0]-olhar[0])*.08,(ponteiro[1]-olhar[1])*.08];
   if(Math.hypot(...lado)>.0008){olhar=[olhar[0]+lado[0],olhar[1]+lado[1]];continua=true}
   if(filme){
@@ -221,8 +162,10 @@ function quadro(agora){
         const q=ap.quadro.classList,liga=n=>q.contains(n)?1:0;
         cena="caderno";if(mundo.entra<1){mundo.entra=Math.min(1,mundo.entra+dt/700);continua=true}
         continua=seguir("N",m.aprimore.p,dt,7)|seguir("U",m.aprimore.t,dt,7)|seguir("A",m.aprimore.s,dt,8)|seguir("c",liga("preview"),dt,7)|seguir("l",liga("dislexia"),dt,3.2)|seguir("m",liga("grande"),dt,6)|continua;
+      }else if(hf.top>=H&&(viagem=mundo.estrada?.medir(H))){
+        cena="estrada";continua=seguir("E",viagem,dt,6)|continua;
       }else if(hf.height&&hf.top<H&&m.heist.r.bottom<0){
-        cena="fim";const f=lim(-hf.top/Math.max(1,hf.height-H));continua=seguir("f",f,dt,7)|continua;
+        cena="fim";const f=lim(-hf.top/Math.max(1,hf.height-H));continua=seguir("f",f,dt,7)|seguir("g",lim(1-hf.top/H),dt,9)|continua;
       }else if(freio&&(m.aprimore.s>0||m.launch.vivo&&m.aprimore.r.height===0||m.launch.vivo&&m.launch.r.top<=0)){
         cena="launch";continua=seguir("L",m.launch.p,dt,8)|seguir("G",m.launch.t,dt,8)|seguir("A",m.aprimore.r.height?m.aprimore.s:1,dt,8)|continua;
         if(m.launch.p>=1)cena=null;
@@ -230,6 +173,7 @@ function quadro(agora){
       if(m.aprimore.r.top<H*1.6||m.launch.r.top<H*2)chamarFreio();
     }
     if(S>.12||topo<H*2)chamarMundo();
+    if(m.heist.r.height&&m.heist.r.top<H*.5)chamarEstrada();
     filme.tela.style.visibility=cena?"visible":"hidden";
     // No fim, a cena sobe junto com o convite para dar lugar ao rodapé.
     por(filme.tela,"translate",cena==="fim"?`0 ${Math.min(0,hf.bottom-H).toFixed(1)}px`:"");
@@ -237,15 +181,23 @@ function quadro(agora){
     if(cena){
       const mover=continua||rolou;
       if(mover||!filme.nitido){
-        const tela=ajustar(!mover,cena==="cidade"||cena==="caderno");filme.nitido=!mover;
+        const tela=ajustar(!mover,cena==="cidade"||cena==="caderno"||cena==="estrada");filme.nitido=!mover;
         const tempo=agora/1000;
         if(cena==="capa"||cena==="fim"){
-          const f=liso.f,P=cena==="capa"?filme.plano({T,S:liso.S,Q:liso.Q,tela,ponteiro:olhar,tempo,...enquadra(legenda,.165)}):
-            filme.plano({T:mix(.30,1,lim(f/.62)),S:1-suave(.5,1,f),tela,ponteiro:olhar,tempo,lado:0,...enquadra(convite,.13)});
+          // Depois da estrada, o sol estourado clareia direto no estúdio. Sem ela, as portas abrem de novo.
+          const f=liso.f,sol=cena==="fim"&&raiz.classList.contains("estrada"),P=cena==="capa"?filme.plano({T,S:liso.S,Q:liso.Q,tela,ponteiro:olhar,tempo,...enquadra(legenda,.165-56/H)}):
+            filme.plano({T:sol?1:mix(.30,1,lim(f/.62)),S:1-suave(sol?.2:.5,sol?.9:1,f),tela,ponteiro:olhar,tempo,lado:0,...enquadra(convite,.13)});
+          if(cena==="capa"){
+            // O boneco acompanha o nome por este mesmo plano da câmera.
+            vista=T>=1&&liso.S<.6?P:null;
+            if(T>=1&&!morador)chamarBoneco();else if(vista&&typeof morador==="function")morador();
+          }
+          if(sol)P.exposicao=mix(.02,1,suave(.04,.62,liso.g));
           filme.desenhar(P,tempo);
           // O texto só perde o apoio escuro quando a camiseta já está atrás dele.
-          por(cena==="capa"?hero:fim,"--apoio",(1-suave(.80,.97,P.exposicao)).toFixed(3));
-        }else if(cena==="cidade"){
+          por(cena==="capa"?hero:fim,"--apoio",(sol?0:1-suave(.80,.97,P.exposicao)).toFixed(3));
+        }else if(cena==="estrada")mundo.estrada.quadro({p:liso.E,tela,ponteiro:olhar});
+        else if(cena==="cidade"){
           const largo=tela>1,topoTexto=lim((H-m.pede.r.top)/H);
           mundo.cidade.quadro({p:liso.P,ini:liso.I,tela,ponteiro:olhar,veu:Math.max(1-mundo.entra,liso.V*mix(1,largo?.84:.80,topoTexto)),desvio:largo?.40*liso.V:0});
         }else if(cena==="caderno"){
@@ -269,14 +221,43 @@ function quadro(agora){
     por(iris,"visibility","visible");por(iris,"clipPath",`circle(${raio.toFixed(1)}px at 50% 112%)`);
   }else por(iris,"visibility","");
   rolou=false;
-  if(continua)pedir();
+  // O último quadro sai sempre em resolução cheia, mesmo quando a rolagem para sem inércia.
+  if(continua||cena&&!filme.nitido)pedir();
 }
 let rolou=true;
 const acordar=()=>{rolou=true;pedir()};
 addEventListener("scroll",acordar,{passive:true});
 addEventListener("resize",()=>{W=innerWidth;H=innerHeight;if(filme)filme.nitido=false;acordar()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(filme)filme.nitido=false;acordar()}});
-if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",ev=>{ponteiro=[ev.clientX/W*2-1,ev.clientY/H*2-1];pedir()},{passive:true});
+if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",ev=>{cursor=true;ponteiro=[ev.clientX/W*2-1,ev.clientY/H*2-1];pedir()},{passive:true});
+// No celular, inclinar o aparelho dá profundidade à foto. O repouso acompanha devagar a mão de quem segura.
+let repouso=null;
+addEventListener("deviceorientation",({beta,gamma})=>{
+  if(gamma===null||!/capa|fim/.test(corte)||!pode())return;
+  repouso=repouso?[mix(repouso[0],gamma,.02),mix(repouso[1],beta,.02)]:[gamma,beta];
+  const q=[lim((gamma-repouso[0])/15,-1),lim((beta-repouso[1])/15,-1)];
+  if(Math.hypot(q[0]-ponteiro[0],q[1]-ponteiro[1])>.05){ponteiro=q;pedir()}
+},{passive:true});
+
+// Mini-Gabriel chega depois que o nome pousa.
+let vista=null,morador=null;
+function chamarBoneco(){
+  morador=1;
+  import("./boneco.js?v=1").then(m=>m.morar($(".boneco"),{respiro,vista:()=>vista,ligado:()=>pode()&&!!filme,cursor:()=>(repouso||cursor)&&ponteiro})).then(f=>{morador=f}).catch(()=>{});
+}
+/* A função troca sozinha enquanto a capa está à vista. Leitores de tela ouvem só o texto fixo. */
+const funcao=$(".funcao"),FUNCOES=["Engenharia de Software","Full stack","Cibersegurança","Jogos em C++"];let vez=0;
+function rolar(){
+  if(!pode()||document.hidden||scrollY>H*.4||filme&&T<1)return;
+  if(!funcao.children[1]){
+    for(const t of FUNCOES){const l=document.createElement("i");l.setAttribute("aria-hidden","true");[...t].forEach((c,n)=>{const u=document.createElement("u");u.textContent=c===" "?"\u00a0":c;u.style.cssText=`--n:${n};--de:${n%2?115:-115}%`;l.append(u)});funcao.append(l)}
+    funcao.children[1].classList.add("agora");
+  }
+  const linhas=[...funcao.querySelectorAll("i")];
+  if(funcao.classList.contains("rolando"))vez=(vez+1)%linhas.length;
+  funcao.classList.add("rolando");linhas.forEach((l,i)=>l.classList.toggle("agora",i===vez));
+}
+setInterval(rolar,2900);
 
 // "Enviar à cozinha" leva quem clicou junto com o pedido. Qualquer gesto devolve o controle.
 let voo=0;

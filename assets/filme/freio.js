@@ -1,8 +1,8 @@
 // Cena do LaunchControl: um freio a disco montado com primitivas na própria página.
 // Não há biblioteca 3D nem arquivo de modelo.
-import {compilar,pronto} from "./corredor.js?v=1";
-import {ID,Malha,camera,gira,mul,pose,uni} from "./malha.js?v=1";
-import {roda as rodaDoCarro} from "./carro.js?v=1";
+import {compilar,pronto} from "./corredor.js?v=2";
+import {ID,Malha,camera,gira,mul,pose,uni} from "./malha.js?v=2";
+import {roda as rodaDoCarro} from "./carro.js?v=2";
 
 const VERT=`#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aC;layout(location=3) in vec4 aM;

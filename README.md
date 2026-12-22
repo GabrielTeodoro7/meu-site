@@ -13,12 +13,13 @@ O Modo Pro em `pro.html` tem uma única página rolável. O atalho `#projetos` a
 
 A rolagem conduz uma sequência só, nos dois sentidos:
 
-1. **Abertura e Sobre mim:** um corredor escuro termina nas portas do logo GT, que abrem para um estúdio branco com o retrato original de Gabriel.
+1. **Abertura e Sobre mim:** um corredor escuro termina nas portas do logo GT, que abrem para um estúdio branco com o retrato original de Gabriel. Um boneco dele senta no nome, acena e leva ao contato.
 2. **PedeON:** o pedido sai do celular, corre pelos fios de uma rua em 3D, chega à lanchonete e vai de carro até a casa de quem pediu.
 3. **Aprimore 6.0:** a câmera entra pela janela e chega ao caderno. As chaves de acessibilidade mudam a cena inteira.
 4. **LaunchControl:** a roda do carrinho sai e o freio se desmonta para explicar cada etapa do serviço.
 5. **DEU BICHO!:** a arte do jogo se separa em planos e, no fim, aparece no monitor da mesa de Gabriel.
-6. **Contato:** as portas abrem de novo e o nome se junta.
+6. **Trajetória:** o carro sai de Cidade Ocidental antes do amanhecer. As placas da estrada mostram a formação e os quatro projetos.
+7. **Contato:** o sol nasce, a tela clareia e o estúdio branco volta com o retrato.
 
 O 3D é WebGL2 escrito à mão em `assets/filme/`, sem biblioteca, modelo ou vídeo externo:
 
@@ -30,11 +31,16 @@ O 3D é WebGL2 escrito à mão em `assets/filme/`, sem biblioteca, modelo ou ví
 | `malha.js`, `glifos.js`, `carro.js` | Geometria, letras e carro montados na hora |
 | `mundo.js`, `cidade.js`, `caderno.js` | Luz e materiais, a rua do PedeON e a mesa do Aprimore |
 | `freio.js` | Roda e freio do LaunchControl |
+| `capitulos.js` | Coreografia de PedeON, Aprimore e LaunchControl, pedida na primeira rolagem |
 | `bicho.js` | Planos da arte do DEU BICHO! e o recuo até a mesa |
+| `estrada.js` | Estrada da Trajetória, do escuro ao nascer do sol |
+| `boneco.js` | Boneco da abertura, desenhado por código. Chega depois que o nome pousa |
 
-O botão de pausa no topo desliga a animação. A página então conta a mesma história em fotos tiradas das próprias cenas (`assets/pro/fotos.js`, `fotos.css` e `fotos/`), sem baixar o código do filme, e mantém o capítulo em que a pessoa estava. Quem usa o aparelho com movimento reduzido já entra nessa versão e pode ligar a animação pelo mesmo botão. Sem WebGL ou com economia de dados, os capítulos aparecem em HTML e CSS. As telas de PedeON, Aprimore e LaunchControl são capturas reais dos projetos, com dados de exemplo. A arte do DEU BICHO! é conceitual e a página diz isso. A rua, as letras e o freio são ilustrações, não telas dos produtos. A simulação de DEU BICHO! reproduz quatro configurações sem bots da [regra pública em C++](https://github.com/GabrielTeodoro7/Deu-Bicho/blob/5aab3783024180bf586eb81034143cadcf68676d/Source/DeuBicho/Private/HeistRules.cpp). A rolagem nativa funciona nos dois sentidos. O site respeita a preferência de movimento do dispositivo, a escolha no topo ou no rodapé e o modo de economia de dados sinalizado pelo navegador.
+As cenas se montam em fatias de poucos milissegundos (`respiro` em `direcao.js`), para a rolagem e os toques não esperarem.
 
-O currículo fica em `assets/pro/Gabriel-Teodoro.pdf`. Para atualizá-lo, edite `docs/pro-curriculo.html` e exporte uma página A4 com os fundos ativados, sem cabeçalhos ou rodapés do navegador. Confira o texto e os links antes da publicação. A prévia para redes sociais é uma captura em 1200 × 630 do próprio portfólio.
+O botão de pausa no topo desliga a animação. A página então conta a mesma história em fotos tiradas das próprias cenas (`assets/pro/fotos.js`, `fotos.css` e `fotos/`), sem baixar o código do filme, e mantém o capítulo em que a pessoa estava. O boneco vira a imagem `assets/serra/mini-gabriel.webp`. Quem usa o aparelho com movimento reduzido já entra nessa versão e pode ligar a animação pelo mesmo botão. Sem WebGL ou com economia de dados, os capítulos aparecem em HTML e CSS. As telas de PedeON, Aprimore e LaunchControl são capturas reais dos projetos, com dados de exemplo. A arte do DEU BICHO! é conceitual e a página diz isso. A rua, as letras, o freio, a estrada e o boneco são ilustrações, não telas dos produtos nem fotos. A simulação de DEU BICHO! reproduz quatro configurações sem bots da [regra pública em C++](https://github.com/GabrielTeodoro7/Deu-Bicho/blob/5aab3783024180bf586eb81034143cadcf68676d/Source/DeuBicho/Private/HeistRules.cpp). A rolagem nativa funciona nos dois sentidos. O site respeita a preferência de movimento do dispositivo, a escolha no topo ou no rodapé e o modo de economia de dados sinalizado pelo navegador.
+
+O currículo fica em `assets/pro/Gabriel-Teodoro.pdf`. Para atualizá-lo, edite `docs/pro-curriculo.html` e exporte uma página A4 com os fundos ativados, sem cabeçalhos ou rodapés do navegador. Confira o texto e os links antes da publicação. Os ícones das redes na abertura são do [Font Awesome Free](https://fontawesome.com) 7.3.1, com licença CC BY 4.0. A prévia para redes sociais é uma captura em 1200 × 630 do próprio portfólio.
 
 ## Canais oficiais do TH
 
@@ -83,9 +89,9 @@ A verificação não altera arquivos nem substitui os testes no navegador.
 
 ### Orçamento da primeira visita
 
-A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **122 KiB de código, 102 KiB de arte e 14 requisições**, e a soma de 224 KiB também vale com a abertura em WebGL ligada. A cidade, o caderno e o freio só são pedidos quando a rolagem se aproxima. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
+A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **122 KiB de código, 102 KiB de arte e 14 requisições**, e a soma de 224 KiB também vale com a abertura em WebGL ligada. A cidade, o caderno, o freio, a estrada, a busca e a navegação rápida só são pedidos quando a rolagem se aproxima. O boneco em 3D chega depois da abertura e fica fora dessa conta: são 29 KiB, contando a geometria que ele divide com as outras cenas. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
 
-Linha de base local do Pro: **172,4 KiB / 12** sem WebGL, **222,7 KiB / 15** com WebGL e **162,1 KiB / 12** na versão em fotos. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
+Linha de base local do Pro: **198,1 KiB / 11** sem WebGL, **223,7 KiB / 13** com WebGL e **189,6 KiB / 11** na versão em fotos. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
 
 ### Entradas animadas em telas largas
 

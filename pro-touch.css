@@ -83,10 +83,13 @@ footer{position:relative;z-index:1}
 }
 .pro-signature img{display:block;width:100%;height:100%}
 .no-photo .pro-signature img{display:none}
-h1{position:absolute;inset:0;font-size:min(11.7vw,31svh);line-height:1;text-transform:uppercase;pointer-events:none;letter-spacing:-.006em}
+/* --nome é a altura do nome. O boneco senta nela. */
+.hero-copy{--nome:29svh}
+h1,.boneco{font-size:min(11.7vw,31svh)}
+h1{position:absolute;inset:0;line-height:1;text-transform:uppercase;pointer-events:none;letter-spacing:-.006em}
 /* Cada metade se recorta na própria moldura, para o nome sair de cena sem alargar o título. */
 h1 span{position:absolute;inset:0;z-index:1;overflow:clip;color:#23272e;text-shadow:.022em .016em 0 #090b0e,.05em .07em .1em #0003}
-h1 b{position:absolute;top:29svh;white-space:nowrap;font-weight:400}
+h1 b{position:absolute;top:var(--nome);white-space:nowrap;font-weight:400}
 h1 span+span{color:#cd4a1c;text-shadow:.022em .016em 0 #7c2608,.05em .07em .1em #0003}
 /* As duas metades do nome giram em sentidos opostos e deixam a figura no meio. */
 h1 span:first-child b{right:calc(50% + 10.6vw);transform-origin:right center;transform:perspective(70vw) translate3d(calc(var(--camera)*-46vw),0,0) rotateY(calc(var(--camera)*52deg))}
@@ -98,13 +101,36 @@ h1 span+span b{left:calc(50% + 10.6vw);transform-origin:left center;transform:pe
 .hero-caption:has(:focus-visible){opacity:1}
 .past-portrait .hero-caption:not(:focus-within){pointer-events:none}
 .hero-caption p{margin-inline:auto;font-size:clamp(1.15rem,1.75vw,1.75rem);line-height:1.25;letter-spacing:-.02em}
-.hero-caption p span{font-size:.78em;letter-spacing:normal;color:#e6e2db}
-.hero-actions,.profiles{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.hero-caption p>span{font-size:.78em;letter-spacing:normal;color:#e6e2db}
+/* A função troca letra a letra, como um cadeado de combinação. O texto lido continua um só. */
+.funcao{display:block;position:relative;font:400 clamp(1.5rem,2.7vw,3.1rem)/1.2 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.funcao i{position:absolute;inset:0;overflow:clip;white-space:pre;font-style:normal}
+.funcao i u{display:inline-block;text-decoration:none;transform:translateY(var(--de));transition:transform .62s cubic-bezier(.7,0,.16,1) calc(var(--n)*17ms)}
+.funcao i.agora u{transform:none}
+.tracking .rolando>span{opacity:0}
+body:not(.tracking) .funcao i{display:none}
+/* Mini-Gabriel sentado no nome. O ponto do link é o assento, e --k é o tamanho dele. */
+@property --k{syntax:"<length>";inherits:true;initial-value:0px}
+.boneco{position:absolute;z-index:5;left:0;top:0;--k:min(.66em,(var(--nome) + .08em - var(--bar) - 6px)/1.6);translate:calc(60.6vw + 1.25em) calc(var(--nome) + .085em);opacity:calc(1 - var(--camera)*6);text-decoration:none;-webkit-user-select:none;user-select:none}
+.filme .boneco{translate:none;opacity:1}
+.boneco::before,.boneco canvas{position:absolute;max-width:none}
+.boneco::before{content:"";width:calc(var(--k)*1.9);aspect-ratio:418/561;left:calc(var(--k)*-.95);top:calc(var(--k)*-1.76);background:url(assets/serra/mini-gabriel.webp) 0/100% 100%}
+:is(.filme,.filme-espera) .boneco::before,html:not(.filme) .boneco canvas{display:none}
+.boneco span{position:absolute;left:calc(var(--k)*.76);top:calc(var(--k)*-.80);translate:0 -100%;white-space:nowrap;padding:.6em 1.05em;border-radius:1.4em 1.4em 1.4em .2em;background:#14181d;color:#fff;font:600 clamp(.86rem,1.15vw,1.25rem)/1.25 Arial,Helvetica,sans-serif;letter-spacing:0}
+.boneco span::after{content:"";position:absolute;inset:-6px}
+.boneco:hover span{background:#b93d10}
+/* No filme o balão só abre depois que ele senta. */
+.filme .boneco span{scale:0;transform-origin:0 100%;transition:scale .42s cubic-bezier(.2,1.5,.4,1),background-color .2s}
+.filme .boneco.fala span{scale:1}
+:is(.filme,.filme-espera) .boneco:not(.aqui){visibility:hidden}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
 .hero-actions{margin-top:clamp(10px,2svh,22px)}
 .hero-actions .btn span{font-size:1.2rem;line-height:1}
-.profiles{gap:1.8em;margin-top:4px;font-size:.94rem;font-weight:bold}
-.profiles a{display:flex;align-items:center;min-height:44px;text-decoration:none}
-.profiles a:hover{text-decoration:underline}
+/* Redes: coluna na lateral do estúdio e, em pé, uma fileira embaixo dos botões. */
+.redes{position:absolute;z-index:5;left:calc(var(--pad)*.5);bottom:max(22px,4svh);display:grid;gap:10px;opacity:calc(1 - var(--camera)*3)}
+.redes a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;color:#14181d;box-shadow:0 0 0 1px #14181d2e;transition:background-color .2s,color .2s}
+.redes a:hover{background:#b93d10;color:#fff}
+.redes svg{width:21px;height:21px;fill:currentColor}
 /* Enquanto o filme desenha, o nome do DOM continua selecionável e legível por leitores de tela. */
 :is(.filme,.filme-espera) .hero{background:none}
 .filme-espera .hero{--apoio:1;background:radial-gradient(ellipse 34% 30% at 50% 42%,#1a1c20,#05070b 72%)}
@@ -388,7 +414,8 @@ body.tracking .heist>.case-copy{text-shadow:0 2px 18px #0a0c10,0 0 2px #0a0c10}
 .track{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8vw;align-items:center;background:linear-gradient(var(--bg2),var(--bg));color:var(--text)}
 .track-title a,.cv-link{font-weight:600}
 .track h3{margin-bottom:1rem}
-.track p+h3{margin-top:2rem}
+.palco{display:contents}
+.marcos div+div{margin-top:2rem}
 .track a{margin-top:.7rem}
 
 /* Com a cidade e o caderno em 3D, o DOM guarda texto, legendas e controles por cima da cena. */
@@ -462,12 +489,17 @@ body:has(#art-view[open]){overflow:hidden}
   .hero::before{content:"";position:absolute;z-index:3;inset:calc(25svh + var(--foto)*.84) 0 0;background:linear-gradient(#18191b00,#18191b calc(var(--foto)*.15))}
   :is(.filme,.filme-espera) .hero::before{display:none}
   .pro-signature{height:var(--foto);bottom:auto;top:25svh}
-  h1{font-size:min(30vw,17svh)}
-  h1 span:first-child b{top:13svh;right:auto;left:50%;transform-origin:right center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*-150vw),0,0) rotateY(calc(var(--camera)*48deg))}
+  .hero-copy{--nome:19svh}
+  h1,.boneco{font-size:min(30vw,17svh)}
+  h1 span:first-child b{right:auto;left:50%;transform-origin:right center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*-150vw),0,0) rotateY(calc(var(--camera)*48deg))}
   h1 span+span{z-index:3}
-  h1 span+span b{top:min(61svh,100svh - 258px);left:50%;transform-origin:left center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*150vw),0,0) rotateY(calc(var(--camera)*-48deg))}
+  h1 span+span b{top:min(61svh,100svh - 184px - .93em);left:50%;transform-origin:left center;transform:translateX(-50%) perspective(160vw) translate3d(calc(var(--camera)*150vw),0,0) rotateY(calc(var(--camera)*-48deg))}
   .hero::after{height:34svh}
-  .hero-caption{bottom:max(8px,1.6svh)}
+  .hero-caption{bottom:max(62px,calc(1.6svh + 52px))}
+  .redes{left:50%;translate:-50% 0;bottom:max(8px,1.6svh);display:flex;gap:12px}
+  .redes a{width:44px;height:44px;background:none;color:var(--ivory);box-shadow:inset 0 0 0 1px #fff6e85c}
+  .boneco{translate:calc(50vw - .98em) calc(var(--nome) + .085em)}
+  .boneco span{left:calc(var(--k)*.62);top:calc(var(--k)*-.16)}
 }
 @media(max-aspect-ratio:4/5){
   /* Em pé, a mesma turma se reagrupa e O Fiscal cresce por cima. */
@@ -565,10 +597,13 @@ body:has(#art-view[open]){overflow:hidden}
 @media(max-height:520px) and (min-aspect-ratio:1/1){
   .hero{--fit:max(330px,100svh)}
   .hero-caption{left:auto;right:var(--pad);bottom:12px;width:auto;transform:none;padding:12px 16px;background:#070b12e6}
+  .redes{left:14px;bottom:12px;gap:6px}
+  .redes a{width:40px;height:40px}
+  .boneco span{left:calc(var(--k)*.62);top:calc(var(--k)*-.16);font-size:.82rem}
   .hero-caption p{font-size:1rem}
   .hero-actions{margin-top:6px}
-  h1{font-size:min(11vw,26svh)}
-  h1 b{top:20svh}
+  .hero-copy{--nome:30svh}
+  h1,.boneco{font-size:min(11vw,26svh)}
   .tracking .featured>.case-copy{padding-top:calc(var(--bar) + 10px)}
   .tracking .aparelho{--tela:74svh}
   .tracking .aparelho p{opacity:0}

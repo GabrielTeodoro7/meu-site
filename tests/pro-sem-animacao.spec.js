@@ -54,7 +54,7 @@ test('sem animação, cada capítulo baixa as próprias fotos só quando chega p
   expect(pesos, 'primeira carga sem animação').toBeLessThanOrEqual(224 * 1024);
 
   await rolarTudo(page);
-  const nomes = ['pede-p', 'pede-1', 'pede-2', 'pede-3', 'aprimore-p', 'aprimore-contraste-p', 'launch-p', 'launch-1', 'launch-5'];
+  const nomes = ['pede-p', 'pede-1', 'pede-2', 'pede-3', 'aprimore-p', 'aprimore-contraste-p', 'launch-p', 'launch-1', 'launch-5', 'estrada-p'];
   await expect.poll(() => nomes.filter(n => !lista.some(p => p.endsWith(`/fotos/${n}.webp`)))).toEqual([]);
   // As telas soltas dos celulares já estão dentro das fotos.
   expect(lista.filter(p => p.includes('pede-recebido'))).toEqual([]);
@@ -67,7 +67,7 @@ for (const [largura, altura] of [[320, 640], [390, 844], [768, 1024], [844, 390]
     await page.setViewportSize({ width: largura, height: altura });
     await page.addInitScript(() => localStorage.setItem('gt-motion-pref', 'off'));
     await page.goto('/pro.html');
-    await expect(page.locator('.capa')).toHaveCount(3);
+    await expect(page.locator('.capa')).toHaveCount(4);
     await rolarTudo(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largura);
     const fora = await page.locator('main :is(h1,h2,h3,p,a,button,label)').evaluateAll(l => l.filter(e => {
@@ -77,6 +77,26 @@ for (const [largura, altura] of [[320, 640], [390, 844], [768, 1024], [844, 390]
     expect(fora).toEqual([]);
   });
 }
+
+test('sem animação, o boneco posa no nome, leva ao contato e a função fica parada', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  const lista = pedidos(page);
+  await page.goto('/pro.html');
+  const funcao = page.locator('.funcao');
+  await expect(funcao).toHaveClass(/rolando/, { timeout: 9000 });
+  // Trocando na tela, o texto lido por leitores continua um só.
+  await expect(funcao).toMatchAriaSnapshot('- text: Engenharia de Software');
+  await parar(page).click();
+  await expect(ligar(page)).toBeVisible();
+  await expect(funcao.locator('i').first()).toBeHidden();
+  await expect(funcao.locator('span')).toHaveCSS('opacity', '1');
+  expect(lista.some(p => p.endsWith('/mini-gabriel.webp'))).toBe(true);
+  const boneco = page.locator('.hero').getByRole('link', { name: 'Vamos conversar?' });
+  await expect(boneco.locator('span')).toBeInViewport({ ratio: 1 });
+  await boneco.press('Enter');
+  await expect(page).toHaveURL(/#contato$/);
+  await expect(page.locator('#contato h2')).toBeInViewport();
+});
 
 test('desligar no meio do conserto mantém o LaunchControl na tela', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });

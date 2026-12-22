@@ -169,6 +169,37 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     loadPosts();
   }
 
+  // Chama cada parte quando ela chega perto da tela. Quem devolve false continua na espera.
+  function near(parts,margin,run){
+    if(!("IntersectionObserver" in window))return parts.forEach(run);
+    const watch=new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries)if(isIntersecting&&run(target)!==false)watch.unobserve(target);
+    },{rootMargin:margin+" 0px"});
+    parts.forEach(part=>watch.observe(part));
+    return watch;
+  }
+
+  // A busca, a navegação rápida e os atalhos por texto chegam com as partes da página que os usam.
+  const scripts={},commandOpen=document.getElementById("command-open");
+  const script=src=>scripts[src]??=new Promise(done=>{
+    const tag=document.createElement("script");
+    tag.onload=tag.onerror=done;tag.src=src;document.body.append(tag);
+  }),hub=()=>script("hub.js?v=3");
+  near([document.getElementById("panel-projetos")],"100%",()=>script("search.js?v=4"));
+  near([document.querySelector("footer")],"100%",hub);
+  // Clique, Ctrl+K ou comando antes da hora: a página atende assim que o script carregar.
+  const early=(el,type,again)=>el.addEventListener(type,event=>{
+    if(commandOpen.onclick)return;
+    event.preventDefault();
+    hub().then(()=>commandOpen.onclick&&again());
+  });
+  early(commandOpen,"click",()=>commandOpen.click());
+  const terminal=document.getElementById("terminal-form");
+  early(terminal,"submit",()=>terminal.requestSubmit());
+  document.addEventListener("keydown",event=>{
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!commandOpen.onclick){event.preventDefault();commandOpen.click()}
+  });
+
   // Os pôsteres ficam fora do primeiro carregamento. Sem JavaScript os
   // links continuam abrindo os arquivos e o navegador usa o lazy nativo.
   const posters=document.querySelectorAll(".film a");
@@ -180,38 +211,23 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     image.src=link.href;
     link.querySelector(".film-crop").append(image);
   }
-  if ("IntersectionObserver" in window){
-    const nearby=new IntersectionObserver(entries=>{
-      for (const {target,isIntersecting} of entries)if(isIntersecting){
-        nearby.unobserve(target);
-        reveal(target);
-      }
-    },{rootMargin:"55% 0px"});
-    for(const link of posters)nearby.observe(link);
-  }else posters.forEach(reveal);
+  near(posters,"55%",reveal);
 
   // As imagens de cada capítulo esperam em <noscript> até ele ficar a uma tela de distância.
   // O lazy nativo começa cedo demais aqui e pesaria na primeira visita.
   const chapters=document.querySelectorAll("#featured-projects article");
   function unpack(chapter){
+    if(!gtAnima()&&chapter.matches(".pede"))return false;
     for(const pending of chapter.querySelectorAll("noscript.perto")){
       const box=document.createElement("template");
       box.innerHTML=pending.textContent;
       pending.replaceWith(box.content);
     }
   }
-  if ("IntersectionObserver" in window){
-    const nearby=new IntersectionObserver(entries=>{
-      for (const {target,isIntersecting} of entries)if(isIntersecting && (gtAnima() || !target.matches(".pede"))){
-        nearby.unobserve(target);
-        unpack(target);
-      }
-    },{rootMargin:"100% 0px"});
-    for(const chapter of chapters)nearby.observe(chapter);
-    // Religada a animação, o PedeON volta a precisar das telas soltas.
-    new MutationObserver(()=>{nearby.unobserve(chapters[0]);nearby.observe(chapters[0])})
-      .observe(document.documentElement,{attributes:true,attributeFilter:["data-gt-motion"]});
-  }else chapters.forEach(unpack);
+  const waiting=near(chapters,"100%",unpack);
+  // Religada a animação, o PedeON volta a precisar das telas soltas.
+  if(waiting)new MutationObserver(()=>{waiting.unobserve(chapters[0]);waiting.observe(chapters[0])})
+    .observe(document.documentElement,{attributes:true,attributeFilter:["data-gt-motion"]});
 
   const viewer=document.getElementById("art-view");
   if (viewer?.showModal){
@@ -254,8 +270,8 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     switcher.textContent = switcher.title = moving ? "Parar animação" : "Ligar animação";
     const sheet = document.getElementById("fotos-css");
     if(sheet)sheet.media = moving ? "not all" : "all";
-    if(moving)import("./assets/filme/direcao.js?v=2").catch(()=>{});
-    else if(!navigator.connection?.saveData)import("./assets/pro/fotos.js?v=1").catch(()=>{});
+    if(moving)import("./assets/filme/direcao.js?v=3").catch(()=>{});
+    else if(!navigator.connection?.saveData)import("./assets/pro/fotos.js?v=2").catch(()=>{});
   }
   function update(){
     frame = 0;

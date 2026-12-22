@@ -20,7 +20,7 @@ const olheiro=new IntersectionObserver(vistos=>{
     for(const i of $$("[data-foto]",target)){const n=i.dataset.foto,s=i.previousElementSibling;if(s)s.srcset=url(n+"-p");i.src=url(n);i.removeAttribute("data-foto")}
   }
 },{rootMargin:"100% 0px"});
-const vigiar=()=>{for(const n of ["pede","aprimore","launch"]){const a=$("."+n);olheiro.unobserve(a);olheiro.observe(a)}};
+const vigiar=()=>{for(const n of ["pede","aprimore","launch","track"]){const a=$("."+n);olheiro.unobserve(a);olheiro.observe(a)}};
 function capa(capitulo,...fotos){
   const quadro=document.createElement("div"),credito=document.createElement("small");
   quadro.className="capa foto";credito.textContent="Cena em 3D feita para esta página";
@@ -31,6 +31,7 @@ function montar(){
   capa("aprimore",foto("aprimore","Caderno aberto com a frase “Toda criança aprende do seu jeito.” em letras coloridas de brinquedo.",1760,990,true),
     foto("aprimore-contraste","O mesmo caderno em alto contraste, com letras amarelas sobre folha preta.",1760,990,true));
   capa("launch",foto("launch","Freio desmontado no ar: disco perfurado, pastilhas, parafusos e pinça laranja.",1680,945,true));
+  capa("track",foto("estrada","Estrada do Cerrado antes do amanhecer. Um carro laranja segue para o pórtico com as placas PedeON, Aprimore, LaunchControl e DEU BICHO!",1760,990,true));
   const rua=$$(".pede .aparelho"),passos=$$(".etapas li");
   ["Fim de tarde. No celular do cliente, o cardápio do PedeON.","Começo da noite. Em frente ao restaurante, a fila com o pedido 1001.","Noite fechada. A área do entregador com o pedido pronto para retirada."]
     .forEach((alt,i)=>rua[i].prepend(foto("pede-"+(i+1),alt,840,1260)));
@@ -42,7 +43,7 @@ const turma=()=>{$('.crew [value="4"]').checked=true};
 
 function folha(){
   let l=document.getElementById("fotos-css");
-  if(!l){l=document.createElement("link");l.id="fotos-css";l.rel="stylesheet";l.media=gtAnima()?"not all":"all";l.href=new URL("./fotos.css?v=1",import.meta.url).href;document.head.append(l)}
+  if(!l){l=document.createElement("link");l.id="fotos-css";l.rel="stylesheet";l.media=gtAnima()?"not all":"all";l.href=new URL("./fotos.css?v=2",import.meta.url).href;document.head.append(l)}
   return l.sheet?Promise.resolve():new Promise(pronto=>{l.addEventListener("load",pronto,{once:true});l.addEventListener("error",pronto,{once:true})});
 }
 
@@ -75,7 +76,7 @@ aviso.style.cssText="position:fixed;z-index:11;top:calc(var(--bar) + 10px);right
 aviso.hidden=true;document.body.append(aviso);
 function avisar(texto){
   aviso.textContent="";aviso.hidden=false;clearTimeout(relogio);
-  requestAnimationFrame(()=>{aviso.textContent=texto});relogio=setTimeout(()=>{aviso.hidden=true},5000);
+  requestAnimationFrame(()=>{aviso.textContent=texto});relogio=setTimeout(()=>{aviso.hidden=true},3000);
 }
 
 export async function trocar(aplicar){

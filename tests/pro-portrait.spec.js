@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 
-test('A capa usa o retrato autorizado e os dois contatos profissionais',async({page})=>{
+test('A capa usa o retrato autorizado e leva às redes e ao contato',async({page})=>{
   const urls=[];
   page.on('request',request=>urls.push(new URL(request.url()).pathname));
   await page.setViewportSize({width:390,height:844});
@@ -12,10 +12,15 @@ test('A capa usa o retrato autorizado e os dois contatos profissionais',async({p
   expect(await photo.evaluate(i=>[i.naturalWidth,i.naturalHeight])).toEqual([1344,1228]);
   for(const area of ['.hero','#contato']){
     const group=page.locator(area);
-    for(const [name,href] of [['LinkedIn','https://www.linkedin.com/in/gabriel-teodoro-07718a37b'],['GitHub','https://github.com/GabrielTeodoro7']]){
+    const redes=[['LinkedIn','https://www.linkedin.com/in/gabriel-teodoro-07718a37b'],['GitHub','https://github.com/GabrielTeodoro7']];
+    if(area==='.hero')redes.push(['Instagram','https://www.instagram.com/ugabrielteodoro'],['TikTok','https://www.tiktok.com/@ugabrielteodoro']);
+    for(const [name,href] of redes){
       const link=group.getByRole('link',{name,exact:true});
       await expect(link).toHaveAttribute('href',href);
-      if(area==='.hero')await expect(link).toBeInViewport({ratio:1});
+      if(area!=='.hero')continue;
+      await expect(link).toBeInViewport({ratio:1});
+      const {width,height}=await link.boundingBox();
+      expect(Math.min(width,height),name).toBeGreaterThanOrEqual(44);
     }
   }
   for(const asset of ['rotor','bolts']){

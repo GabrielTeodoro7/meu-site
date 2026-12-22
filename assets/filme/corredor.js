@@ -73,9 +73,11 @@ vec3 retrato(vec3 p,vec3 d,float blur,vec3 c){
   vec2 k=(uCam.xy-vec2(uMan.x,uMan.y+H*.66))/max(uMan.z-uCam.z,1.)*vec2(.15,-.15);
   vec2 q=uv+k*(max(textureLod(tRel,uv,1.).b,.5)-.70);q=uv+k*(max(textureLod(tRel,q,1.).b,.5)-.70);
   vec3 n=pow(textureLod(tMan,q,clamp(log2(t*2574./(uLens.z*R.y*H))+blur,0.,6.)).rgb,vec3(2.2*uLuz));
-  float m=smoothstep(.04,.13,textureLod(tRel,q,0.).b);
+  float b=textureLod(tRel,q,0.).b,m=smoothstep(.04,.13,b);
   n=mix(n,pano,m*smoothstep(.86,.985,uv.y));
-  return n*mix(c,BRANCO,m);
+  // Entre os cachos, o branco da foto deixa ver o que passa atrás.
+  vec3 fio=m*(1.-smoothstep(.36,.46,uv.y))*(1.-smoothstep(.40,.62,b))*clamp((n-.10)/.9,0.,1.);
+  return n*mix(c,BRANCO,m)-fio*(BRANCO-c);
 }
 // Nome: letras com espessura, presas por uma dobradiça junto à figura.
 vec4 word(int i,vec3 p,vec3 d,float blur){
@@ -285,8 +287,10 @@ export async function pronto(gl,p){
 export async function criarCorredor(gl,{homem,relevo,telas}){
   const prog=compilar(gl,VERT,FRAG);
   const aniso=gl.getExtension("EXT_texture_filter_anisotropic");
-  const texs=[homem,relevo,parede(telas),letras()].map((src,i)=>{
-    const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  // Uma imagem por vez, para a página responder entre elas.
+  const texs=[];for(const [i,fazer] of [()=>homem,()=>relevo,()=>parede(telas),letras].entries()){
+    await new Promise(r=>setTimeout(r));
+    const src=fazer(),t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
     if(i===3)gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,src);
@@ -296,8 +300,8 @@ export async function criarCorredor(gl,{homem,relevo,telas}){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);
-    return t;
-  });
+    texs.push(t);
+  }
   const u=await pronto(gl,prog), vazio=gl.createVertexArray();
   return function desenhar(P,tempo,vao=0){
     const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
@@ -314,8 +318,8 @@ export async function criarCorredor(gl,{homem,relevo,telas}){
 }
 
 // Decupagem. T vai de 0 (corredor apagado) a 1 (retrato e nome). S é a rolagem do nome até o
-// perfil, Q a descida pelo perfil. lado 0 mantém a figura no centro. longe afasta a câmera em telas baixas. recuo sobe a cena para caber o texto no celular e, acima
-// de 1, afasta a câmera.
+// perfil, Q a descida pelo perfil. lado 0 mantém a figura no centro. longe afasta a câmera em telas baixas. recuo sobe a cena para caber o texto no celular, desce o Gabriel para trás do
+// cabelo e, acima de 1, afasta a câmera.
 const GRAFITE=[.018,.021,.027],LARANJA=[.66,.072,.009];
 export function plano({T=1,S=0,Q=0,tela=1.6,ponteiro=[0,0],tempo=0,recuo=0,longe=0,lado=1}={}){
   // Duas composições, sem meio-termo: nome ao lado da figura ou empilhado com ela.
@@ -332,10 +336,10 @@ export function plano({T=1,S=0,Q=0,tela=1.6,ponteiro=[0,0],tempo=0,recuo=0,longe
   const zG=5.3,zT=lerp(5.3,4.25,v),meia=(zG-fim)/foco*tela,miolo=.76;
   const lG=lerp(Math.min(2.5,meia*.965-miolo),Math.min(2.25,meia*1.84),v),lT=lerp(lG,Math.min(1.75,(zT-fim)/foco*tela*1.84),v);
   const giro=(1-nome)*1.42-s*1.2,sai=s*lerp(1.6,2.7,v);
-  const yG=lerp(.52,1.46,v),yT=lerp(.52,-.52,v),pe=v>.5;
+  const yG=lerp(.52,1.46-.5*Math.min(.8,Math.max(0,recuo-.2)),v),yT=lerp(.52,-.52,v),pe=v>.5;
   return {
-    cam:[cx+ponteiro[0]*.09*luz,cy+Math.sin(tempo*.6)*.004-ponteiro[1]*.045*luz,z],
-    lente:[-ponteiro[0]*.011,(lerp(lerp(-.012,.055,s*lado),.135,v)-Math.min(1.1,recuo)*.145)*suave(.45,1,T),foco,0],
+    cam:[cx+ponteiro[0]*.24*luz,cy+Math.sin(tempo*.6)*.004-ponteiro[1]*.09*luz,z],
+    lente:[-ponteiro[0]*.036*luz,(lerp(lerp(-.012,.055,s*lado),.135,v)-Math.min(1.1,recuo)*.145)*suave(.45,1,T),foco,0],
     corredor:[W,F,C,lerp(-22,4,suave(0,.46,T))],
     porta:[W*abre*1.02,lerp(.34,1.05,suave(.22,.58,T))],
     fundo:[0,.72,9.5,2.4],

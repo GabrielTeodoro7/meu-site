@@ -1,9 +1,9 @@
 // Cena do Aprimore: a mesa de estudo atrás daquela janela. Letras soltas acham o lugar delas
 // na folha, e as chaves de acessibilidade mudam a cena inteira.
-import {Malha,ap,glifo,mul,pose,sub,uni} from "./malha.js?v=1";
+import {Malha,ap,glifo,mul,pose,sub,uni} from "./malha.js?v=2";
 import {ANTON,LEGIVEL} from "./glifos.js?v=1";
-import {RAIO,RODAS,corpo,roda} from "./carro.js?v=1";
-import {PAPEL} from "./cidade.js?v=1";
+import {RAIO,RODAS,corpo,roda} from "./carro.js?v=2";
+import {PAPEL} from "./cidade.js?v=2";
 
 const PI=Math.PI,lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,suave=(a,b,x)=>{const t=lim((x-a)/(b-a));return t*t*(3-2*t)};
 const CORES=[[.60,.082,.010],[.010,.050,.19],[.78,.29,.022],[.022,.028,.040]],AMARELO=[1.,.50,.025],ESP=.30;
@@ -14,9 +14,10 @@ function compor(fonte,linhas,k,entre,x0){
 }
 const acaso=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
 
-export async function criarCaderno(gl,mundo){
+export async function criarCaderno(gl,mundo,respiro=()=>{}){
   const guarda=new Map(),letra=(fonte,ch,k)=>{const id=(fonte===ANTON?"A":"L")+ch;if(!guarda.has(id)){const g=new Malha(),q=glifo(fonte,ch);g.chapa(q,{k,x:-q.av*k/2,esp:ESP,ch:.016,frente:["ffffff",.62,0]});guarda.set(id,g.gpu(gl))}return guarda.get(id)};
   const A=compor(ANTON,LINHAS,1,1.30,-2.92),L=compor(LEGIVEL,LISAS,.80,1.30,-2.92);
+  for(const [fonte,letras,k] of [[ANTON,A,1],[LEGIVEL,L,.80]])for(const {ch} of letras){letra(fonte,ch,k);await respiro()}
   const pecas=A.map((a,i)=>({a,b:L[i],ma:letra(ANTON,a.ch,1),mb:letra(LEGIVEL,L[i].ch,.80),cor:CORES[(i*5+(i>>2)*3)%4],
     // Onde cada letra começa: longe da frase, virada, algumas em pé.
     solta:[mix(1.2,9.2,acaso(i)),mix(-3.4,7.6,acaso(i+40)),0],giro:(acaso(i+80)-.5)*5.6,tomba:acaso(i+120)<.42?PI/2*(.55+.45*acaso(i+9)):acaso(i+7)*.16}));
@@ -31,7 +32,7 @@ export async function criarCaderno(gl,mundo){
   g.em(pose([7.0,3.2,.18],[0,0,-.5]),()=>{g.caixa([-.35,0,0],[.9,.62,.34],undefined,["f1ede4",.7,0]);g.caixa([.42,0,0],[.75,.64,.36],undefined,["1f4d86",.6,0])});
   g.em(pose([-6.6,2.2,-.34],[0,0,1.46]),()=>{g.caixa([0,0,0],[9.5,.95,.07],undefined,["d8a13a",.3,0]);for(let i=0;i<=60;i++)g.caixa([-4.5+i*.15,.33-(i%5?0:.07),.04],[.014,i%5?.16:.30,.008],undefined,["3a2410",.8,0])});
   for(let i=0;i<8;i++)g.em(pose([-7.6+acaso(i)*2.2,-3.6+i*.34,-.24],[0,0,1.2+acaso(i+3)*.7]),()=>g.tubo([[-1.3,0,0],[1.1,0,0],[1.34,0,0]],[.11,.11,.02],[["c5330f","1f4d86","e0a51e","2f5d50","7a1a12","d8d5cc","ee6a1c","26303a"][i],.5,0],0,8));
-  const mesa=g.gpu(gl),carro=corpo().gpu(gl),rd=roda().gpu(gl);let alvo=null;
+  await respiro();const mesa=g.gpu(gl);await respiro();const carro=corpo().gpu(gl),rd=roda().gpu(gl);let alvo=null;
   // u: letras no lugar. c, l, m: contraste, fonte e tamanho, de 0 a 1. fim: a luz do quarto se apaga e o carrinho arranca.
   return function quadro({t=0,u=1,c=0,l=0,m=0,escala=1,fim=0,tela=1.6,ponteiro=[0,0],veu=0,corte=null,limpar=true}){
     const alta=tela<=1,W=[],k0=1+.10*m;

@@ -1,6 +1,6 @@
 // O carro das entregas: um cupê desenhado por seções, sem modelo pronto nem marca de verdade.
 // Frente para +y, z para cima, medidas em metros.
-import {Malha,pose,sub,uni,vet} from "./malha.js?v=1";
+import {Malha,pose,sub,uni,vet} from "./malha.js?v=2";
 
 const TINTA=["ee6a1c",.24,0],PRETO=["0b0d10",.5,.2],VIDRO=["0a0f16",.06,.4],ACO=["b9c0c7",.28,1],BORRACHA=["101113",.92,0];
 export const RODAS=[[.80,.82],[-.80,.82],[.80,3.42],[-.80,3.42]],RAIO=.335;

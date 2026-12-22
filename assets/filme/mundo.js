@@ -1,6 +1,6 @@
 // Luz, céu e materiais das cenas em 3D do Modo Pro. WebGL puro, sem biblioteca.
-import {compilar,pronto} from "./corredor.js?v=1";
-import {ID,camera,sub,uni,vet} from "./malha.js?v=1";
+import {compilar,pronto} from "./corredor.js?v=2";
+import {ID,camera,sub,uni,vet} from "./malha.js?v=2";
 
 const COMUM=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;
@@ -65,7 +65,7 @@ void main(){
     vec3 quente=mix(vec3(1.,.40,.085),vec3(1.,.60,.24),fract(q*7.31));
     em=quente*luz*(.34+.62*pow(ns(uvw*1.35+q*50.),1.6));cor*=.25;ru=.12;
   }else if(vT==2){
-    vec4 t=texture(tPlaca,vC.rg);if(t.a<.5)discard;cor=pow(t.rgb,vec3(2.2));em=cor*vM.z*2.1*mix(.10,1.,ac);
+    vec4 t=texture(tPlaca,vC.rg);if(t.a<.5)discard;cor=pow(t.rgb,vec3(2.2));em=cor*vM.z*2.1*mix(step(.5,vM.z)*.7+.10,1.,ac);
   }else if(vT==4){
     vec2 p=vP.xy;float gr=ns(p*7.)*.5+ns(p*19.)*.5,l=ns(p*.35);
     float rua=max(max((1.-smoothstep(3.5,3.62,abs(p.x)))*step(p.y,121.),1.-smoothstep(3.2,3.32,abs(p.y+5.))),max(1.-smoothstep(3.2,3.32,abs(p.y-51.)),1.-smoothstep(3.3,3.42,abs(p.y-121.))));
