@@ -187,8 +187,8 @@ test('Pro projects, contribution links and navigation survive loss of images and
     await expect(page.getByRole('heading',{level:1})).toBeInViewport();
     await page.getByRole('link',{name:/Explorar projetos/}).click();
     await expect(page.locator('#panel-projetos h2')).toBeInViewport();
-    await expect(page.locator('#featured-projects article')).toHaveCount(3);
-    await expect(page.getByRole('link',{name:/Ver no GitHub/})).toHaveCount(3);
+    await expect(page.locator('#featured-projects article')).toHaveCount(4);
+    await expect(page.getByRole('link',{name:/Ver no GitHub/})).toHaveCount(4);
     await page.locator('.launch summary').press('Enter');
     await expect(page.getByRole('link',{name:'Créditos de desenvolvimento'})).toBeVisible();
     await expect(page.locator('.admin-link')).toHaveAttribute('href','index.html');

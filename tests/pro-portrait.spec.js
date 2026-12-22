@@ -1,0 +1,78 @@
+const {test,expect}=require('@playwright/test');
+
+test('A capa usa o retrato autorizado e os dois contatos profissionais',async({page})=>{
+  const urls=[];
+  page.on('request',request=>urls.push(new URL(request.url()).pathname));
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/pro.html',{waitUntil:'networkidle'});
+  expect(urls).not.toContain('/assets/serra/summit.webp');
+  expect(urls.some(url=>url.endsWith('feeds.js')||url.endsWith('pedeon.webp'))).toBe(false);
+  const photo=page.locator('.pro-signature img');
+  await expect(photo).toHaveAttribute('src','assets/serra/gabriel-teodoro.webp');
+  expect(await photo.evaluate(i=>[i.naturalWidth,i.naturalHeight])).toEqual([1536,1404]);
+  for(const area of ['.hero','#contato']){
+    const group=page.locator(area);
+    for(const [name,href] of [['LinkedIn','https://www.linkedin.com/in/gabriel-teodoro-07718a37b'],['GitHub','https://github.com/GabrielTeodoro7']]){
+      const link=group.getByRole('link',{name,exact:true});
+      await expect(link).toHaveAttribute('href',href);
+      if(area==='.hero')await expect(link).toBeInViewport({ratio:1});
+    }
+  }
+});
+
+test('DEU BICHO! abre por link direto e reproduz as quatro metas para equipes sem bots',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('https://api.github.com/**',r=>r.abort());
+  await page.goto('/pro.html#projeto-deu-bicho');
+  const title=page.getByRole('heading',{name:'DEU BICHO!',exact:true});
+  await expect(title).toBeFocused();
+  await expect(title).toBeInViewport();
+  const choices=page.getByRole('group',{name:'Jogadores na equipe'});
+  await choices.getByRole('radio',{name:'1'}).focus();
+  for(const [i,goal] of ['7 itens','10 itens','13 itens','16 itens'].entries()){
+    if(i) await page.keyboard.press('ArrowRight');
+    await expect(choices.getByRole('radio',{name:String(i+1)})).toBeChecked();
+    await expect(choices.locator('.loot:visible')).toHaveCount(1);
+    await expect(choices.locator('.loot:visible')).toContainText(goal);
+  }
+  await page.locator('#repo-search').fill('unreal happyMart');
+  await expect(page.locator('#featured-projects article:visible')).toHaveCount(1);
+  await expect(title).toBeVisible();
+});
+
+for(const width of [320,1440]){
+  test('As quatro artes ampliam e devolvem o foco a '+width,async({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
+    await page.goto('/pro.html#projetos');
+    const films=page.locator('.film a');
+    await expect(films).toHaveCount(4);
+    for(const link of await films.all()){
+      await link.evaluate(el=>el.scrollIntoView({block:'center'}));
+      await expect.poll(()=>link.locator('img').evaluate(img=>img.naturalWidth)).toBe(1672);
+      await link.press('Enter');
+      const dialog=page.locator('#art-view');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('img')).toHaveAttribute('src',await link.evaluate(a=>a.href));
+      await expect(dialog.getByRole('button',{name:/Fechar/})).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(link).toBeFocused();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+}
+
+test('O retrato continua visível e os estudos permanecem acessíveis sem JavaScript',async({browser,baseURL})=>{
+  const page=await browser.newPage({baseURL,javaScriptEnabled:false,viewport:{width:375,height:812}});
+  try{
+    await page.goto('/pro.html');
+    await expect(page.locator('.pro-signature img')).toBeInViewport();
+    await expect(page.locator('.film img')).toHaveCount(4);
+    await page.locator('a[href="#projeto-deu-bicho"]').click();
+    await expect(page.locator('#projeto-deu-bicho')).toBeInViewport();
+    await page.locator('.crew input[value="3"]').check();
+    await expect(page.locator('.loot:visible')).toContainText('13 itens');
+  }finally{await page.close()}
+});
