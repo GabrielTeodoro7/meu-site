@@ -1,6 +1,8 @@
 // Cena do LaunchControl: um freio a disco montado com primitivas na própria página.
 // Não há biblioteca 3D nem arquivo de modelo.
 import {compilar,pronto} from "./corredor.js?v=1";
+import {ID,Malha,camera,gira,mul,pose,uni} from "./malha.js?v=1";
+import {roda as rodaDoCarro} from "./carro.js?v=1";
 
 const VERT=`#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aC;layout(location=3) in vec4 aM;
@@ -67,91 +69,6 @@ void main(){
   o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),al);
 }`;
 
-/* Matrizes em ordem de coluna. */
-const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let l=0;l<4;l++)o[c*4+l]=a[l]*b[c*4]+a[4+l]*b[c*4+1]+a[8+l]*b[c*4+2]+a[12+l]*b[c*4+3];return o};
-const ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
-function pose([x=0,y=0,z=0]=[],[a=0,b=0,c=0]=[],s=1){
-  const [cx,sx,cy,sy,cz,sz]=[Math.cos(a),Math.sin(a),Math.cos(b),Math.sin(b),Math.cos(c),Math.sin(c)];
-  return new Float32Array([s*cz*cy,s*sz*cy,-s*sy,0, s*(cz*sy*sx-sz*cx),s*(sz*sy*sx+cz*cx),s*cy*sx,0, s*(cz*sy*cx+sz*sx),s*(sz*sy*cx-cz*sx),s*cy*cx,0, x,y,z,1]);
-}
-const sub=(a,b)=>a.map((v,i)=>v-b[i]),som=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),pt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-const vet=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],uni=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
-function camera(olho,alvo,fov,tela,desvio=[0,0]){
-  const f=uni(sub(alvo,olho)),d=uni(vet(f,[0,0,1])),u=vet(d,f),k=1/Math.tan(fov/2),n=.05,l=60;
-  const V=new Float32Array([d[0],u[0],-f[0],0,d[1],u[1],-f[1],0,d[2],u[2],-f[2],0,-pt(d,olho),-pt(u,olho),pt(f,olho),1]);
-  return mul(new Float32Array([k/tela,0,0,0, 0,k,0,0, -desvio[0],-desvio[1],(l+n)/(n-l),-1, 0,0,2*l*n/(n-l),0]),V);
-}
-
-class Malha{
-  constructor(){this.p=[];this.n=[];this.c=[];this.i=[]}
-  ponto(p,n,m,osso=0,tipo=0,uv=null){
-    this.p.push(...p);this.n.push(...n);
-    const [hex,ru,me]=m,h=parseInt(hex,16);
-    this.c.push(uv?uv[0]*255:h>>16,uv?uv[1]*255:h>>8&255,h&255,255,ru*255,me*255,0,osso+tipo*8);
-    return this.p.length/3-1;
-  }
-  caixa(p,s,rot,m,osso){
-    const R=pose(p,rot);
-    for(let e=0;e<3;e++)for(const l of [-1,1]){
-      const b=this.p.length/3,n=[0,0,0];n[e]=l;
-      for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const q=[0,0,0];q[e]=l*s[e]/2;q[(e+1)%3]=u*s[(e+1)%3]/2;q[(e+2)%3]=v*s[(e+2)%3]/2;this.ponto(ap(R,q),gira(R,n),m,osso)}
-      l>0?this.i.push(b,b+1,b+2,b,b+2,b+3):this.i.push(b,b+2,b+1,b,b+3,b+2);
-    }
-  }
-  tubo(ps,rs,m,osso,n){
-    let eixo=[1,0,0];const b=this.p.length/3;
-    ps.forEach((p,j)=>{
-      const d=uni(sub(ps[Math.min(j+1,ps.length-1)],ps[Math.max(j-1,0)]));
-      if(Math.abs(pt(eixo,d))>.99)eixo=uni(vet(d,Math.abs(d[2])<.9?[0,0,1]:[0,1,0]));
-      const y=uni(vet(d,eixo));eixo=uni(vet(y,d));
-      for(let i=0;i<=n;i++){const a=2*Math.PI*i/n,q=som(eixo.map(v=>v*Math.cos(a)),y,Math.sin(a));this.ponto(som(p,q,rs[j]),q,m,osso)}
-    });
-    for(let j=0;j<ps.length-1;j++)for(let i=0;i<n;i++){const a=b+j*(n+1)+i;this.i.push(a,a+1,a+n+2,a,a+n+2,a+n+1)}
-    for(const j of [0,ps.length-1]){
-      const d=uni(sub(ps[j],ps[j?j-1:1])),k=this.ponto(ps[j],d,m,osso);
-      for(let i=0;i<n;i++){const o=(b+j*(n+1)+i)*3,a=this.ponto(this.p.slice(o,o+3),d,m,osso),c=this.ponto(this.p.slice(o+3,o+6),d,m,osso);j?this.i.push(k,a,c):this.i.push(k,c,a)}
-    }
-  }
-  // Perfil [raio, y] girado em torno do eixo y.
-  torno(perfil,m,osso,n,tipo=0){
-    for(let k=0;k<perfil.length-1;k++){
-      const [r0,y0]=perfil[k],[r1,y1]=perfil[k+1],b=this.p.length/3,d=uni([y1-y0,-(r1-r0),0]);
-      for(let i=0;i<=n;i++){const a=2*Math.PI*i/n,c=Math.cos(a),s=Math.sin(a),N=[d[0]*c,d[1],d[0]*s];
-        this.ponto([r0*c,y0,r0*s],N,m,osso,tipo);this.ponto([r1*c,y1,r1*s],N,m,osso,tipo)}
-      for(let i=0;i<n;i++){const a=b+i*2;this.i.push(a,a+1,a+3,a,a+3,a+2)}
-    }
-  }
-  // Setor de anel com cantos chanfrados: pinça e pastilhas.
-  setor(r0,r1,a0,a1,y0,y1,ch,m,osso,n=28){
-    const niveis=[[y0,ch],[y0+ch*.35,ch*.35],[y0+ch,0],[y1-ch,0],[y1-ch*.35,ch*.35],[y1,ch]];
-    const volta=(y,e)=>{const l=[],da=e/r1;for(let i=0;i<=n;i++){const a=a0+da+(a1-a0-2*da)*i/n;l.push([Math.cos(a)*(r1-e),y,Math.sin(a)*(r1-e)])}
-      for(let i=n;i>=0;i--){const a=a0+da+(a1-a0-2*da)*i/n;l.push([Math.cos(a)*(r0+e),y,Math.sin(a)*(r0+e)])}return l};
-    const v=niveis.map(q=>volta(...q)),q=v[0].length;
-    for(let k=0;k<v.length-1;k++)for(let i=0;i<q;i++){
-      const j=(i+1)%q,A=v[k][i],B=v[k][j],C=v[k+1][j],D=v[k+1][i];let N=vet(sub(B,A),sub(D,A));if(Math.hypot(...N)<1e-9)N=vet(sub(C,B),sub(D,B));N=uni(N).map(x=>-x);
-      const b=this.p.length/3;for(const x of [A,B,C,D])this.ponto(x,N,m,osso);this.i.push(b,b+2,b+1,b,b+3,b+2);
-    }
-    for(const [l,s] of [[v[0],-1],[v[5],1]]){const b=this.p.length/3,h=q/2;for(const x of l)this.ponto(x,[0,s,0],m,osso);
-      for(let i=0;i<h-1;i++){const a=b+i,c=b+q-1-i;s<0?this.i.push(a,a+1,c,a+1,c-1,c):this.i.push(a,c,a+1,a+1,c,c-1)}}
-  }
-  letra(p,w,h,rot,m){
-    const R=pose(p,rot),b=this.p.length/3;
-    for(const [x,z,u,v] of [[-w/2,-h/2,0,1],[w/2,-h/2,1,1],[w/2,h/2,1,0],[-w/2,h/2,0,0]])this.ponto(ap(R,[x,0,z]),gira(R,[0,-1,0]),m,0,1,[u,v]);
-    this.i.push(b,b+1,b+2,b,b+2,b+3);
-  }
-  gpu(gl){
-    const vao=gl.createVertexArray();gl.bindVertexArray(vao);
-    const buf=(alvo,d)=>{gl.bindBuffer(alvo,gl.createBuffer());gl.bufferData(alvo,d,gl.STATIC_DRAW)};
-    buf(gl.ARRAY_BUFFER,new Float32Array(this.p));gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
-    buf(gl.ARRAY_BUFFER,new Int8Array(this.n.map(v=>v*127)));gl.vertexAttribPointer(1,3,gl.BYTE,true,0,0);
-    buf(gl.ARRAY_BUFFER,new Uint8Array(this.c));gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,8,0);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,8,4);
-    for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
-    buf(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(this.i));gl.bindVertexArray(null);
-    return {vao,n:this.i.length};
-  }
-}
-const ap=(M,p)=>[0,1,2].map(i=>M[i]*p[0]+M[4+i]*p[1]+M[8+i]*p[2]+M[12+i]);
-const gira=(M,p)=>[0,1,2].map(i=>M[i]*p[0]+M[4+i]*p[1]+M[8+i]*p[2]);
 const LETRA="LAUNCHCONTROL";
 function etiqueta(){
   const c=document.createElement("canvas");c.width=1024;c.height=128;const x=c.getContext("2d");
@@ -205,9 +122,9 @@ export async function criarFreio(gl){
     const k=y+s*esp;past.setor(1.0,1.5,-31*g,31*g,Math.min(k,k+s*.045),Math.max(k,k+s*.045),.012,nova,osso,20);
   }
   letra.letra([1.655,-.628,0],.118*1.25*prop,.118*1.25,[0,Math.PI/2,0],nova);
-  const M=[disco,cubo,porcas,pinca,past,letra].map(m=>m.gpu(gl));
-  // abre 0..1, giro em radianos, calor 0..1, troca 0..1 (pastilha gasta para nova), entra 0..1
-  return function({abre=0,giro=0,calor=0,troca=0,entra=1,tela=1.6,ponteiro=[0,0],lado=0,alto=0,longe=1,farol=0}={}){
+  const M=[disco,cubo,porcas,pinca,past,letra].map(m=>m.gpu(gl)),pneu=rodaDoCarro().gpu(gl);
+  // solta 0..1 (a roda do carro sai da frente), abre 0..1, giro em radianos, calor 0..1, troca 0..1 (pastilha gasta para nova), entra 0..1
+  return function({solta=1,abre=0,giro=0,calor=0,troca=0,entra=1,tela=1.6,ponteiro=[0,0],lado=0,alto=0,longe=1,farol=0}={}){
     const yaw=.62-.10*ponteiro[0]-.30*abre,pit=.16+.06*ponteiro[1];
     const B=pose([0,0,0],[pit,0,yaw]),d=9.2*longe;
     const k=x=>x*abre;
@@ -220,6 +137,7 @@ export async function criarFreio(gl){
     const pin=mv(k(-2.0),k(.55));peca(M[3],pin);
     const sai=troca*2.6,ent=1-troca,o=[ID,pose([k(.10)+sai*.9,-k(.85)-sai*.25,-sai*1.6],[0,sai*.5,0],troca>.985?0:1),pose([k(.10)-ent*2.4,-k(.85)-ent*.6,ent*2.6],[0,-ent*.7,0],troca<.015?0:1)];
     peca(M[4],B,new Float32Array(o.flatMap(m=>[...m])));
+    if(solta<.999)peca(pneu,mul(B,mul(pose([solta*solta*3.4,-.42-solta*3.2-solta*solta*3.4,solta*solta*1.2],[solta*.5,giro+k(1.4),solta*solta*1.1]),pose([0,0,0],[0,0,Math.PI/2],7.6))));
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
     peca(M[5],pin);
     gl.depthMask(true);gl.disable(gl.BLEND);
