@@ -98,3 +98,23 @@ test('Opting out of motion keeps every case accessible offline from external ser
     await expect(item.locator('.illustration')).toHaveCSS('transition-duration','0s');
   }
 });
+
+test('Only the official Aprimore appears even when GitHub also returns the other edition', async ({page})=>{
+  await page.route('https://api.github.com/**',route=>route.fulfill({
+    json:new URL(route.request().url()).pathname.endsWith('/repos')
+      ? [{name:'aprimore7.0'},{name:'aprimore6.0'}] : {public_repos:2}
+  }));
+  await page.goto('/pro.html#projetos');
+  const list=page.locator('#repos article');
+  await expect(list).toHaveCount(1);
+  await expect(list.locator('a')).toHaveAttribute('href','https://github.com/GabrielTeodoro7/aprimore6.0');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',/Aprimore 6\.0/);
+  const sample=page.locator('.aprimore .study');
+  const task=sample.locator('.task').first();
+  const normal=await task.evaluate(node=>getComputedStyle(node).backgroundColor);
+  await sample.getByRole('button',{name:'Ativar alto contraste'}).click();
+  await expect(task).toHaveCSS('background-color','rgb(255, 223, 98)');
+  await expect(sample.locator('.agenda')).toHaveCSS('background-color','rgb(8, 21, 37)');
+  await sample.getByRole('button',{name:'Reiniciar'}).click();
+  await expect(task).toHaveCSS('background-color',normal);
+});

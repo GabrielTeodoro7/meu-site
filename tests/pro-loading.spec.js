@@ -145,7 +145,7 @@ test('Pro search matches selected projects even when the GitHub list is unavaila
   await expect(panel.getByRole('button',{name:'Tentar carregar novamente'})).toBeVisible();
   const search=panel.getByRole('searchbox',{name:'Buscar projetos'});
   await search.fill('educacao');
-  await expect(panel.getByRole('heading',{name:'Aprimore 7.0'})).toBeVisible();
+  await expect(panel.getByRole('heading',{name:'Aprimore 6.0'})).toBeVisible();
   await expect(panel.getByRole('heading',{name:'LaunchControl',exact:true})).toBeHidden();
   await expect(panel.getByRole('status')).toHaveText('1 destaque encontrado. A lista do GitHub está indisponível.');
   await expect(panel.getByRole('button',{name:'Tentar carregar novamente'})).toBeVisible();
@@ -156,7 +156,7 @@ test('Pro search matches selected projects even when the GitHub list is unavaila
 test('Pro search shows a matched repository only once when it is already selected',async({page})=>{
   await page.route('https://api.github.com/**',route=>
     new URL(route.request().url()).pathname.endsWith('/repos') ?
-      route.fulfill({json:[{name:'aprimore7.0',description:'Aprimore Educação',language:'Java'}]}) :
+      route.fulfill({json:[{name:'aprimore6.0',description:'Aprimore Educação',language:'TypeScript'}]}) :
       route.fulfill({json:{public_repos:1,followers:0}})
   );
   await page.goto('/pro.html#projetos');
@@ -165,7 +165,7 @@ test('Pro search shows a matched repository only once when it is already selecte
   await panel.getByRole('searchbox',{name:'Buscar projetos'}).fill('educacao');
   await expect(panel.getByRole('status')).toHaveText('1 projeto encontrado');
   await expect(panel.locator('#repos article')).toBeHidden();
-  await expect(panel.getByRole('heading',{name:'Aprimore 7.0'})).toBeVisible();
+  await expect(panel.getByRole('heading',{name:'Aprimore 6.0'})).toBeVisible();
 });
 
 test('Modo Pro directs visitors to the one current broadcast area',async({page})=>{
@@ -221,9 +221,9 @@ test('Sobre features direct project shortcuts and an explicit one can clear a co
   const project=page.getByRole('region',{name:'Projetos',exact:true});
   await expect(project.getByRole('heading',{name:'PedeON by GATEON'})).toBeFocused();
   await project.getByRole('searchbox',{name:'Buscar projetos'}).fill('launchcontrol');
-  await expect(project.getByRole('heading',{name:'Aprimore 7.0'})).toBeHidden();
+  await expect(project.getByRole('heading',{name:'Aprimore 6.0'})).toBeHidden();
   await page.goto('/pro.html#projeto-aprimore');
-  await expect(project.getByRole('heading',{name:'Aprimore 7.0'})).toBeFocused();
+  await expect(project.getByRole('heading',{name:'Aprimore 6.0'})).toBeFocused();
   await expect(project.getByRole('searchbox',{name:'Buscar projetos'})).toHaveValue('');
 });
 

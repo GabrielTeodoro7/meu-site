@@ -110,7 +110,9 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     const reposPromise = fetchJSON("https://api.github.com/users/GabrielTeodoro7/repos?sort=updated&per_page=100")
       .then(function (repos) {
         if (!Array.isArray(repos)) throw new Error("Lista de repositórios indisponível");
-        return repos.filter(r => typeof r?.name === "string" && r.name.trim() && r.private !== true);
+        // Only the official education project belongs in the portfolio.
+        return repos.filter(r => typeof r?.name === "string" && r.name.trim() && r.private !== true &&
+          (!/^aprimore[._ -]*[0-9]/i.test(r.name.trim()) || r.name.trim().toLowerCase()==="aprimore6.0"));
       });
     loadProjectStats(reposPromise);
     reposPromise.then(function (repos) {
@@ -324,6 +326,9 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     frame = 0;
     const h = window.innerHeight;
     const moving = motionAllowed();
+    // A pending scroll frame can observe a media change before its event.
+    // Reconcile the animation state in that same frame, even if delivery lags.
+    if (document.body.classList.contains("tracking") !== moving) setTracking(moving);
     const selected = panels.filter(p=>!p.hidden && p.getBoundingClientRect().top<=h*.36).pop();
     const visible = moving ? [...scenes].map(scene=>{
       const figure = scene.querySelector(".study");
@@ -358,9 +363,9 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     }
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update)}
-  function reset(){
-    document.body.classList.toggle("tracking",motionAllowed());
-    if(!motionAllowed()){
+  function setTracking(moving){
+    document.body.classList.toggle("tracking",moving);
+    if(!moving){
       for(const el of stages){
         el.style.removeProperty("--depth");
         el.style.removeProperty("--turn");
@@ -368,6 +373,9 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
       hero.style.removeProperty("--pointer");
       hero.style.removeProperty("--camera");
     }
+  }
+  function reset(){
+    setTracking(motionAllowed());
     schedule();
   }
   if ("IntersectionObserver" in window){

@@ -1,11 +1,11 @@
 const {test,expect}=require('@playwright/test');
 
-test('About distinguishes the two Java stacks and LaunchControl says what it does',async({page})=>{
+test('About distinguishes the two application stacks and LaunchControl says what it does',async({page})=>{
   await page.setViewportSize({width:320,height:640});
   await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
   await page.goto('/pro.html#sobre');
   const about=page.locator('#panel-sobre');
-  await expect(about).toContainText('Jakarta Servlet no Aprimore e Spring Boot no LaunchControl');
+  await expect(about).toContainText('React e TypeScript no Aprimore e Spring Boot no LaunchControl');
   await about.getByRole('link',{name:'LaunchControl',exact:true}).press('Enter');
   const heading=page.getByRole('heading',{name:'LaunchControl',exact:true});
   await expect(heading).toBeFocused();
@@ -75,20 +75,20 @@ for(const width of [320,1280]){
     await page.setViewportSize({width,height:720});
     await page.route('https://api.github.com/**',r=>r.fulfill({status:503,body:'Unavailable'}));
     await page.goto('/pro.html#projeto-aprimore');
-    const heading=page.getByRole('heading',{name:'Aprimore 7.0',exact:true});
+    const heading=page.getByRole('heading',{name:'Aprimore 6.0',exact:true});
     const card=page.locator('#featured-projects article').filter({has:heading});
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport();
-    await expect(card).toContainText('estudantes e educadores a organizar as atividades escolares e acompanhar prazos',{timeout:1500});
-    await expect(card).toContainText('Gabriel contribuiu com a migração para Java 25, Jakarta Servlet e MySQL');
+    await expect(card).toContainText('atividades, rotina escolar e recursos de acessibilidade',{timeout:1500});
+    await expect(card).toContainText('React 19, TypeScript, TanStack Start e Tailwind CSS');
     const source=card.getByRole('link',{name:/Ver no GitHub/});
     const docs=card.getByRole('link',{name:/Ver documentação técnica/});
     await page.keyboard.press('Tab');
     await expect(source).toBeFocused();
-    await expect(source).toHaveAttribute('href','https://github.com/GabrielTeodoro7/aprimore7.0');
+    await expect(source).toHaveAttribute('href','https://github.com/GabrielTeodoro7/aprimore6.0');
     await page.keyboard.press('Tab');
     await expect(docs).toBeFocused();
-    await expect(docs).toHaveAttribute('href',/^https:\/\/github\.com\/GabrielTeodoro7\/aprimore7\.0\/blob\/[a-f0-9]{40}\/README\.md#L28-L35$/);
+    await expect(docs).toHaveAttribute('href',/^https:\/\/github\.com\/GabrielTeodoro7\/aprimore6\.0\/blob\/[a-f0-9]{40}\/aprimore6\.0\/README\.md#L1-L20$/);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }

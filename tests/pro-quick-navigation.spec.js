@@ -163,7 +163,7 @@ test('Pro project demos respond to the keyboard, reset and send no data',async({
   await page.goto('/pro.html#projetos');
   for(const [action,result] of [
     ['Enviar à cozinha','A cozinha recebe'],
-    ['Concluir leitura','Leitura concluída'],
+    ['Ativar alto contraste','Alto contraste ativo'],
     ['Consultar oficina','A oficina recebe']
   ]){
     const button=page.getByRole('button',{name:action});

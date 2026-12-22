@@ -20,11 +20,11 @@ test('JARVIS explains verified projects and offers direct portfolio links',async
   await expect(dialog.locator('#gt-chat-log')).toContainText('oficinas e fornecedores');
   await expect(dialog.getByRole('link',{name:'Ver LaunchControl no Modo Pro'})).toHaveAttribute('href','pro.html#projeto-launchcontrol');
   await ask('E o Aprimore?');
-  await expect(dialog.locator('#gt-chat-log')).toContainText('Jakarta Servlet');
+  await expect(dialog.locator('#gt-chat-log')).toContainText('React 19, TypeScript, TanStack Start e Supabase');
   expect(traffic.every(([url,method])=>method==='GET'&&!url.includes('Qual%20'))).toBe(true);
   await dialog.getByRole('link',{name:'Ver Aprimore no Modo Pro'}).press('Enter');
   await expect(page).toHaveURL(/pro\.html#projeto-aprimore$/);
-  await expect(page.getByRole('heading',{name:'Aprimore 7.0',exact:true})).toBeFocused();
+  await expect(page.getByRole('heading',{name:'Aprimore 6.0',exact:true})).toBeFocused();
 });
 
 test('the Pro answer offers starter choices for known projects',async({page})=>{

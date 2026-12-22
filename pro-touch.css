@@ -217,10 +217,14 @@ h1 span+span{transform-origin:left center;transform:perspective(65vw) rotateY(ca
 .task{position:relative;display:flex;justify-content:space-between;padding:1.8cqw 0;border-top:1px solid #aab7c5}
 .task b{font-size:2.6cqw}
 .task:nth-child(3){color:#99301e}
-.task:nth-child(3)::after{content:"";position:absolute;left:0;top:45%;width:0;height:.5cqw;background:#195447;transform:rotate(-3deg)}
-.preview .task:nth-child(3)::after{width:100%}
+.agenda{transition:background-color .32s,color .32s}
+.preview .agenda{background:#081525;color:#fff;transform:rotate(0) scale(1.06)}
+.preview .agenda:before{background:repeating-linear-gradient(#9aaec4 0 1.2cqw,transparent 1.2cqw 4.4cqw)}
+.preview .task{font-weight:bold;border-color:currentColor}
+.preview .task:nth-child(3){background:#ffdf62;color:#06131e;padding-inline:1cqw}
+.preview .task b{font-size:3cqw}
 .pencil{position:absolute;right:17%;top:22%;width:5%;filter:drop-shadow(1cqw 1.3cqw .6cqw #0d1d355c);transform:translateY(calc(-38% * var(--turn,0))) rotate(calc(18deg + var(--turn,0) * 38deg))}
-.preview .pencil{transform:translate(-280%,-36%) rotate(61deg)}
+.preview .pencil{transform:translate(115%,0) rotate(6deg)}
 /* Assemble in depth along the axle, then turn the disc as one piece. */
 .launch .illustration{
   --part:clamp(0,(-.08 - var(--turn,0))*2.8,1);
@@ -244,7 +248,7 @@ figcaption{display:grid;align-items:center;grid-template-columns:1fr auto;gap:.3
 .demo-label{font-weight:bold}
 .demo-caption{min-height:4.2em}
 .simulate{min-width:10rem;grid-area:1/2/3/3;background:var(--text);color:var(--bg);white-space:nowrap}
-.stamp,.task::after,.caliper{transition:transform .36s ease,width .34s ease,opacity .22s ease}
+.stamp,.caliper{transition:transform .36s ease,width .34s ease,opacity .22s ease}
 
 .github,.journal{padding:var(--section) var(--pad)}
 .github>p{margin-block:1em 3em}
