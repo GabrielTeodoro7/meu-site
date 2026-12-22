@@ -85,6 +85,8 @@ function finish(completed=false){
   if(completed!==true)scrollTo({top:oldScroll,behavior:"instant"});
   try{sessionStorage.setItem("gt-intro-seen","1")}catch{}
   if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+  // Sem isto o foco só sai do diálogo fechado no quadro seguinte, e um novo pedido se perde.
+  if(dlg.contains(document.activeElement))document.activeElement.blur();
 }
 function resetPause(){pausedAt=null;pause.textContent="Pausar";}
 function schedule(now,paintFirstFrame=false){
