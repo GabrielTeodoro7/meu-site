@@ -54,7 +54,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   const reposEl=document.getElementById("repos"), postsEl=document.getElementById("posts");
   // A navegação e os estudos locais funcionam mesmo que o módulo dos índices falhe.
   function feed(name, section, retryId){
-    import("./assets/pro/feeds.js?v=1").then(module=>module[name]()).catch(()=>{
+    import("./assets/pro/feeds.js?v=2").then(module=>module[name]()).catch(()=>{
       section.dataset.listState="failed";
       section.textContent="Não foi possível carregar a lista.";
       const retry=document.getElementById(retryId);
@@ -165,7 +165,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     image.alt=link.dataset.description;
     image.decoding="async";
     image.src=link.href;
-    link.prepend(image);
+    link.querySelector(".film-crop").append(image);
   }
   if ("IntersectionObserver" in window){
     const nearby=new IntersectionObserver(entries=>{
@@ -187,7 +187,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
       const photo=link.querySelector("img");
       if(photo.complete&&!photo.naturalWidth)return;
       event.preventDefault();
-      const first=photo.getBoundingClientRect();
+      const first=photo.parentElement.getBoundingClientRect();
       label.textContent=link.querySelector("span").textContent;
       full.href=link.href;
       full.replaceChildren(photo.cloneNode());
@@ -240,7 +240,9 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     for(const [scene,box,object] of visible){
       if(!box.height || box.bottom<0 || box.top>h)continue;
       if(scene===ascent){
-        hero.style.setProperty("--camera",Math.min(1,Math.max(0,-box.top / box.height)).toFixed(4));
+        const camera=Math.min(1,Math.max(0,-box.top / box.height));
+        hero.classList.toggle("past-portrait",camera>=.26);
+        hero.style.setProperty("--camera",camera.toFixed(4));
         hero.style.setProperty("--pointer",pointer.toFixed(3));
       }else{
         const delta = (h*.5 - (box.top+box.height*.5))/(h+box.height);
@@ -266,6 +268,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
       }
       hero.style.removeProperty("--pointer");
       hero.style.removeProperty("--camera");
+      hero.classList.remove("past-portrait");
     }
   }
   function reset(){

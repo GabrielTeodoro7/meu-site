@@ -95,6 +95,7 @@ summary{padding-block:.7em}
 .no-photo .pro-signature:before{opacity:.2}
 .hero-copy{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:start;height:100%;padding:var(--bar) 0 0 var(--pad)}
 h1{font-size:min(13.5vw,19svh);line-height:1.02;letter-spacing:-.03em;text-transform:uppercase}
+.tracking h1{opacity:clamp(0,2.8 - var(--travel)*3,1)}
 h1 span{display:block;transform-origin:left;transform:perspective(80vw) translate3d(calc(var(--travel)*-44%),calc(var(--travel)*-40%),0) rotateY(calc(var(--travel)*63deg))}
 h1 span+span{transform:translateX(calc(var(--travel)*-72%))}
 h1 span+span:after{content:"";display:inline-block;width:.18em;height:.18em;margin-left:.045em;background:#ed5923;border-radius:50%}
@@ -103,6 +104,7 @@ h1 span+span:after{content:"";display:inline-block;width:.18em;height:.18em;marg
   transform:translateY(calc(var(--travel)*-32%)) scale(calc(1 - var(--travel)*.18));
   opacity:clamp(0,1.7 - var(--travel)*2,1)
 }
+.tracking .past-portrait .hero-caption:not(:focus-within){pointer-events:none}
 .hero-copy:has(:focus-visible){z-index:4}
 .hero-caption:has(:focus-visible){opacity:1;transform:none;background:var(--paper);color:var(--ink)}
 .hero-caption p{font-size:clamp(1.2rem,2vw,2rem);line-height:1.24;letter-spacing:-.028em}
@@ -179,7 +181,7 @@ h1 span+span:after{content:"";display:inline-block;width:.18em;height:.18em;marg
 .github{position:relative}
 .github>h3{transform-origin:left;transform:perspective(1200px) rotateY(calc(var(--depth,0)*20deg)) scale(calc(1 - max(0,var(--depth,0)*-.33)))}
 
-.origin-copy .lede, .case-question{font-size:clamp(1.4rem,2vw,2.35rem);line-height:1.24;letter-spacing:-.035em;text-wrap:balance}
+.origin-copy .lede, .case-summary{font-size:clamp(1.4rem,2vw,2.35rem);line-height:1.24;letter-spacing:-.035em;text-wrap:balance}
 .origin-copy p:not(.lede){color:#cbd5db}
 .list{display:flex;gap:0 1.2em;flex-wrap:wrap;list-style:none;padding:0;margin-top:24px}
 .list a,.case-copy>a,.track a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem;font-weight:600;transition:transform .18s ease,color .18s ease}
@@ -297,20 +299,60 @@ figcaption{display:grid;align-items:center;grid-template-columns:1fr auto;gap:.3
 .demo-caption{min-height:4.2em}
 .simulate{min-width:10rem;grid-area:1/2/3/3;background:var(--text);color:var(--bg);white-space:nowrap}
 .stamp,.caliper{transition:transform .36s ease,width .34s ease,opacity .22s ease}
+.tracking .preview .ticket{animation:print-order .54s cubic-bezier(.2,.78,.2,1)}
+.tracking .preview .stamp{transition-delay:.3s}
+.tracking .preview .agenda{animation:turn-sheet .52s ease-out}
+.tracking .preview .pencil{transition:transform .42s ease-out}
+.tracking .preview :is(.bolts,.rotor){animation:brake .86s cubic-bezier(.16,.68,.16,1)}
+@keyframes print-order{from{clip-path:inset(0 0 79% 0);translate:0 -4%}}
+@keyframes turn-sheet{from{rotate:y -58deg;translate:-6% 0}}
+@keyframes brake{from{rotate:-260deg}}
 
 /* As imagens acompanham a rolagem. Os links abrem a arte completa. */
-.film{grid-column:1/-1;perspective:1200px;position:relative;z-index:1}
+.film{
+  grid-column:1/-1;position:relative;z-index:1;
+  --reveal:clamp(0,(-.04 - var(--depth,0))*3.5,1);
+  --exit:clamp(0,(var(--depth,0) - .05)*3,1);
+}
+.film-frame{display:grid;justify-items:center;align-content:center;perspective:1200px;gap:clamp(12px,2svh,26px)}
+.film-title{
+  text-transform:uppercase;font:400 min(9.5vw,11svh,148px)/1.08 var(--display);
+  letter-spacing:-.03em;text-align:center
+}
+.film-title span{display:inline-block}
+.film-note{max-width:62ch;line-height:1.45;text-align:center;text-wrap:balance}
+.film-title span+span{color:var(--highlight)}
+.pede{--highlight:#ffd293;--detail:88% 54%}
+.aprimore{--highlight:#354a92;--detail:50% 47%}
+.launch{--highlight:#ff9762;--detail:84% 58%}
+.heist{--highlight:#ff754d;--detail:52% 64%}
+@media(min-height:580px){
+  .tracking .film{min-height:140svh}
+  .tracking .film-frame{position:sticky;top:var(--bar);min-height:calc(100svh - var(--bar))}
+}
+.tracking .film-title span{
+  --side:-1;
+  transform:translate3d(calc(var(--side)*(var(--reveal)*55% + var(--exit)*80%)),calc(var(--exit)*-28%),0)
+    rotate(calc(var(--side)*var(--reveal)*7deg))
+}
+.tracking .film-title span+span{--side:1}
+.tracking .film-note{transform:translateY(calc(var(--reveal)*4svh - var(--exit)*3svh))}
 .film a{
-  display:block;position:relative;width:min(78%,1150px);margin:auto;text-decoration:none;
-  --enter:clamp(0,(-.03 - var(--depth,0))*2.3,1);
-  --leave:clamp(0,(var(--depth,0) - .05)*2.3,1);
+  display:block;position:relative;width:min(100%,96svh,1150px);margin:auto;text-decoration:none;
+  --enter:var(--reveal);
+  --leave:var(--exit);
   --angle:-1;transform:rotateY(calc(var(--enter)*var(--angle)*35deg)) rotateX(calc(var(--leave)*-27deg))
     translate3d(calc(var(--enter)*var(--angle)*21%),0,calc(var(--enter)*-380px + var(--leave)*62px))
 }
 .aprimore .film a,.heist .film a{--angle:1}
-.film a:before{content:"";display:block;aspect-ratio:1672/941}
-.film img{width:100%;display:block;height:auto;position:absolute;inset:0;box-shadow:0 1.2em 3em #04081045;border-radius:4px;clip-path:inset(0 calc(var(--enter)*23%) 0 0)}
-.film span{display:flex;align-items:center;min-height:44px;justify-content:end;font-size:.95rem}
+.film-crop{position:relative;aspect-ratio:1672/941;overflow:hidden;border-radius:4px;box-shadow:0 1.2em 3em #04081045}
+.film img{
+  width:100%;display:block;height:auto;position:absolute;inset:0;
+  clip-path:inset(0 calc(var(--enter)*23%) 0 0);
+  transform-origin:var(--detail);
+  transform:scale(clamp(1,1 + (var(--depth,0) - .005)*2,1.62))
+}
+.film a span{display:flex;align-items:center;min-height:44px;justify-content:end;font-size:.95rem}
 .film a:hover span{text-decoration:underline}
 .launch{--next:#170f12}
 .heist{--field:#170f12;--text:#fff6e9;--tint:#af201341}
@@ -333,7 +375,10 @@ figcaption{display:grid;align-items:center;grid-template-columns:1fr auto;gap:.3
 @keyframes count-in{from{transform:translateY(.25em) rotateX(-55deg)}}
 @media(max-width:720px){
   .film a{width:100%}
-  .film span{font-size:.86rem}
+  .film a span{font-size:.86rem}
+  .film-title{font-size:min(15vw,10svh);max-width:10ch}
+  .film-title span{display:block}
+  .film-note{text-align:left;text-wrap:pretty}
 }
 
 .github,.journal{padding:var(--section) var(--pad)}
@@ -449,7 +494,6 @@ dialog::backdrop{background:#03080ec7}
 .heist .crew{transform:perspective(820px) rotateY(calc(var(--depth,0)*28deg))}
 .contact h2{transform:perspective(800px) rotateY(calc(var(--depth,0)*-30deg)) translateX(calc(var(--depth,0)*-12%))}
 @media(max-width:720px){
-  .film a{--enter:clamp(0,(-.04 - var(--depth,0))*2.5,1)}
   .launch .film img{clip-path:circle(calc(80vw - var(--enter)*68vw) at 70% 50%)}
 }
 .film a:focus-visible,.film a:focus-visible img{transform:none;clip-path:none}

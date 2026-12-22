@@ -19,9 +19,20 @@ more.addEventListener("click",()=>{
   if(expand)reposEl.querySelector("article:nth-of-type(4) a")?.focus();
   else more.scrollIntoView({block:"nearest"});
 });
+// Reuse the author's one-line descriptions even when the GitHub field is empty.
+const summaries=new Map([
+  ["meu-site","Universo GT, meu portfólio profissional e o espaço de lives do TH."],
+  ["gabrielteodoro7","Meu perfil de desenvolvedor no GitHub."]
+]);
+for(const article of document.querySelectorAll("#featured-projects .case-copy")){
+  const repo=article.querySelector("a")?.pathname.split("/").pop();
+  const text=article.querySelector(".case-summary")?.textContent;
+  if(repo && text)summaries.set(repo.toLowerCase(),text);
+}
 function repoCard(r) {
   var lang = r.language ? " · " + escapeHtml(r.language) : "";
-  var desc = r.description ? r.description : "Sem descrição.";
+  const desc = summaries.get(r.name.toLowerCase()) || r.description ||
+    (r.language ? "Repositório de código em " + r.language + "." : "Arquivos públicos do projeto no GitHub.");
   var repoUrl = "https://github.com/GabrielTeodoro7/" + encodeURIComponent(r.name);
   const date = new Date(r.updated_at);
   const updated = r.updated_at && Number.isFinite(date.getTime()) ? " · atualizado em " + date.toLocaleDateString("pt-BR") : "";

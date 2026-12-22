@@ -76,3 +76,52 @@ test('O retrato continua visível e os estudos permanecem acessíveis sem JavaSc
     await expect(page.locator('.loot:visible')).toContainText('13 itens');
   }finally{await page.close()}
 });
+
+test('A lista pública reaproveita os resumos dos quatro projetos sem depender da descrição no GitHub',async({page})=>{
+  const names=['PedeON-by-GATEON','aprimore6.0','projeto-integrador','Deu-Bicho','meu-site','GabrielTeodoro7'];
+  await page.route('https://api.github.com/**',route=>route.fulfill({
+    json:new URL(route.request().url()).pathname.endsWith('/repos')?names.map(name=>({name,description:null})):{}
+  }));
+  await page.goto('/pro.html#projetos');
+  const items=page.locator('#repos article');
+  await expect(items).toHaveCount(names.length);
+  const summaries=await page.locator('.case-summary').allTextContents();
+  expect(summaries).toHaveLength(4);
+  for(const [i,text] of [...summaries,'Universo GT','Meu perfil de desenvolvedor'].entries()){
+    await expect(items.nth(i)).toContainText(text);
+  }
+});
+
+for(const width of [320,1440]){
+  test('Os títulos e o enquadramento de cada projeto acompanham a ida e a volta em '+width,async({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.route('https://api.github.com/**',route=>route.fulfill({json:[]}));
+    await page.goto('/pro.html');
+    await page.evaluate(()=>document.fonts.ready);
+    const move=async(scene,offset)=>scene.evaluate(async (el,delta)=>{
+      const rect=el.getBoundingClientRect();
+      scrollBy(0,rect.top+rect.height/2-innerHeight*(.5-delta));
+      for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);
+    },offset);
+    const style=scene=>scene.evaluate(el=>['.film-title span','img'].map(s=>getComputedStyle(el.querySelector(s)).transform));
+    const films=page.locator('.film');
+    await expect(films).toHaveCount(4);
+    for(const scene of await films.all()){
+      await move(scene,0);
+      await scene.locator('img').evaluate(img=>img.decode());
+      await expect(scene.locator('.film-note')).toBeInViewport();
+      const first=await style(scene);
+      await move(scene,.34);
+      const close=await style(scene);
+      expect(close[0]).not.toEqual(first[0]);
+      expect(close[1]).not.toEqual(first[1]);
+      await move(scene,0);
+      await expect.poll(()=>style(scene)).toEqual(first);
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect(page.locator('body')).not.toHaveClass(/tracking/);
+    await expect(films.last().locator('.film-frame')).toHaveCSS('position','static');
+    await expect(films.last().locator('.film-title span').first()).toHaveCSS('transform','none');
+  });
+}
