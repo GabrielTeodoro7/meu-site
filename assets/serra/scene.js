@@ -54,7 +54,7 @@
   sync();
   // O quarto. Com a animação ligada ele entra assim que a página termina de carregar. Parada, só quando a pessoa começa a usar.
   // Sem o arquivo do quarto, a passagem ficaria vazia.
-  const palco=()=>import('./palco.js?v=6').catch(()=>document.querySelector('.studio-view')?.remove());
+  const palco=()=>import('./palco.js?v=7').catch(()=>document.querySelector('.studio-view')?.remove());
   if(scrollY>0 || location.hash) palco();
   else {
     if(root.hasAttribute('data-serra')) addEventListener('load',()=>(self.requestIdleCallback||setTimeout)(palco));

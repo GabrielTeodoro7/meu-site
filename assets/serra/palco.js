@@ -32,8 +32,21 @@ addEventListener("hashchange",()=>{if(emFilme&&location.hash==="#muay-thai")setT
 /* Troca a montagem da página. Quem está lendo continua no mesmo ponto, e um salto já começado chega ao destino. */
 // As publicações chegam depois do salto e empurram a página. O destino de um link fica no lugar até a pessoa mexer.
 function segurar(vai,{tempo=5000,primeiro=false}={}){
-  let visto=primeiro;const fim=new AbortController(),o=new ResizeObserver(()=>{if(visto)vai();visto=true}),soltar=()=>{o.disconnect();fim.abort()};
-  $$(".creator-main>*").forEach(e=>o.observe(e));setTimeout(soltar,tempo);
+  let visto=primeiro,quadro=0,assentar=0;const fim=new AbortController();
+  const o=new ResizeObserver(()=>{
+    if(visto){
+      vai();
+      // O navegador pode ajustar o scroll depois da correção no observador.
+      if(primeiro){
+        if(!quadro)quadro=requestAnimationFrame(()=>{quadro=0;vai()});
+        clearTimeout(assentar);assentar=setTimeout(vai,120);
+      }
+    }
+    visto=true;
+  });
+  const soltar=()=>{o.disconnect();cancelAnimationFrame(quadro);clearTimeout(assentar);fim.abort()};
+  // Bordas e respiros também empurram a leitura, mesmo com o conteúdo do mesmo tamanho.
+  $$(".creator-main,.creator-main>*").forEach(e=>o.observe(e,{box:"border-box"}));setTimeout(soltar,tempo);
   for(const t of ["wheel","touchstart","pointerdown","keydown","hashchange","resize"])addEventListener(t,soltar,{passive:true,signal:fim.signal});
   return soltar;
 }
@@ -58,7 +71,7 @@ function montagem(usa){
   // A passagem entre a abertura e o "Ao vivo" só existe com a animação ligada.
   else if(trocou&&onde&&passagem.contains(onde.e))$("#aovivo").scrollIntoView({behavior:"instant"});
   else if(onde){
-    const corrigir=()=>{if(!onde.e.isConnected)return;const desvio=Math.trunc(onde.e.getBoundingClientRect().top-onde.topo);if(Math.abs(desvio)>1)scrollBy({top:desvio,behavior:"instant"})};
+    const corrigir=()=>{if(!onde.e.isConnected)return;const desvio=Math.round(onde.e.getBoundingClientRect().top-onde.topo);if(Math.abs(desvio)>1)scrollBy({top:desvio,behavior:"instant"})};
     corrigir();
     // Imagens/textos logo acima podem mudar de altura após a troca, mesmo sem WebGL.
     if(montada&&mudouPedido)soltarTroca=segurar(corrigir,{tempo:900,primeiro:true});
