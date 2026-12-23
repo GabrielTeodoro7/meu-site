@@ -56,7 +56,6 @@ summary{padding-block:.7em}
 #anima::before{content:"";width:13px;height:15px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 .tracking #anima::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
 .tracking .foto{display:none}
-@media(max-width:1439px){#anima{font-size:0;width:44px}}
 .admin-link{font-weight:500;border:1px solid #ffffff80;min-height:44px;padding:8px 16px}
 .admin-link:hover{background:var(--ivory);color:var(--night)}
 
@@ -479,6 +478,7 @@ body:has(#art-view[open]){overflow:hidden}
 @media(max-width:1200px){
   .topbar{gap:8px}
   #menu-toggle{display:flex;margin-left:auto}
+  #anima{margin-left:14px}
   .tabs{display:none;position:absolute;inset:100% 0 auto;max-height:calc(100dvh - var(--bar));overflow-y:auto;padding:16px var(--pad);background:var(--night);color:var(--ivory);gap:4px;justify-items:start;justify-content:start}
   .tabs.open{display:grid}
   .tabs .tab{font-size:1.05rem;justify-content:start;width:100%}
@@ -526,7 +526,10 @@ body:has(#art-view[open]){overflow:hidden}
   .brand{gap:8px}
   .brand svg{height:1.85rem}
   .topbar{font-size:.85rem;gap:5px;padding-top:env(safe-area-inset-top,0)}
-  #anima,#theme-toggle{width:40px}
+  #theme-toggle{width:40px}
+  /* "Parar animação" em duas linhas, para caber ao lado do menu. */
+  #anima{width:74px;margin-left:7px;gap:7px;justify-content:start;text-align:left;white-space:normal;font-size:.75rem;line-height:1.15}
+  #anima::before{flex:none}
   #menu-toggle{min-width:44px}
   .admin-link{padding-inline:12px;font-size:.85rem}
   .hero-actions .btn{padding-inline:14px;gap:8px;font-size:.9rem}
@@ -590,9 +593,9 @@ body:has(#art-view[open]){overflow:hidden}
   .tracking .study>figcaption .demo-caption{display:none}
   .contact h2{font-size:1.9rem}
 }
+@media(max-width:420px){.brand span{display:none}}
 @media(max-width:380px){
   .topbar{padding-inline:12px;gap:3px}
-  .brand span{display:none}
   .hero-actions .btn{padding-inline:11px;font-size:.86rem}
 }
 /* Celular deitado: pouca altura, texto ao lado da figura. */
