@@ -9,7 +9,8 @@ test.setTimeout(300000);
 async function comWebGL(page){
   const erros=[];
   page.on('pageerror',e=>erros.push(e.message));
-  page.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))erros.push(m.text())});
+  // O player da KICK entra sem câmera, microfone nem localização, e o Chrome registra isso como aviso.
+  page.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load|permissions policy/i.test(m.text()))erros.push(m.text())});
   await page.route('https://player.kick.com/**',r=>r.abort());
   await page.addInitScript(()=>{
     const contexto=HTMLCanvasElement.prototype.getContext,parametro=WebGL2RenderingContext.prototype.getParameter;
