@@ -107,7 +107,7 @@ A verificação não altera arquivos nem substitui os testes no navegador.
 
 A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **122 KiB de código, 102 KiB de arte e 14 requisições**, e a soma de 224 KiB também vale com a abertura em WebGL ligada. A cidade, o caderno, o freio, a estrada, a busca e a navegação rápida só são pedidos quando a rolagem se aproxima. O boneco em 3D chega depois da abertura e fica fora dessa conta: são 29 KiB, contando a geometria que ele divide com as outras cenas. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
 
-Linha de base local do Creator: **197,3 KiB / 17**, já com a arte da abertura. O quarto fica fora da conta porque só é pedido no primeiro gesto: são cerca de 100 KiB de código e 142 KiB de imagem.
+Linha de base local do Creator: **197,5 KiB / 17**, já com a arte da abertura. O quarto fica fora da conta porque só é pedido no primeiro gesto: são cerca de 101 KiB de código e 140 KiB de imagem.
 
 Linha de base local do Pro: **197,6 KiB / 11** sem WebGL, **223,2 KiB / 13** com WebGL e **189,7 KiB / 11** na versão em fotos. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
 
