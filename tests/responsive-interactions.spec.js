@@ -138,7 +138,7 @@ test('Creator closes its mobile menu when Tab moves to the next control',async({
   await expect(menu).toHaveAttribute('aria-expanded','true');
   await nav.locator('a').last().focus();
   await page.keyboard.press('Tab');
-  await expect(page.locator('#theme-toggle')).toBeFocused();
+  await expect(page.locator('#anima')).toBeFocused();
   await expect(menu).toHaveAttribute('aria-expanded','false',{timeout:1500});
   await expect(nav).toBeHidden();
 });

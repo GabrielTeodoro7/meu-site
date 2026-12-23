@@ -11,6 +11,8 @@ for(const [width,height] of [[320,640],[390,844]]){
     await page.goto('/');
     const dock=page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'});
     await expect(dock).toBeVisible();
+    await page.mouse.wheel(0,40);
+    await expect(page.locator('html')).toHaveClass(/quarto/);
     const shortcuts=page.locator('.creator-controls .btn');
     await expect(shortcuts).toHaveCount(4);
     for(const shortcut of await shortcuts.all()){

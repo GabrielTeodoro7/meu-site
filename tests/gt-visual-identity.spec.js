@@ -13,7 +13,7 @@ test('visual language stays in Creator and preserves its local theme controls',a
   await expect.poll(()=>stage.evaluate(e=>getComputedStyle(e).backgroundImage)).not.toBe(original);
   await page.keyboard.press('Escape');
   await expect(page.locator('#creator-map-title')).toBeVisible();
-  await expect(page.locator('#fe h2')).toContainText('FÉ CATÓLICA');
+  await expect(page.locator('#fe h2')).toContainText('Fé católica');
   await page.goto('/pro.html');
   await expect(page.locator('#creator-stage')).toHaveCount(0);
 });

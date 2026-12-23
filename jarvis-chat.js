@@ -266,7 +266,7 @@ export default function initChat() {
   function latestPost() {
     const posts = [...document.querySelectorAll('#creator-posts .post')]
       .filter(post => post.querySelector('h3[id^="resenha-"]')?.textContent.trim());
-    return newest(posts, post => post.querySelector('time')?.textContent.trim())
+    return newest(posts, post => post.querySelector('time')?.dateTime)
       ?.querySelector('h3[id^="resenha-"]');
   }
   function ask(question) {

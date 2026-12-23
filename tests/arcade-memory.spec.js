@@ -40,6 +40,8 @@ test('memory game keeps the best local result without losing it on restart',asyn
   await expect(cards.first()).toHaveAttribute('aria-label','Carta 1, fechada');
   await page.reload();
   // O jogo só carrega perto da tela, e o navegador nem sempre devolve a rolagem depois de recarregar.
+  await page.mouse.wheel(0,40);
+  await expect(page.locator('html')).toHaveClass(/quarto/);
   await page.locator('#gt-memory').evaluate(el=>el.scrollIntoView());
   await expect(page.locator('#memory-record')).toHaveText('6');
 });

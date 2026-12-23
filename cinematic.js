@@ -3,8 +3,11 @@ const pref=document.getElementById("gt-prefs"),accent=document.getElementById("g
 const read=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 accent.value=read("gt-accent","blue");if(!["blue","cyan","violet","amber"].includes(accent.value))accent.value="blue";
 motion.checked=read("gt-motion-pref","on")!=="off";autoplay.checked=read("gt-auto-intro","off")!=="off";
-function prefs(){document.documentElement.dataset.accent=accent.value;document.documentElement.dataset.gtMotion=motion.checked?"on":"off";save("gt-accent",accent.value);save("gt-motion-pref",motion.checked?"on":"off");save("gt-auto-intro",autoplay.checked?"on":"off");const toggle=document.getElementById("motion-toggle");if(toggle&&toggle.getAttribute("aria-pressed")===String(motion.checked))toggle.click();}
-[accent,motion,autoplay].forEach(e=>e.addEventListener("change",prefs));document.getElementById("gt-customize").onclick=()=>pref.showModal();prefs();
+function prefs(){document.documentElement.dataset.accent=accent.value;const mode=!motion.checked?"off":read("gt-motion-pref")==="sempre"?"sempre":"on";document.documentElement.dataset.gtMotion=mode;save("gt-accent",accent.value);save("gt-motion-pref",mode);save("gt-auto-intro",autoplay.checked?"on":"off");const toggle=document.getElementById("motion-toggle");if(toggle&&toggle.getAttribute("aria-pressed")===String(motion.checked))toggle.click();}
+[accent,motion,autoplay].forEach(e=>e.addEventListener("change",prefs));document.getElementById("gt-customize").onclick=()=>pref.showModal();
+// Quem liga a animação no topo é atendido mesmo que o aparelho peça menos movimento ou menos dados.
+document.getElementById("anima").onclick=()=>{motion.checked=!document.documentElement.hasAttribute("data-serra");save("gt-motion-pref",motion.checked?"sempre":"off");prefs();};
+prefs();
 const replay=document.getElementById("gt-replay"),status=document.getElementById("gt-intro-status");
 const loadingMessage="Carregando abertura…";
 let loading=false,retries=0;

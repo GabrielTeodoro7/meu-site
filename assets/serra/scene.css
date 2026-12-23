@@ -151,10 +151,6 @@ body[data-experience=creator]{overflow-x:clip}
 #lifestyle .life-card p{color:#f9f7f4;font-size:15px;line-height:1.46}
 #lifestyle .life-card:before,.breu:after{content:'';position:absolute;inset:-7% 0;pointer-events:none;z-index:-2;background:center/cover no-repeat}
 #lifestyle .life-card:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#03090f 0%,#03090fd9 23%,transparent 74%)}
-#lifestyle .life-gym.ready:before{background-image:url(vida-0.webp)}
-#lifestyle .life-fight.ready:before{background-image:url(vida-1.webp)}
-#lifestyle .life-games.ready:before{background-image:url(vida-2.webp)}
-#lifestyle .life-ball.ready:before{background-image:url(vida-3.webp)}
 .breu.ready:after{background-image:url(breu.webp);background-position:62% 38%}
 @media(max-width:960px){
   #lifestyle .lifestyle-grid{grid-template-columns:1fr 1fr}
@@ -249,3 +245,9 @@ body[data-experience=creator]{overflow-x:clip}
 #conteudo .creator-filters button{border:none;border-bottom:2px solid transparent}
 #conteudo .creator-feed .card{border:none;padding-inline:2px}
 #aovivo .live-stage h3{font-family:Anton,sans-serif;font-weight:400;letter-spacing:0}
+
+/* Parar ou ligar a animação, no topo. O mesmo botão do modo Pro. */
+#anima{gap:9px;white-space:nowrap}
+#anima::before{content:"";flex:none;width:12px;height:14px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+[data-serra] #anima::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+@media(max-width:1199px){.creator-header #anima{width:44px;padding:0;gap:0;font-size:0;justify-content:center;flex:none}}

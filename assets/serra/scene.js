@@ -82,10 +82,16 @@
   function sync() {
     observer.disconnect();
     visible.clear();
-    const enabled=!reduce.matches && root.dataset.gtMotion!=='off' && !connection?.saveData;
+    const enabled=root.dataset.gtMotion==='sempre' || !reduce.matches && root.dataset.gtMotion!=='off' && !connection?.saveData;
     root.toggleAttribute('data-serra',enabled);
+    const switcher=document.getElementById('anima');
+    if(switcher) switcher.textContent=switcher.title=enabled?'Parar animação':'Ligar animação';
     if(enabled) nodes.forEach(node=>observer.observe(node));
   }
+  // As seções de baixo mudam para dentro do quarto. Só carrega quando a pessoa começa a usar a página.
+  const palco=()=>import('./palco.js?v=1').catch(()=>{});
+  if(scrollY>0 || location.hash) palco();
+  else for(const sinal of ['scroll','wheel','touchstart','pointerdown','keydown']) addEventListener(sinal,palco,{once:true,passive:true});
   new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-gt-motion']});
   reduce.addEventListener('change',sync);
   connection?.addEventListener?.('change',sync);

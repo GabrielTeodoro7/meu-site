@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Quarto do TH: bancada</title>
+<style>@font-face{font-family:Anton;src:url(../../assets/serra/anton.woff2)}body{margin:0;background:#04121c}canvas{display:block}</style></head>
+<body><canvas></canvas><script type="module">
+// Bancada: desenhar(largura, altura, {de:"live", t:2}) mostra uma parada. fotos.cjs usa esta página.
+import {criarQuarto,PARADAS} from "../../assets/filme/quarto.js";
+const c=document.querySelector("canvas"),gl=c.getContext("webgl2",{alpha:false,antialias:true,preserveDrawingBuffer:true});
+const img=async u=>{const i=new Image();i.src="../../assets/serra/"+u;await i.decode();return i};
+await document.fonts.load("100px Anton","TH");
+const quadro=await criarQuarto(gl,{luz:await img("quarto-luz.webp"),breu:await img("breu.webp")});
+window.desenhar=(w,h,o)=>{c.width=w;c.height=h;quadro({tela:w/h,...o})};
+window.foto=(w,h,o,[cx,cy,cw,ch],[sw,sh],q)=>{desenhar(w,h,o);const d=document.createElement("canvas");d.width=sw;d.height=sh;const x=d.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,cx,cy,cw,ch,0,0,sw,sh);return d.toDataURL("image/webp",q)};
+desenhar(innerWidth,innerHeight,{de:"noite",t:2});window.pronto=Object.keys(PARADAS);
+</script></body></html>

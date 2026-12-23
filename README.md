@@ -42,6 +42,22 @@ O botão de pausa no topo desliga a animação. A página então conta a mesma h
 
 O currículo fica em `assets/pro/Gabriel-Teodoro.pdf`. Para atualizá-lo, edite `docs/pro-curriculo.html` e exporte uma página A4 com os fundos ativados, sem cabeçalhos ou rodapés do navegador. Confira o texto e os links antes da publicação. Os ícones das redes na abertura são do [Font Awesome Free](https://fontawesome.com) 7.3.1, com licença CC BY 4.0. A prévia para redes sociais é uma captura em 1200 × 630 do próprio portfólio.
 
+## O quarto do TH
+
+Do "Ao vivo" ao Arcade, o Creator acontece dentro de uma miniatura do quarto de Gabriel, montada por código a partir do setup real. O boneco do modo Pro mora ali e muda de atividade com a rolagem: live, vídeos, fé, academia, muay thai, games, futebol, resenha e fliperama. No tema claro, a lâmpada do quarto acende.
+
+| Arquivo | Papel |
+| --- | --- |
+| `assets/serra/scene.js` | Chama o quarto quando a pessoa começa a usar a página |
+| `assets/serra/palco.js`, `quarto.css` | Montam as seções, ligam a rolagem às paradas e trocam a cena pelas fotos |
+| `assets/filme/quarto.js` | Câmeras, luzes e ações do boneco |
+| `assets/filme/quarto-malha.js` | Peças do quarto |
+| `assets/filme/quarto-luz.js`, `assets/serra/quarto-luz.webp` | Luz calculada antes e guardada ponto a ponto |
+| `assets/serra/quarto/` | Fotos da cena para a versão parada |
+| `tools/quarto/refaz.sh` | Recalcula a luz e as fotos depois de mudar uma peça, uma luz ou uma parada. Não vai para o site |
+
+O botão de pausa no topo é o mesmo do modo Pro, e a escolha vale nas duas páginas. Sem animação ou sem placa de vídeo, as seções usam as fotos. Com economia de dados ligada no aparelho, as fotos também ficam de fora.
+
 ## Canais oficiais do TH
 
 [KICK: souoth](https://kick.com/souoth) · [YouTube: TH](https://www.youtube.com/@ugabrielteodoro) · [Instagram](https://www.instagram.com/ugabrielteodoro) · [TikTok](https://www.tiktok.com/@ugabrielteodoro)
@@ -91,12 +107,15 @@ A verificação não altera arquivos nem substitui os testes no navegador.
 
 A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **122 KiB de código, 102 KiB de arte e 14 requisições**, e a soma de 224 KiB também vale com a abertura em WebGL ligada. A cidade, o caderno, o freio, a estrada, a busca e a navegação rápida só são pedidos quando a rolagem se aproxima. O boneco em 3D chega depois da abertura e fica fora dessa conta: são 29 KiB, contando a geometria que ele divide com as outras cenas. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
 
+Linha de base local do Creator: **197,3 KiB / 17**, já com a arte da abertura. O quarto fica fora da conta porque só é pedido no primeiro gesto: são cerca de 100 KiB de código e 142 KiB de imagem.
+
 Linha de base local do Pro: **197,6 KiB / 11** sem WebGL, **223,2 KiB / 13** com WebGL e **189,7 KiB / 11** na versão em fotos. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
 
 ### Entradas animadas em telas largas
 
 Edite `desktop-motion.css` para as animações do topo e das seções que entram
-ao rolar no Creator. A Rodada 43 já está nessa folha (inclusive Reflexo e
+ao rolar no Creator. Depois do primeiro gesto, as seções do quarto seguem
+`assets/serra/quarto.css`, sem essas entradas. A Rodada 43 já está nessa folha (inclusive Reflexo e
 Memória), não em `styles.css`. Não copie esses efeitos para uma folha
 compartilhada: mesmo dentro de uma regra de largura, o CSS compartilhado é
 baixado por celulares. O Creator só solicita `desktop-motion.css` a partir

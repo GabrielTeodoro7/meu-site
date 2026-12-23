@@ -1,0 +1,93 @@
+const {test,expect}=require('@playwright/test');
+
+// O CI não tem placa de vídeo, então aqui as seções aparecem com as fotos da cena.
+const preparar=async page=>{
+  const pedidos=[],erros=[];
+  page.on('request',r=>pedidos.push(new URL(r.url()).pathname));
+  page.on('pageerror',e=>erros.push(e.message));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.route('https://player.kick.com/**',r=>r.abort());
+  return {pedidos,erros};
+};
+const doQuarto=u=>/palco\.js|quarto/.test(u);
+
+for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
+  test(`As seções do Creator mudam para o quarto do TH a ${width}`,async({page})=>{
+    await page.setViewportSize({width,height});
+    const {pedidos,erros}=await preparar(page);
+    await page.goto('/',{waitUntil:'networkidle'});
+    expect(pedidos.filter(doQuarto),'o quarto não pesa na abertura').toEqual([]);
+    await page.mouse.wheel(0,60);
+    const raiz=page.locator('html');
+    await expect(raiz).toHaveClass(/quarto/);
+    await expect(raiz).not.toHaveClass(/quarto-filme/);
+    const emPe=width<=height;
+    for(const [secao,foto] of [['#aovivo','live'],['#conteudo','videos'],['#fe','fe'],['#resenha','noite'],['#redes','tchau'],['.creator-arcade','fliper']]){
+      await page.locator(secao).evaluate(e=>e.scrollIntoView({behavior:'instant'}));
+      const img=page.locator(secao+'>.cena img');
+      await expect.poll(()=>img.evaluate(e=>e.complete&&e.naturalWidth>0&&e.currentSrc)).toContain(`/quarto/${foto}${emPe?'-p':''}.webp`);
+      await expect(img).toHaveAttribute('alt',/TH/);
+      const titulo=page.locator(secao+' h2').first();
+      expect(await titulo.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1}),secao).toBe(true);
+    }
+    await page.locator('#lifestyle').evaluate(e=>e.scrollIntoView({behavior:'instant'}));
+    await expect.poll(()=>page.locator('.life-card .cena img').evaluateAll(l=>l.filter(e=>e.complete&&e.naturalWidth).length)).toBe(4);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(erros).toEqual([]);
+  });
+}
+
+test('O botão do topo para a animação, guarda a escolha e vale no modo Pro',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const {erros}=await preparar(page);
+  await page.goto('/');
+  const raiz=page.locator('html'),parar=page.getByRole('button',{name:'Parar animação'}),ligar=page.getByRole('button',{name:'Ligar animação'});
+  await expect(raiz).toHaveAttribute('data-serra','');
+  const caixa=await parar.boundingBox();
+  expect(Math.min(caixa.width,caixa.height)).toBeGreaterThanOrEqual(44);
+  await parar.click();
+  await expect(ligar).toBeFocused();
+  await expect(raiz).not.toHaveAttribute('data-serra');
+  await expect(page.locator('#gt-motion-pref')).not.toBeChecked();
+  await page.goto('/pro.html');
+  await expect(ligar).toBeVisible();
+  await page.goto('/');
+  await ligar.click();
+  await expect(raiz).toHaveAttribute('data-serra','');
+  await expect(page.locator('#gt-motion-pref')).toBeChecked();
+  await page.goto('/pro.html');
+  await expect(parar).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
+test('Quem pede menos movimento no aparelho começa parado e pode ligar',async({page})=>{
+  await preparar(page);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const raiz=page.locator('html');
+  await expect(raiz).not.toHaveAttribute('data-serra');
+  await page.getByRole('button',{name:'Ligar animação'}).click();
+  await expect(raiz).toHaveAttribute('data-serra','');
+  await page.reload();
+  await expect(raiz).toHaveAttribute('data-serra','');
+  await page.getByRole('button',{name:'Parar animação'}).click();
+  await expect(raiz).not.toHaveAttribute('data-serra');
+});
+
+test('Um link do topo chega à seção certa mesmo com o quarto ainda carregando',async({page})=>{
+  await page.setViewportSize({width:1366,height:768});
+  await preparar(page);
+  await page.route('**/quarto.css*',async r=>{await new Promise(f=>setTimeout(f,350));await r.continue()});
+  await page.goto('/');
+  await page.locator('#creator-nav').getByRole('link',{name:'Resenha'}).click();
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  await expect.poll(()=>page.locator('#resenha').evaluate(e=>Math.abs(e.getBoundingClientRect().top))).toBeLessThan(120);
+});
+
+test('As datas da Resenha saem por extenso e o resumo termina numa palavra inteira',async({page})=>{
+  await page.route('**/posts.json',r=>r.fulfill({json:[{date:'2026-12-08',title:'Teste',text:'palavra '.repeat(60)}]}));
+  await page.goto('/');
+  await expect(page.locator('#creator-posts time')).toHaveText('8 de dezembro de 2026');
+  await expect(page.locator('#creator-posts time')).toHaveAttribute('datetime','2026-12-08');
+  await expect(page.locator('#creator-feed .card p.muted')).toHaveText(/palavra…$/);
+});

@@ -24,25 +24,3 @@ test('TH identity, official channels and honest live state',async({page})=>{
     await expect(page.locator('#gt-chat-log p').last().getByRole('link',{name:'Abrir '+name})).toHaveAttribute('href',href);
   }
 });
-
-for(const width of [360,768,1280]){
-  test('the KICK section changes shot as you scroll at '+width,async({page})=>{
-    await page.setViewportSize({width,height:800});
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.goto('/');
-    const pose=()=>page.locator('.live-stage').evaluate(e=>getComputedStyle(e,'::before').transform);
-    const scroll=offset=>page.locator('#aovivo').evaluate((e,n)=>scrollTo({top:e.getBoundingClientRect().top+scrollY-n,behavior:'instant'}),offset);
-    await scroll(680);
-    await expect(page.locator('html')).toHaveAttribute('data-creator-camera','');
-    await expect.poll(pose).not.toBe('none');
-    const before=await pose();
-    await scroll(320);
-    await expect.poll(pose).not.toBe(before);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-    await page.emulateMedia({reducedMotion:'reduce'});
-    await expect(page.locator('html')).not.toHaveAttribute('data-creator-camera');
-    const still=await pose();
-    await scroll(500);
-    await expect.poll(pose).toBe(still);
-  });
-}

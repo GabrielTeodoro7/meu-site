@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
-const scene=()=>import("./creator-cut.js?v=8").catch(()=>{});
+const scene=()=>import("./creator-cut.js?v=9").catch(()=>{});
 addEventListener("scroll",scene,{once:true,passive:true});
 if(location.hash==="#aovivo")scene();
 const menu=$("creator-menu"),nav=$("creator-nav"),header=nav.closest(".creator-header");
@@ -53,16 +53,6 @@ document.addEventListener("keydown",e=>{
 // Keep native links visible until the menu controls are wired.
 updateMenuLayout(compactMenu);
 header.setAttribute("data-menu-ready","");
-const art=document.querySelector(".faith-catholic[data-art]");
-if(art){
-  const load=()=>{const img=new Image(360,360);img.alt="";img.decoding="async";img.src=art.dataset.art;art.append(img)};
-  if("IntersectionObserver" in window){
-    const observer=new IntersectionObserver(entries=>{
-      if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();load()}
-    },{rootMargin:"160px"});
-    observer.observe(art);
-  }else load();
-}
 const allowed={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["instagram.com"],tiktok:["tiktok.com"],twitch:["twitch.tv"]};
 function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const hosts=platform?allowed[platform]:Object.values(allowed).flat();return hosts?.some(h=>u.hostname===h||u.hostname.endsWith("."+h))?u.href:null}catch{return null}}
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
@@ -183,7 +173,7 @@ combined.forEach(p=>{const e=node("article",null,"card creator-content-card"),hr
 e.dataset.contentKey=k;
 if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.type="button";cover.setAttribute("aria-label","Assistir "+p.title);const provider=node("span","YouTube · player externo","video-provider");provider.setAttribute("aria-hidden","true");cover.append(node("span","▶","play-overlay"),provider);cover.onclick=()=>watchVideo(p,id,href);e.append(cover)}
 else if(href)e.append(node("div","▶","creator-video-cover"));
-e.append(node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title||"Publicação"),node("p",String(p.description||p.text||"").slice(0,240),"muted"));
+e.append(node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title||"Publicação"),node("p",excerpt(p.description||p.text),"muted"));
 const actions=node("div",null,"creator-card-actions");
 if(id){const play=node("button","Assistir","btn primary");play.type="button";play.onclick=()=>watchVideo(p,id,href);actions.append(play)}else if(href)actions.append(link("Assistir",href));else{const l=node("a","Ler na Resenha ↗","btn ghost");l.href=p.anchor?"#"+p.anchor:"#resenha";actions.append(l)}
 const favorite=node("button",null,"btn ghost");
@@ -247,6 +237,13 @@ function focusResenhaTarget(target){
   target.scrollIntoView({behavior:"instant",block:"start"});
   target.focus({preventScroll:true});
 }
+// O resumo termina numa palavra inteira.
+function excerpt(value){const text=String(value||"").trim();return text.length<=240?text:text.slice(0,240).replace(/\s+\S*$/,"")+"…"}
+function dateOf(value){
+  const time=node("time",/^\d{4}-\d\d-\d\d$/.test(value)?new Date(value+"T12:00").toLocaleDateString("pt-BR",{dateStyle:"long"}):String(value||""));
+  if(value)time.dateTime=value;
+  return time;
+}
 function renderPosts(){
   const root=$("creator-posts");
   root.replaceChildren();
@@ -254,7 +251,7 @@ function renderPosts(){
   posts.forEach(p=>{
     const e=node("article",null,"post"),heading=node("h3",p.title);
     heading.id=p.anchor;heading.tabIndex=-1;
-    e.append(node("time",String(p.date||"")),node("p",cats[p.category]||"Resenha","creator-kicker"),heading,node("p",p.text));
+    e.append(dateOf(p.date),node("p",cats[p.category]||"Resenha","creator-kicker"),heading,node("p",p.text));
     const href=url(p.url);
     if(href)e.append(link("Assistir vídeo",href));
     root.append(e);

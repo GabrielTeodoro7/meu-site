@@ -1,0 +1,139 @@
+/* As seções do Creator dentro do quarto do TH. O texto fica de um lado, sobre a penumbra, e a cena do outro.
+   Em pé, a cena ocupa o alto da tela e o texto sobe por cima dela. */
+.quarto{--noite:#04121c}
+.quarto body{background:var(--noite)}
+.quarto-tela{position:fixed;z-index:-1;left:0;top:0;width:100vw;height:100vh;height:100lvh;visibility:hidden;pointer-events:none;animation:quarto-abre .7s}
+@keyframes quarto-abre{from{opacity:0}}
+.quarto .creator-main>:is(.creator-section,.creator-pro,.creator-controls,.creator-map){--text:#f6f1e8;--muted:#c0cbd3;--line:#ffffff2b;--bg2:#0e2432;--card:#0a1e2a;--creator-surface:#0a1e2a;--blue:#ff9b62;--creator-accent:#ff9b62;--lado:max(6vw,calc((100vw - 1560px)/2));color:var(--text);animation:none}
+.quarto .creator-main>:is(.creator-section,.creator-controls,.creator-map){position:relative;isolation:isolate;width:100vw;max-width:none;margin:0 calc(50% - 50vw);border:0;border-radius:0;padding:8vh var(--lado);background:var(--noite);scroll-margin-top:0}
+.quarto-filme .creator-main>.creator-section:where(:not(#historia)){background:none}
+.quarto .creator-main>.creator-section::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:66vw;background:linear-gradient(90deg,#04121cf7,#04121cd1 44%,#04121c00);pointer-events:none}
+.cena{display:none;pointer-events:none}
+.quarto:not(.quarto-filme) .cena{display:block;position:absolute;z-index:-2;inset:0 0 auto;height:100vh;height:100svh}
+.cena img{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+.cena img:not([src]){visibility:hidden}
+.quarto:not(.quarto-filme) .creator-section>.cena::after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(#04121c00,var(--noite))}
+
+/* Títulos e botões, os mesmos da abertura. */
+.quarto .creator-main :is(.creator-section,.creator-pro) h2:is(*,.creator-kicker),.quarto #fe .feature-banner.faith-banner h2.creator-kicker{font:400 clamp(50px,6.3vw,120px)/1.06 Anton,Impact,sans-serif;letter-spacing:-.015em;text-transform:uppercase;background:none;-webkit-text-fill-color:currentColor;color:#fff;animation:none;margin:0;padding:0;text-wrap:balance}
+.quarto .creator-main :is(#aovivo,#conteudo,#fe,#lifestyle,#resenha,#redes,#parcerias,.creator-arcade,.creator-pro) h2:is(*,.creator-kicker)::before,
+.quarto .creator-main :is(#aovivo,#conteudo,#fe,#lifestyle,#resenha,#redes,#parcerias,.creator-arcade,.creator-pro) h2:is(*,.creator-kicker)::after,
+.quarto #conteudo .section-head:is(*,#x)::before,.quarto #conteudo .section-head:is(*,#x)::after{content:none}
+.quarto .creator-main :is(.section-head,.live-stage,.creator-community,#historia,#parcerias,.creator-pro,#gt-memory) p.creator-kicker{display:none}
+.quarto .creator-main .section-head{display:block;margin:0 0 22px;padding:0;animation:none;translate:none;opacity:1}
+.quarto .creator-main .btn{border-radius:40px;padding-inline:20px;font-weight:700}
+.quarto .creator-main .creator-section .btn.ghost{background:#04121c8c;border:1px solid #ffffff70;color:#fff}
+.quarto .creator-main .creator-section .btn.primary{background:var(--fire);border-color:transparent;color:#141012}
+.quarto .creator-main .creator-section .btn:hover{background:#fff;color:#101723}
+.quarto .creator-section :is(p,li){font-size:clamp(16px,1.15vw,20px);line-height:1.55}
+
+/* Ao vivo */
+.quarto .live-status{display:inline-block;margin-top:16px;border:0;padding:0 0 0 20px;font-size:1rem;color:var(--muted)}
+.quarto .live-status[data-live-phase=unknown]{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.quarto #aovivo .live-layout{display:block;background:none}
+.quarto .live-layout>*{animation:none!important}
+.quarto #aovivo .live-stage{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;overflow:visible}
+.quarto #aovivo .live-stage>a.btn{display:inline-flex;margin-top:6px}
+.quarto .live-stage::before,.quarto .live-stage::after{content:none!important}
+.quarto .live-screen-icon{display:none}
+.quarto #aovivo h3,.quarto #parcerias h3,.quarto #resenha h3,.quarto .creator-feed h3{font:400 clamp(24px,2.1vw,38px)/1.15 Anton,Impact,sans-serif;letter-spacing:0;margin:0 0 6px;text-transform:uppercase}
+.quarto .live-stage #live-links{margin:18px 0 6px}
+.quarto #aovivo .live-schedule{margin-top:26px;padding:22px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.quarto .creator-main :is(.live-schedule,#creator-posts,.creator-feed) .creator-kicker{margin:0 0 4px;padding:0;color:#ff9b62;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}
+.quarto .creator-main :is(.live-schedule,#creator-posts,.creator-feed) .creator-kicker::before{content:none}
+.quarto #creator-posts time{color:var(--muted);font-size:15px}
+.quarto #aovivo>.card{margin-top:40px!important;padding:0;border:0;background:none}
+
+/* Vídeos, resenha, comunidade e parcerias: texto direto, sem caixa em volta. */
+.quarto .creator-main .breu{min-height:0;padding:0;margin:4px 0 30px;background:none;overflow:visible}
+.quarto .breu::before,.quarto .breu::after{content:none}
+.quarto .breu span{font-size:clamp(30px,3.1vw,58px);color:var(--fire)}
+.quarto .breu:hover span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.quarto .creator-section .search-field{background:#04121c9e;border:1px solid #ffffff5c;border-radius:8px;color:#fff}
+.quarto .creator-feed{display:block}
+.quarto :is(.creator-feed .card,#creator-posts>*){margin:0;padding:22px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+.quarto .creator-main :is(.feature-banner,.gt-partners,.gt-partner-brief){display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;animation:none}
+.quarto #fe .faith-art{display:none}
+.quarto .faith-banner p{color:#ece6db;margin:20px 0 26px}
+.quarto .gt-partner-brief{margin-top:28px;padding-top:22px!important;border-top:1px solid var(--line)!important}
+
+/* Além da tela: quatro atividades e um boneco. */
+.quarto #lifestyle .lifestyle-grid{display:block}
+.quarto #lifestyle .life-card{display:block;min-height:0;padding:14px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;overflow:visible;box-shadow:none;animation:none}
+.quarto #lifestyle .life-card::before,.quarto #lifestyle .life-card::after{content:none}
+.quarto .life-card>span{display:none}
+.quarto .life-card h3{margin:0;font:inherit}
+.quarto .life-card h3 button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:400 clamp(28px,2.9vw,54px)/1.2 Anton,Impact,sans-serif;text-transform:uppercase;cursor:pointer;transition:color .25s}
+.quarto .life-card h3 button:hover{color:#ffb68b}
+.quarto #lifestyle .life-card p{color:var(--muted);font-size:clamp(15px,1.1vw,19px)}
+.quarto-filme .creator-main>#lifestyle{height:420vh;height:420svh;padding-block:0}
+.quarto-filme .fixa{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:68px}
+.quarto-filme .life-card h3 button{color:#ffffff80}
+.quarto-filme .life-card.agora h3 button{color:var(--fire)}
+.quarto-filme #lifestyle .life-card p{margin:0;opacity:0;max-height:0;overflow:hidden;transition:opacity .3s,max-height .4s}
+.quarto-filme #lifestyle .life-card.agora p{opacity:1;max-height:7em}
+.quarto:not(.quarto-filme) #lifestyle .life-card{border:0;padding:0}
+.quarto:not(.quarto-filme) .life-card .cena{position:static;height:auto;margin-bottom:14px}
+.quarto:not(.quarto-filme) .life-card .cena img{aspect-ratio:4/5}
+.quarto:not(.quarto-filme) .life-card h3 button{cursor:default;font-size:clamp(24px,2.3vw,42px)}
+
+/* A história é retrato em tela cheia. */
+.quarto .creator-main>#historia{min-height:92vh;display:flex;align-items:center;background:#07131f}
+.quarto .creator-main>#historia::before{inset:-5% 0;width:auto}
+
+/* Arcade: o fliperama na primeira tela e os jogos logo abaixo, em fundo cheio. */
+.quarto .arcade-menu{grid-template-columns:minmax(0,1fr);gap:0}
+.quarto .arcade-menu a{min-height:72px;padding:12px 40px 12px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.quarto .arcade-menu strong{font:400 clamp(24px,2.2vw,40px)/1.15 Anton,Impact,sans-serif;text-transform:uppercase}
+.quarto :is(.arcade-layout,.memory-station){position:relative;isolation:isolate;animation:none}
+.quarto .arcade-layout::before{content:"";position:absolute;z-index:-1;inset:-12vh -50vw -200vh;background:linear-gradient(#04121c00,var(--noite) 12vh)}
+.quarto .creator-arcade{overflow:clip}
+.quarto :is(.arcade-info,.memory-station){border-color:var(--line);background:var(--card)}
+.quarto :is(.arcade-info,.memory-station) h3{font:400 clamp(26px,2.3vw,42px)/1.15 Anton,Impact,sans-serif;letter-spacing:0;text-transform:uppercase}
+.quarto #memory-title::after{content:none}
+.quarto .arcade-arena{background:radial-gradient(circle,#143242,#071822);border-color:var(--line)}
+.quarto .arcade-arena .arcade-target{background:#0d2835;border-color:#ff9b6280;color:#fff;font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:0;text-transform:uppercase}
+.quarto .arcade-arena[data-phase=wait] .arcade-target{background:#4c2825;border-color:#f4a397}
+.quarto .arcade-arena[data-phase=ready] .arcade-target{background:var(--fire);border-color:#ffd0b2;color:#141012;box-shadow:0 0 35px #ff782f55}
+.quarto .creator-main>.creator-pro{color:#fff;padding-bottom:7vh}
+.quarto .creator-main>:is(.creator-controls,.creator-map){padding-block:4vh}
+@media(max-width:480px){.quarto .creator-main>.creator-controls{padding-right:max(76px,calc(env(safe-area-inset-right,0px) + 62px))}}
+.quarto .creator-main .creator-pro h2{font-size:clamp(34px,3.6vw,66px)}
+
+@media(min-aspect-ratio:1/1){
+  .quarto .creator-main>:is(#aovivo,#conteudo,#fe,#resenha,#redes,#parcerias,.creator-arcade){min-height:116vh;min-height:116svh;padding-block:20vh 14vh}
+  .quarto .creator-main>:is(#aovivo,#conteudo,#fe,#resenha,#redes,#parcerias)>:not(.cena),.quarto .fixa>*,.quarto .creator-arcade>:is(.section-head,.arcade-menu){max-width:min(42vw,660px)}
+  .quarto .creator-main>#fe>:not(.cena){max-width:min(33vw,520px)}
+  .quarto .creator-arcade>.arcade-layout{margin-top:26vh}
+  .quarto:not(.quarto-filme) #lifestyle{padding-block:14vh}
+  .quarto:not(.quarto-filme) .fixa>*{max-width:none}
+  .quarto:not(.quarto-filme) #lifestyle .lifestyle-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+}
+@media(max-aspect-ratio:1/1){
+  .quarto .creator-main>:is(#aovivo,#conteudo,#fe,#resenha,#redes,#parcerias,.creator-arcade){padding:56vh 22px 14vh;padding:56svh 22px 14svh}
+  .quarto .creator-main>.creator-section::before{width:auto;right:0;background:linear-gradient(#04121c00 32svh,#04121ce8 58svh,#04121c 70svh,#04121c calc(100% - 18svh),#04121c00)}
+  .quarto .creator-main>#redes::before{background:linear-gradient(#04121c00 32svh,#04121ce8 58svh,#04121c 70svh)}
+  .quarto .creator-main>#parcerias{padding-top:calc(5vh + 48px)}
+  .quarto .creator-pro>:is(div:not(.ridge),a){margin-left:8px}
+  .quarto .creator-main>#parcerias::before{background:var(--noite)}
+  .quarto .creator-main>#historia{min-height:0;padding:65vw 22px 9vh}
+  .quarto .creator-main>#historia::before{inset:0;background:linear-gradient(transparent 38vw,#07131f 69vw),url(th-small.webp) center top/100% auto no-repeat}
+  .quarto:not(.quarto-filme) .creator-main>:not(#historia)::before{background:none}
+  .quarto:not(.quarto-filme) .creator-section>.cena{height:60vh;height:60svh}
+  .quarto:not(.quarto-filme) #lifestyle{padding:8vh 22px}
+  .quarto:not(.quarto-filme) #lifestyle .lifestyle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+  .quarto-filme .creator-main>#lifestyle{padding-inline:22px}
+  .quarto-filme .creator-main>#lifestyle::before{position:sticky;display:block;inset:auto;top:0;width:100vw;height:100svh;margin:0 -22px -100svh;background:linear-gradient(#04121c00 34%,#04121cf0 60%,#04121c)}
+  .quarto-filme .fixa{justify-content:flex-end;padding-bottom:7svh}
+  .quarto-filme #lifestyle .life-card{padding:7px 0}
+  .quarto .creator-arcade>.arcade-layout{margin-top:7vh}
+}
+@media(max-width:359px){.quarto .creator-arcade>:is(.arcade-layout,.memory-station){width:auto;max-width:none;margin-inline:-12px}}
+/* Celular deitado: título menor para as quatro atividades caberem. */
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+  .quarto .creator-main :is(.creator-section,.creator-pro) h2:is(*,.creator-kicker),.quarto #fe .feature-banner.faith-banner h2.creator-kicker{font-size:clamp(34px,11vh,50px)}
+  .quarto .creator-main #lifestyle .section-head{margin-bottom:8px}
+  .quarto-filme #lifestyle .life-card{padding:5px 0}
+  .quarto-filme .life-card h3 button{font-size:22px}
+  .quarto-filme #lifestyle .life-card p{font-size:14px;line-height:1.4}
+}

@@ -98,6 +98,8 @@ test('skipping the opening returns the visitor to the same place',async({page})=
   await page.goto('/');
   const trigger=page.locator('#gt-replay');
   await trigger.scrollIntoViewIfNeeded();
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  await trigger.scrollIntoViewIfNeeded();
   const place=await page.evaluate(()=>scrollY);
   expect(place).toBeGreaterThan(0);
   await trigger.press('Enter');

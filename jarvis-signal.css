@@ -13,9 +13,8 @@ html,body{overflow-x:hidden}
 .live-layout{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.live-status::before,.creator-dot,
 .creator-hero h1 em,.hero-actions .btn.primary{animation:none !important}}
-#fe .faith-art{animation:jarvisFloat 6s ease-in-out infinite}
 .life-symbol{display:inline-block;animation:jarvisFloat 3.5s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){#fe .faith-art,.life-symbol{animation:none !important}}
+@media (prefers-reduced-motion:reduce){.life-symbol{animation:none !important}}
 .arcade-target{transition:transform .2s ease,box-shadow .2s ease}
 .arcade-target:not([disabled]):hover{transform:scale(1.06);box-shadow:0 0 24px rgba(0,212,255,.5)}
 .memory-grid button,.memory-grid [role="button"]{transition:transform .2s ease}
