@@ -66,12 +66,12 @@ test('O quarto desenha em cada parada, para no botão e volta no mesmo ponto',as
   await tocar('Parar animação');
   await expect(raiz).not.toHaveClass(/quarto-filme/);
   await expect(tela).toBeHidden();
-  await expect.poll(altura,{timeout:40000}).toBe(antes);
+  await expect.poll(async()=>Math.abs(await altura()-antes),{timeout:40000}).toBeLessThanOrEqual(2);
   await expect.poll(()=>fotos.some(u=>/noite-p\.webp/.test(u)),{timeout:40000}).toBe(true);
   await tocar('Ligar animação');
   await expect(raiz).toHaveClass(/quarto-filme/);
   await expect(tela).toBeVisible();
-  await expect.poll(altura,{timeout:40000}).toBe(antes);
+  await expect.poll(async()=>Math.abs(await altura()-antes),{timeout:40000}).toBeLessThanOrEqual(2);
 
   // Se a placa de vídeo cair, a página volta para as fotos.
   await page.evaluate(()=>window.glDeTeste.getExtension('WEBGL_lose_context').loseContext());

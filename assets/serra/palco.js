@@ -6,7 +6,7 @@ const vivo=()=>raiz.hasAttribute("data-serra");
 let emFilme=false; // a página está montada para a cena em 3D, e não para as fotos
 const TREINO=["peso","soco","jogo","bola"];
 const PARTES=[["#aovivo","live"],["#conteudo","videos"],["#fe","fe"],["#lifestyle",...TREINO],["#resenha","noite"],["#redes","tchau"],["#parcerias","tchau"],[".creator-arcade","fliper"]].map(([s,...p])=>({el:$(s),p})).filter(q=>q.el);
-const PASSOS=PARTES.flatMap(({el,p})=>p.map((nome,k)=>({el,nome,k,n:p.length})));
+const PASSOS=PARTES.flatMap(({el,p})=>p.map((nome,k)=>({el,nome,k,n:p.length,solta:!PARTES.some(q=>q.el===el.previousElementSibling)})));
 const TEXTO={live:"O TH em miniatura na cadeira do setup, acenando, com o monitor, o microfone e o neon atrás.",videos:"O TH de costas, vendo a abertura TH vs. Breu no monitor.",fe:"O TH em silêncio diante de um vitral. A luz colorida entra pelo vidro e chega até ele.",
   noite:"O quarto inteiro visto do alto, com o TH trabalhando no computador.",tchau:"O TH no meio do quarto, com os dois braços para cima.",fliper:"O TH em cima de um caixote, jogando no fliperama do Universo GT.",
   peso:"O TH levantando uma barra.",soco:"O TH de luvas, acertando o saco de pancada.",jogo:"O TH no pufe, com o controle na mão.",bola:"O TH fazendo embaixadinha."};
@@ -63,7 +63,7 @@ async function sincronizar(){
   if(esta!==vez)return;
   const usa=vivo()&&!semPlaca;if(usa!==emFilme||!raiz.classList.contains("quarto"))montagem(usa);
   if(!usa){if(filme)filme.tela.style.visibility="hidden";return}
-  try{filme=await(rodando??=placa.then(rodar))}catch{semPlaca=true;return sincronizar()}
+  try{const pronto=await(rodando??=placa.then(rodar));if(esta!==vez)return;filme=pronto}catch{if(esta!==vez)return;semPlaca=true;return sincronizar()}
   pedir();
 }
 
@@ -74,19 +74,24 @@ function quadro(agora){
   const H=innerHeight,caixas=new Map(PARTES.map(({el})=>[el,el.getBoundingClientRect()]));
   const perto=[...caixas.values()].some(r=>r.height&&r.top<H&&r.bottom>0);filme.tela.style.visibility=perto?"visible":"hidden";if(!perto){liso=null;return}
   // Cada parada soma de 0 a 1 enquanto a seção dela sobe. A soma diz onde a câmera está.
-  let s=0,atual=0;PASSOS.forEach(({el,k,n},i)=>{const r=caixas.get(el),a=k?(-r.top-(r.height-H)*k/n)/(H*.34)+.5:(H*.94-r.top)/(H*.62);if(i&&r.height)s+=lim(a);if(el===treino&&k&&a>.5)atual=k});
+  // Depois de uma seção opaca não há caminho para mostrar: a câmera já espera no lugar.
+  let s=0,atual=0;PASSOS.forEach(({el,k,n,solta},i)=>{const r=caixas.get(el),a=k?(-r.top-(r.height-H)*k/n)/(H*.34)+.5:solta?(H*1.5-r.top)/(H*.4):(H*.94-r.top)/(H*.62);if(i&&r.height)s+=lim(a);if(el===treino&&k&&a>.5)atual=k});
   liso=liso===null?s:Math.abs(s-liso)>1.5?s-Math.sign(s-liso):liso;liso+=(s-liso)*(1-Math.exp(-dt/110));const parado=Math.abs(s-liso)<.0008;if(parado)liso=s;
   itens.forEach((a,k)=>{const e=k===atual;if(a.classList.contains("agora")!==e){a.classList.toggle("agora",e);botoes[k].setAttribute("aria-current",e)}});
   tempo+=dt/1000;media+=(dt-media)*.06;
-  // A nitidez sobe enquanto sobra folga e desce se o aparelho apertar. Sem rolagem, metade dos quadros basta.
+  // A nitidez sobe enquanto sobra folga e desce se o aparelho apertar. O teto volta aos poucos, porque o aperto pode ter sido passageiro.
+  teto=Math.min(2.7e6,teto*1.0002);
+  // Sem rolagem, metade dos quadros basta.
   if(media>24&&pontos>2.2e5){teto=pontos*=.8;media=18}else if(media<17.6&&pontos<teto){pontos=Math.min(teto,pontos*1.12);media=18.5}
   if((parado||media>30)&&agora-pintou<28){pedir();return}pintou=agora;
   // No tema claro a lâmpada do quarto acende.
   claro+=((raiz.dataset.theme==="light")-claro)*.12;olhar=olhar.map((v,i)=>v+(ponteiro[i]-v)*.12);
   const {tela}=filme,w=tela.clientWidth,h=tela.clientHeight,k=Math.min(devicePixelRatio||1,Math.sqrt(pontos/(w*h))),x=Math.round(w*k),y=Math.round(h*k);
   if(Math.abs(tela.width-x)>8||Math.abs(tela.height-y)>8){tela.width=x;tela.height=y}
-  const i=Math.min(PASSOS.length-1,Math.floor(liso)),alta=w<=h*1.05;
-  filme.desenhar({de:PASSOS[i].nome,para:PASSOS[Math.min(PASSOS.length-1,i+1)].nome,q:liso-i,t:tempo,tela:w/h,ponteiro:olhar,lado:alta?0:.30,sobe:alta?.36:.02,claro});
+  const i=Math.min(PASSOS.length-1,Math.floor(liso)),A=PASSOS[i],B=PASSOS[Math.min(PASSOS.length-1,i+1)],q=liso-i,alta=w<=h*1.05;
+  // O boneco fica no meio da parte da tela que a seção deixa livre, e entra com ela.
+  const meio=({el,solta})=>{const y=caixas.get(el).top/H;return alta?lim(y+.30,.32,1.1):solta?lim(y+.49,.49,1.2):.49},c=meio(A)+(meio(B)-meio(A))*q*q*(3-2*q);
+  filme.desenhar({de:A.nome,para:B.nome,q,t:tempo,tela:w/h,ponteiro:olhar,lado:alta?0:.30,sobe:1-2*c,claro});
   pedir();
 }
 addEventListener("scroll",pedir,{passive:true});addEventListener("resize",pedir);document.addEventListener("visibilitychange",pedir);
@@ -95,3 +100,5 @@ if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",e=>{ponte
 const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=1");
 folha.addEventListener("load",()=>{sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]})});
 document.head.append(folha);
+// A cena começa a baixar junto com a folha.
+if(vivo()){rodando=(placa=abrirPlaca()).then(rodar);rodando.catch(()=>{})}

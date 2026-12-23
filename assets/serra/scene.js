@@ -91,7 +91,11 @@
   // As seções de baixo mudam para dentro do quarto. Só carrega quando a pessoa começa a usar a página.
   const palco=()=>import('./palco.js?v=1').catch(()=>{});
   if(scrollY>0 || location.hash) palco();
-  else for(const sinal of ['scroll','wheel','touchstart','pointerdown','keydown']) addEventListener(sinal,palco,{once:true,passive:true});
+  else {
+    for(const sinal of ['scroll','wheel','touchstart','pointerdown','keydown']) addEventListener(sinal,palco,{once:true,passive:true});
+    // O navegador cria um pointermove parado quando a página muda de tamanho. Esse não conta.
+    addEventListener('pointermove',function mexeu(e){if(e.movementX || e.movementY){removeEventListener('pointermove',mexeu);palco()}},{passive:true});
+  }
   new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-gt-motion']});
   reduce.addEventListener('change',sync);
   connection?.addEventListener?.('change',sync);

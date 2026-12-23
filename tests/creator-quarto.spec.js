@@ -74,6 +74,17 @@ test('Quem pede menos movimento no aparelho começa parado e pode ligar',async({
   await expect(raiz).not.toHaveAttribute('data-serra');
 });
 
+test('No computador, mexer o mouse já chama o quarto; mudar o tamanho da janela, não',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
+  await preparar(page);
+  await page.goto('/',{waitUntil:'networkidle'});
+  await page.setViewportSize({width:1100,height:760});
+  await page.waitForTimeout(600);
+  await expect(page.locator('html')).not.toHaveClass(/quarto/);
+  await page.mouse.move(300,300);await page.mouse.move(340,320);
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+});
+
 test('Um link do topo chega à seção certa mesmo com o quarto ainda carregando',async({page})=>{
   await page.setViewportSize({width:1366,height:768});
   await preparar(page);

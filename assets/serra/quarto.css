@@ -5,7 +5,7 @@
 .quarto-tela{position:fixed;z-index:-1;left:0;top:0;width:100vw;height:100vh;height:100lvh;visibility:hidden;pointer-events:none;animation:quarto-abre .7s}
 @keyframes quarto-abre{from{opacity:0}}
 .quarto .creator-main>:is(.creator-section,.creator-pro,.creator-controls,.creator-map){--text:#f6f1e8;--muted:#c0cbd3;--line:#ffffff2b;--bg2:#0e2432;--card:#0a1e2a;--creator-surface:#0a1e2a;--blue:#ff9b62;--creator-accent:#ff9b62;--lado:max(6vw,calc((100vw - 1560px)/2));color:var(--text);animation:none}
-.quarto .creator-main>:is(.creator-section,.creator-controls,.creator-map){position:relative;isolation:isolate;width:100vw;max-width:none;margin:0 calc(50% - 50vw);border:0;border-radius:0;padding:8vh var(--lado);background:var(--noite);scroll-margin-top:0}
+.quarto .creator-main>:is(.creator-section,.creator-pro,.creator-controls,.creator-map){position:relative;isolation:isolate;width:100vw;max-width:none;margin:0 calc(50% - 50vw);border:0;border-radius:0;padding:8vh var(--lado);background:var(--noite);scroll-margin-top:0}
 .quarto-filme .creator-main>.creator-section:where(:not(#historia)){background:none}
 .quarto .creator-main>.creator-section::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:66vw;background:linear-gradient(90deg,#04121cf7,#04121cd1 44%,#04121c00);pointer-events:none}
 .cena{display:none;pointer-events:none}
@@ -75,11 +75,13 @@
 .quarto:not(.quarto-filme) #lifestyle .life-card{border:0;padding:0}
 .quarto:not(.quarto-filme) .life-card .cena{position:static;height:auto;margin-bottom:14px}
 .quarto:not(.quarto-filme) .life-card .cena img{aspect-ratio:4/5}
-.quarto:not(.quarto-filme) .life-card h3 button{cursor:default;font-size:clamp(24px,2.3vw,42px)}
+.quarto:not(.quarto-filme) .life-card h3 button{cursor:default;opacity:1;font-size:clamp(24px,2.3vw,42px)}
 
 /* A história é retrato em tela cheia. */
-.quarto .creator-main>#historia{min-height:92vh;display:flex;align-items:center;background:#07131f}
+.quarto .creator-main>#historia{min-height:92vh;padding:8vh var(--lado);display:flex;align-items:center;background:#07131f}
 .quarto .creator-main>#historia::before{inset:-5% 0;width:auto}
+.quarto #historia.ready::before{background:linear-gradient(90deg,#07131ff5,55%,transparent),url(th.webp) center 20%/cover}
+.quarto .creator-main>#historia>div{max-width:min(46%,760px)}
 
 /* Arcade: o fliperama na primeira tela e os jogos logo abaixo, em fundo cheio. */
 .quarto .arcade-menu{grid-template-columns:minmax(0,1fr);gap:0}
@@ -95,9 +97,9 @@
 .quarto .arcade-arena .arcade-target{background:#0d2835;border-color:#ff9b6280;color:#fff;font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:0;text-transform:uppercase}
 .quarto .arcade-arena[data-phase=wait] .arcade-target{background:#4c2825;border-color:#f4a397}
 .quarto .arcade-arena[data-phase=ready] .arcade-target{background:var(--fire);border-color:#ffd0b2;color:#141012;box-shadow:0 0 35px #ff782f55}
-.quarto .creator-main>.creator-pro{color:#fff;padding-bottom:7vh}
+.quarto .creator-main>.creator-pro{color:#fff;padding-block:0 7vh}
 .quarto .creator-main>:is(.creator-controls,.creator-map){padding-block:4vh}
-@media(max-width:480px){.quarto .creator-main>.creator-controls{padding-right:max(76px,calc(env(safe-area-inset-right,0px) + 62px))}}
+@media(max-width:480px){.quarto .creator-main>.creator-controls{padding-right:max(76px,calc(env(safe-area-inset-right,0px) + 62px))}.quarto .creator-main .creator-controls .btn{padding-inline:8px}}
 .quarto .creator-main .creator-pro h2{font-size:clamp(34px,3.6vw,66px)}
 
 @media(min-aspect-ratio:1/1){
@@ -114,21 +116,25 @@
   .quarto .creator-main>.creator-section::before{width:auto;right:0;background:linear-gradient(#04121c00 32svh,#04121ce8 58svh,#04121c 70svh,#04121c calc(100% - 18svh),#04121c00)}
   .quarto .creator-main>#redes::before{background:linear-gradient(#04121c00 32svh,#04121ce8 58svh,#04121c 70svh)}
   .quarto .creator-main>#parcerias{padding-top:calc(5vh + 48px)}
-  .quarto .creator-pro>:is(div:not(.ridge),a){margin-left:8px}
   .quarto .creator-main>#parcerias::before{background:var(--noite)}
-  .quarto .creator-main>#historia{min-height:0;padding:65vw 22px 9vh}
-  .quarto .creator-main>#historia::before{inset:0;background:linear-gradient(transparent 38vw,#07131f 69vw),url(th-small.webp) center top/100% auto no-repeat}
+  .quarto .creator-main>#historia{min-height:0;padding:12vw var(--lado)}
   .quarto:not(.quarto-filme) .creator-main>:not(#historia)::before{background:none}
   .quarto:not(.quarto-filme) .creator-section>.cena{height:60vh;height:60svh}
   .quarto:not(.quarto-filme) #lifestyle{padding:8vh 22px}
   .quarto:not(.quarto-filme) #lifestyle .lifestyle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
   .quarto-filme .creator-main>#lifestyle{padding-inline:22px}
-  .quarto-filme .creator-main>#lifestyle::before{position:sticky;display:block;inset:auto;top:0;width:100vw;height:100svh;margin:0 -22px -100svh;background:linear-gradient(#04121c00 34%,#04121cf0 60%,#04121c)}
+  .quarto-filme .creator-main>#lifestyle::before{content:none}
+  .quarto-filme .fixa::before{content:"";position:absolute;z-index:-1;inset:0 -22px -14svh;background:linear-gradient(#04121c00 30%,#04121cf0 53%,#04121c 88%,#04121c00)}
   .quarto-filme .fixa{justify-content:flex-end;padding-bottom:7svh}
   .quarto-filme #lifestyle .life-card{padding:7px 0}
   .quarto .creator-arcade>.arcade-layout{margin-top:7vh}
 }
 @media(max-width:359px){.quarto .creator-arcade>:is(.arcade-layout,.memory-station){width:auto;max-width:none;margin-inline:-12px}}
+@media(max-width:700px) and (max-aspect-ratio:1/1){
+  .quarto .creator-main>#historia{padding:65vw 22px 9vh}
+  .quarto .creator-main>#historia>div{max-width:none}
+  .quarto #historia.ready::before{inset:0;background:linear-gradient(transparent 38vw,#07131f 69vw),url(th-small.webp) center top/100% auto no-repeat}
+}
 /* Celular deitado: título menor para as quatro atividades caberem. */
 @media(min-aspect-ratio:1/1) and (max-height:520px){
   .quarto .creator-main :is(.creator-section,.creator-pro) h2:is(*,.creator-kicker),.quarto #fe .feature-banner.faith-banner h2.creator-kicker{font-size:clamp(34px,11vh,50px)}
