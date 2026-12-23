@@ -8,7 +8,7 @@ let emFilme=false; // a página está montada para a cena em 3D, e não para as 
 const TREINO=["peso","soco","jogo","bola"];
 const PARTES=[[".creator-hero","oi"],[".studio-view","pega","fone"],["#aovivo","live"],["#conteudo","videos"],["#fe","fe"],["#lifestyle",...TREINO],["#resenha","noite"],["#redes","tchau"],["#parcerias","tchau"],[".creator-arcade","fliper"]].map(([s,...p])=>({el:$(s),p})).filter(q=>q.el);
 const PASSOS=PARTES.flatMap(({el,p})=>p.map((nome,k)=>({el,nome,k,n:p.length,solta:!PARTES.some(q=>q.el===el.previousElementSibling)})));
-const TEXTO={live:"O TH em miniatura na cadeira do setup, acenando, com o monitor, o microfone e o neon atrás.",videos:"O TH de costas, vendo a abertura TH vs. Breu no monitor.",fe:"O TH em silêncio diante de um vitral. A luz colorida entra pelo vidro e chega até ele.",
+const TEXTO={live:"O TH em miniatura na cadeira do setup, acenando, com o monitor, o microfone e o neon atrás.",videos:"O TH de costas diante do monitor com o letreiro TH.",fe:"O TH em silêncio diante de um vitral. A luz colorida entra pelo vidro e chega até ele.",
   noite:"O quarto inteiro visto do alto, com o TH trabalhando no computador.",tchau:"O TH no meio do quarto, com os dois braços para cima.",fliper:"O TH em cima de um caixote, jogando no fliperama do Universo GT.",
   peso:"O TH levantando uma barra.",soco:"O TH de luvas, acertando o saco de pancada.",jogo:"O TH no pufe, com o controle na mão.",bola:"O TH fazendo embaixadinha."};
 
@@ -16,7 +16,7 @@ const TEXTO={live:"O TH em miniatura na cadeira do setup, acenando, com o monito
 const foto=(nome,duas)=>{const q=document.createElement("picture");q.className="cena";
   q.innerHTML=`${duas?'<source media="(max-aspect-ratio:1/1)">':""}<img alt="${TEXTO[nome]}" width="${duas?1600:640}" height="${duas?900:800}" decoding="async">`;q.dataset.foto=nome;return q};
 const olheiro=new IntersectionObserver(vistos=>{for(const {target,isIntersecting} of vistos)if(isIntersecting&&!emFilme){
-  olheiro.unobserve(target);const n=target.dataset.foto,s=$("source",target);if(s)s.srcset=aqui(`quarto/${n}-p.webp`);$("img",target).src=aqui(`quarto/${n}.webp`)}},{rootMargin:"90% 0px"});
+  olheiro.unobserve(target);const n=target.dataset.foto,v=n==="videos"?"?v=2":"",s=$("source",target);if(s)s.srcset=aqui(`quarto/${n}-p.webp${v}`);$("img",target).src=aqui(`quarto/${n}.webp${v}`)}},{rootMargin:"90% 0px"});
 for(const {el,p} of PARTES)if(TEXTO[p[0]]&&p.length===1&&el.id!=="parcerias")el.prepend(foto(p[0],true));
 const capa=$(".creator-hero"),vista=$(".vista"),passagem=$(".studio-view"),treino=$("#lifestyle"),itens=$$(".life-card",treino);
 itens.forEach((a,k)=>a.prepend(foto(TREINO[k])));
@@ -78,10 +78,9 @@ async function abrirPlaca(){
 }
 async function rodar({gl,tela}){
   const imagem=async u=>createImageBitmap(await fetch(aqui(u)).then(r=>{if(!r.ok)throw Error(u);return r.blob()}),{premultiplyAlpha:"none",colorSpaceConversion:"none"});
-  const [m,luz]=await Promise.all([import("../filme/quarto.js?v=2"),imagem("quarto-luz.webp?v=1"),document.fonts.load("100px Anton","TH")]);
+  const [m,luz]=await Promise.all([import("../filme/quarto.js?v=3"),imagem("quarto-luz.webp?v=1"),document.fonts.load("100px Anton","TH")]);
   // A capa do vídeo no monitor só aparece mais para baixo, então é pedida na primeira rolagem.
-  const breu=()=>scrollY>0?imagem("breu.webp"):new Promise(r=>addEventListener("scroll",()=>r(imagem("breu.webp")),{once:true,passive:true}));
-  const desenhar=await m.criarQuarto(gl,{luz,breu:breu(),respiro});
+  const desenhar=await m.criarQuarto(gl,{luz,respiro});
   // Na abertura a cena entra por baixo da foto igual a ela. Nas outras seções ela clareia aos poucos.
   if(vista.getBoundingClientRect().bottom>0)tela.style.animation="none";
   document.body.prepend(tela);return {tela,desenhar};
@@ -141,7 +140,7 @@ function quadro(agora){
 addEventListener("scroll",pedir,{passive:true});addEventListener("resize",pedir);document.addEventListener("visibilitychange",pedir);
 if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",e=>{ponteiro=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
 
-const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=3");
+const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=4");
 folha.addEventListener("load",()=>{sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]})});
 document.head.append(folha);
 // A cena começa a baixar junto com a folha.

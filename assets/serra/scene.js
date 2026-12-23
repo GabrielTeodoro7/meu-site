@@ -2,14 +2,14 @@
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const nodes = document.querySelectorAll('.creator-hero,.creator-section,.ridge,.hero,.panel,.contact-block,.gt-explore,.breu,.life-card');
+  const nodes = document.querySelectorAll('.creator-hero,.creator-section,.ridge,.hero,.panel,.contact-block,.gt-explore,.life-card');
   const stills = new IntersectionObserver(entries=>{
     for(const {target,isIntersecting} of entries) if(isIntersecting){
       target.classList.add("ready");
       stills.unobserve(target);
     }
   },{rootMargin:"350px"});
-  document.querySelectorAll(".life-card,.breu,#historia").forEach(node=>stills.observe(node));
+  document.querySelectorAll(".life-card,#historia").forEach(node=>stills.observe(node));
   const connection = navigator.connection;
   const visible = new Set();
   let frame = 0;
@@ -54,7 +54,7 @@
   sync();
   // O quarto. Com a animação ligada ele entra assim que a página termina de carregar. Parada, só quando a pessoa começa a usar.
   // Sem o arquivo do quarto, a passagem ficaria vazia.
-  const palco=()=>import('./palco.js?v=5').catch(()=>document.querySelector('.studio-view')?.remove());
+  const palco=()=>import('./palco.js?v=6').catch(()=>document.querySelector('.studio-view')?.remove());
   if(scrollY>0 || location.hash) palco();
   else {
     if(root.hasAttribute('data-serra')) addEventListener('load',()=>(self.requestIdleCallback||setTimeout)(palco));

@@ -16,3 +16,6 @@ cp -r posts "$site_dir/"
 for dir in assets images media certificates; do
   if [ -d "$dir" ]; then cp -r "$dir" "$site_dir/"; fi
 done
+# Retired art stays in Git, not in the Pages artifact.
+rm -f -- "$site_dir/assets/serra/breu.webp" \
+  "$site_dir/media/th-breu-abertura.mp4" "$site_dir/media/th-breu-abertura.webm" "$site_dir/media/th-breu-abertura.vtt"
