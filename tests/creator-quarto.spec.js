@@ -120,6 +120,30 @@ test('Um link do topo chega à seção certa mesmo com o quarto ainda carregando
   await expect.poll(()=>page.locator('#resenha').evaluate(e=>Math.abs(e.getBoundingClientRect().top))).toBeLessThan(120);
 });
 
+for(const [pref,estado] of [['off','parada'],['','ligada']]){
+  test('Um link direto segura a seção quando as publicações chegam depois, com a animação '+estado,async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await preparar(page);
+    if(pref)await page.addInitScript(v=>localStorage.setItem('gt-motion-pref',v),pref);
+    // As publicações entram logo depois da montagem do quarto, acima da seção do link.
+    await page.addInitScript(()=>{window.montou=new Promise(r=>addEventListener('DOMContentLoaded',()=>new MutationObserver((_,o)=>{if(document.documentElement.classList.contains('quarto')){o.disconnect();r()}}).observe(document.documentElement,{attributes:true})))
+      const f=window.fetch;window.fetch=(u,...a)=>String(u).includes('posts.json')?window.montou.then(()=>f(u,...a)):f(u,...a)});
+    await page.goto('/#fe');
+    await expect(page.locator('#creator-feed .card')).toBeVisible();
+    const topo=()=>page.locator('#fe').evaluate(e=>Math.round(e.getBoundingClientRect().top));
+    await expect.poll(async()=>{const y=await topo();await page.waitForTimeout(700);return y===await topo()&&y>40&&y<110},{timeout:15000}).toBe(true);
+    await expect(page.locator('#fe')).toHaveCSS('outline-style','none');
+    // No primeiro gesto a página é da pessoa: nada a puxa de volta.
+    await page.mouse.wheel(0,500);
+    await page.waitForTimeout(900);
+    const livre=await topo();
+    expect(livre).toBeLessThan(-200);
+    await page.locator('#conteudo').evaluate(e=>{e.style.paddingBottom='400px'});
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(()=>Math.round(document.querySelector('#fe').getBoundingClientRect().top))).not.toBe(72);
+  });
+}
+
 test('As datas da Resenha saem por extenso e o resumo termina numa palavra inteira',async({page})=>{
   await page.route('**/posts.json',r=>r.fulfill({json:[{date:'2026-12-08',title:'Teste',text:'palavra '.repeat(60)}]}));
   await page.goto('/');

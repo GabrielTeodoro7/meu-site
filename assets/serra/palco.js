@@ -29,6 +29,12 @@ const botoes=itens.map((a,k)=>{const b=document.createElement("button"),h=$("h3"
 addEventListener("hashchange",()=>{if(emFilme&&location.hash==="#muay-thai")setTimeout(ir,60,1)});
 
 /* Troca a montagem da página. Quem está lendo continua no mesmo ponto, e um salto já começado chega ao destino. */
+// As publicações chegam depois do salto e empurram a página. O destino de um link fica no lugar até a pessoa mexer.
+function segurar(vai){
+  let visto=false;const fim=new AbortController(),o=new ResizeObserver(()=>{if(visto)vai();visto=true}),soltar=()=>{o.disconnect();fim.abort()};
+  $$(".creator-main>*").forEach(e=>o.observe(e));setTimeout(soltar,5000);
+  for(const t of ["wheel","touchstart","pointerdown","keydown"])addEventListener(t,soltar,{passive:true,signal:fim.signal});
+}
 const ancora=v=>{raiz.style.overflowAnchor=document.body.style.overflowAnchor=v};
 // O elemento no meio da tela ou, com uma caixa aberta por cima, a seção que passa por ali.
 const lugar=()=>{const m=innerHeight/2,e=document.elementFromPoint(innerWidth/2,m)?.closest("main *")??$$(".creator-main>*").find(q=>{const r=q.getBoundingClientRect();return r.top<=m&&r.bottom>m});return e&&{e,topo:e.getBoundingClientRect().top,hora:performance.now()}};
@@ -38,10 +44,12 @@ function montagem(usa){
   const montada=raiz.classList.contains("quarto"),salto=!montada&&$(":target"),onde=salto?null:montada&&lido&&performance.now()-lido.hora<1500?lido:lugar();
   // A rolagem da página obedece ao body, por isso a âncora do navegador é desligada nos dois.
   const trocou=usa!==emFilme;if(salto||onde)ancora("none");emFilme=usa;raiz.classList.add("quarto");raiz.classList.toggle("quarto-filme",usa);botoes.forEach(b=>{b.disabled=!usa});
-  if(salto&&usa&&salto.id==="muay-thai")ir(1);
-  else if(salto)salto.scrollIntoView({behavior:Math.abs(salto.getBoundingClientRect().top)<innerHeight?"instant":"auto"});
+  if(salto){
+    const vai=perto=>usa&&salto.id==="muay-thai"?ir(1):salto.scrollIntoView({behavior:perto?"instant":"auto"});
+    vai(Math.abs(salto.getBoundingClientRect().top)<innerHeight);segurar(vai);
+  }
   else if(trocou&&onde&&treino.contains(onde.e))treino.scrollIntoView({behavior:"instant"});
-  else if(onde){const desvio=onde.e.getBoundingClientRect().top-onde.topo;if(Math.abs(desvio)>1)scrollBy({top:desvio,behavior:"instant"})}
+  else if(onde){const desvio=Math.trunc(onde.e.getBoundingClientRect().top-onde.topo);if(Math.abs(desvio)>1)scrollBy({top:desvio,behavior:"instant"})}
   requestAnimationFrame(()=>requestAnimationFrame(()=>ancora("")));
   if(!usa)fotos();
 }
@@ -100,7 +108,7 @@ function quadro(agora){
 addEventListener("scroll",pedir,{passive:true});addEventListener("resize",pedir);document.addEventListener("visibilitychange",pedir);
 if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",e=>{ponteiro=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
 
-const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=1");
+const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=2");
 folha.addEventListener("load",()=>{sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]})});
 document.head.append(folha);
 // A cena começa a baixar junto com a folha.

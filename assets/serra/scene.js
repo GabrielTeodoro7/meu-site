@@ -89,7 +89,7 @@
     if(enabled) nodes.forEach(node=>observer.observe(node));
   }
   // As seções de baixo mudam para dentro do quarto. Só carrega quando a pessoa começa a usar a página.
-  const palco=()=>import('./palco.js?v=2').catch(()=>{});
+  const palco=()=>import('./palco.js?v=3').catch(()=>{});
   if(scrollY>0 || location.hash) palco();
   else {
     for(const sinal of ['scroll','wheel','touchstart','pointerdown','keydown']) addEventListener(sinal,palco,{once:true,passive:true});
