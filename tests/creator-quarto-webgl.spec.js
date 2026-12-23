@@ -59,6 +59,9 @@ test('O quarto desenha em cada parada, para no botão e volta no mesmo ponto',as
   await page.getByRole('button',{name:'Games e amigos'}).click();
   await expect(page.locator('.life-games')).toHaveClass(/agora/);
   await expect(page.getByRole('button',{name:'Games e amigos'})).toHaveAttribute('aria-current','true');
+  // A rolagem suave precisa terminar: com os quadros lentos do CI, o pedaço pendente se somaria ao próximo salto.
+  const y=()=>page.evaluate(()=>scrollY);
+  await expect.poll(async()=>{const antes=await y();await page.waitForTimeout(1200);return await y()-antes},{timeout:40000}).toBe(0);
 
   await page.locator('#resenha').evaluate(e=>e.scrollIntoView({behavior:'instant'}));
   // Se a pessoa sair do lugar, a falha mostra a rolagem e a altura de cada bloco antes e agora.
