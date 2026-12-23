@@ -61,7 +61,9 @@ test('O quarto desenha em cada parada, para no botão e volta no mesmo ponto',as
   await expect(page.getByRole('button',{name:'Games e amigos'})).toHaveAttribute('aria-current','true');
 
   await page.locator('#resenha').evaluate(e=>e.scrollIntoView({behavior:'instant'}));
-  const altura=()=>page.locator('#resenha').evaluate(e=>Math.round(e.getBoundingClientRect().top)),antes=await altura();
+  // Se a pessoa sair do lugar, a falha mostra a rolagem e a altura de cada bloco antes e agora.
+  const retrato=()=>page.evaluate(()=>({topo:Math.round(document.querySelector('#resenha').getBoundingClientRect().top),y:Math.round(scrollY),blocos:[...document.querySelectorAll('main>*,#aovivo>*,#conteudo>*')].map(e=>(e.id||e.className)+' '+Math.round(e.getBoundingClientRect().height)).join(' | ')}));
+  const antes=await retrato(),lugar=async()=>{const agora=await retrato();return Math.abs(agora.topo-antes.topo)<=2?'no lugar':{antes,agora}};
   // Clique pela coordenada: o click() do Playwright rola a página antes de tocar num cabeçalho fixo.
   const tocar=async nome=>{const c=await page.getByRole('button',{name:nome}).boundingBox();await page.mouse.click(c.x+c.width/2,c.y+c.height/2)};
   // O Safari não segura a rolagem sozinho quando a altura muda acima da tela.
@@ -69,12 +71,12 @@ test('O quarto desenha em cada parada, para no botão e volta no mesmo ponto',as
   await tocar('Parar animação');
   await expect(raiz).not.toHaveClass(/quarto-filme/);
   await expect(tela).toBeHidden();
-  await expect.poll(async()=>Math.abs(await altura()-antes),{timeout:40000}).toBeLessThanOrEqual(2);
+  await expect.poll(lugar,{timeout:40000}).toBe('no lugar');
   await expect.poll(()=>fotos.some(u=>/noite-p\.webp/.test(u)),{timeout:40000}).toBe(true);
   await tocar('Ligar animação');
   await expect(raiz).toHaveClass(/quarto-filme/);
   await expect(tela).toBeVisible();
-  await expect.poll(async()=>Math.abs(await altura()-antes),{timeout:40000}).toBeLessThanOrEqual(2);
+  await expect.poll(lugar,{timeout:40000}).toBe('no lugar');
 
   // Se a placa de vídeo cair, a página volta para as fotos.
   await page.evaluate(()=>window.glDeTeste.getExtension('WEBGL_lose_context').loseContext());
