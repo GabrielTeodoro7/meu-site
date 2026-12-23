@@ -30,15 +30,17 @@ addEventListener("hashchange",()=>{if(emFilme&&location.hash==="#muay-thai")setT
 
 /* Troca a montagem da página. Quem está lendo continua no mesmo ponto, e um salto já começado chega ao destino. */
 const ancora=v=>{raiz.style.overflowAnchor=document.body.style.overflowAnchor=v};
+const lugar=()=>{const e=document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest("main *");return e&&{e,topo:e.getBoundingClientRect().top,hora:performance.now()}};
+// Ligar ou parar também muda a altura do começo da página, antes da montagem. Por isso o ponto de leitura é guardado já no clique.
+let lido=null;for(const t of ["click","change"])document.addEventListener(t,()=>{lido=lugar()},true);
 function montagem(usa){
-  const salto=!raiz.classList.contains("quarto")&&$(":target");
-  const ponto=salto?null:document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest("main *"),topo=ponto?.getBoundingClientRect().top;
+  const montada=raiz.classList.contains("quarto"),salto=!montada&&$(":target"),onde=salto?null:montada&&lido&&performance.now()-lido.hora<1500?lido:lugar();
   // A rolagem da página obedece ao body, por isso a âncora do navegador é desligada nos dois.
-  ancora("none");emFilme=usa;raiz.classList.add("quarto");raiz.classList.toggle("quarto-filme",usa);botoes.forEach(b=>{b.disabled=!usa});
+  if(salto||onde)ancora("none");emFilme=usa;raiz.classList.add("quarto");raiz.classList.toggle("quarto-filme",usa);botoes.forEach(b=>{b.disabled=!usa});
   if(salto&&usa&&salto.id==="muay-thai")ir(1);
   else if(salto)salto.scrollIntoView({behavior:Math.abs(salto.getBoundingClientRect().top)<innerHeight?"instant":"auto"});
-  else if(treino.contains(ponto))treino.scrollIntoView({behavior:"instant"});
-  else if(ponto){const desvio=ponto.getBoundingClientRect().top-topo;if(Math.abs(desvio)>1)scrollBy({top:desvio,behavior:"instant"})}
+  else if(onde&&treino.contains(onde.e))treino.scrollIntoView({behavior:"instant"});
+  else if(onde){const desvio=onde.e.getBoundingClientRect().top-onde.topo;if(Math.abs(desvio)>1)scrollBy({top:desvio,behavior:"instant"})}
   requestAnimationFrame(()=>requestAnimationFrame(()=>ancora("")));
   if(!usa)fotos();
 }

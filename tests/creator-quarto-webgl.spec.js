@@ -63,6 +63,8 @@ test('O quarto desenha em cada parada, para no botão e volta no mesmo ponto',as
   const altura=()=>page.locator('#resenha').evaluate(e=>Math.round(e.getBoundingClientRect().top)),antes=await altura();
   // Clique pela coordenada: o click() do Playwright rola a página antes de tocar num cabeçalho fixo.
   const tocar=async nome=>{const c=await page.getByRole('button',{name:nome}).boundingBox();await page.mouse.click(c.x+c.width/2,c.y+c.height/2)};
+  // O Safari não segura a rolagem sozinho quando a altura muda acima da tela.
+  await page.addStyleTag({content:'*{overflow-anchor:none!important}'});
   await tocar('Parar animação');
   await expect(raiz).not.toHaveClass(/quarto-filme/);
   await expect(tela).toBeHidden();
