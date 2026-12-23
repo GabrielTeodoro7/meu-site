@@ -220,7 +220,8 @@ body[data-experience=creator]{overflow-x:clip}
 
 @media(prefers-reduced-motion:no-preference){
   [data-serra] :is(#historia,#muay-thai,#fe,#gt-arcade):target{animation:recorte .6s cubic-bezier(.2,.7,.25,1)}
-  @keyframes recorte{from{clip-path:inset(5% 0);translate:0 14px}to{clip-path:inset(0);translate:none}}
+  /* O recorte revela a seção sem deslocar a âncora de leitura ao ligar a animação. */
+  @keyframes recorte{from{clip-path:inset(5% 0)}to{clip-path:inset(0)}}
 }
 
 /* Reserve the editorial layout before its on-scroll effects load. */
