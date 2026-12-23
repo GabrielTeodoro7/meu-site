@@ -346,9 +346,6 @@ function schedule(){
 function channels(available){
   const broadcast=$("live-links");
   if(!available){
-    broadcast.append(link("Assistir na KICK","https://kick.com/souoth",true));
-    broadcast.append(link("Abrir YouTube","https://www.youtube.com/@ugabrielteodoro",true));
-    broadcast.append(link("Abrir perfil oficial no TikTok","https://www.tiktok.com/@ugabrielteodoro",true));
     const status=$("live-status");
     status.textContent="Agenda indisponível";
     status.dataset.livePhase="unavailable";
@@ -356,6 +353,7 @@ function channels(available){
     $("live-countdown").textContent="Não foi possível consultar a agenda agora.";
     return;
   }
+  const liveLinks=[];
   Object.entries(config.channels||{}).forEach(([k,v])=>{
     const href=url(v,k);
     if(!href||!Object.hasOwn(labels,k))return;
@@ -367,11 +365,20 @@ function channels(available){
       shortcut.dataset.creatorChannel=k;
       root.append(shortcut);
     }
-    if(["tiktok","kick","twitch","youtube"].includes(k))
-      broadcast.append(link(k==="kick"?"Assistir na KICK":k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true));
+    if(["tiktok","kick","twitch","youtube"].includes(k)){
+      const channel=link(k==="kick"?"Assistir na KICK":k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true);
+      channel.dataset.liveChannel=k;
+      liveLinks.push(channel);
+    }
   });
-  if(!broadcast.childElementCount)
-    broadcast.append(node("p","Nenhum canal de transmissão publicado.","muted"));
+  const focused=document.activeElement;
+  const focusWasInside=broadcast.contains(focused);
+  const nextFocus=focusWasInside&&(liveLinks.find(a=>a.dataset.liveChannel===focused.dataset.liveChannel)||liveLinks[0]||$("next-live"));
+  broadcast.replaceChildren(...(liveLinks.length?liveLinks:[node("p","Nenhum canal de transmissão publicado.","muted")]));
+  if(nextFocus){
+    if(nextFocus===$("next-live"))nextFocus.tabIndex=-1;
+    nextFocus.focus({preventScroll:true});
+  }
   schedule();
 }
 async function share(status){
@@ -477,7 +484,7 @@ $("next-live").textContent="Verificando horário";
 $("live-countdown").textContent="";
 loadConfig().catch(()=>{
   channels(false);
-  import("./live-config-retry.js?v=2").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
+  import("./live-config-retry.js?v=3").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
 }).finally(()=>{configPending=false;repaint()});
 function repaint(){
   // Keep the native dialog's return-focus target connected while it is open.
