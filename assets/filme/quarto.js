@@ -39,7 +39,7 @@ void main(){
 }`;
 const FRAG=`#version 300 es
 precision highp float;in vec3 vP,vN,vE;in vec4 vC;in vec3 vM;flat in ivec2 vT;out vec4 o;
-uniform vec3 uOlho;uniform vec4 uLuz;uniform sampler2D tTela,tBreu;uniform float uCena;uniform float uVeu,uVivo;
+uniform vec3 uOlho;uniform vec4 uLuz;uniform sampler2D tTela;uniform float uVeu,uVivo;
 vec3 tom(vec3 c){c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
 void main(){
   // 5: facho do vitral. 6: sombra no chão. As duas entram por mistura.
@@ -47,7 +47,7 @@ void main(){
   if(vT.x==6){float d=length(vC.rg*2.-1.);o=vec4(vec3(mix(1.,1.-vM.z,smoothstep(1.,.15,d)*(1.-uVeu))),1.);return;}
   vec3 n=normalize(vN),v=normalize(uOlho-vP),cor=pow(vC.rgb,vec3(2.2)),em=vec3(0);if(dot(n,v)<0.)n=-n;
   float ru=vM.x,forca=vT.y==0?uLuz.x:vT.y==1?uLuz.y:vT.y==2?uLuz.z:uLuz.w;
-  if(vT.x==2){vec2 q=vC.rg;vec4 t=texture(tTela,q);if(q.x<.626&&q.y<.502&&uCena>0.)t=mix(t,texture(tBreu,q/vec2(.625,.5)),uCena);if(t.a<.4)discard;cor=pow(t.rgb,vec3(2.2));em=cor*vM.z*(vT.y==2?2.6:1.9)*mix(.35,1.,min(forca,1.3));cor*=.2;}
+  if(vT.x==2){vec2 q=vC.rg;vec4 t=texture(tTela,q);if(t.a<.4)discard;cor=pow(t.rgb,vec3(2.2));em=cor*vM.z*(vT.y==2?2.6:1.9)*mix(.35,1.,min(forca,1.3));cor*=.2;}
   else if(vM.z>.05){em=cor*vM.z*(vT.y==3?1.75:2.2)*forca;cor=vec3(0);}
   if(vT.x==3){
     // Cerâmica de 45 cm com rejunte e uma variação leve por peça.
@@ -162,7 +162,7 @@ const veste=(t,k)=>{const n=Math.sin(t*6.4)*suave(.9,1,k),[A,B,q]=k<.5?[MAOS[0],
   return {fone:1+k,olha:[.05*Math.sin(t*.8),mix(.20,-.03,suave(.2,.9,k))+n*.045],tomba:.03*Math.sin(t*1.1),b:[m[0],m[0]],c:[m[1],m[1]],desce:.012*g,perna:[[-.16*g,.07],[-.16*g,.07]],j:[.32*g,.32*g]}};
 ACOES.pega=t=>veste(t,0);ACOES.fone=t=>veste(t,1);
 
-export async function criarQuarto(gl,{luz,breu,respiro=()=>{}}){
+export async function criarQuarto(gl,{luz,respiro=()=>{}}){
   const M=programa(gl,VERT,FRAG),S=programa(gl,HV,HF);await respiro();
   const g=await construir(respiro);await respiro();
   const casa=g.gpu(gl);await respiro();
@@ -173,8 +173,7 @@ export async function criarQuarto(gl,{luz,breu,respiro=()=>{}}){
   await respiro();
   const an=gl.getExtension("EXT_texture_filter_anisotropic"),imagem=fonte=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,fonte);gl.generateMipmap(gl.TEXTURE_2D);
     for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);return t};
-  const pintura=await telas(respiro);await respiro();const atlas=imagem(pintura);await respiro();// A capa do vídeo chega depois. Até lá o monitor fica com a tela da live.
-  let capa=null;Promise.resolve(breu).then(b=>{capa=imagem(b)}).catch(()=>{});
+  const pintura=await telas(respiro);await respiro();const atlas=imagem(pintura);await respiro();
   const p=await montar(gl,true,respiro),sol={};
   Object.assign(p,{fone:fone().gpu(gl),luva0:luva(-1).gpu(gl),luva1:luva(1).gpu(gl)});await respiro();
   for(const [k,f] of Object.entries({cadeira,saco,bola,barra,controle})){sol[k]=f().gpu(gl);await respiro()}
@@ -187,7 +186,7 @@ export async function criarQuarto(gl,{luz,breu,respiro=()=>{}}){
   const hv=gl.createVertexArray(),hb=gl.createBuffer(),hd=new Float32Array((H.length+poeira.length)*8);gl.bindVertexArray(hv);gl.bindBuffer(gl.ARRAY_BUFFER,hb);gl.bufferData(gl.ARRAY_BUFFER,hd.byteLength,gl.DYNAMIC_DRAW);
   for(const k of [0,1]){gl.vertexAttribPointer(k,4,gl.FLOAT,false,32,k*16);gl.enableVertexAttribArray(k)}gl.bindVertexArray(null);
   if(!gl.getProgramParameter(M.p,gl.LINK_STATUS)||!gl.getProgramParameter(S.p,gl.LINK_STATUS))throw Error((gl.getProgramInfoLog(M.p)||gl.getProgramInfoLog(S.p)||"quarto").slice(0,300));
-  const U=Object.fromEntries(["uVP","uW","uLuz","uEsc","uCubo","uVivo","uOlho","tTela","tBreu","uCena","uVeu"].map(n=>[n,M.u(n)])),u=Object.fromEntries(["uVP","uH","uLuz","uVeu"].map(n=>[n,S.u(n)]));
+  const U=Object.fromEntries(["uVP","uW","uLuz","uEsc","uCubo","uVivo","uOlho","tTela","uVeu"].map(n=>[n,M.u(n)])),u=Object.fromEntries(["uVP","uH","uLuz","uVeu"].map(n=>[n,S.u(n)]));
   const nomes=Object.keys(PARADAS),cubo=new Float32Array(18);
   const luzDe=(nome,L)=>{const s=SONDAS[nomes.indexOf(PARADAS[nome].sonda??nome)];for(let k=0;k<18;k++)cubo[k]=s[k]*L[0]+s[18+k]*L[1]+s[36+k]*L[2]+s[54+k]*L[3];return cubo};
 
@@ -220,11 +219,11 @@ export async function criarQuarto(gl,{luz,breu,respiro=()=>{}}){
     vivos.push(["jogo",[[sol.controle,nome==="jogo"&&pulo<.2?mul(base,pose([F.mao*.03,-.375,.375],[-.55,F.mao*.25,0],1.9)):pose([.62,.02,.425],[.10,.22,.5])]]]);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,largura,altura);gl.clearColor(.0157,.0706,.1098,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
-    gl.useProgram(M.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,capa);gl.uniform1i(U.tBreu,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(U.tTela,0);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uOlho,olho);gl.uniform4fv(U.uEsc,ESCALA);gl.uniform1f(U.uVeu,veu);
-    // A vela oscila. O monitor passa da live para a abertura.
-    const vela=1+.06*Math.sin(t*11)*Math.sin(t*7.3),Lv=[L[0],L[1],L[2]*vela,L[3]],noVideo=x=>x==="videos"&&capa?1:0;gl.uniform4fv(U.uLuz,Lv);
+    gl.useProgram(M.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(U.tTela,0);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uOlho,olho);gl.uniform4fv(U.uEsc,ESCALA);gl.uniform1f(U.uVeu,veu);
+    // A vela oscila.
+    const vela=1+.06*Math.sin(t*11)*Math.sin(t*7.3),Lv=[L[0],L[1],L[2]*vela,L[3]];gl.uniform4fv(U.uLuz,Lv);
     const peca=(g,W)=>{gl.uniformMatrix4fv(U.uW,false,W);gl.bindVertexArray(g.vao);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,0)};
-    gl.uniform1f(U.uVivo,0);gl.uniform1f(U.uCena,mix(noVideo(de),noVideo(para),e));peca(casa,ID);
+    gl.uniform1f(U.uVivo,0);peca(casa,ID);
     gl.uniform1f(U.uVivo,1);for(const [n,l] of vivos){
       if(n===nome&&longe&&pulo>0){const a=luzDe(de,Lv).slice(),b=luzDe(para,Lv);for(let k=0;k<18;k++)cubo[k]=mix(a[k],b[k],e)}else luzDe(n,Lv);
       gl.uniform3fv(U.uCubo,cubo);for(const [g,W] of l)peca(g,W);

@@ -109,7 +109,7 @@
     button.setAttribute("aria-busy","true");
     try {
       // An unsuccessful import is cached by the document. Retry at a fresh URL.
-      const moduleUrl='./jarvis-chat.js?v=28'+(failures?'&retry='+failures:'');
+      const moduleUrl='./jarvis-chat.js?v=29'+(failures?'&retry='+failures:'');
       let deadline;
       const [,module]=await Promise.race([
         Promise.all([loadStyle(),open?null:import(moduleUrl)]),
