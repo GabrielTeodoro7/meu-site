@@ -13,14 +13,15 @@ body[data-experience=creator] .creator-main{padding-top:0}
 }
 .creator-main .creator-hero::before{display:none}
 .vista,.vista img,.vista:after,.pontos{position:absolute;inset:0;width:100%;height:100%}
-.vista{height:56.28vw;pointer-events:none}
-.vista:after{content:'';background:linear-gradient(90deg,#02101acc,transparent 44%),linear-gradient(transparent 73%,#07131f)}
+.creator-hero{--foto:56.28vw}
+.vista{height:var(--foto);pointer-events:none}
+.vista:after{content:'';background:linear-gradient(90deg,#04121cf2,#04121ccc 32%,transparent 56%),linear-gradient(transparent 73%,#07131f)}
 .creator-hero .creator-hero-copy{width:min(38vw,650px);container-type:normal;z-index:1}
 .creator-hero .creator-kicker{font:700 clamp(11px,1vw,15px)/1.4 Arial,sans-serif;letter-spacing:.19em;color:white;display:flex;align-items:center;gap:14px}
 .creator-hero .creator-dot{width:38px;height:3px;border-radius:0;background:var(--fire);box-shadow:none;animation:none}
 .creator-main .creator-hero h1,.ridge p{font:400 clamp(48px,7.25vw,145px)/1.04 Anton,Impact,sans-serif;letter-spacing:-.025em;text-transform:uppercase;color:white;margin:1.4vw 0;text-wrap:nowrap}
 .creator-main .creator-hero h1 em{display:block;color:var(--fire);font-style:normal;background:none;-webkit-text-fill-color:currentColor}
-.creator-hero .creator-intro{max-width:34ch;line-height:1.55;color:#f0f4f7;font-size:clamp(16px,1.28vw,21px)}
+.creator-hero .creator-intro{max-width:34ch;text-wrap:balance;line-height:1.55;color:#f0f4f7;font-size:clamp(16px,1.28vw,21px)}
 .creator-hero .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:1.5vw 0}
 .creator-main .creator-hero .hero-actions .btn{min-height:50px;padding:0 17px;border-radius:40px;font:700 14px Arial,sans-serif;color:white;background:#08162580;border:1px solid #ffffff80;gap:10px}
 .creator-main .creator-hero .hero-actions .btn.primary{background:var(--fire);color:#121012;border-color:transparent}
@@ -44,7 +45,7 @@ main .hero .pro-signature::before,main .hero .pro-signature::after{display:none}
 main .hero .hero-copy h1{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-weight:400;letter-spacing:-.01em}
 main .hero h1 .accent{color:var(--fire)}
 [data-theme=light] .creator-main .creator-hero{background:#f7f5ef;color:#0c1824}
-[data-theme=light] .vista:after{background:linear-gradient(90deg,#faf8f3 1%,#faf8f3ed 26%,transparent 44%)}
+[data-theme=light] .vista:after{background:linear-gradient(90deg,#faf8f3 1%,#faf8f3ed 34%,transparent 50%)}
 [data-theme=light] .creator-main .creator-hero :is(h1,.creator-kicker,.creator-intro,#creator-social a){color:#0c1824}
 [data-theme=light] .creator-main .creator-hero h1 em{color:#a63809}
 [data-theme=light] .creator-main .hero-actions .btn.ghost{background:#102431}
@@ -56,7 +57,8 @@ main .hero h1 .accent{color:var(--fire)}
 @media(max-width:700px),(max-width:1100px) and (max-aspect-ratio:9/10){
   .creator-header .creator-brand>span+span{display:none}
   .creator-main .creator-hero{padding:0 6vw 18px;flex-direction:column;align-items:start}
-  .vista{order:-1;position:relative;width:100vw;margin-left:-6vw;height:81.55vw}
+  .creator-hero{--foto:81.55vw}
+  .vista{order:-1;position:relative;width:100vw;margin-left:-6vw}
   .vista:after{background:linear-gradient(transparent 74%,#07131f)}
   [data-theme=light] .vista:after{background:linear-gradient(transparent 74%,#f7f5ef)}
   .creator-hero .creator-hero-copy{width:100%}
@@ -70,6 +72,8 @@ main .hero h1 .accent{color:var(--fire)}
   #creator-stage .stage-logo{font-size:24px}
   #creator-stage .stage-bottom{font-size:9px;letter-spacing:.1em}
   [data-theme=light] #creator-stage :is(.stage-logo,.stage-bottom){color:#142535}
+  /* Cobre o fundo recortado em letra, que no tema claro aparecia como um segundo logo. */
+  [data-theme=light] .creator-main .creator-hero #creator-stage{box-shadow:inset 0 0 0 99px #f7f5ef}
   .ridge{padding:42vw 6vw 3vw}
   .ridge p{font-size:12vw}
 }
@@ -95,7 +99,7 @@ main .hero h1 .accent{color:var(--fire)}
   #creator-social a{justify-content:start;font-size:13px}
 }
 @media(min-width:701px) and (max-width:1100px) and (max-aspect-ratio:9/10){
-  .vista{height:56.28vw}
+  .creator-hero{--foto:56.28vw}
   .creator-main .creator-hero h1{font-size:10vw}
   .creator-hero .creator-intro{max-width:52ch;font-size:18px}
   .creator-main .creator-hero .hero-actions .btn{width:auto;padding-inline:24px}
@@ -114,26 +118,21 @@ main .hero h1 .accent{color:var(--fire)}
 }
 @media(max-width:480px){#creator-stage .stage-bottom{border-inline-start:1px solid #677484;padding-left:12px}}
 #creator-stage:hover .stage-logo{transform:none!important}
-/* A mesma imagem cobre o enquadramento curto e o final do giro. */
 body[data-experience=creator]{overflow-x:clip}
-.creator-main .studio-view{width:100vw;max-width:none;margin-inline:calc(50% - 50vw);background:#04121c}
-.booth{height:clamp(280px,41vw,760px);isolation:isolate;position:relative;overflow:clip;display:flex;align-items:center;color:#fff;background:radial-gradient(ellipse at 70% 47%,#184254,#04121c 64%)}
-.booth img,.booth:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% center;z-index:-2}
-.booth:before{content:'';z-index:-1;background:linear-gradient(90deg,#030d15af,transparent 72%)}
-.booth canvas{display:none;position:absolute;right:6%;width:min(53vw,78svh,870px);aspect-ratio:1}
-.cue{font:400 clamp(44px,9.3vw,176px)/1.02 Anton,Impact,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin-left:max(6vw,calc((100vw - 1480px)/2));text-shadow:0 3px 28px #0008}
+/* Da abertura para o "Ao vivo": ele põe o fone e pula na cadeira. Só existe com a animação ligada. */
+.studio-view{display:none}
+[data-serra] .creator-main .studio-view{display:block;position:relative;width:100vw;max-width:none;height:200vh;height:200svh;margin-inline:calc(50% - 50vw);background:#04121c}
+.quarto:not(.quarto-filme) .creator-main .studio-view{display:none}
+.booth{position:sticky;top:0;isolation:isolate;height:100vh;height:100svh;overflow:clip;display:grid;align-items:center;color:#fff}
+.booth:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#04121cd9,transparent 62%)}
+.cue{grid-area:1/1;font:400 clamp(44px,9.3vw,176px)/1.02 Anton,Impact,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 0 max(6vw,calc((100vw - 1480px)/2));text-shadow:0 3px 28px #0008;transition:opacity .3s,translate .45s cubic-bezier(.2,.7,.25,1)}
 .cue span{color:var(--fire)}
-@media(min-height:540px) and (prefers-reduced-motion:no-preference){
-  [data-serra] .studio-view:not(.still){height:185svh}
-  [data-serra] .studio-view:not(.still) .booth{position:sticky;top:68px;height:calc(100svh - 68px)}
-  [data-serra] .studio-view:not(.still) .lit canvas{display:block}
-  [data-serra] .studio-view:not(.still) .lit img{opacity:calc(.16 + .84 * var(--room,0));transform:scale(calc(1.24 - .24 * var(--room,0)))}
-}
+.cue+.cue,.vai .cue{opacity:0;translate:0 14%}
+.vai .cue+.cue{opacity:1;translate:none}
 @media(max-aspect-ratio:1/1){
-  .booth{align-items:flex-end}
-  .booth canvas{width:min(92vw,58svh);left:50%;top:34%;translate:-50% -50%}
-  .cue{margin:0 0 10svh 7%;font-size:min(16vw,10svh)}
-  .booth:before{background:linear-gradient(0deg,#030d15db,transparent 66%)}
+  .booth{align-items:end}
+  .booth:before{background:linear-gradient(0deg,transparent,#04121cc4 16%,#04121cc4 26%,transparent 56%)}
+  .cue{margin:0 0 12svh 7%;font-size:min(16vw,10svh)}
 }
 .creator-main .breu{position:relative;display:flex;flex-direction:column;justify-content:end;padding:clamp(24px,5vw,88px);margin-block:26px;color:#fff;background:#111a22;min-height:clamp(210px,30vw,440px);overflow:clip;text-decoration:none;isolation:isolate}
 .breu span{font:400 clamp(40px,7vw,120px)/1.14 Anton,Impact,sans-serif;text-transform:uppercase}
@@ -162,7 +161,7 @@ body[data-experience=creator]{overflow-x:clip}
   #lifestyle .life-card h3{font-size:32px}
 }
 
-/* Coordenadas na foto original. No celular restam os últimos 69% da largura. */
+/* Onde cada objeto cai na foto deitada e na foto em pé. Com a cena ligada, palco.js acompanha a câmera. */
 .pontos{z-index:2}
 .pontos a{
   position:absolute;pointer-events:auto;display:grid;place-items:center;
@@ -170,15 +169,15 @@ body[data-experience=creator]{overflow-x:clip}
   height:max(44px,7vw);border-radius:50%;text-decoration:none;font-size:0;
   -webkit-tap-highlight-color:transparent
 }
-.pontos a:nth-child(1){--x:62%;--y:33%}
-.pontos a:nth-child(2){--x:73%;--y:40%}
-.pontos a:nth-child(3){--x:47%;--y:56%;width:max(65px,14vw);height:max(110px,23vw)}
-.pontos a:nth-child(4){--x:94%;--y:38%}
-.pontos a:nth-child(5){--x:80%;--y:73%;width:max(50px,11vw)}
-.pontos a:nth-child(6){--x:91.5%;--y:13%}
-.pontos a:nth-child(7){--x:83%;--y:37%}
+.pontos a:nth-child(1){--x:50.6%;--y:50.6%}
+.pontos a:nth-child(2){--x:44.4%;--y:32%}
+.pontos a:nth-child(3){--x:66.2%;--y:86.7%}
+.pontos a:nth-child(4){--x:94%;--y:37.7%}
+.pontos a:nth-child(5){--x:79.1%;--y:71.4%}
+.pontos a:nth-child(6){--x:27.9%;--y:6.1%}
+.pontos a:nth-child(7){--x:77.1%;--y:32.9%}
 .pontos a:before{
-  content:'''';position:absolute;width:7px;height:7px;border-radius:50%;
+  content:'';position:absolute;width:7px;height:7px;border-radius:50%;
   background:#fff;box-shadow:0 0 0 6px #04182f8a,0 0 0 7px #fffd,0 0 18px #73d6ff
 }
 .pontos a:is(:hover,:focus-visible,:active){z-index:1;outline-offset:2px}
@@ -188,14 +187,18 @@ body[data-experience=creator]{overflow-x:clip}
   background:#041422;color:white;font:600 13px/1.3 Arial,sans-serif;
   padding:8px 12px;border-radius:5px;opacity:0;pointer-events:none
 }
-.pontos a:nth-child(4) span,.pontos a:nth-child(6) span,.pontos a:nth-child(7) span{right:20%}
+.pontos a:is(:nth-child(4),:nth-child(5),:nth-child(7)) span{right:20%}
+.pontos a:nth-child(6) span{left:20%}
 .pontos a:is(:hover,:focus-visible,:active) span{opacity:1}
 @media(max-width:700px){
-  .pontos a{left:calc((var(--x) - 31%)/.69)}
+  .pontos a:nth-child(1){--x:35.7%;--y:51%}
+  .pontos a:nth-child(2){--x:28.1%;--y:34.7%}
+  .pontos a:nth-child(3){--x:55.2%;--y:84.8%}
+  .pontos a:nth-child(4){--x:91.2%;--y:39.8%}
+  .pontos a:nth-child(5){--x:71.9%;--y:69.8%}
+  .pontos a:nth-child(6){--x:8%;--y:24.3%}
+  .pontos a:nth-child(7){--x:69.3%;--y:35.5%}
   .pontos a:before{width:5px;height:5px;box-shadow:0 0 0 4px #061422ab,0 0 0 5px #fffd,0 0 14px #75cfff}
-  .pontos a:nth-child(3) span{left:12%}
-  .pontos a:nth-child(6) span{top:calc(50% + 20px);bottom:auto}
-  .pontos a:nth-child(5) span{right:0}
 }
 @media(forced-colors:active){.pontos a:before{outline:3px solid LinkText;background:Canvas}}
 #muay-thai{scroll-margin-top:110px}
@@ -213,20 +216,6 @@ body[data-experience=creator]{overflow-x:clip}
 [data-serra] .pontos a span{transition:opacity .18s}
 [data-serra] .pontos a:before{transition:box-shadow .25s}
 [data-serra] #historia:before{translate:0 calc(9% * var(--pass,0) - 4%)}
-[data-serra] .vista i:before{
-  content:'';position:absolute;inset:-300px 0 0;
-  background:radial-gradient(1px 12px at 21% 43%,#a7e0ff8a,transparent) 0 0/71px 147px,
-    radial-gradient(1px 6px at 52% 35%,#c1eaff99,transparent) 0 0/109px 98px;
-  animation:vidro 4s linear infinite paused
-}
-[data-serra] .vista i{
-  mask-image:linear-gradient(transparent,#000 18%,#000 78%,transparent);
-  position:absolute;inset:0 46% 30% 0;z-index:1;overflow:hidden
-}
-@keyframes vidro{to{transform:translateY(294px)}}
-
-[data-serra] .wet .vista i:before{animation-play-state:running}
-@media(max-width:700px){[data-serra] .vista i{right:67%;bottom:56%}}
 @media(hover:hover){
   [data-serra] .vista:has(a:hover) :is(img,.pontos){scale:1.034}
 }
@@ -246,8 +235,14 @@ body[data-experience=creator]{overflow-x:clip}
 #conteudo .creator-feed .card{border:none;padding-inline:2px}
 #aovivo .live-stage h3{font-family:Anton,sans-serif;font-weight:400;letter-spacing:0}
 
-/* Parar ou ligar a animação, no topo. O mesmo botão do modo Pro. */
+/* Parar ou ligar a animação, no topo. O mesmo botão do modo Pro, sempre com o nome escrito. */
 #anima{gap:9px;white-space:nowrap}
 #anima::before{content:"";flex:none;width:12px;height:14px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 [data-serra] #anima::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
-@media(max-width:1199px){.creator-header #anima{width:44px;padding:0;gap:0;font-size:0;justify-content:center;flex:none}}
+@media(max-width:700px){
+  .creator-header #anima{flex:none;width:88px;padding:0 0 0 13px;gap:7px;font-size:11px;line-height:1.15;text-align:left;white-space:normal}
+  .creator-header #theme-toggle{flex:none;width:44px;padding:0;font-size:0;justify-content:center}
+  .creator-header #theme-toggle::before{content:"";width:19px;height:19px;border:2px solid;border-radius:50%;background:linear-gradient(90deg,transparent 50%,currentColor 50%)}
+  [data-theme=light] .creator-header #theme-toggle::before{transform:rotate(180deg)}
+}
+@media(max-width:340px){.creator-header #anima{width:77px;padding-left:9px;gap:6px;font-size:10.5px}#anima::before{width:10px;height:12px}}

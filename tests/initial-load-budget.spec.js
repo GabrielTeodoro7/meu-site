@@ -3,6 +3,7 @@ const { test, expect } = require('@playwright/test');
 // Cold-browser limits, based on the local Chromium baseline. Use decoded
 // sizes so compression/CDN settings cannot mask an oversized first load.
 const routes = [
+  // Com a animação parada. Ligada, o quarto entra depois do load e creator-quarto-webgl.spec.js mede os dois juntos.
   { path: '/', name: 'Creator', maxKiB: 110, maxRequests: 18 },
   // O filme trocou arte por código: 122 KiB de código e 102 de arte. A soma continua em 224 KiB.
   // filme-webgl.spec.js confere esse teto com a cena 3D ligada.
@@ -13,6 +14,7 @@ const routes = [
 for (const { path, name, maxKiB, maxRequests } of routes) {
   test(name + ' respects the cold first-load budget before interaction', async ({ page, baseURL }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    if (name === 'Creator') await page.emulateMedia({ reducedMotion: 'reduce' });
     const origin = new URL(baseURL).origin;
     const requested = [];
     const unhealthy = [];

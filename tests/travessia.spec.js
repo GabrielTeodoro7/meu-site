@@ -1,91 +1,53 @@
 const {test, expect}=require('@playwright/test');
 
-async function seek(page,fraction){
-  await page.locator('.studio-view').evaluate((section,t)=>{
-    const booth=section.querySelector('.booth');
-    const span=section.offsetHeight-booth.offsetHeight;
-    scrollTo({behavior:'instant',top:scrollY+section.getBoundingClientRect().top-68+span*t});
-  },fraction);
-}
-
 async function proof(page,tag){
   if(process.env.GT_PROOF) await page.screenshot({path:process.env.GT_PROOF+'/'+tag+'.jpg'});
 }
 
-for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],[1024,768],[1440,900],[1920,1080],[2560,1080]]){
-  test('Travessia reversível a '+width,async({page})=>{
+for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768],[1440,900],[2560,1080]]){
+  test('Da abertura à vida real, sem sobra lateral, a '+width,async({page})=>{
     await page.setViewportSize({width,height});
-    await page.emulateMedia({reducedMotion:'no-preference',colorScheme:width===375?'light':'dark'});
+    await page.emulateMedia({reducedMotion:'no-preference',colorScheme:width===390?'light':'dark'});
     await page.route('https://player.kick.com/**',r=>r.abort());
-    const errors=[],requests=[];
+    const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    page.on('request',r=>{if(r.url().includes('/fones-'))requests.push(r.url())});
     await page.goto('/');
-    await page.evaluate(()=>document.fonts.ready);
-    const record=[1440,390].includes(width);
-    if(record)await proof(page,'capa'+width);
-    expect(requests).toHaveLength(0);
-    const booth=page.locator('.booth'),canvas=booth.locator('canvas');
-    for(const [p,angle] of [[0,0],[.43,23.5],[.16,4]]){
-      await seek(page,p);
-      // Arredondamento de meio quadro pode variar entre viewports fracionárias.
-      await expect.poll(async()=>Math.abs(Number(await canvas.getAttribute('data-angle',{timeout:2000})??'-10')-angle)).toBeLessThanOrEqual(.5);
-      await expect(canvas).toBeVisible();
-      expect(Math.abs((await booth.boundingBox()).y-68)).toBeLessThan(2);
+    await expect(page.locator('html')).toHaveClass(/quarto/);
+    for(const alvo of ['.creator-hero','#aovivo','.breu','#lifestyle']){
+      await page.locator(alvo).evaluate(e=>e.scrollIntoView({behavior:'instant',block:'start'}));
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-      if(record && p!==.16)await proof(page,(p?'meio':'fone')+width);
     }
-    await seek(page,.99);
-    await expect(booth.locator('.cue')).toContainText('Bora pra');
-    await booth.locator('img').evaluate(img=>img.decode());
-    if(record)await proof(page,'sala'+width);
-    if(record && process.env.GT_PROOF){
-      for(const [id,tag] of [['#aovivo','kick'],['#conteudo','video'],['.ridge','final']]){
-        await page.locator(id).evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
-        await page.waitForLoadState('networkidle');
-        await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-        await proof(page,tag+width);
-      }
-    }
-    await page.locator('.breu').scrollIntoViewIfNeeded();
     await expect(page.locator('.breu')).toHaveAttribute('href',/abertura-th.html/);
-    await page.locator('#lifestyle').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'start'}));
     await expect(page.locator('.life-card.ready').first()).toBeAttached();
-    if(record){
-      await page.waitForLoadState('networkidle');
-      await proof(page,'vida'+width);
-    }
     expect(errors).toEqual([]);
-    await page.emulateMedia({reducedMotion:'reduce'});
-    await expect(canvas).toBeHidden();
-    expect((await page.locator('.studio-view').boundingBox()).height).toBeLessThan(height);
   });
 }
 
-for(const mode of ['saveData','reduce','off','offline']){
-  test('Cabine acessível sem giro em '+mode,async({page})=>{
+// A passagem em que ele põe o fone depende da cena em 3D. Sem ela, a abertura emenda no "Ao vivo".
+for(const mode of ['saveData','reduce','off','sem placa de vídeo','sem o código da cena']){
+  test('Sem a cena, a abertura mostra a foto e emenda no Ao vivo: '+mode,async({page})=>{
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:mode==='reduce'?'reduce':'no-preference'});
     await page.addInitScript(mode=>{
       if(mode==='saveData') Object.defineProperty(navigator,'connection',{value:{saveData:true}});
       if(mode==='off') localStorage.setItem('gt-motion-pref','off');
     },mode);
-    const requests=[];
-    await page.route('**/fones-*.webp',r=>{requests.push(r.request().url());return r.abort()});
+    if(mode==='sem o código da cena') await page.route('**/assets/filme/**',r=>r.abort());
     await page.goto('/');
-    await seek(page,.2);
-    const booth=page.locator('.booth');
-    await expect(booth.locator('img')).toBeVisible();
-    if(mode==='offline') await expect(page.locator('.studio-view')).toHaveClass(/still/);
-    else expect(requests).toHaveLength(0);
-    await expect(booth.locator('canvas')).toBeHidden();
+    const foto=page.locator('.vista img');
+    await expect.poll(()=>foto.evaluate(e=>e.complete&&e.currentSrc)).toContain('/quarto/oi-p.webp');
+    await expect(foto).toHaveAttribute('alt',/TH em miniatura/);
+    await expect(page.locator('.vista picture')).toHaveCSS('opacity','1');
+    await expect(page.locator('.studio-view')).toBeHidden();
+    const [capa,live]=await page.locator('.creator-hero,#aovivo').evaluateAll(l=>l.map(e=>e.getBoundingClientRect()).map(r=>[r.top,r.bottom]));
+    expect(Math.abs(live[0]-capa[1])).toBeLessThan(60);
     await expect(page.locator('#aovivo')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
   });
 }
 
 for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[701,600],[768,1024],[1024,768],[1440,900],[1920,1080],[2560,1080]]){
-  test('Áreas do estúdio a '+width,async({page})=>{
+  test('Objetos do quarto a '+width,async({page})=>{
     await page.setViewportSize({width,height});
     await page.emulateMedia({reducedMotion:'no-preference',colorScheme:width===375?'light':'dark'});
     await page.goto('/');
@@ -102,7 +64,7 @@ for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[701,600],[
     if(width===1440){
       await points.nth(2).hover();
       await expect(points.nth(2).locator('span')).toHaveCSS('opacity','1');
-      await proof(page,'casaco');
+      await proof(page,'boneco');
     }
     await points.nth(2).press('Enter');
     await expect(page).toHaveURL(/#historia$/);

@@ -11,6 +11,9 @@ const cenas={live:5.9,videos:2.2,fe:2.2,noite:2.2,tchau:2.2,fliper:2.2},treino={
   await p.goto('http://quarto.local/tools/quarto/cena.html');await p.waitForFunction(()=>window.pronto,null,{timeout:120000});
   mkdirSync(saida,{recursive:true});
   const tira=async(nome,...a)=>{const u=await p.evaluate(a=>foto(...a),a),d=Buffer.from(u.split(',')[1],'base64');writeFileSync(join(saida,nome+'.webp'),d);console.log(nome,Math.round(d.length/102.4)/10,'KB')};
+  // Abertura: a cena ao vivo começa no mesmo quadro, por isso t é zero. Em pé, a proporção é a da capa do celular.
+  await tira('oi',...L,{de:'oi',lado:.30,moldura:{k:1}},[0,0,...L],[1600,900],.8);
+  await tira('oi-p',2160,1762,{de:'oi',moldura:{alta:true,k:1}},[0,0,2160,1762],[1080,881],.76);
   for(const [de,t] of Object.entries(cenas)){
     await tira(de,...L,{de,t,lado:.30,sobe:.02},[0,0,...L],[1600,900],.8);
     await tira(de+'-p',...P,{de,t,sobe:.36},[0,0,P[0],1646],[800,914],.78);

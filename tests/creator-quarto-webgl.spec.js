@@ -38,11 +38,41 @@ test('O quarto desenha em cada parada, para no botão e volta no mesmo ponto',as
   await page.setViewportSize({width:320,height:568});
   await page.emulateMedia({reducedMotion:'no-preference'});
   const erros=await comWebGL(page);
-  const fotos=[];page.on('request',r=>{if(/\/quarto\/.*\.webp/.test(r.url()))fotos.push(r.url())});
-  await page.goto('/');
-  await page.mouse.wheel(0,60);
-  const raiz=page.locator('html'),tela=page.locator('canvas.quarto-tela');
-  await expect(tela).toBeAttached({timeout:60000});
+  const fotos=[];page.on('request',r=>{if(/\/quarto\/(?!oi).*\.webp/.test(r.url()))fotos.push(r.url())});
+  const raiz=page.locator('html'),tela=page.locator('canvas.quarto-tela'),foto=page.locator('.vista picture');
+
+  // Na abertura a cena entra sozinha, sem gesto, e os objetos continuam no lugar em que estavam na foto.
+  const pontos=()=>page.locator('.pontos a').evaluateAll(l=>l.map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}));
+  await page.goto('/',{waitUntil:'commit'});
+  await expect(page.locator('.pontos a')).toHaveCount(7);
+  const naFoto=await pontos();
+  await expect(raiz).toHaveClass(/quarto-vivo/,{timeout:60000});
+  await expect(foto).toHaveCSS('opacity','0');
+  const longe=(await pontos()).map(([x,y],i)=>Math.hypot(x-naFoto[i][0],y-naFoto[i][1]));
+  // O terceiro é o próprio TH, que pula.
+  expect(Math.max(...longe.filter((_,i)=>i!==2))).toBeLessThan(30);
+  const quadro=()=>page.screenshot({clip:{x:100,y:90,width:140,height:150}});
+  const agora=await quadro();
+  await expect.poll(async()=>agora.equals(await quadro()),{timeout:40000}).toBe(false);
+
+  // Na passagem, a rolagem põe o fone nele e muda a frase, nos dois sentidos.
+  const passagem=page.locator('.studio-view'),frases=page.locator('.cue');
+  for(const [telas,vale] of [[.2,0],[.9,1],[.2,0]]){
+    await passagem.evaluate((e,n)=>scrollTo({top:scrollY+e.getBoundingClientRect().top+innerHeight*n,behavior:'instant'}),telas);
+    await expect(frases.nth(vale)).toHaveCSS('opacity','1');
+    await expect(frases.nth(1-vale)).toHaveCSS('opacity','0');
+  }
+  // Parar no meio da passagem leva ao "Ao vivo". No topo, a foto volta e ligar de novo devolve a cena.
+  const botao=async nome=>{const c=await page.getByRole('button',{name:nome}).boundingBox();await page.mouse.click(c.x+c.width/2,c.y+c.height/2)};
+  await botao('Parar animação');
+  await expect(passagem).toBeHidden();
+  await expect.poll(()=>page.locator('#aovivo').evaluate(e=>Math.abs(Math.round(e.getBoundingClientRect().top))),{timeout:40000}).toBeLessThan(90);
+  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+  await expect(foto).toHaveCSS('opacity','1');
+  await expect(tela).toBeHidden();
+  await botao('Ligar animação');
+  await expect(foto).toHaveCSS('opacity','0');
+  fotos.length=0;
   await expect(raiz).toHaveClass(/quarto-filme/);
   await expect(tela).toHaveAttribute('aria-hidden','true');
   for(const secao of ['#aovivo','#conteudo','#fe','#resenha','.creator-arcade']){
@@ -85,7 +115,22 @@ test('O quarto desenha em cada parada, para no botão e volta no mesmo ponto',as
   await page.evaluate(()=>window.glDeTeste.getExtension('WEBGL_lose_context').loseContext());
   await expect(tela).toBeAttached({timeout:60000});
   await page.evaluate(()=>window.glDeTeste.getExtension('WEBGL_lose_context').loseContext());
-  await expect(raiz).not.toHaveClass(/quarto-filme/);
+  await expect(raiz).not.toHaveClass(/quarto-filme|quarto-vivo/);
   await expect(page.locator('#resenha h2')).toBeVisible();
   expect(erros).toEqual([]);
+});
+
+test('A cena só começa a baixar com a página pronta e cabe no próprio orçamento',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await comWebGL(page);
+  await page.goto('/',{waitUntil:'networkidle'});
+  await expect(page.locator('html')).toHaveClass(/quarto-vivo/,{timeout:60000});
+  const [pronta,inicio,peso]=await page.evaluate(()=>{
+    const [n]=performance.getEntriesByType('navigation'),r=performance.getEntriesByType('resource').filter(e=>new URL(e.name).origin===location.origin);
+    return [n.loadEventStart,Math.min(...r.filter(e=>/palco\.js|\/filme\/|quarto-luz/.test(e.name)).map(e=>e.startTime)),r.reduce((t,e)=>t+e.decodedBodySize,n.decodedBodySize)];
+  });
+  expect(inicio).toBeGreaterThanOrEqual(pronta);
+  // Página e cena juntas, antes da compressão. A capa do vídeo no monitor só vem na primeira rolagem.
+  expect(peso,'peso da abertura com a cena').toBeLessThanOrEqual(395*1024);
 });

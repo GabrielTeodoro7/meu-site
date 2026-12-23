@@ -1,3 +1,5 @@
+> Desde 23 de dezembro de 2026 a abertura acontece no [quarto do TH](../README.md#o-quarto-do-th). O registro abaixo descreve a versão anterior, da serra. As imagens dela saíram do site e continuam no histórico do repositório.
+
 # O estúdio do TH
 
 Gabriel Teodoro · Universo GT · GATEON · 15 de dezembro de 2026

@@ -9,15 +9,14 @@ const preparar=async page=>{
   await page.route('https://player.kick.com/**',r=>r.abort());
   return {pedidos,erros};
 };
-const doQuarto=u=>/palco\.js|quarto/.test(u);
+// O que só serve para a cena em 3D.
+const daCena=u=>/\/assets\/filme\/(?!placa)|quarto-luz/.test(u);
 
 for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
   test(`As seções do Creator mudam para o quarto do TH a ${width}`,async({page})=>{
     await page.setViewportSize({width,height});
     const {pedidos,erros}=await preparar(page);
     await page.goto('/',{waitUntil:'networkidle'});
-    expect(pedidos.filter(doQuarto),'o quarto não pesa na abertura').toEqual([]);
-    await page.mouse.wheel(0,60);
     const raiz=page.locator('html');
     await expect(raiz).toHaveClass(/quarto/);
     await expect(raiz).not.toHaveClass(/quarto-filme/);
@@ -33,9 +32,21 @@ for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
     await page.locator('#lifestyle').evaluate(e=>e.scrollIntoView({behavior:'instant'}));
     await expect.poll(()=>page.locator('.life-card .cena img').evaluateAll(l=>l.filter(e=>e.complete&&e.naturalWidth).length)).toBe(4);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(pedidos.filter(daCena),'sem placa de vídeo, a cena não é baixada').toEqual([]);
     expect(erros).toEqual([]);
   });
 }
+
+test('Com economia de dados no aparelho, as seções também têm foto',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}));
+  await preparar(page);
+  await page.goto('/');
+  await page.mouse.wheel(0,60);
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  await page.locator('#fe').evaluate(e=>e.scrollIntoView({behavior:'instant'}));
+  await expect.poll(()=>page.locator('#fe>.cena img').evaluate(e=>e.complete&&e.naturalWidth)).toBeGreaterThan(0);
+});
 
 test('O botão do topo para a animação, guarda a escolha e vale no modo Pro',async({page})=>{
   await page.setViewportSize({width:390,height:844});
@@ -45,6 +56,12 @@ test('O botão do topo para a animação, guarda a escolha e vale no modo Pro',a
   await expect(raiz).toHaveAttribute('data-serra','');
   const caixa=await parar.boundingBox();
   expect(Math.min(caixa.width,caixa.height)).toBeGreaterThanOrEqual(44);
+  // O nome aparece escrito também no celular, inteiro dentro do botão.
+  for(const largura of [320,360,390,768]){
+    await page.setViewportSize({width:largura,height:844});
+    expect(await parar.evaluate(e=>{const r=document.createRange();r.selectNodeContents(e);const t=r.getBoundingClientRect(),b=e.getBoundingClientRect();return parseFloat(getComputedStyle(e).fontSize)>=10&&t.width>30&&t.left>=b.left&&t.right<=b.right&&t.top>=b.top&&t.bottom<=b.bottom}),'texto do botão a '+largura).toBe(true);
+  }
+  await page.setViewportSize({width:390,height:844});
   await parar.click();
   await expect(ligar).toBeFocused();
   await expect(raiz).not.toHaveAttribute('data-serra');
@@ -99,10 +116,12 @@ test('Quem pede menos movimento no aparelho começa parado e pode ligar',async({
   await expect(raiz).not.toHaveAttribute('data-serra');
 });
 
-test('No computador, mexer o mouse já chama o quarto; mudar o tamanho da janela, não',async({page})=>{
+test('Com a animação parada, mexer o mouse já chama as fotos; mudar o tamanho da janela, não',async({page})=>{
   await page.setViewportSize({width:1280,height:800});
-  await preparar(page);
+  const {pedidos}=await preparar(page);
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/',{waitUntil:'networkidle'});
+  expect(pedidos.filter(u=>/palco\.js|quarto\.css/.test(u))).toEqual([]);
   await page.setViewportSize({width:1100,height:760});
   await page.waitForTimeout(600);
   await expect(page.locator('html')).not.toHaveClass(/quarto/);

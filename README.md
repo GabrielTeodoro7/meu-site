@@ -44,19 +44,19 @@ O currículo fica em `assets/pro/Gabriel-Teodoro.pdf`. Para atualizá-lo, edite 
 
 ## O quarto do TH
 
-Do "Ao vivo" ao Arcade, o Creator acontece dentro de uma miniatura do quarto de Gabriel, montada por código a partir do setup real. O boneco do modo Pro mora ali e muda de atividade com a rolagem: live, vídeos, fé, academia, muay thai, games, futebol, resenha e fliperama. No tema claro, a lâmpada do quarto acende.
+O Creator acontece inteiro dentro de uma miniatura do quarto de Gabriel, montada por código a partir do setup real. Na abertura, o boneco do modo Pro salta, acena e dança com o fone na mão. A rolagem aproxima a câmera, ele põe o fone e pula na cadeira para o "Ao vivo". Dali em diante muda de atividade a cada seção: live, vídeos, fé, academia, muay thai, games, futebol, resenha e fliperama. Sete objetos da abertura levam às seções. No tema claro, a lâmpada do quarto acende.
 
 | Arquivo | Papel |
 | --- | --- |
-| `assets/serra/scene.js` | Chama o quarto quando a pessoa começa a usar a página |
+| `assets/serra/scene.js` | Chama o quarto quando a página termina de carregar. Com a animação parada, só no primeiro gesto |
 | `assets/serra/palco.js`, `quarto.css` | Montam as seções, ligam a rolagem às paradas e trocam a cena pelas fotos |
 | `assets/filme/quarto.js` | Câmeras, luzes e ações do boneco |
 | `assets/filme/quarto-malha.js` | Peças do quarto |
 | `assets/filme/quarto-luz.js`, `assets/serra/quarto-luz.webp` | Luz calculada antes e guardada ponto a ponto |
-| `assets/serra/quarto/` | Fotos da cena para a versão parada |
+| `assets/serra/quarto/` | Fotos da cena para a versão parada. `oi.webp` e `oi-p.webp` abrem a página nas duas versões: a cena ao vivo começa no mesmo quadro |
 | `tools/quarto/refaz.sh` | Recalcula a luz e as fotos depois de mudar uma peça, uma luz ou uma parada. Não vai para o site |
 
-O botão de pausa no topo é o mesmo do modo Pro, e a escolha vale nas duas páginas. Sem animação ou sem placa de vídeo, as seções usam as fotos. Com economia de dados ligada no aparelho, as fotos também ficam de fora.
+O botão do topo diz "Parar animação" ou "Ligar animação" em qualquer largura. É o mesmo do modo Pro, e a escolha vale nas duas páginas. Sem animação, sem placa de vídeo ou com economia de dados ligada no aparelho, as seções usam as fotos, cada uma pedida só quando chega perto.
 
 ## Canais oficiais do TH
 
@@ -107,7 +107,7 @@ A verificação não altera arquivos nem substitui os testes no navegador.
 
 A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **122 KiB de código, 102 KiB de arte e 14 requisições**, e a soma de 224 KiB também vale com a abertura em WebGL ligada. A cidade, o caderno, o freio, a estrada, a busca e a navegação rápida só são pedidos quando a rolagem se aproxima. O boneco em 3D chega depois da abertura e fica fora dessa conta: são 29 KiB, contando a geometria que ele divide com as outras cenas. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
 
-Linha de base local do Creator: **197,5 KiB / 17**, já com a arte da abertura. O quarto fica fora da conta porque só é pedido no primeiro gesto: são cerca de 101 KiB de código e 140 KiB de imagem.
+Linha de base local do Creator: **196,5 KiB / 17** com a animação parada, já com a foto da abertura. Com ela ligada, o quarto entra depois que a página termina de carregar e a soma vai a **389,1 KiB** em 28 requisições, com teto próprio de 395 KiB em `creator-quarto-webgl.spec.js`. A capa do vídeo no monitor, de 75 KiB, só é pedida na primeira rolagem.
 
 Linha de base local do Pro: **197,6 KiB / 11** sem WebGL, **223,2 KiB / 13** com WebGL e **189,7 KiB / 11** na versão em fotos. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
 

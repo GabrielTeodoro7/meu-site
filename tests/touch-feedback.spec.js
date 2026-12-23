@@ -20,6 +20,8 @@ test('mobile touch feedback stays on all Creator sections and respects reduced m
 });
 
 test('the wide-screen motion sheet does not load for phones before resizing', async ({ page }) => {
+  // Parada, a página não chama o quarto sozinha, e as folhas antigas ficam à mostra.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   const sheet = page.locator('link[href^="desktop-motion.css"]');
   await page.goto('/', { waitUntil: 'networkidle' });
