@@ -42,8 +42,8 @@ update();
 const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-links");
 if("IntersectionObserver"in window){
   let inView=false,delay,mounted=false;
-  const allowed=()=>inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]')&&
-    live.querySelector("#live-status").dataset.livePhase!=="unavailable";
+  // The verified channel can play even when the separate schedule is unavailable.
+  const allowed=()=>inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]');
   function schedule(){
     clearTimeout(delay);
     if(!allowed())return;
