@@ -358,9 +358,15 @@ function channels(available){
   }
   Object.entries(config.channels||{}).forEach(([k,v])=>{
     const href=url(v,k);
-    if(!href||!labels[k])return;
-    $("creator-social").append(link(labels[k],href));
-    $("community-links").append(link(labels[k],href));
+    if(!href||!Object.hasOwn(labels,k))return;
+    for(const id of ["creator-social","community-links"]){
+      const root=$(id);
+      const existing=Array.from(root.children).find(a=>a.dataset.creatorChannel===k);
+      if(existing){existing.href=href;continue}
+      const shortcut=link(labels[k],href);
+      shortcut.dataset.creatorChannel=k;
+      root.append(shortcut);
+    }
     if(["tiktok","kick","twitch","youtube"].includes(k))
       broadcast.append(link(k==="kick"?"Assistir na KICK":k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true));
   });
