@@ -31,18 +31,23 @@ addEventListener("hashchange",()=>{if(emFilme&&location.hash==="#muay-thai")setT
 
 /* Troca a montagem da página. Quem está lendo continua no mesmo ponto, e um salto já começado chega ao destino. */
 // As publicações chegam depois do salto e empurram a página. O destino de um link fica no lugar até a pessoa mexer.
-function segurar(vai){
-  let visto=false;const fim=new AbortController(),o=new ResizeObserver(()=>{if(visto)vai();visto=true}),soltar=()=>{o.disconnect();fim.abort()};
-  $$(".creator-main>*").forEach(e=>o.observe(e));setTimeout(soltar,5000);
-  for(const t of ["wheel","touchstart","pointerdown","keydown"])addEventListener(t,soltar,{passive:true,signal:fim.signal});
+function segurar(vai,{tempo=5000,primeiro=false}={}){
+  let visto=primeiro;const fim=new AbortController(),o=new ResizeObserver(()=>{if(visto)vai();visto=true}),soltar=()=>{o.disconnect();fim.abort()};
+  $$(".creator-main>*").forEach(e=>o.observe(e));setTimeout(soltar,tempo);
+  for(const t of ["wheel","touchstart","pointerdown","keydown","hashchange","resize"])addEventListener(t,soltar,{passive:true,signal:fim.signal});
+  return soltar;
 }
 const ancora=v=>{raiz.style.overflowAnchor=document.body.style.overflowAnchor=v};
 // O elemento no meio da tela ou, com uma caixa aberta por cima, a seção que passa por ali.
 const lugar=()=>{const m=innerHeight/2,e=document.elementFromPoint(innerWidth/2,m)?.closest("main *")??$$(".creator-main>*").find(q=>{const r=q.getBoundingClientRect();return r.top<=m&&r.bottom>m});return e&&{e,topo:e.getBoundingClientRect().top,hora:performance.now()}};
 // Ligar ou parar também muda a altura do começo da página, antes da montagem. Por isso o ponto de leitura é guardado já no clique.
 let lido=null;for(const t of ["click","change"])document.addEventListener(t,()=>{lido=lugar()},true);
+let pedidoAnterior=vivo(),soltarTroca;
 function montagem(usa){
   const montada=raiz.classList.contains("quarto"),salto=!montada&&$(":target"),onde=salto?null:montada&&lido&&performance.now()-lido.hora<1500?lido:lugar();
+  const mudouPedido=pedidoAnterior!==vivo();
+  pedidoAnterior=vivo();
+  if(mudouPedido)soltarTroca?.();
   // A rolagem da página obedece ao body, por isso a âncora do navegador é desligada nos dois.
   const trocou=usa!==emFilme;if(salto||onde)ancora("none");emFilme=usa;raiz.classList.add("quarto");raiz.classList.toggle("quarto-filme",usa);botoes.forEach(b=>{b.disabled=!usa});
   if(salto){
@@ -52,7 +57,12 @@ function montagem(usa){
   else if(trocou&&onde&&treino.contains(onde.e))treino.scrollIntoView({behavior:"instant"});
   // A passagem entre a abertura e o "Ao vivo" só existe com a animação ligada.
   else if(trocou&&onde&&passagem.contains(onde.e))$("#aovivo").scrollIntoView({behavior:"instant"});
-  else if(onde){const desvio=Math.trunc(onde.e.getBoundingClientRect().top-onde.topo);if(Math.abs(desvio)>1)scrollBy({top:desvio,behavior:"instant"})}
+  else if(onde){
+    const corrigir=()=>{if(!onde.e.isConnected)return;const desvio=Math.trunc(onde.e.getBoundingClientRect().top-onde.topo);if(Math.abs(desvio)>1)scrollBy({top:desvio,behavior:"instant"})};
+    corrigir();
+    // Imagens/textos logo acima podem mudar de altura após a troca, mesmo sem WebGL.
+    if(montada&&mudouPedido)soltarTroca=segurar(corrigir,{tempo:900,primeiro:true});
+  }
   requestAnimationFrame(()=>requestAnimationFrame(()=>ancora("")));
   if(!usa)fotos();
 }
