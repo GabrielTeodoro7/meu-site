@@ -125,10 +125,11 @@ body[data-experience=creator]{overflow-x:clip}
 .quarto:not(.quarto-filme) .creator-main .studio-view{display:none}
 .booth{position:sticky;top:0;isolation:isolate;height:100vh;height:100svh;overflow:clip;display:grid;align-items:center;color:#fff}
 .booth:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#04121cd9,transparent 62%)}
-.cue{grid-area:1/1;font:400 clamp(44px,9.3vw,176px)/1.02 Anton,Impact,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 0 max(6vw,calc((100vw - 1480px)/2));text-shadow:0 3px 28px #0008;transition:opacity .3s,translate .45s cubic-bezier(.2,.7,.25,1)}
+.cue{grid-area:1/1;font:400 clamp(44px,9.3vw,176px)/1.02 Anton,Impact,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 0 max(6vw,calc((100vw - 1480px)/2));text-shadow:0 3px 28px #0008;transition:opacity .2s .18s,translate .45s .18s cubic-bezier(.2,.7,.25,1)}
 .cue span{color:var(--fire)}
-.cue+.cue,.vai .cue{opacity:0;translate:0 14%}
-.vai .cue+.cue{opacity:1;translate:none}
+/* Uma frase sai antes de a outra entrar. */
+.cue+.cue,.vai .cue{opacity:0;translate:0 14%;transition-delay:0s}
+.vai .cue+.cue{opacity:1;translate:none;transition-delay:.18s}
 @media(max-aspect-ratio:1/1){
   .booth{align-items:end}
   .booth:before{background:linear-gradient(0deg,transparent,#04121cc4 16%,#04121cc4 26%,transparent 56%)}
