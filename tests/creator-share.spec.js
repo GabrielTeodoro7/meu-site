@@ -27,7 +27,7 @@ test('community share confirms the clean site link beside the focused button on 
   await expect(status).toHaveText('Link do site copiado.');
   await expect(status).toBeInViewport();
   await expect(button).toBeFocused();
-  await expect(page.locator('#gt-intro-status')).toBeEmpty();
+  await expect(page.locator('#gt-intro-status')).toHaveCount(0);
   expect(await page.evaluate(()=>window.shareCalls.clipboard)).toEqual([new URL('/',baseURL).href]);
 });
 
@@ -46,7 +46,7 @@ test('when share and clipboard are both denied, the button shows an honest fallb
   await page.locator('#creator-share').click();
   await expect(page.locator('#creator-share-status')).toHaveText('Não deu para compartilhar. Use o endereço na barra do navegador.');
   expect(await page.evaluate(()=>window.shareCalls.clipboard.length)).toBe(1);
-  await expect(page.locator('#gt-intro-status')).toBeEmpty();
+  await expect(page.locator('#gt-intro-status')).toHaveCount(0);
 });
 
 test('the share confirmation remains visible with reduced motion', async ({ page }) => {
