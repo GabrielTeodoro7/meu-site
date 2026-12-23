@@ -102,6 +102,25 @@ for(const caminho of ['botão','preferências']){
   });
 }
 
+test('O recorte da seção em um link direto não altera o ponto de leitura',async({page})=>{
+  await page.setViewportSize({width:600,height:900});
+  await preparar(page);
+  await page.goto('/#fe');
+  const secao=page.locator('#fe');
+  const posicoes=await secao.evaluate(e=>{
+    const a=e.getAnimations().find(x=>x.animationName==='recorte');
+    if(!a)return null;
+    a.pause();
+    a.currentTime=0;
+    const antes=e.getBoundingClientRect().top;
+    a.currentTime=300;
+    return {delta:Math.abs(e.getBoundingClientRect().top-antes),recorte:getComputedStyle(e).clipPath};
+  });
+  expect(posicoes).not.toBeNull();
+  expect(posicoes.recorte).toMatch(/^inset/);
+  expect(posicoes.delta).toBeLessThanOrEqual(2);
+});
+
 test('Quem pede menos movimento no aparelho começa parado e pode ligar',async({page})=>{
   await preparar(page);
   await page.emulateMedia({reducedMotion:'reduce'});

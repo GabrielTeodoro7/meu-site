@@ -49,6 +49,7 @@ main .hero h1 .accent{color:var(--fire)}
 [data-theme=light] .creator-main .creator-hero :is(h1,.creator-kicker,.creator-intro,#creator-social a){color:#0c1824}
 [data-theme=light] .creator-main .creator-hero h1 em{color:#a63809}
 [data-theme=light] .creator-main .hero-actions .btn.ghost{background:#102431}
+[data-theme=light] #community-links .btn.ghost{color:#f6f1e8}
 @media(max-width:1150px){
   .creator-main .creator-hero{padding-inline:4vw}
   .creator-hero .creator-hero-copy{width:38vw}
@@ -219,7 +220,8 @@ body[data-experience=creator]{overflow-x:clip}
 
 @media(prefers-reduced-motion:no-preference){
   [data-serra] :is(#historia,#muay-thai,#fe,#gt-arcade):target{animation:recorte .6s cubic-bezier(.2,.7,.25,1)}
-  @keyframes recorte{from{clip-path:inset(5% 0);translate:0 14px}to{clip-path:inset(0);translate:none}}
+  /* O recorte revela a seção sem deslocar a âncora de leitura ao ligar a animação. */
+  @keyframes recorte{from{clip-path:inset(5% 0)}to{clip-path:inset(0)}}
 }
 
 /* Reserve the editorial layout before its on-scroll effects load. */
