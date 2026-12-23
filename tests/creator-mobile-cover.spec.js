@@ -11,11 +11,13 @@ for(const width of [320,390]){
     expect(mark.x+mark.width).toBeLessThan(caption.x);
     expect(caption.x+caption.width).toBeLessThan(cover.x+cover.width);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-    const open=page.getByRole('button',{name:'Ver abertura cinematográfica'});
+    const open=page.getByRole('button',{name:'Personalizar experiência'});
+    await expect(open).toBeVisible();
     expect((await open.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await open.focus();
     await open.press('Enter');
-    await expect(page.getByRole('dialog',{name:'Abertura cinematográfica de Gabriel Teodoro'})).toBeVisible();
-    await page.getByRole('button',{name:/Pular abertura/}).press('Enter');
+    await expect(page.getByRole('dialog',{name:'Personalizar experiência'})).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(open).toBeFocused();
   });
 }
