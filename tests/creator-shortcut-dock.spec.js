@@ -14,7 +14,8 @@ for(const [width,height] of [[320,640],[390,844]]){
     await page.mouse.wheel(0,40);
     await expect(page.locator('html')).toHaveClass(/quarto/);
     const shortcuts=page.locator('.creator-controls .btn');
-    await expect(shortcuts).toHaveCount(4);
+    await expect(shortcuts).toHaveCount(3);
+    await expect(shortcuts).toHaveText(['Personalizar experiência','Por onde começar?','Compartilhar']);
     for(const shortcut of await shortcuts.all()){
       expect(await shortcut.evaluate(el=>{
         const dock=document.getElementById('gt-bot');

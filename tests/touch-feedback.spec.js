@@ -59,7 +59,7 @@ for (const width of [320,390,1280]) {
     await stage.hover();
     await expect(stage.locator('.stage-logo')).toHaveCSS('transform','none');
     await expect(page.locator('.gt-kinetic,.stage-orbit')).toHaveCount(0);
-    await expect(page.getByRole('button',{name:'Ver abertura cinematográfica'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Personalizar experiência'})).toBeVisible();
     await expect(page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     if (width < 400) expect((await stage.boundingBox()).height).toBeLessThan(205);

@@ -27,10 +27,10 @@ class BuildPublicSiteTest(unittest.TestCase):
             (root / "jarvis-server/demo.js").write_text("synthetic server fixture")
             subprocess.run(["bash", str(SCRIPT)], cwd=root, check=True)
             site = root / "_site"
-            for name in baseline | {"cinematic-intro.js", "creator.css", "jarvis-chat.js"}:
+            for name in baseline | {"cinematic.js", "creator.css", "jarvis-chat.js"}:
                 self.assertEqual((site / name).read_text(), name)
             self.assertTrue((site / "assets/example.svg").is_file())
-            for name in ("scratch-local.js", "scratch-local.css", "jarvis-server"):
+            for name in ("scratch-local.js", "scratch-local.css", "jarvis-server", "cinematic-intro.js", "cinematic-intro.css"):
                 self.assertFalse((site / name).exists())
 
 

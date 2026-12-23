@@ -147,20 +147,6 @@ test('Perder o contexto de vídeo devolve a capa em CSS com retrato e nome',asyn
   await expect(page.locator('h1 span').first()).toHaveCSS('color','rgb(35, 39, 46)');
 });
 
-test('A abertura do Creator também desenha o corredor quando há vídeo',async({page})=>{
-  await page.setViewportSize({width:320,height:568});
-  const erros=await comWebGL(page);
-  await page.goto('/');
-  await page.locator('#gt-replay').press('Enter');
-  const dialogo=page.locator('#gt-intro');
-  await expect(dialogo).toBeVisible({timeout:40000});
-  await expect(dialogo).toHaveClass(/has-film/);
-  await expect(dialogo.locator('canvas')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialogo).toBeHidden();
-  expect(erros.filter(e=>!/ERR_|Failed to load/.test(e))).toEqual([]);
-});
-
 test('Sem placa de vídeo a abertura vira duas portas em CSS e não baixa o corredor',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});

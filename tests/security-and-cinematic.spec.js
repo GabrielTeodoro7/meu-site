@@ -41,28 +41,20 @@ test('revoked token fails without write',async({page})=>{
 });
 
 for(const size of [{width:320,height:640},{width:390,height:844},{width:1440,height:900}]){
- test('cinematic intro can be skipped '+size.width,async({page})=>{
+ test('preferências continuam funcionando sem abertura separada a '+size.width,async({page})=>{
   await page.setViewportSize(size);
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.route('https://api.github.com/**',route=>route.fulfill({json:new URL(route.request().url()).pathname.endsWith('/repos')?[]:{public_repos:0,followers:0,following:0}}));
   await page.goto('/');
-  await expect(page.locator('#gt-intro')).not.toBeVisible();
-  await page.locator('#gt-replay').click();
-  await expect(page.locator('#gt-intro')).toBeVisible();
-  await page.locator('#gt-intro [data-skip]').click();
-  await expect(page.locator('#gt-intro')).not.toBeVisible();
   await page.locator('#gt-customize').click();
-  await page.locator('#gt-accent').selectOption('violet');
-  await expect(page.locator('#gt-auto-intro')).not.toBeChecked();
-  await page.locator('#gt-auto-intro').check();
-  await page.locator('#gt-prefs button[type=submit],#gt-prefs form button').first().click();
+  const settings=page.getByRole('dialog',{name:'Personalizar experiência'});
+  await expect(settings).toBeVisible();
+  await settings.locator('#gt-accent').selectOption('violet');
+  await settings.getByLabel('Ativar animações').uncheck();
+  await settings.locator('form button').first().click();
   await expect(page.locator('html')).toHaveAttribute('data-accent','violet');
   await page.reload();
-  await expect(page.locator('#gt-intro')).not.toBeVisible();
-  await page.evaluate(()=>sessionStorage.removeItem('gt-intro-seen'));
-  await page.reload();
-  await expect(page.locator('#gt-intro')).toBeVisible();
-  await page.locator('#gt-intro [data-skip]').click();
   await expect(page.locator('html')).toHaveAttribute('data-accent','violet');
+  await expect(page.getByRole('button',{name:'Ligar animação'})).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
  });
 }
