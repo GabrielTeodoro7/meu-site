@@ -49,6 +49,7 @@ main .hero h1 .accent{color:var(--fire)}
 [data-theme=light] .creator-main .creator-hero :is(h1,.creator-kicker,.creator-intro,#creator-social a){color:#0c1824}
 [data-theme=light] .creator-main .creator-hero h1 em{color:#a63809}
 [data-theme=light] .creator-main .hero-actions .btn.ghost{background:#102431}
+[data-theme=light] #community-links .btn.ghost{color:#f6f1e8}
 @media(max-width:1150px){
   .creator-main .creator-hero{padding-inline:4vw}
   .creator-hero .creator-hero-copy{width:38vw}
