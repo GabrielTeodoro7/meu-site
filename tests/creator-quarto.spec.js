@@ -60,6 +60,31 @@ test('O botão do topo para a animação, guarda a escolha e vale no modo Pro',a
   expect(erros).toEqual([]);
 });
 
+for(const caminho of ['botão','preferências']){
+  test('Parar e ligar mantém o ponto de leitura sem placa de vídeo, pelo caminho: '+caminho,async({page})=>{
+    await page.setViewportSize({width:600,height:900});
+    await preparar(page);
+    await page.goto('/#fe');
+    await expect(page.locator('html')).toHaveClass(/quarto/);
+    await expect(page.locator('#fe>.cena img')).toHaveAttribute('src',/fe\.webp/);
+    // O Safari não segura a rolagem sozinho quando a altura muda acima da tela.
+    await page.addStyleTag({content:'*{overflow-anchor:none!important}'});
+    const topo=()=>page.locator('#fe').evaluate(e=>Math.round(e.getBoundingClientRect().top));
+    await expect.poll(async()=>{const y=await topo();await page.waitForTimeout(150);return Math.abs(y)<120&&y===await topo()},{timeout:15000}).toBe(true);
+    const antes=await topo();
+    // Clique pela coordenada: o click() do Playwright rola a página antes de tocar num cabeçalho fixo.
+    const trocar=async nome=>{
+      if(caminho==='botão'){const c=await page.getByRole('button',{name:nome}).boundingBox();await page.mouse.click(c.x+c.width/2,c.y+c.height/2)}
+      else await page.evaluate(()=>{const d=document.getElementById('gt-prefs');d.showModal();document.getElementById('gt-motion-pref').click();d.close()});
+      await expect(page.locator('#anima')).not.toHaveText(nome);
+    };
+    await trocar('Parar animação');
+    await expect.poll(async()=>Math.abs(await topo()-antes)).toBeLessThanOrEqual(2);
+    await trocar('Ligar animação');
+    await expect.poll(async()=>Math.abs(await topo()-antes)).toBeLessThanOrEqual(2);
+  });
+}
+
 test('Quem pede menos movimento no aparelho começa parado e pode ligar',async({page})=>{
   await preparar(page);
   await page.emulateMedia({reducedMotion:'reduce'});
