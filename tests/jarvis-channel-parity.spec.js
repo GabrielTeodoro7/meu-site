@@ -40,3 +40,35 @@ test('JARVIS answers microphone questions without opening the live section or re
   await input.press('Enter');
   await expect(reply.getByRole('link',{name:'Abrir Ao Vivo'})).toBeVisible();
 });
+
+test('JARVIS exposes prefixed on-device dictation without activating the microphone until requested',async({page})=>{
+  await page.addInitScript(()=>{
+    Reflect.deleteProperty(window,'speechSynthesis');
+    Reflect.deleteProperty(window,'SpeechRecognition');
+    window.gtVoiceStarts=0;
+    window.webkitSpeechRecognition=class {
+      static async available({langs,processLocally}){
+        return processLocally && langs[0]==='pt-BR'?'available':'unavailable';
+      }
+      get processLocally(){return this.local;}
+      set processLocally(value){this.local=value;}
+      start(){
+        if(!this.local||this.lang!=='pt-BR') throw new Error('Only local pt-BR is permitted');
+        window.gtVoiceStarts++;
+        this.onresult({results:[[{transcript:'Onde vejo a live?'}]]});
+        this.onend();
+      }
+    };
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  expect(await page.evaluate(()=>['speechSynthesis' in window,!!window.SpeechRecognition])).toEqual([false,false]);
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByRole('button',{name:'Opções de voz'}).click({timeout:3000});
+  expect(await page.evaluate(()=>window.gtVoiceStarts)).toBe(0);
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  await expect(dialog.getByLabel('Sua pergunta')).toHaveValue('Onde vejo a live?');
+  await expect(dialog.locator('.gt-ask')).toHaveCount(0);
+  expect(await page.evaluate(()=>window.gtVoiceStarts)).toBe(1);
+});
