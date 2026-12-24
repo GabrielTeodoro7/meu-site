@@ -389,7 +389,9 @@ export default function initChat() {
     log.replaceChildren();
   }
   mountPanel();
-  if ('speechSynthesis' in window || window.SpeechRecognition) {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const supportsLocalDictation = typeof Recognition?.available === 'function' && 'processLocally' in Recognition.prototype;
+  if ('speechSynthesis' in window || supportsLocalDictation) {
     const voice=document.createElement('button');
     voice.type='button';
     voice.className='btn ghost voice-trigger';
