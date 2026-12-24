@@ -72,3 +72,32 @@ test('JARVIS exposes prefixed on-device dictation without activating the microph
   await expect(dialog.locator('.gt-ask')).toHaveCount(0);
   expect(await page.evaluate(()=>window.gtVoiceStarts)).toBe(1);
 });
+
+test('JARVIS ignores late dictation events after explicit cancellation',async({page})=>{
+  await page.addInitScript(()=>{
+    window.gtSessions=[];
+    window.SpeechRecognition=class {
+      static async available(){return 'available';}
+      get processLocally(){return this.local;}
+      set processLocally(value){this.local=value;}
+      start(){window.gtSessions.push(this);}
+      abort(){this.aborted=true;}
+    };
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByRole('button',{name:'Opções de voz'}).click();
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  await dialog.getByRole('button',{name:'Parar ditado'}).click();
+  expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
+  await page.evaluate(()=>window.gtSessions[0].onresult?.({results:[[{transcript:'Ditado cancelado'}]]}));
+  await expect(dialog.getByLabel('Sua pergunta')).toHaveValue('',{timeout:2000});
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  await page.evaluate(()=>{
+    window.gtSessions[0].onend?.();
+    window.gtSessions[1].onresult?.({results:[[{transcript:'Onde vejo os clipes?'}]]});
+  });
+  await expect(dialog.getByLabel('Sua pergunta')).toHaveValue('Onde vejo os clipes?');
+  await expect(dialog.locator('.gt-ask')).toHaveCount(0);
+});
