@@ -43,3 +43,19 @@ test('passing through Ao Vivo on a menu jump does not move the clips heading off
   await expect(page.locator('#aovivo iframe')).toHaveCount(0);
   expect(requested).toHaveLength(0);
 });
+
+test('a broken agenda does not disable the independent KICK player', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/creator.json', route => route.fulfill({status:503,body:'Unavailable'}));
+  await page.route('https://player.kick.com/**', route =>
+    route.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'}));
+  await page.goto('/');
+  await expect(page.locator('#live-status')).toHaveText('Agenda indisponível');
+  await expect(page.locator('#aovivo iframe')).toHaveCount(0);
+  await page.locator('#aovivo').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
+  const frame = page.locator('#aovivo iframe');
+  await expect(frame).toHaveAttribute('src','https://player.kick.com/souoth?autoplay=false&muted=true');
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame.contentFrame().getByText('Player de teste')).toBeVisible();
+  await expect(page.locator('#live-status')).toHaveText('Agenda indisponível');
+});

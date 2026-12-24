@@ -49,6 +49,7 @@ main .hero h1 .accent{color:var(--fire)}
 [data-theme=light] .creator-main .creator-hero :is(h1,.creator-kicker,.creator-intro,#creator-social a){color:#0c1824}
 [data-theme=light] .creator-main .creator-hero h1 em{color:#a63809}
 [data-theme=light] .creator-main .hero-actions .btn.ghost{background:#102431}
+[data-theme=light] #community-links .btn.ghost{color:#f6f1e8}
 @media(max-width:1150px){
   .creator-main .creator-hero{padding-inline:4vw}
   .creator-hero .creator-hero-copy{width:38vw}
@@ -135,10 +136,6 @@ body[data-experience=creator]{overflow-x:clip}
   .booth:before{background:linear-gradient(0deg,transparent,#04121cc4 16%,#04121cc4 26%,transparent 56%)}
   .cue{margin:0 0 12svh 7%;font-size:min(16vw,10svh)}
 }
-.creator-main .breu{position:relative;display:flex;flex-direction:column;justify-content:end;padding:clamp(24px,5vw,88px);margin-block:26px;color:#fff;background:#111a22;min-height:clamp(210px,30vw,440px);overflow:clip;text-decoration:none;isolation:isolate}
-.breu span{font:400 clamp(40px,7vw,120px)/1.14 Anton,Impact,sans-serif;text-transform:uppercase}
-.breu small{font-size:15px;margin-top:12px}
-.breu:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(20deg,#030711db,transparent 85%)}
 .creator-main .creator-controls{margin-top:48px;border-top:1px solid var(--line)}
 .creator-main .creator-map{border:none;border-radius:0;padding:0;background:none;margin-bottom:36px}
 .creator-map li a{border:0;border-radius:0;border-top:1px solid var(--line)}
@@ -149,9 +146,8 @@ body[data-experience=creator]{overflow-x:clip}
 #lifestyle .life-card h3{font:400 clamp(24px,2.6vw,40px)/1.13 Anton,Impact,sans-serif;letter-spacing:0;text-transform:uppercase}
 #lifestyle .life-card span{font:600 11px/1.5 system-ui;color:#ff975d;letter-spacing:.1em}
 #lifestyle .life-card p{color:#f9f7f4;font-size:15px;line-height:1.46}
-#lifestyle .life-card:before,.breu:after{content:'';position:absolute;inset:-7% 0;pointer-events:none;z-index:-2;background:center/cover no-repeat}
+#lifestyle .life-card:before{content:'';position:absolute;inset:-7% 0;pointer-events:none;z-index:-2;background:center/cover no-repeat}
 #lifestyle .life-card:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#03090f 0%,#03090fd9 23%,transparent 74%)}
-.breu.ready:after{background-image:url(breu.webp);background-position:62% 38%}
 @media(max-width:960px){
   #lifestyle .lifestyle-grid{grid-template-columns:1fr 1fr}
   #lifestyle .life-card{min-height:clamp(240px,56vw,370px)}
@@ -224,7 +220,8 @@ body[data-experience=creator]{overflow-x:clip}
 
 @media(prefers-reduced-motion:no-preference){
   [data-serra] :is(#historia,#muay-thai,#fe,#gt-arcade):target{animation:recorte .6s cubic-bezier(.2,.7,.25,1)}
-  @keyframes recorte{from{clip-path:inset(5% 0);translate:0 14px}to{clip-path:inset(0);translate:none}}
+  /* O recorte revela a seção sem deslocar a âncora de leitura ao ligar a animação. */
+  @keyframes recorte{from{clip-path:inset(5% 0)}to{clip-path:inset(0)}}
 }
 
 /* Reserve the editorial layout before its on-scroll effects load. */

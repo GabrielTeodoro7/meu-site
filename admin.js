@@ -16,6 +16,8 @@
   const indexEntry = ({date,title,text,category,url}) => ({date,title,text,category,url});
   var exportPanel = document.getElementById("post-export");
   var tokenField = document.getElementById("token");
+  const configTokenField = document.getElementById("cfg-token");
+  const publishButton = document.getElementById("publish");
   var editing=null;
   var deleting=false;
   var busy=false;
@@ -94,7 +96,7 @@
       }
       editing=null;
       deleting=false;
-      tokenField.value="";
+      clearTokens();
       draftFields.forEach((field,i)=>document.getElementById(field).value=backup[draftKeys[i]]);
       cleanDraft=draftValues();
       syncLeaveGuard();
@@ -106,11 +108,11 @@
     }
   });
   function clearTokens(){
-    tokenField.value="";
-    document.getElementById("cfg-token").value="";
+    for (const field of [tokenField, configTokenField]) if (field) field.value="";
   }
-  for(const [id,field] of [["post-direct",tokenField],["config-direct",document.getElementById("cfg-token")]]){
+  for(const [id,field] of [["post-direct",tokenField],["config-direct",configTokenField]]){
     const panel=document.getElementById(id);
+    if(!panel||!field)continue;
     panel.addEventListener("toggle",()=>{
       if(!panel.open)field.value="";
     });
@@ -137,7 +139,7 @@
       if(!Array.isArray(posts))throw Error();
       const root=libraryRoot;
       root.replaceChildren();
-    posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{if(!maySwitchDraft())return;editing={title:p.title,date:p.date,state:postState(p)};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;document.getElementById("post-category").value=p.category||"resenha";document.getElementById("post-video").value=p.url||"";cleanDraft=draftValues();syncLeaveGuard();preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date,state:postState(p)};deleting=true;enableDownloads(false);output.textContent="Nenhum arquivo para exportar. A ação atual é uma exclusão.";lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. No editor, abra “Publicação direta com token” para revisar e confirmar.";};row.append(title,date,edit,remove);root.append(row);});
+    posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{if(!maySwitchDraft())return;editing={title:p.title,date:p.date,state:postState(p)};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;document.getElementById("post-category").value=p.category||"resenha";document.getElementById("post-video").value=p.url||"";cleanDraft=draftValues();syncLeaveGuard();preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};row.append(title,date,edit);if(publishButton&&tokenField){const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date,state:postState(p)};deleting=true;enableDownloads(false);output.textContent="Nenhum arquivo para exportar. A ação atual é uma exclusão.";lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. No editor, abra “Publicação direta com token” para revisar e confirmar.";};row.append(remove);}root.append(row);});
       if(!posts.length)root.textContent="Nenhuma publicação.";
       if(document.activeElement===libraryButton)document.getElementById("studio-posts-title").focus();
       libraryRetry.hidden=true;
@@ -200,7 +202,7 @@
     saveLocal(filename,JSON.stringify(indexEntry(lastFile),null,2)+"\n","application/json;charset=utf-8");
   });
 
-  document.getElementById("publish").addEventListener("click", function () {
+  if (publishButton && tokenField) publishButton.addEventListener("click", function () {
     if(busy)return;
     var token = tokenField.value.trim();
     tokenField.value="";

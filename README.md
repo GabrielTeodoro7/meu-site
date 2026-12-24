@@ -66,9 +66,9 @@ O [player oficial da KICK](https://help.kick.com/pt-BR/articles/8010826-como-faz
 
 ## Publicação e segurança
 
-O site no GitHub Pages é estático. **O endereço do GT Studio é público; ele não é uma área privada nem autenticação de servidor.** A opção de publicação verifica a identidade no GitHub, e a API só aceita gravações de uma credencial autorizada no repositório. A página não deve servir para guardar rascunhos confidenciais ou dados pessoais. O backend Java em `backend/` não faz parte do deploy.
+O GitHub Pages é estático. **O GT Studio publicado é um editor público, não um painel privado.** Ele gera prévias, rascunhos e arquivos de exportação, mas não recebe credenciais nem publica. Não use o editor público para rascunhos confidenciais. O backend Java em `backend/` não faz parte do deploy.
 
-Para evitar digitar uma credencial no site, gere e revise o conteúdo localmente e publique pela interface autenticada do GitHub, de preferência por uma branch e um pull request. Se usar a opção recolhida “Publicação direta com token” do Studio, use um token fine-grained de curta duração, limitado a este repositório e a `Contents: Read and write`, e mantenha 2FA na sua conta GitHub. Nunca coloque tokens no código, em arquivos do repositório ou em mensagens.
+Publique pela sua sessão autenticada no GitHub, de preferência por uma branch e um pull request. A opção antiga de publicação direta continua disponível apenas na cópia de desenvolvimento local, fora do pacote do Pages. Nunca coloque tokens no código, no repositório ou em mensagens.
 
 ### Publicar sem colar um token no Studio
 

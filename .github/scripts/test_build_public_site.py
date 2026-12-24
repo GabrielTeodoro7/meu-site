@@ -25,12 +25,24 @@ class BuildPublicSiteTest(unittest.TestCase):
                 (root / name).write_text("synthetic local fixture")
             (root / "jarvis-server").mkdir()
             (root / "jarvis-server/demo.js").write_text("synthetic server fixture")
+            (root / "assets/serra").mkdir()
+            (root / "media").mkdir()
+            retained = ("media/abertura-th.html", "media/other-video.webm")
+            retired = ("assets/serra/breu.webp", "media/th-breu-abertura.mp4",
+                       "media/th-breu-abertura.webm", "media/th-breu-abertura.vtt")
+            for name in retained + retired:
+                (root / name).write_text(name)
             subprocess.run(["bash", str(SCRIPT)], cwd=root, check=True)
             site = root / "_site"
-            for name in baseline | {"cinematic-intro.js", "creator.css", "jarvis-chat.js"}:
+            for name in baseline | {"cinematic.js", "creator.css", "jarvis-chat.js"}:
                 self.assertEqual((site / name).read_text(), name)
             self.assertTrue((site / "assets/example.svg").is_file())
-            for name in ("scratch-local.js", "scratch-local.css", "jarvis-server"):
+            for name in retained:
+                self.assertEqual((site / name).read_text(), name)
+            for name in retired:
+                self.assertFalse((site / name).exists())
+                self.assertEqual((root / name).read_text(), name)
+            for name in ("scratch-local.js", "scratch-local.css", "jarvis-server", "cinematic-intro.js", "cinematic-intro.css"):
                 self.assertFalse((site / name).exists())
 
 

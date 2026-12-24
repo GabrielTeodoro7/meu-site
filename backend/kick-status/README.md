@@ -15,7 +15,19 @@ reaproveita status vencido quando a atualização falha. Para mais de um process
 a integração precisa de cache compartilhado ou outra forma de limitar as
 consultas entre instâncias. Não copie a resposta original da KICK para o site.
 
-Não há serviço ativado, agendamento, nem mudança no Creator neste PR. O pacote
+O endpoint local é `GET /api/v1/kick/status`:
+
+```sh
+node backend/kick-status/server.mjs
+curl -i http://127.0.0.1:8787/api/v1/kick/status
+```
+
+Retorna HTTP 200 para estados confirmados ou 503 com `Retry-After: 15` quando
+não há confirmação. Sem credenciais não há chamadas externas. O servidor abre
+somente em loopback e não habilita CORS. Para produção, providencie um runtime
+autorizado, TLS, configuração de origem no gateway e uma única instância ou
+limitação compartilhada. Valide o início e o fim de uma transmissão real
+antes de conectar a interface. Não há serviço público ou mudança no Creator. O pacote
 do GitHub Pages exclui `backend/`. O player, o link da KICK e a agenda continuam
 funcionando como antes.
 

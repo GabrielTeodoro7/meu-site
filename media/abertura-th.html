@@ -1,36 +1,21 @@
-<!doctype html><html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TH vs. Breu | Abertura da live</title>
-<meta name="description" content="Assista à vinheta oficial de abertura das lives do TH.">
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transmissões do TH | Universo GT</title>
+<meta name="robots" content="noindex">
 <style>
-:root{color-scheme:dark;background:#161411;color:#fff5e4;font:1rem/1.55 system-ui,sans-serif}
-body{margin:0}[hidden]{display:none}button{color:#17130c;background:#ffcf80;font:inherit;font-weight:750;min-height:44px;border:0;border-radius:.5rem;padding:.5rem 1rem;cursor:pointer}main{max-width:54rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
-h1{font-size:clamp(2.1rem,7vw,4rem);line-height:1.05;margin:.4rem 0}.tag{color:#ffcf80;font-weight:750;letter-spacing:.14em}
-video{display:block;width:100%;aspect-ratio:16/9;background:#100e0c;border-radius:.75rem;margin:1.25rem 0}
-a{color:#ffcf80;text-underline-offset:.18em}a:focus-visible,button:focus-visible,video:focus-visible,summary:focus-visible{outline:3px solid #ffcf80;outline-offset:4px}
-nav a{display:inline-flex;align-items:center;min-height:44px}details{margin:1rem 0}summary{cursor:pointer;font-weight:650}
+:root{color-scheme:dark;background:#101421;color:#f3f5ff;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:35rem;margin:10vh auto;padding:0 1.25rem}
+a{display:inline-flex;align-items:center;min-height:44px;color:#f1c579;text-underline-offset:.2em}
+a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 </style>
-</head><body><main>
-<nav aria-label="Navegação da vinheta"><a href="../#aovivo">← Voltar para Ao vivo</a></nav>
-<p class="tag">TH · VINHETA DE ABERTURA</p><h1>TH vs. Breu</h1>
-<p>Uma encarada antes de começar a live.</p>
-<button id="play-opening" type="button" hidden>Reproduzir vinheta</button>
-<video id="opening" hidden controls playsinline preload="none" tabindex="0" aria-label="Vídeo da abertura: TH vs. Breu">
-<track kind="captions" srclang="pt-BR" label="Português" src="th-breu-abertura.vtt">
-Seu navegador não consegue reproduzir o vídeo. <a href="th-breu-abertura.mp4">Abrir MP4</a>.
-</video>
-<details><summary>Descrição da vinheta</summary><p>Em um terraço sob chuva, TH encara Breu, visto por trás. TH pisca, espera e sorri de canto. A chuva e um trovão acompanham a frase na tela: “A live vai começar”.</p></details>
-<a href="th-breu-abertura.mp4" download>Baixar a abertura (MP4)</a>
-<script>
-const play=document.getElementById("play-opening"),player=document.getElementById("opening");
-play.hidden=false;
-play.addEventListener("click",()=>{
-  const mp4='video/mp4; codecs="avc1.640028, mp4a.40.2"';
-  player.src=player.canPlayType(mp4)?"th-breu-abertura.mp4":"th-breu-abertura.webm";
-  player.hidden=false;
-  play.hidden=true;
-  player.focus();
-  player.play().catch(()=>{});
-},{once:true});
-</script>
-</main></body></html>
+</head>
+<body><main>
+<p>TH / UNIVERSO GT</p>
+<h1>Encontre as lives do TH.</h1>
+<p>A abertura antiga saiu do ar. Os canais oficiais e a agenda ficam na seção Ao Vivo.</p>
+<a href="../#aovivo">Ir para Ao Vivo</a>
+</main></body>
+</html>

@@ -1,51 +1,25 @@
-const { test, expect } = require('@playwright/test');
+const {test,expect}=require('@playwright/test');
 
-test('official TH opening is opt-in and linked from mobile Creator', async ({ page }) => {
-  await page.setViewportSize({width:320,height:700});
-  await page.route('https://**/*', route=>route.abort());
-  const clips=[];
-  page.on('request',r=>{if(/\/th-breu-abertura\.(?:mp4|webm)$/.test(new URL(r.url()).pathname))clips.push(r.url());});
-  await page.goto('/#aovivo');
-  const link=page.locator('#aovivo').getByRole('link',{name:'Ver vinheta de abertura'});
-  await expect(link).toBeVisible();
-  expect(clips).toEqual([]);
-  await link.press('Enter');
-  await expect(page.getByRole('heading',{name:'TH vs. Breu'})).toBeVisible();
-  const video=page.locator('video');
-  await expect(video).toBeHidden();
-  await expect(video).toHaveAttribute('preload','none');
-  await expect(video).toHaveAttribute('playsinline','');
-  await expect(video).toHaveAttribute('controls','');
-  await expect(video).not.toHaveAttribute('autoplay','');
-  expect(await video.evaluate(el=>el.paused)).toBe(true);
-  expect(clips).toEqual([]);
-  const request=page.waitForRequest(r=>/\/th-breu-abertura\.(?:mp4|webm)$/.test(new URL(r.url()).pathname));
-  await page.getByRole('button',{name:'Reproduzir vinheta'}).press('Enter');
-  await request;
-  await expect(video).toBeVisible();
-  await expect(video).toHaveAttribute('src',/th-breu-abertura\.(?:mp4|webm)$/);
-  await expect(video).toBeFocused();
-  await expect(video.locator('track')).toHaveAttribute('srclang','pt-BR');
-  const box=await video.boundingBox();
-  expect(box.x+box.width).toBeLessThanOrEqual(320);
-  await page.getByRole('link',{name:'Voltar para Ao vivo'}).press('Enter');
-  await expect(page).toHaveURL(/#aovivo$/);
-});
-
-
-test('opening plays in browsers without AVC/AAC support', async ({ page }) => {
-  await page.addInitScript(()=>{
-    const supported=HTMLMediaElement.prototype.canPlayType;
-    HTMLMediaElement.prototype.canPlayType=function(type){
-      return type.includes('avc1')?'':supported.call(this,type);
-    };
+for(const width of [320,1366]){
+  test('A entrada do TH não carrega a vinheta retirada em '+width+'px',async({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.route('https://player.kick.com/**',r=>r.abort());
+    const old=[];
+    page.on('request',r=>{if(/breu|abertura-th\.html/i.test(new URL(r.url()).pathname))old.push(r.url())});
+    await page.goto('/');
+    await expect(page.locator('#aovivo')).toBeAttached();
+    await expect(page.locator('a[href*="abertura-th"],a[href*="breu"]')).toHaveCount(0);
+    await page.locator('#conteudo').scrollIntoViewIfNeeded();
+    await expect(page.locator('#conteudo .cena img')).toHaveAttribute('alt',/letreiro TH/);
+    await expect(page.getByText(/TH vs\. Breu/i)).toHaveCount(0);
+    expect(old).toEqual([]);
   });
+}
+
+test('O endereço antigo leva às transmissões sem tocar mídia',async({page})=>{
   await page.goto('/media/abertura-th.html?v=2');
-  const button=page.getByRole('button',{name:'Reproduzir vinheta'});
-  await button.press('Enter');
-  const player=page.locator('#opening');
-  await expect(player).toHaveAttribute('src','th-breu-abertura.webm');
-  await expect.poll(()=>player.evaluate(v=>v.videoWidth)).toBe(1920);
-  await expect.poll(()=>player.evaluate(v=>v.currentTime)).toBeGreaterThan(0.05);
-  await expect(page.getByRole('link',{name:'Baixar a abertura'})).toHaveAttribute('href','th-breu-abertura.mp4');
+  await expect(page.locator('video,audio,iframe')).toHaveCount(0);
+  await page.getByRole('link',{name:'Ir para Ao Vivo'}).press('Enter');
+  await expect(page).toHaveURL(/\/#aovivo$/);
+  await expect(page.locator('#aovivo')).toBeInViewport();
 });

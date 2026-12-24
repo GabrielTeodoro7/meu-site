@@ -25,7 +25,6 @@ export function setup(loadConfig,repaint){
     videos.textContent='Carregando vídeos…';
     try{
       await loadConfig(()=>{
-        broadcast.replaceChildren();
         status.textContent='Agenda a definir';
         status.dataset.livePhase='unknown';
         date.textContent='A definir';

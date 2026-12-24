@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
-const scene=()=>import("./creator-cut.js?v=9").catch(()=>{});
+const scene=()=>import("./creator-cut.js?v=11").catch(()=>{});
 addEventListener("scroll",scene,{once:true,passive:true});
 if(location.hash==="#aovivo")scene();
 const menu=$("creator-menu"),nav=$("creator-nav"),header=nav.closest(".creator-header");
@@ -346,9 +346,6 @@ function schedule(){
 function channels(available){
   const broadcast=$("live-links");
   if(!available){
-    broadcast.append(link("Assistir na KICK","https://kick.com/souoth",true));
-    broadcast.append(link("Abrir YouTube","https://www.youtube.com/@ugabrielteodoro",true));
-    broadcast.append(link("Abrir perfil oficial no TikTok","https://www.tiktok.com/@ugabrielteodoro",true));
     const status=$("live-status");
     status.textContent="Agenda indisponível";
     status.dataset.livePhase="unavailable";
@@ -356,16 +353,32 @@ function channels(available){
     $("live-countdown").textContent="Não foi possível consultar a agenda agora.";
     return;
   }
+  const liveLinks=[];
   Object.entries(config.channels||{}).forEach(([k,v])=>{
     const href=url(v,k);
-    if(!href||!labels[k])return;
-    $("creator-social").append(link(labels[k],href));
-    $("community-links").append(link(labels[k],href));
-    if(["tiktok","kick","twitch","youtube"].includes(k))
-      broadcast.append(link(k==="kick"?"Assistir na KICK":k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true));
+    if(!href||!Object.hasOwn(labels,k))return;
+    for(const id of ["creator-social","community-links"]){
+      const root=$(id);
+      const existing=Array.from(root.children).find(a=>a.dataset.creatorChannel===k);
+      if(existing){existing.href=href;continue}
+      const shortcut=link(labels[k],href);
+      shortcut.dataset.creatorChannel=k;
+      root.append(shortcut);
+    }
+    if(["tiktok","kick","twitch","youtube"].includes(k)){
+      const channel=link(k==="kick"?"Assistir na KICK":k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true);
+      channel.dataset.liveChannel=k;
+      liveLinks.push(channel);
+    }
   });
-  if(!broadcast.childElementCount)
-    broadcast.append(node("p","Nenhum canal de transmissão publicado.","muted"));
+  const focused=document.activeElement;
+  const focusWasInside=broadcast.contains(focused);
+  const nextFocus=focusWasInside&&(liveLinks.find(a=>a.dataset.liveChannel===focused.dataset.liveChannel)||liveLinks[0]||$("next-live"));
+  broadcast.replaceChildren(...(liveLinks.length?liveLinks:[node("p","Nenhum canal de transmissão publicado.","muted")]));
+  if(nextFocus){
+    if(nextFocus===$("next-live"))nextFocus.tabIndex=-1;
+    nextFocus.focus({preventScroll:true});
+  }
   schedule();
 }
 async function share(status){
@@ -471,7 +484,7 @@ $("next-live").textContent="Verificando horário";
 $("live-countdown").textContent="";
 loadConfig().catch(()=>{
   channels(false);
-  import("./live-config-retry.js?v=2").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
+  import("./live-config-retry.js?v=3").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
 }).finally(()=>{configPending=false;repaint()});
 function repaint(){
   // Keep the native dialog's return-focus target connected while it is open.

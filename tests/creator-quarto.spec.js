@@ -102,6 +102,25 @@ for(const caminho of ['botão','preferências']){
   });
 }
 
+test('O recorte da seção em um link direto não altera o ponto de leitura',async({page})=>{
+  await page.setViewportSize({width:600,height:900});
+  await preparar(page);
+  await page.goto('/#fe');
+  const secao=page.locator('#fe');
+  const posicoes=await secao.evaluate(e=>{
+    const a=e.getAnimations().find(x=>x.animationName==='recorte');
+    if(!a)return null;
+    a.pause();
+    a.currentTime=0;
+    const antes=e.getBoundingClientRect().top;
+    a.currentTime=300;
+    return {delta:Math.abs(e.getBoundingClientRect().top-antes),recorte:getComputedStyle(e).clipPath};
+  });
+  expect(posicoes).not.toBeNull();
+  expect(posicoes.recorte).toMatch(/^inset/);
+  expect(posicoes.delta).toBeLessThanOrEqual(2);
+});
+
 test('Quem pede menos movimento no aparelho começa parado e pode ligar',async({page})=>{
   await preparar(page);
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -171,30 +190,34 @@ test('As datas da Resenha saem por extenso e o resumo termina numa palavra intei
   await expect(page.locator('#creator-feed .card p.muted')).toHaveText(/palavra…$/);
 });
 
-test('Mantém a leitura quando uma seção acima cresce logo após ligar a animação',async({page})=>{
-  await page.setViewportSize({width:600,height:900});
-  await preparar(page);
-  await page.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
-  await page.goto('/#fe');
-  await expect(page.locator('#fe>.cena img')).toHaveAttribute('src',/fe\.webp/);
-  await page.addStyleTag({content:'*{overflow-anchor:none!important}'});
-  const secao=page.locator('#fe');
-  await expect(page.locator('#creator-feed .card')).toBeVisible();
-  const topo=()=>secao.evaluate(e=>Math.round(e.getBoundingClientRect().top));
-  await expect.poll(async()=>{const y=await topo();await page.waitForTimeout(320);return Math.abs(y)<120&&y===await topo()},{timeout:15000}).toBe(true);
-  const antes=await topo();
-  const c=await page.getByRole('button',{name:'Ligar animação'}).boundingBox();
-  await page.mouse.click(c.x+c.width/2,c.y+c.height/2);
-  await expect(page.getByRole('button',{name:'Parar animação'})).toBeVisible();
-  await page.waitForTimeout(150);
-  const anterior=page.locator('#conteudo');
-  const crescer=(e,n)=>{e.style.minHeight=(e.offsetHeight+n)+'px'};
-  await anterior.evaluate(crescer,160);
-  await page.waitForTimeout(100);
-  await expect.poll(async()=>Math.abs(await topo()-antes)).toBeLessThanOrEqual(2);
-  await page.mouse.wheel(0,500);
-  await expect.poll(topo).toBeLessThan(-200);
-  const livre=await topo();
-  await anterior.evaluate(crescer,150);
-  await expect.poll(async()=>await topo()-livre).toBeGreaterThan(50);
-});
+for(const [mudanca,crescer] of [
+  ['uma seção acima cresce',(e,n)=>{e.style.minHeight=(e.offsetHeight+n)+'px'}],
+  ['a margem acima cresce',(e,n)=>{e.style.marginBottom=(parseFloat(getComputedStyle(e).marginBottom)+n)+'px'}]
+]){
+  test('Mantém a leitura quando '+mudanca+' logo após ligar a animação',async({page})=>{
+    await page.setViewportSize({width:600,height:900});
+    await preparar(page);
+    await page.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
+    await page.goto('/#fe');
+    await expect(page.locator('#fe>.cena img')).toHaveAttribute('src',/fe\.webp/);
+    await page.addStyleTag({content:'*{overflow-anchor:none!important}'});
+    const secao=page.locator('#fe');
+    await expect(page.locator('#creator-feed .card')).toBeVisible();
+    const topo=()=>secao.evaluate(e=>Math.round(e.getBoundingClientRect().top));
+    await expect.poll(async()=>{const y=await topo();await page.waitForTimeout(320);return Math.abs(y)<120&&y===await topo()},{timeout:15000}).toBe(true);
+    const antes=await topo();
+    const c=await page.getByRole('button',{name:'Ligar animação'}).boundingBox();
+    await page.mouse.click(c.x+c.width/2,c.y+c.height/2);
+    await expect(page.getByRole('button',{name:'Parar animação'})).toBeVisible();
+    await page.waitForTimeout(150);
+    const anterior=page.locator('#conteudo');
+    await anterior.evaluate(crescer,160);
+    await page.waitForTimeout(100);
+    await expect.poll(async()=>Math.abs(await topo()-antes)).toBeLessThanOrEqual(2);
+    await page.mouse.wheel(0,500);
+    await expect.poll(topo).toBeLessThan(-200);
+    const livre=await topo();
+    await anterior.evaluate(crescer,150);
+    await expect.poll(async()=>await topo()-livre).toBeGreaterThan(50);
+  });
+}

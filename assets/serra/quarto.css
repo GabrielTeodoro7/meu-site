@@ -65,10 +65,6 @@
 .quarto #aovivo>.card{margin-top:40px!important;padding:0;border:0;background:none}
 
 /* Vídeos, resenha, comunidade e parcerias: texto direto, sem caixa em volta. */
-.quarto .creator-main .breu{min-height:0;padding:0;margin:4px 0 30px;background:none;overflow:visible}
-.quarto .breu::before,.quarto .breu::after{content:none}
-.quarto .breu span{font-size:clamp(30px,3.1vw,58px);color:var(--fire)}
-.quarto .breu:hover span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 .quarto .creator-section .search-field{background:#04121c9e;border:1px solid #ffffff5c;border-radius:8px;color:#fff}
 .quarto .creator-feed{display:block}
 .quarto :is(.creator-feed .card,#creator-posts>*){margin:0;padding:22px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}

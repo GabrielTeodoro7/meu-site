@@ -13,11 +13,11 @@ for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,768],[1440,900
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto('/');
     await expect(page.locator('html')).toHaveClass(/quarto/);
-    for(const alvo of ['.creator-hero','#aovivo','.breu','#lifestyle']){
+    for(const alvo of ['.creator-hero','#aovivo','#conteudo','#lifestyle']){
       await page.locator(alvo).evaluate(e=>e.scrollIntoView({behavior:'instant',block:'start'}));
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     }
-    await expect(page.locator('.breu')).toHaveAttribute('href',/abertura-th.html/);
+    await expect(page.getByRole('link',{name:'Letreiro · Redes do TH'})).toHaveAttribute('href','#redes');
     await expect(page.locator('.life-card.ready').first()).toBeAttached();
     expect(errors).toEqual([]);
   });
@@ -81,7 +81,7 @@ test('Os sete objetos funcionam por toque com e sem JavaScript',async({browser})
   for(const javaScriptEnabled of [true,false]){
     const page=await browser.newPage({javaScriptEnabled,hasTouch:true,viewport:{width:320,height:640},reducedMotion:'reduce'});
     try{
-      for(const [i,target] of ['#aovivo','#conteudo','#historia','#muay-thai','#gt-arcade','#fe','media/abertura-th.html?v=2'].entries()){
+      for(const [i,target] of ['#aovivo','#conteudo','#historia','#muay-thai','#gt-arcade','#fe','#redes'].entries()){
         await page.goto('/');
         const point=page.locator('.pontos a').nth(i);
         await expect(point).toHaveAttribute('href',target);
