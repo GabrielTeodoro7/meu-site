@@ -55,7 +55,7 @@ export default function initChat() {
     [/\b(launch\s?control)\b/, 'O LaunchControl organiza pedidos de manutenção e orçamentos entre clientes, oficinas e fornecedores. O back-end usa Java e Spring Boot.', 'pro.html#projeto-launchcontrol', 'Ver LaunchControl no Modo Pro'],
     [/\b(aprimore)\b/, 'O Aprimore 6.0 reúne atividades, rotina escolar e recursos de acessibilidade. A plataforma usa React 19, TypeScript, TanStack Start e Supabase.', 'pro.html#projeto-aprimore', 'Ver Aprimore no Modo Pro'],
     [/\b(acend[ea]r? o palco|jogo do palco|quebra-cabeca do palco)\b|^palco[?!. ]*$/, stageRules, stageHref, 'Jogar Acende o Palco'],
-    [/\b(lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
+    [/\b(microfone|lives?|agenda|tiktok|kick|twitch|transmiss\w*|ao vivo)\b/, 'Confira a área Ao Vivo para ver os canais e saber se há um horário anunciado.', '#aovivo', 'Abrir Ao Vivo'],
     [/\b(controle|arcade|minigames?|jogar|reflexo|memoria|recordes?|melhor marca|melhor tempo|modo desafio|modo classico|modo rapido|(?:4|6|8|quatro|seis|oito) pares)\b/, 'No Arcade tem Reflexo, Memória de Sinais e Acende o Palco.', '#gt-arcade', 'Abrir o Arcade'],
     [/\b(resenha|blog|posts?|publica\w*)\b/, 'A Resenha reúne as publicações do site. Dá para ler por lá mesmo.', '#resenha', 'Abrir a Resenha'],
     [/\b(crucifixo|catolic\w*|igreja|fe|rezar|rosario)\b/, 'Na área de Fé Católica você encontra o espaço de oração do site.', '#fe', 'Abrir Fé Católica'],
@@ -278,7 +278,11 @@ export default function initChat() {
     while (log.children.length >= 11) log.firstElementChild.remove();
     bubble(question,true);
     const key = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    if (/\b(microfone|voz|ditar|ditado|ouvir resposta)\b/.test(key)) {
+    // A pergunta sobre o objeto do estúdio continua levando a Ao Vivo.
+    const asksForVoice = /\b(voz|ditar|ditado|ouvir resposta)\b/.test(key) ||
+      (/\bmicrofone\b/.test(key) && /\b(ativ\w*|lig\w*|permit\w*|configur\w*|acesso|permissao|meu microfone)\b/.test(key)
+        && !/\bmicrofone (?:do|de) (?:quarto|estudio|th|gabriel)\b/.test(key));
+    if (asksForVoice) {
       const hasControls = chat.querySelector('.voice-trigger:not(:disabled), .voice-tools');
       bubble(hasControls
         ? 'As opções de voz estão aqui no painel. Leitura e ditado dependem dos recursos locais em português do seu navegador. O microfone só liga quando você escolhe ditar. Isso não é a voz do ChatGPT.'
