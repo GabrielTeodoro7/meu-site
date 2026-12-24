@@ -35,3 +35,24 @@ Teste local, sem conta ou chamadas externas:
 ```sh
 node --test backend/kick-status/*.test.mjs
 ```
+
+## Opção Cloudflare Workers Free, ainda só em teste local
+
+O Worker lê um único Durable Object SQLite para `souoth`. Guarda o último
+resultado confirmado por 60 segundos e o estado desconhecido por 15 segundos,
+inclusive entre reinícios do objeto. Não repassa dados da KICK além de
+`status` e `checkedAt`. O CORS permite leitura pelo domínio oficial do site;
+o limite real de consultas à KICK vem do cache compartilhado, não do CORS.
+
+Para repetir o teste local com Miniflare 5 e SQLite em uma máquina com Node 22+:
+```sh
+tmp=$(mktemp -d)
+npm install --prefix "$tmp" --ignore-scripts --no-audit --no-fund miniflare@5.20261217.1
+NODE_PATH="$tmp/node_modules" node backend/kick-status/worker-smoke.cjs
+```
+Esse teste substitui todas as chamadas externas por respostas locais. O
+`wrangler.toml` preserva a rejeição de redirecionamentos e vem sem rota pública.
+Não execute deploy, nem crie segredo, só para testar. O plano da conta ainda
+precisa ser verificado. Consulte os
+[limites do Worker](https://developers.cloudflare.com/workers/platform/limits/)
+e [do SQLite](https://developers.cloudflare.com/durable-objects/platform/pricing/).
