@@ -85,7 +85,7 @@
     return style ||= new Promise((resolve,reject)=>{
       const link=document.createElement('link');
       link.rel='stylesheet';
-      link.href='./jarvis-dialog.css?v=2'+(failures?'&retry='+failures:'');
+      link.href='./jarvis-dialog.css?v=3'+(failures?'&retry='+failures:'');
       const clearHandlers=()=>{link.onload=link.onerror=null;cancelStyle=null;};
       link.onload=()=>{clearHandlers();resolve();};
       cancelStyle=link.onerror=()=>{
