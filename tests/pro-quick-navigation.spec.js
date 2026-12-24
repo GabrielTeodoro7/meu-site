@@ -216,3 +216,27 @@ for (const width of [320, 1440]) {
     await expect(page.locator('html')).toHaveAttribute('data-accent','violet');
   });
 }
+
+test('Pro preserves the animation choice before the photo module is available', async ({page}) => {
+  await page.setViewportSize({width:320,height:760});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  let release;
+  const blocked = new Promise(resolve => { release=resolve; });
+  let hold=true;
+  await page.route('**/assets/pro/fotos.js?*',async route=>{
+    if(hold) await blocked;
+    await route.continue().catch(()=>{});
+  });
+  await page.goto('/pro.html');
+  await page.locator('#gt-customize').click();
+  await page.locator('#gt-motion-pref').uncheck();
+  await page.getByRole('button',{name:'Concluir',exact:true}).click();
+  try {
+    hold=false;
+    await page.reload({waitUntil:'domcontentloaded'});
+    await expect(page.locator('html')).toHaveAttribute('data-gt-motion','off');
+    await expect(page.locator('#gt-motion-pref')).not.toBeChecked();
+  } finally {
+    release();
+  }
+});

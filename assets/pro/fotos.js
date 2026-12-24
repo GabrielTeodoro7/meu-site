@@ -79,12 +79,12 @@ function avisar(texto){
   requestAnimationFrame(()=>{aviso.textContent=texto});relogio=setTimeout(()=>{aviso.hidden=true},3000);
 }
 
-export async function trocar(aplicar){
-  const liga=!gtAnima();
-  if(!liga){await folha();turma()}
+export async function trocar(aplicar,liga,atual){
+  if(!atual())return;
+  if(!liga){await folha();if(!atual())return;turma()}
   const voltar=marcar();
   aplicar(liga);await null; // app.js e direcao.js reagem à troca antes da medida
-  voltar();vigiar();avisar(liga?"Animação ligada.":"Animação desligada. Agora em fotos.");
+  voltar();vigiar();if(atual())avisar(liga?"Animação ligada.":"Animação desligada. Agora em fotos.");
 }
 
 const voltar=marcar(true);montar();voltar();

@@ -13,16 +13,32 @@
   motion.checked = gtAnima();
   accent.addEventListener("change", () => save("gt-accent", root.dataset.accent = accent.value));
 
-  // "sempre" registra que a pessoa pediu animação mesmo com o aparelho pedindo menos movimento.
-  function animate(on) {
-    root.dataset.gtMotion = on ? "on" : "off";
-    if (on && !gtAnima()) root.dataset.gtMotion = "sempre";
+  let request = 0;
+  let pending = null;
+  function changeMotion(on) {
+    const id = ++request;
+    const current = () => id === request;
+    const limited = navigator.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mode = !on ? "off" : limited ? "sempre" : "on";
+    // Guardar a escolha não depende de baixar as fotos ou de concluir a transição.
+    save("gt-motion-pref", mode);
     motion.checked = on;
-    save("gt-motion-pref", root.dataset.gtMotion);
+    pending = on;
+    const apply = () => {
+      if (!current()) return;
+      root.dataset.gtMotion = mode;
+      motion.checked = on;
+    };
+    if (gtAnima() === on) {
+      apply();
+      pending = null;
+      return;
+    }
+    import("./fotos.js?v=3").then(photos => photos.trocar(apply,on,current)).catch(apply).finally(() => {
+      if (current()) pending = null;
+    });
   }
-  // fotos.js mantém o ponto da leitura. Sem ele, a troca acontece do mesmo jeito.
-  const swap = () => import("./fotos.js?v=2").then(photos => photos.trocar(animate), () => animate(!gtAnima()));
-  motion.addEventListener("change", swap);
-  document.querySelector("#anima").addEventListener("click", swap);
+  motion.addEventListener("change", () => changeMotion(motion.checked));
+  document.querySelector("#anima").addEventListener("click", () => changeMotion(!(pending ?? gtAnima())));
   document.querySelector("#gt-customize").onclick = () => panel.showModal();
 })();
