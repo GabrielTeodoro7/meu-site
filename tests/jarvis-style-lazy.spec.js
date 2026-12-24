@@ -67,3 +67,24 @@ test('a slow JARVIS launch does not interrupt someone who moves on',async({page}
     await expect(button).toBeFocused();
   }finally{release()}
 });
+
+test('JARVIS question placeholder has readable contrast in mobile view', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const ratio=await page.getByLabel('Sua pergunta').evaluate(input=>{
+    const color = value => value.match(/[\d.]+/g).slice(0,3).map(Number);
+    const luminance = channels => channels.reduce((sum,byte,i)=>{
+      const x=byte/255;
+      return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    },0);
+    const placeholder = getComputedStyle(input,'::placeholder');
+    const bg=color(getComputedStyle(input).backgroundColor);
+    const raw=color(placeholder.color);
+    const opacity=Number(placeholder.opacity);
+    const fg=raw.map((v,i)=>v*opacity+bg[i]*(1-opacity));
+    const levels=[luminance(fg),luminance(bg)].sort((a,b)=>a-b);
+    return (levels[1]+.05)/(levels[0]+.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+});

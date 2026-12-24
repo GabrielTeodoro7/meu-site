@@ -10,6 +10,7 @@
 #gt-chat-log a{display:inline-block;color:#9bf6ff;text-decoration:underline}
 #gt-chat form label{display:block;margin-bottom:3px}
 #gt-chat input{flex:1;min-width:0;width:100%;min-height:44px;padding:8px;background:#0b1422;color:white;border:1px solid #7890af;border-radius:8px;font-size:16px}
+#gt-chat input::placeholder{color:#a5b7cb;opacity:1}
 #gt-chat footer{margin-top:8px;flex-wrap:wrap}
 #gt-brief{margin-top:10px;padding:8px;border:1px solid #5382ae;border-radius:10px}
 #gt-brief summary{cursor:pointer;color:#9bf6ff;font-weight:700}
