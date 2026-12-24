@@ -21,3 +21,22 @@ test('JARVIS lists only validated channels that are actually shown in Ao Vivo',a
   await dialog.getByRole('link',{name:'Abrir Ao Vivo'}).press('Enter');
   await expect(page.locator('#aovivo h2')).toBeFocused();
 });
+
+test('JARVIS answers microphone questions without opening the live section or requesting audio',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const voiceRequests=[];
+  page.on('request',request=>{if(new URL(request.url()).pathname.endsWith('/voice.js')) voiceRequests.push(request.url())});
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.getByLabel('Sua pergunta');
+  await input.fill('Como ativo o microfone?');
+  await input.press('Enter');
+  const reply=dialog.locator('#gt-chat-log p').last();
+  await expect(reply).toContainText('não é a voz do ChatGPT');
+  await expect(reply.getByRole('link',{name:'Abrir Ao Vivo'})).toHaveCount(0);
+  expect(voiceRequests).toHaveLength(0);
+  await input.fill('Onde vejo a live?');
+  await input.press('Enter');
+  await expect(reply.getByRole('link',{name:'Abrir Ao Vivo'})).toBeVisible();
+});

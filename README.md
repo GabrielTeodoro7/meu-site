@@ -3,7 +3,7 @@
 [Site no ar](https://gabrielteodoro7.github.io/meu-site/) · [Modo Pro](https://gabrielteodoro7.github.io/meu-site/pro.html) · [GT Studio (página pública)](https://gabrielteodoro7.github.io/meu-site/admin.html)
 
 - **TH (Gabriel Teodoro)** é o creator do Universo GT. A entrada principal reúne: transmissões, melhores momentos, fé, lifestyle, resenha e GT Arcade. A abertura cinematográfica pode ser iniciada manualmente; a reprodução automática fica nas preferências. Preferências, favoritos e recordes ficam no dispositivo.
-- **J.A.R.V.I.S.** funciona por texto e ajuda a encontrar seções e conteúdos do próprio site. Não usa microfone nem oferece voz na versão publicada.
+- **J.A.R.V.I.S.** funciona por texto e ajuda a encontrar seções e conteúdos do próprio site. Em navegadores compatíveis, **Opções de voz** permite ouvir respostas com uma voz local em português do Brasil e, se houver reconhecimento local, ditar a pergunta. O microfone só é acionado ao clicar em **Ditar pergunta**; revise o texto antes de enviar. Não usa a voz do ChatGPT.
 - **[Portfólio profissional](https://gabrielteodoro7.github.io/meu-site/pro.html)** abre diretamente no trabalho de Gabriel Teodoro. Inclui o [currículo em PDF](https://gabrielteodoro7.github.io/meu-site/assets/pro/Gabriel-Teodoro.pdf), [LinkedIn](https://www.linkedin.com/in/gabriel-teodoro-07718a37b), quatro demonstrações locais e um [contato para oportunidades](https://gabrielteodoro7.github.io/meu-site/pro.html#contato). Os dados públicos do GitHub são consultados ao entrar em Projetos ou chegar à lista pela rolagem.
 - **GT Studio** permite preparar publicações, visualizar o texto e editar a configuração de canais e agenda. Dados publicados estão em `posts/`, `posts.json` e `creator.json`.
 
