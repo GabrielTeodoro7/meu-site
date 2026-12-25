@@ -19,21 +19,36 @@ test.describe('Ao vivo sem JavaScript',()=>{
 });
 
 test('link de live mantém foco quando a configuração chega depois',async({page})=>{
-  let liberar;
+  // Este cenário é sobre o teclado e a agenda, sem WebGL ou iframe de terceiros.
+  await page.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
+  await page.route('https://player.kick.com/**',route=>route.abort());
+  let liberar,avisar;
   const wait=new Promise(resolve=>liberar=resolve);
-  await page.route('**/creator.json',async route=>{
+  const pedido=new Promise(resolve=>avisar=resolve);
+  const config=url=>new URL(url).pathname==='/creator.json';
+  await page.route(config,async route=>{
+    avisar();
     await wait;
     await route.fulfill({json:{channels:{kick,youtube,tiktok},videos:[],nextLive:null}});
   });
   try{
-    await page.goto('/#aovivo');
+    await page.goto('/',{waitUntil:'domcontentloaded'});
+    await pedido;
+    await page.locator('h1').press('Shift');
+    await expect(page.locator('html')).toHaveClass(/quarto/);
     const link=links(page).getByRole('link',{name:/Assistir na KICK/});
     await expect(link).toBeVisible();
-    await link.focus();
+    const original=await link.elementHandle();
+    // Isola a atualização da agenda do navegador ainda resolvendo um fragmento inicial.
+    await page.locator('#aovivo').focus();
+    await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
+    const chegada=page.waitForResponse(response=>config(response.url()));
     liberar();
+    await (await chegada).finished();
     await expect(page.locator('#live-status')).toHaveText('Agenda a definir');
     await expect(links(page).getByRole('link')).toHaveCount(3);
+    expect(await original.evaluate(el=>el.isConnected)).toBe(true);
     await expect(link).toBeFocused();
   }finally{liberar()}
 });
