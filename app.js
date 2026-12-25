@@ -270,7 +270,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     switcher.textContent = switcher.title = moving ? "Parar animação" : "Ligar animação";
     const sheet = document.getElementById("fotos-css");
     if(sheet)sheet.media = moving ? "not all" : "all";
-    if(moving)import("./assets/filme/direcao.js?v=3").catch(()=>{});
+    if(moving)import("./assets/filme/direcao.js?v=4").catch(()=>{});
     else if(!navigator.connection?.saveData)import("./assets/pro/fotos.js?v=3").catch(()=>{});
   }
   function update(){
