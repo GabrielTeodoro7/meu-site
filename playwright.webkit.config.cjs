@@ -1,0 +1,18 @@
+const {defineConfig}=require('@playwright/test');
+
+module.exports=defineConfig({
+  testDir:'./tests',
+  // Só fluxos com asserções independentes do motor; a suíte Chromium inteira continua obrigatória.
+  testMatch:['**/creator-hotspot-anchor.spec.js','**/creator-quarto-css-fallback.spec.js',
+    '**/creator-social-fallback.spec.js','**/live-channel-first-paint.spec.js','**/pro-first-paint.spec.js'],
+  workers:1,
+  retries:0,
+  timeout:30000,
+  globalTimeout:120000,
+  use:{baseURL:'http://127.0.0.1:8081',browserName:'webkit',reducedMotion:'reduce'},
+  webServer:{
+    command:'python3 -m http.server 8081 --bind 127.0.0.1 --directory _site',
+    url:'http://127.0.0.1:8081',
+    reuseExistingServer:false,
+  },
+});

@@ -30,6 +30,7 @@ test('link de live mantém foco quando a configuração chega depois',async({pag
     const link=links(page).getByRole('link',{name:/Assistir na KICK/});
     await expect(link).toBeVisible();
     await link.focus();
+    await expect(link).toBeFocused();
     liberar();
     await expect(page.locator('#live-status')).toHaveText('Agenda a definir');
     await expect(links(page).getByRole('link')).toHaveCount(3);

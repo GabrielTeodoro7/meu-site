@@ -420,6 +420,7 @@ function channels(available){
     if(["tiktok","kick","twitch","youtube"].includes(k)){
       const channel=link(k==="kick"?"Assistir na KICK":k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k],href,true);
       channel.dataset.liveChannel=k;
+      channel.tabIndex=0;
       liveLinks.push(channel);
     }
   });

@@ -95,6 +95,18 @@ npx playwright test --config=playwright.config.cjs
 
 Não inicie o servidor manualmente enquanto roda os testes: a configuração Playwright inicia seu próprio servidor na porta 8080. A hospedagem usa o workflow `pages.yml` para publicar apenas arquivos públicos da branch `main`, depois que os testes passarem. A mesma suíte roda em pull requests destinados à `main`.
 
+A checagem WebKit roda em paralelo sobre o pacote público: links oficiais sem
+JavaScript, navegação do quarto após girar a tela, recuperação sem a folha do
+quarto e capa do Modo Pro enquanto o 3D carrega. É um navegador simulado, não
+substitui testar Safari no iPhone. Para repetir a checagem localmente, após
+instalar a dependência do Playwright indicada acima:
+
+```sh
+npx playwright install webkit
+bash .github/scripts/build_public_site.sh
+npx playwright test --config=playwright.webkit.config.cjs
+```
+
 ### Verificar os estilos públicos
 
 Rode `python3 .github/scripts/check_public_css.py` antes de abrir o PR. A
