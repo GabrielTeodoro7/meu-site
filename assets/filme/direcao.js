@@ -75,7 +75,7 @@ async function ligar(){
   $("main").before(tela);tela.after(iris);
   return {gl,tela,desenhar,plano:m.plano,qualidade:Math.min(1.5e6,Math.max(5e5,W*H*(devicePixelRatio>1.5?1.1:1))),media:16,nitido:false};
 }
-function desligar(){filme?.tela.remove();filme=freio=mundo.cidade=mundo.caderno=mundo.estrada=null;mundo.ligado=false;escrito.clear();raiz.classList.remove("filme","freio","filme-espera","mundo","estrada");pedir()}
+function desligar(){filme?.tela.remove();filme=freio=mundo.cidade=mundo.caderno=mundo.estrada=null;mundo.ligado=false;escrito.clear();raiz.classList.remove("filme","freio","boneco-espera","mundo","estrada");pedir()}
 // As cenas se montam em fatias. Depois de alguns milissegundos, a vez volta para a rolagem e os toques.
 let cedeu=0;const respiro=()=>performance.now()-cedeu<6?null:new Promise(r=>setTimeout(()=>{cedeu=performance.now();r()}));
 // Se o capítulo já está à vista, a composição do DOM sai antes e a cena entra por baixo do véu.
@@ -267,27 +267,20 @@ he.equipe[0].closest("fieldset").addEventListener("input",()=>autoEquipe(false))
 // Quem mexe nas chaves do Aprimore assume o controle, e a cena redesenha na hora.
 for(const [el,ev] of [[ap.acesso,"input"],[$(".simulate",cap.aprimore),"click"]])el.addEventListener(ev,()=>{ap.manual=true;acordar()});
 
-function semFilme(){
-  raiz.classList.remove("filme-espera");
-  // Sem WebGL, as portas G e T abrem em CSS sobre a mesma composição.
-  if(scrollY<H*.2&&!location.hash){
-    const p=document.createElement("div");p.className="portas";p.setAttribute("aria-hidden","true");p.innerHTML='<i><svg viewBox="0 0 413 452"><path d="M413 0H103L0 103v90l206 223v-93L60 168v-41l65-66h228z"/></svg></i><i><svg viewBox="0 0 413 452"><path d="M413 155H106l58 60h74v237l60-62V215h59z"/></svg></i>';
-    hero.append(p);setTimeout(()=>p.remove(),2300);
-  }
-}
 let ligando=null;
 function comecar(){
   acordar();
-  if(!pode()){limpar();corte=null;raiz.classList.remove("filme","freio","filme-espera");return}
+  if(!pode()){limpar();corte=null;raiz.classList.remove("filme","freio","boneco-espera");return}
   // Religado no topo, o filme recomeça pelas portas.
   if(filme){if(scrollY<H*.3)T=0;filme.nitido=false;raiz.classList.toggle("freio",!!freio);raiz.classList.toggle("mundo",mundo.ligado);return}
   ligando??=ligar().then(f=>{
     filme=f;antes=performance.now();
-    if(location.hash||scrollY>H*.5)T=1;
+    // Se o retrato já está sendo lido numa conexão lenta, não recubra a página com as portas.
+    if(location.hash||scrollY>H*.5||performance.now()>2500)T=1;
     if(pode())raiz.classList.add("filme");
-    raiz.classList.remove("filme-espera");
+    raiz.classList.remove("boneco-espera");
     acordar();
-  }).catch(semFilme);
+  }).catch(()=>raiz.classList.remove("boneco-espera"));
 }
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",comecar);
 new MutationObserver(comecar).observe(raiz,{attributes:true,attributeFilter:["data-gt-motion"]});

@@ -29,7 +29,7 @@
   <link rel="canonical" href="https://gabrielteodoro7.github.io/meu-site/pro.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/serra/anton.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="pro-touch.css?v=17">
+  <link rel="stylesheet" href="pro-touch.css?v=18">
   <script src="theme.js?v=2"></script>
   <script>
     // Filme ou fotos: a decisão sai antes da primeira pintura e vale para a página toda.
@@ -39,9 +39,9 @@
       try{if(localStorage.getItem("gt-motion-pref")==="sempre")r.dataset.gtMotion="sempre"}catch{}
       self.gtAnima=()=>{const m=r.dataset.gtMotion;return m==="sempre"||m!=="off"&&!poupa&&!matchMedia("(prefers-reduced-motion: reduce)").matches};
       if(gtAnima()){
-        const l=document.createElement("link");l.rel="modulepreload";l.href="assets/filme/direcao.js?v=3";document.head.append(l);
-        // Evita mostrar a capa estática por um instante antes da abertura. Se nada desenhar, ela volta.
-        if(self.WebGL2RenderingContext&&!location.hash){r.classList.add("filme-espera");setTimeout(()=>r.classList.remove("filme-espera"),3500)}
+        const l=document.createElement("link");l.rel="modulepreload";l.href="assets/filme/direcao.js?v=4";document.head.append(l);
+        // O retrato e o nome ficam visíveis. Só esperamos pelo boneco 3D para evitar baixar o substituto sem necessidade.
+        if(self.WebGL2RenderingContext&&!location.hash){r.classList.add("boneco-espera");setTimeout(()=>r.classList.remove("boneco-espera"),3500)}
       // Escrita aqui, a folha das fotos vale antes de qualquer medida: quem chega por um link cai no lugar certo.
       }else if(!poupa)document.write('<link id="fotos-css" rel="stylesheet" href="assets/pro/fotos.css?v=2">');
     })(document.documentElement)
@@ -419,7 +419,7 @@
   </form>
   <a target="_blank" rel="noopener" aria-label="Abrir imagem em tamanho original"></a>
 </dialog>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 <script src="assets/pro/preferences.js?v=4" defer></script>
 </body>
 </html>
