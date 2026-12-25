@@ -59,7 +59,7 @@ export async function attachVoice(dialog, form, input, log) {
     try{session.abort()}catch{notice.textContent='Microfone indisponível. Você pode digitar.'}
   }
   const dictate=control('Ditar pergunta',()=>{
-    if(reading) return;
+    if(reading || !dialog.open || document.hidden) return;
     if(mic){cancelDictation();return}
     const session=new Recognition();
     session.lang='pt-BR';
@@ -67,7 +67,7 @@ export async function attachVoice(dialog, form, input, log) {
     if(session.processLocally!==true) return;
     mic=session;
     session.onresult=event=>{
-      if(dialog.open && session===mic){
+      if(dialog.open && !document.hidden && session===mic){
         input.value=event.results[0][0].transcript.slice(0,input.maxLength);
         input.focus();
       }
@@ -78,5 +78,8 @@ export async function attachVoice(dialog, form, input, log) {
     dictate.textContent='Parar ditado';
     try{session.start()}catch{session.onerror({});session.onend()}
   });
+  // Mobile browsers may keep the dialog open when the page goes to the background.
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) cancelDictation()});
+  window.addEventListener('pagehide',cancelDictation);
   dialog.addEventListener('close',()=>{cancelDictation();notice.textContent=''});
 }

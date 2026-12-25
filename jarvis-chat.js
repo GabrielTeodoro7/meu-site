@@ -399,7 +399,7 @@ export default function initChat() {
     voice.onclick=async()=>{
       voice.disabled=true;
       try{
-        const module=await import('./assets/serra/voice.js?v=2');
+        const module=await import('./assets/serra/voice.js?v=3');
         await module.attachVoice(chat,form,input,log);
         voice.remove();
       }catch{
