@@ -1,5 +1,20 @@
 /* Modo Pro • um filme em capítulos. Sem script ou com movimento reduzido, a mesma
    história aparece parada, na ordem de leitura. A classe .tracking liga a rolagem. */
+/* Preferências do Modo Pro, sem carregar os estilos da home. */
+.gt-prefs{width:min(92vw,470px);max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--text);padding:24px}.gt-prefs::backdrop{background:#0009}.gt-prefs label{display:block;margin:14px 0}.gt-prefs select{width:100%;padding:10px;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:8px;min-height:44px}
+.gt-prefs input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:8px}
+:root[data-accent=cyan]{--blue:#5be0da}:root[data-accent=violet]{--blue:#b8a2ff}:root[data-accent=amber]{--blue:#ffab69}
+:root[data-theme=light][data-accent=cyan]{--blue:#087c80}:root[data-theme=light][data-accent=violet]{--blue:#6943b7}:root[data-theme=light][data-accent=amber]{--blue:#a64c14}
+:root[data-gt-motion=off] *,:root[data-gt-motion=off] *::before,:root[data-gt-motion=off] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:760px){.gt-prefs{padding:18px}}
+.gt-prefs[open]{animation:jarvisPrefsIn .45s cubic-bezier(.2,.7,.2,1) backwards}
+.gt-prefs[open]::backdrop{animation:jarvisPrefsFade .3s ease backwards}
+@keyframes jarvisPrefsIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes jarvisPrefsFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gt-prefs[open],.gt-prefs[open]::backdrop{animation:none !important}}
+html[data-gt-motion="off"] .gt-prefs[open],
+html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
+
 @font-face{font-family:Anton;src:url(assets/serra/anton.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{
   --night:#070b12;--ivory:#fff6e8;--warm:#ff8a4a;--brasa:#b8360a;--papel:#f5efe3;
