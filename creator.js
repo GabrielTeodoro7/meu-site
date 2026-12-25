@@ -1,5 +1,57 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+// The games are far below the first screen. Keep the first action while the controller loads.
+const games=$("gt-arcade")?.closest(".creator-arcade");
+if(games){
+  const controls=[...games.querySelectorAll("#arcade-start,#memory-start,#memory-quick,#memory-challenge")];
+  let loading=false,ready=false,pending=null;
+  function loadArcade(){
+    if(loading||ready)return;
+    loading=true;
+    const script=node("script");
+    script.src="./arcade.js?v=14";
+    script.onload=()=>{
+      ready=true;
+      const play=pending;
+      pending=null;
+      if(!play)return;
+      play.button.removeAttribute("aria-busy");
+      play.status.textContent=play.button.id==="arcade-start"?"Pronto para começar.":"Pronto. Escolha um modo para jogar.";
+      if(!document.hidden&&document.activeElement===play.focus)play.button.click();
+    };
+    script.onerror=()=>{
+      loading=false;
+      if(pending){
+        pending.button.removeAttribute("aria-busy");
+        pending.status.textContent="O Arcade não carregou. Selecione um modo para tentar novamente.";
+      }
+      pending=null;
+      script.remove();
+    };
+    document.head.append(script);
+  }
+  games.addEventListener("click",e=>{
+    const button=e.target.closest("button");
+    if(ready||!controls.includes(button))return;
+    e.stopImmediatePropagation();
+    if(pending)return;
+    const status=$(button.id==="arcade-start"?"arcade-status":"memory-status");
+    pending={button,status,focus:document.activeElement};
+    button.setAttribute("aria-busy","true");
+    status.textContent="Carregando Arcade…";
+    loadArcade();
+  },true);
+  games.addEventListener("keydown",e=>{
+    if(!ready&&e.repeat&&e.key==="Enter"&&controls.includes(e.target))e.preventDefault();
+  },true);
+  controls.forEach(button=>{button.disabled=false;});
+  if("IntersectionObserver" in window){
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();loadArcade();}
+    },{rootMargin:"160px"});
+    observer.observe(games);
+  }
+}
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
 const scene=()=>import("./creator-cut.js?v=11").catch(()=>{});
 addEventListener("scroll",scene,{once:true,passive:true});
