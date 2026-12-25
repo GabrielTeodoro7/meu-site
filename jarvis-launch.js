@@ -1,6 +1,7 @@
 (() => {
   const button = document.getElementById('gt-bot');
   const dialog = document.getElementById('gt-chat');
+  const status = document.getElementById('gt-bot-status');
   if (!dialog?.showModal) return;
   let open, drag, point, skip, failures=0, loading=false;
   const dockControls = document.getElementById('gt-bot-dock-control');
@@ -18,6 +19,9 @@
       else sessionStorage.removeItem(positionKey);
     } catch { /* Moving the launcher remains independent of storage. */ }
   }
+  const clearStatus=()=>{if(status)status.textContent='';};
+  button.addEventListener('blur',clearStatus);
+  addEventListener('hashchange',clearStatus);
   const defaultLabel=button.getAttribute("aria-label");
   const clamp = (n, limit) => Math.max(8, Math.min(n, limit - 64));
   const fit = (x,y) => [clamp(x,document.documentElement.clientWidth),clamp(y,innerHeight)];
@@ -100,8 +104,15 @@
   async function launch() {
     if (loading || dialog.open) return;
     loading=true;
+    clearStatus();
     const pending=new AbortController(),opt={signal:pending.signal,capture:true},start=location.href;
     let left=false;
+    // WebKit can restore fragment focus while a lazy module loads.
+    const stillHere=()=>{
+      const el=document.activeElement;
+      return !document.hidden&&!left&&start===location.href&&
+        (el===button||el===document.body||"#"+el?.id===location.hash);
+    };
     addEventListener('pointerdown',e=>{if(!button.contains(e.target))left=true},opt);
     addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Escape')left=true},opt);
     // Touch can send its compatibility focus event after pointerup.
@@ -117,10 +128,7 @@
       ]).finally(()=>clearTimeout(deadline));
       open ||= module.default();
       button.setAttribute('aria-label',defaultLabel);
-      // WebKit can restore fragment focus.
-      const el=document.activeElement;
-      if(document.hidden||left||start!==location.href||
-        (el!==button&&el!==document.body&&"#"+el?.id!==location.hash))return;
+      if(!stillHere())return;
       dockControls.hidden=!point;
       dockStatus.textContent='';
       open();
@@ -128,6 +136,7 @@
       cancelStyle?.();
       failures++;
       button.setAttribute('aria-label','Tentar abrir J.A.R.V.I.S. novamente');
+      if(status&&stillHere())status.textContent='O guia não abriu. Selecione o rosto para tentar de novo.';
     } finally {
       pending.abort();
       loading=false;
