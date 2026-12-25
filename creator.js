@@ -193,9 +193,9 @@ if(!count&&pending)return;
 if(!combined.length&&filter==="videos"&&!term){
   const e=node("div",null,"card");
   const actions=node("div",null,"creator-card-actions"),profile=tiktokProfile();
-  const channel=url(config.channels?.youtube,"youtube");
+  const channel=videoChannel("youtube");
   e.append(node("h3",!clipsKnown?"Nenhum vídeo disponível no momento.":channel?"Mais vídeos do TH":"Ainda não há vídeos aqui."));
-  if(!clipsKnown&&profile)e.append(node("p","Parte do catálogo não carregou. Você ainda pode ver os vídeos no TikTok.","muted"));
+  if(!clipsKnown&&(profile||channel))e.append(node("p","Parte do catálogo não carregou. Veja os canais oficiais.","muted"));
   if(channel)actions.append(link("Ver canal TH no YouTube",channel,true));
   if(profile)actions.append(link("Abrir perfil no TikTok",profile,true));
   actions.append(showAllButton());
@@ -463,8 +463,12 @@ for(const id of ["creator-share","community-share"])
     if(status.textContent && document.activeElement===$(id))
       status.scrollIntoView({block:"nearest",behavior:"instant"});
   };
+function videoChannel(platform){
+  return url(configLoaded?config.channels?.[platform]:
+    document.querySelector("#creator-social [data-creator-channel="+platform+"]")?.href,platform);
+}
 function tiktokProfile(){
-  const href=url(config.channels?.tiktok,"tiktok");
+  const href=videoChannel("tiktok");
   return href&&/^https:\/\/(?:www\.)?tiktok\.com\/@[\w.]+\/?$/.test(href)?href:null;
 }
 function noClipOptions(){
@@ -525,7 +529,7 @@ async function fetchJSON(path){
   }finally{clearTimeout(deadline)}
 }
 const postRoot=$("creator-posts");
-let postsReady=false,configKnown=false,postRetry;
+let postsReady=false,configKnown=false,configLoaded=false,postRetry;
 window.addEventListener("hashchange",()=>{
   if(!postsReady)return;
   const target=resenhaBookmarkTarget(postRoot);
@@ -535,6 +539,7 @@ async function loadConfig(reset){
   const value=await fetchJSON("creator.json");
   if(!value||typeof value!=="object"||Array.isArray(value))throw Error();
   config=value;
+  configLoaded=true;
   configKnown=Array.isArray(config.videos);
   reset?.();
   channels(true);
