@@ -4,7 +4,7 @@ module.exports=defineConfig({
   testDir:'./tests',
   // Só fluxos com asserções independentes do motor; a suíte Chromium inteira continua obrigatória.
   testMatch:['**/creator-hotspot-anchor.spec.js','**/creator-quarto-css-fallback.spec.js',
-    '**/creator-social-fallback.spec.js','**/live-channel-first-paint.spec.js','**/live-agenda-cross-browser.spec.js',
+    '**/creator-social-fallback.spec.js','**/creator-video-official-fallback.spec.js','**/live-channel-first-paint.spec.js','**/live-agenda-cross-browser.spec.js',
     '**/pro-first-paint.spec.js','**/pro-basic-navigation.spec.js','**/pro-menu-resize.spec.js','**/jarvis-launch-feedback.spec.js'],
   workers:1,
   retries:0,
