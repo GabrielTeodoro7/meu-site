@@ -278,6 +278,19 @@ export default function initChat() {
     while (log.children.length >= 11) log.firstElementChild.remove();
     bubble(question,true);
     const key = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    // A pergunta sobre o objeto do estúdio continua levando a Ao Vivo.
+    const asksForVoice = /\b(voz|ditar|ditado|ouvir resposta)\b/.test(key) ||
+      (/\bmicrofone\b/.test(key) && /\b(ativ\w*|lig\w*|permit\w*|configur\w*|acesso|permissao|meu microfone)\b/.test(key)
+        && !/\bmicrofone (?:do|de) (?:quarto|estudio|th|gabriel)\b/.test(key));
+    if (asksForVoice) {
+      const hasControls = chat.querySelector('.voice-trigger:not(:disabled), .voice-tools');
+      bubble(hasControls
+        ? 'As opções de voz estão aqui no painel. Leitura e ditado dependem dos recursos locais em português do seu navegador. O microfone só liga quando você escolhe ditar. Isso não é a voz do ChatGPT.'
+        : 'A voz não está disponível neste navegador. Você pode continuar digitando por aqui. Quando disponível, a leitura é local, não é a voz do ChatGPT.',false);
+      topic='';
+      log.scrollTop=log.scrollHeight;
+      return;
+    }
     const network = key.match(/\b(kick|youtube|instagram|tiktok)\b/)?.[1];
     if (network && !/\b(quando|horas|horario|hoje|amanha|agenda)\b/.test(key)) {
       const [name,href]=networks[network];
@@ -376,7 +389,9 @@ export default function initChat() {
     log.replaceChildren();
   }
   mountPanel();
-  if ('speechSynthesis' in window || window.SpeechRecognition) {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const supportsLocalDictation = typeof Recognition?.available === 'function' && 'processLocally' in Recognition.prototype;
+  if ('speechSynthesis' in window || supportsLocalDictation) {
     const voice=document.createElement('button');
     voice.type='button';
     voice.className='btn ghost voice-trigger';
@@ -384,7 +399,7 @@ export default function initChat() {
     voice.onclick=async()=>{
       voice.disabled=true;
       try{
-        const module=await import('./assets/serra/voice.js');
+        const module=await import('./assets/serra/voice.js?v=3');
         await module.attachVoice(chat,form,input,log);
         voice.remove();
       }catch{

@@ -51,25 +51,35 @@ export async function attachVoice(dialog, form, input, log) {
   try {
     if(await Recognition.available({langs:['pt-BR'],processLocally:true})!=='available') return;
   }catch{return}
+  function cancelDictation(){
+    const session=mic;
+    if(!session) return;
+    mic=null; // Ignore all later events from this session before asking the browser to stop.
+    dictate.textContent='Ditar pergunta';
+    try{session.abort()}catch{notice.textContent='Microfone indisponível. Você pode digitar.'}
+  }
   const dictate=control('Ditar pergunta',()=>{
-    if(reading) return;
-    if(mic){mic.abort();return}
+    if(reading || !dialog.open || document.hidden) return;
+    if(mic){cancelDictation();return}
     const session=new Recognition();
     session.lang='pt-BR';
     session.processLocally=true;
     if(session.processLocally!==true) return;
     mic=session;
     session.onresult=event=>{
-      if(dialog.open && session===mic){
+      if(dialog.open && !document.hidden && session===mic){
         input.value=event.results[0][0].transcript.slice(0,input.maxLength);
         input.focus();
       }
     };
-    session.onend=()=>{mic=null;dictate.textContent='Ditar pergunta'};
-    session.onerror=e=>{if(dialog.open && e.error!=='aborted') notice.textContent='Microfone indisponível. Você pode digitar.'};
+    session.onend=()=>{if(session===mic){mic=null;dictate.textContent='Ditar pergunta'}};
+    session.onerror=e=>{if(dialog.open && session===mic && e.error!=='aborted') notice.textContent='Microfone indisponível. Você pode digitar.'};
     notice.textContent='';
     dictate.textContent='Parar ditado';
-    try{session.start()}catch{session.onend();session.onerror({})}
+    try{session.start()}catch{session.onerror({});session.onend()}
   });
-  dialog.addEventListener('close',()=>{mic?.abort();notice.textContent=''});
+  // Mobile browsers may keep the dialog open when the page goes to the background.
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) cancelDictation()});
+  window.addEventListener('pagehide',cancelDictation);
+  dialog.addEventListener('close',()=>{cancelDictation();notice.textContent=''});
 }

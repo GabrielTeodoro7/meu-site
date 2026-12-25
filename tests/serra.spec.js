@@ -36,7 +36,7 @@ test('Voz só é carregada por escolha e o ditado local exige revisão',async({p
     };
   });
   const requests=[];
-  page.on('request',r=>{if(r.url().endsWith('/voice.js')) requests.push(r.url())});
+  page.on('request',r=>{if(new URL(r.url()).pathname.endsWith('/voice.js')) requests.push(r.url())});
   await page.goto('/');
   await page.locator('#gt-bot').click();
   const voice=page.getByRole('button',{name:'Opções de voz'});

@@ -21,3 +21,124 @@ test('JARVIS lists only validated channels that are actually shown in Ao Vivo',a
   await dialog.getByRole('link',{name:'Abrir Ao Vivo'}).press('Enter');
   await expect(page.locator('#aovivo h2')).toBeFocused();
 });
+
+test('JARVIS answers microphone questions without opening the live section or requesting audio',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const voiceRequests=[];
+  page.on('request',request=>{if(new URL(request.url()).pathname.endsWith('/voice.js')) voiceRequests.push(request.url())});
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.getByLabel('Sua pergunta');
+  await input.fill('Como ativo o microfone?');
+  await input.press('Enter');
+  const reply=dialog.locator('#gt-chat-log p').last();
+  await expect(reply).toContainText('não é a voz do ChatGPT');
+  await expect(reply.getByRole('link',{name:'Abrir Ao Vivo'})).toHaveCount(0);
+  expect(voiceRequests).toHaveLength(0);
+  await input.fill('Onde vejo a live?');
+  await input.press('Enter');
+  await expect(reply.getByRole('link',{name:'Abrir Ao Vivo'})).toBeVisible();
+});
+
+test('JARVIS exposes prefixed on-device dictation without activating the microphone until requested',async({page})=>{
+  await page.addInitScript(()=>{
+    Reflect.deleteProperty(window,'speechSynthesis');
+    Reflect.deleteProperty(window,'SpeechRecognition');
+    window.gtVoiceStarts=0;
+    window.webkitSpeechRecognition=class {
+      static async available({langs,processLocally}){
+        return processLocally && langs[0]==='pt-BR'?'available':'unavailable';
+      }
+      get processLocally(){return this.local;}
+      set processLocally(value){this.local=value;}
+      start(){
+        if(!this.local||this.lang!=='pt-BR') throw new Error('Only local pt-BR is permitted');
+        window.gtVoiceStarts++;
+        this.onresult({results:[[{transcript:'Onde vejo a live?'}]]});
+        this.onend();
+      }
+    };
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  expect(await page.evaluate(()=>['speechSynthesis' in window,!!window.SpeechRecognition])).toEqual([false,false]);
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByRole('button',{name:'Opções de voz'}).click({timeout:3000});
+  expect(await page.evaluate(()=>window.gtVoiceStarts)).toBe(0);
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  await expect(dialog.getByLabel('Sua pergunta')).toHaveValue('Onde vejo a live?');
+  await expect(dialog.locator('.gt-ask')).toHaveCount(0);
+  expect(await page.evaluate(()=>window.gtVoiceStarts)).toBe(1);
+});
+
+test('JARVIS ignores late dictation events after explicit cancellation',async({page})=>{
+  await page.addInitScript(()=>{
+    window.gtSessions=[];
+    window.SpeechRecognition=class {
+      static async available(){return 'available';}
+      get processLocally(){return this.local;}
+      set processLocally(value){this.local=value;}
+      start(){window.gtSessions.push(this);}
+      abort(){this.aborted=true;}
+    };
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByRole('button',{name:'Opções de voz'}).click();
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  await dialog.getByRole('button',{name:'Parar ditado'}).click();
+  expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
+  await page.evaluate(()=>window.gtSessions[0].onresult?.({results:[[{transcript:'Ditado cancelado'}]]}));
+  await expect(dialog.getByLabel('Sua pergunta')).toHaveValue('',{timeout:2000});
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  await page.evaluate(()=>{
+    window.gtSessions[0].onend?.();
+    window.gtSessions[1].onresult?.({results:[[{transcript:'Onde vejo os clipes?'}]]});
+  });
+  await expect(dialog.getByLabel('Sua pergunta')).toHaveValue('Onde vejo os clipes?');
+  await expect(dialog.locator('.gt-ask')).toHaveCount(0);
+});
+
+for(const exit of ['visibilitychange','pagehide']){
+  test('JARVIS stops local dictation on '+exit+' and never restarts it automatically',async({page})=>{
+    await page.addInitScript(()=>{
+      window.gtSessions=[];
+      window.SpeechRecognition=class {
+        static async available(){return 'available';}
+        get processLocally(){return this.local;}
+        set processLocally(value){this.local=value;}
+        start(){window.gtSessions.push(this);}
+        abort(){this.aborted=true;}
+      };
+    });
+    await page.goto('/');
+    await page.locator('#gt-bot').press('Enter');
+    const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+    const input=dialog.getByLabel('Sua pergunta');
+    await dialog.getByRole('button',{name:'Opções de voz'}).click();
+    await input.fill('Rascunho existente');
+    await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+    await page.evaluate(eventName=>{
+      if(eventName==='visibilitychange'){
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event(eventName));
+      }else window.dispatchEvent(new PageTransitionEvent(eventName,{persisted:true}));
+      window.gtSessions[0].onresult?.({results:[[{transcript:'Resultado recebido em segundo plano'}]]});
+    },exit);
+    expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
+    await expect(input).toHaveValue('Rascunho existente');
+    await page.evaluate(eventName=>{
+      if(eventName==='visibilitychange'){
+        Reflect.deleteProperty(document,'hidden');
+        document.dispatchEvent(new Event(eventName));
+      }else window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+    },exit);
+    expect(await page.evaluate(()=>window.gtSessions.length)).toBe(1);
+    await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+    expect(await page.evaluate(()=>window.gtSessions.length)).toBe(2);
+    await expect(dialog.locator('.gt-ask')).toHaveCount(0);
+  });
+}

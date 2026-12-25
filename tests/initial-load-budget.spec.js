@@ -29,9 +29,13 @@ for (const { path, name, maxKiB, maxRequests } of routes) {
     expect(requested.filter(url => new URL(url).origin !== origin), 'premature third-party calls').toEqual([]);
     expect(unhealthy, 'initial HTTP errors').toEqual([]);
     if (name === 'Creator') {
-      const legacy = ['/creator-map.css', '/arcade-memory.css'];
+      const legacy = ['/creator-map.css', '/arcade-memory.css', '/arcade.js'];
       expect(requested.filter(url => legacy.includes(new URL(url).pathname)),
-        'guide and memory styles should not need separate first-load requests').toEqual([]);
+        'Arcade and its styles should wait until the visitor gets close').toEqual([]);
+    }
+    if (name === 'Pro') {
+      expect(requested.map(url => new URL(url).pathname),
+        'Pro styles should not require the Creator cinematic bundle').not.toContain('/cinematic.css');
     }
     await expect(page.locator('iframe')).toHaveCount(0);
     // Keep the existing non-art limits. Bound the new local scene separately.

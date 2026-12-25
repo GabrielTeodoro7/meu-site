@@ -27,7 +27,11 @@ não há confirmação. Sem credenciais não há chamadas externas. O servidor a
 somente em loopback e não habilita CORS. Para produção, providencie um runtime
 autorizado, TLS, configuração de origem no gateway e uma única instância ou
 limitação compartilhada. Valide o início e o fim de uma transmissão real
-antes de conectar a interface. Não há serviço público ou mudança no Creator. O pacote
+antes de conectar a interface. Não há serviço público. O status no Creator vem desligado: a constante
+`kickStatusEndpoint` em `creator-cut.js` permanece nula. Quando houver um
+endpoint HTTPS aprovado e validado, só altere essa constante em código. A
+consulta do navegador ocorre perto da seção Ao Vivo, sem cookies, e não
+confunde agenda, falha ou status vencido com transmissão real. O pacote
 do GitHub Pages exclui `backend/`. O player, o link da KICK e a agenda continuam
 funcionando como antes.
 
