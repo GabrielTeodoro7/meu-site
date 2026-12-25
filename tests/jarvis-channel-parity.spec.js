@@ -101,3 +101,44 @@ test('JARVIS ignores late dictation events after explicit cancellation',async({p
   await expect(dialog.getByLabel('Sua pergunta')).toHaveValue('Onde vejo os clipes?');
   await expect(dialog.locator('.gt-ask')).toHaveCount(0);
 });
+
+for(const exit of ['visibilitychange','pagehide']){
+  test('JARVIS stops local dictation on '+exit+' and never restarts it automatically',async({page})=>{
+    await page.addInitScript(()=>{
+      window.gtSessions=[];
+      window.SpeechRecognition=class {
+        static async available(){return 'available';}
+        get processLocally(){return this.local;}
+        set processLocally(value){this.local=value;}
+        start(){window.gtSessions.push(this);}
+        abort(){this.aborted=true;}
+      };
+    });
+    await page.goto('/');
+    await page.locator('#gt-bot').press('Enter');
+    const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+    const input=dialog.getByLabel('Sua pergunta');
+    await dialog.getByRole('button',{name:'Opções de voz'}).click();
+    await input.fill('Rascunho existente');
+    await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+    await page.evaluate(eventName=>{
+      if(eventName==='visibilitychange'){
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event(eventName));
+      }else window.dispatchEvent(new PageTransitionEvent(eventName,{persisted:true}));
+      window.gtSessions[0].onresult?.({results:[[{transcript:'Resultado recebido em segundo plano'}]]});
+    },exit);
+    expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
+    await expect(input).toHaveValue('Rascunho existente');
+    await page.evaluate(eventName=>{
+      if(eventName==='visibilitychange'){
+        Reflect.deleteProperty(document,'hidden');
+        document.dispatchEvent(new Event(eventName));
+      }else window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+    },exit);
+    expect(await page.evaluate(()=>window.gtSessions.length)).toBe(1);
+    await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+    expect(await page.evaluate(()=>window.gtSessions.length)).toBe(2);
+    await expect(dialog.locator('.gt-ask')).toHaveCount(0);
+  });
+}
