@@ -33,6 +33,10 @@ for (const { path, name, maxKiB, maxRequests } of routes) {
       expect(requested.filter(url => legacy.includes(new URL(url).pathname)),
         'Arcade and its styles should wait until the visitor gets close').toEqual([]);
     }
+    if (name === 'Pro') {
+      expect(requested.map(url => new URL(url).pathname),
+        'Pro styles should not require the Creator cinematic bundle').not.toContain('/cinematic.css');
+    }
     await expect(page.locator('iframe')).toHaveCount(0);
     // Keep the existing non-art limits. Bound the new local scene separately.
     const art = file => file.startsWith('/assets/serra/');
