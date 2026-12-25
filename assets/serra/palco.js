@@ -17,16 +17,19 @@ const foto=(nome,duas)=>{const q=document.createElement("picture");q.className="
   q.innerHTML=`${duas?'<source media="(max-aspect-ratio:1/1)">':""}<img alt="${TEXTO[nome]}" width="${duas?1600:640}" height="${duas?900:800}" decoding="async">`;q.dataset.foto=nome;return q};
 const olheiro=new IntersectionObserver(vistos=>{for(const {target,isIntersecting} of vistos)if(isIntersecting&&!emFilme){
   olheiro.unobserve(target);const n=target.dataset.foto,v=n==="videos"?"?v=2":"",s=$("source",target);if(s)s.srcset=aqui(`quarto/${n}-p.webp${v}`);$("img",target).src=aqui(`quarto/${n}.webp${v}`)}},{rootMargin:"90% 0px"});
-for(const {el,p} of PARTES)if(TEXTO[p[0]]&&p.length===1&&el.id!=="parcerias")el.prepend(foto(p[0],true));
 const capa=$(".creator-hero"),vista=$(".vista"),passagem=$(".studio-view"),treino=$("#lifestyle"),itens=$$(".life-card",treino);
-itens.forEach((a,k)=>a.prepend(foto(TREINO[k])));
-// Os quatro gostos dividem uma tela só, presa enquanto o boneco troca de atividade.
-const fixa=document.createElement("div");fixa.className="fixa";fixa.append(...treino.children);treino.append(fixa);
 const fotos=()=>$$(".cena").forEach(q=>{if(!$("img",q).src)olheiro.observe(q)});
 
 /* Leva a página até uma das quatro atividades. */
 const ir=k=>{const r=treino.getBoundingClientRect();scrollTo({top:scrollY+r.top+(r.height-innerHeight)*(k+.55)/4,behavior:"smooth"})};
-const botoes=itens.map((a,k)=>{const b=document.createElement("button"),h=$("h3",a);b.type="button";b.append(...h.childNodes);h.append(b);b.addEventListener("click",()=>ir(k));return b});
+let botoes=[];
+function prepararQuarto(){
+  for(const {el,p} of PARTES)if(TEXTO[p[0]]&&p.length===1&&el.id!=="parcerias")el.prepend(foto(p[0],true));
+  itens.forEach((a,k)=>a.prepend(foto(TREINO[k])));
+  // Os quatro gostos dividem uma tela só, presa enquanto o boneco troca de atividade.
+  const fixa=document.createElement("div");fixa.className="fixa";fixa.append(...treino.children);treino.append(fixa);
+  botoes=itens.map((a,k)=>{const b=document.createElement("button"),h=$("h3",a);b.type="button";b.append(...h.childNodes);h.append(b);b.addEventListener("click",()=>ir(k));return b});
+}
 addEventListener("hashchange",()=>{if(emFilme&&location.hash==="#muay-thai")setTimeout(ir,60,1)});
 
 /* Troca a montagem da página. Quem está lendo continua no mesmo ponto, e um salto já começado chega ao destino. */
@@ -115,7 +118,7 @@ async function rodar({gl,tela}){
   const desenhar=await m.criarQuarto(gl,{luz,respiro});
   // Na abertura a cena entra por baixo da foto igual a ela. Nas outras seções ela clareia aos poucos.
   if(vista.getBoundingClientRect().bottom>0)tela.style.animation="none";
-  document.body.prepend(tela);return {tela,desenhar};
+  return {tela,desenhar};
 }
 async function sincronizar(){
   const esta=++vez;
@@ -123,7 +126,7 @@ async function sincronizar(){
   if(esta!==vez)return;
   const usa=vivo()&&!semPlaca;montagem(usa);
   if(!usa){if(filme)filme.tela.style.visibility="hidden";raiz.classList.remove("quarto-vivo");objetos.style.opacity=objetos.style.visibility="";pontos.forEach(a=>{a.style.translate=""});return}
-  try{const pronto=await(rodando??=placa.then(rodar));if(esta!==vez)return;filme=pronto}catch{if(esta!==vez)return;semPlaca=true;return sincronizar()}
+  try{const pronto=await(rodando??=placa.then(rodar));if(esta!==vez)return;filme=pronto;if(!pronto.tela.isConnected)document.body.prepend(pronto.tela)}catch{if(esta!==vez)return;semPlaca=true;return sincronizar()}
   pedir();
 }
 
@@ -173,7 +176,9 @@ addEventListener("scroll",pedir,{passive:true});addEventListener("resize",pedir)
 if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",e=>{ponteiro=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
 
 const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=4");
-folha.addEventListener("load",()=>{sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]})});
+// Sem a folha, a página conserva a navegação, atividades e foto de abertura do HTML.
+folha.addEventListener("error",()=>{passagem.remove();folha.remove()},{once:true});
+folha.addEventListener("load",()=>{prepararQuarto();sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]})},{once:true});
 document.head.append(folha);
 // A cena começa a baixar junto com a folha.
 if(vivo()){rodando=(placa=abrirPlaca()).then(rodar);rodando.catch(()=>{})}
