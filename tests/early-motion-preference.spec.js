@@ -27,9 +27,9 @@ test('the Community keeps its coral accent without moving when requested', async
   const kicker = page.locator('.creator-community > .creator-kicker');
   const accent = () => kicker.evaluate(el => {
     const style = getComputedStyle(el, '::before');
-    return { color: style.backgroundColor, animation: style.animationName };
+    return { color: style.backgroundColor, animation: style.animationName, duration: style.animationDuration };
   });
-  expect(await accent()).toEqual({ color: 'rgb(255, 138, 92)', animation: 'jarvisCommunityPing' });
+  expect(await accent()).toEqual({ color: 'rgb(255, 138, 92)', animation: 'creatorSignalPulse', duration: '1.8s' });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await accent()).toEqual({ color: 'rgb(255, 138, 92)', animation: 'none' });
+  expect(await accent()).toEqual({ color: 'rgb(255, 138, 92)', animation: 'none', duration: '0s' });
 });
