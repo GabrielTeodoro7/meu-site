@@ -406,6 +406,7 @@ function channels(available){
     return;
   }
   const liveLinks=[], previous=Array.from(broadcast.children);
+  const liveOrder=["kick","youtube","tiktok","twitch"];
   Object.entries(config.channels||{}).forEach(([k,v])=>{
     const href=url(v,k);
     if(!href||!Object.hasOwn(labels,k))return;
@@ -417,7 +418,7 @@ function channels(available){
       shortcut.dataset.creatorChannel=k;
       root.append(shortcut);
     }
-    if(["tiktok","kick","twitch","youtube"].includes(k)){
+    if(liveOrder.includes(k)){
       const name=k==="kick"?"Assistir na KICK":k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k];
       const channel=previous.find(a=>a.dataset.liveChannel===k)||link(name,href,true);
       if(channel.getAttribute("href")!==href)channel.href=href;
@@ -427,6 +428,7 @@ function channels(available){
       liveLinks.push(channel);
     }
   });
+  liveLinks.sort((a,b)=>liveOrder.indexOf(a.dataset.liveChannel)-liveOrder.indexOf(b.dataset.liveChannel));
   // A atualização comum da agenda não remonta os links nem desloca o foco.
   if(liveLinks.length&&liveLinks.length===previous.length&&liveLinks.every((a,i)=>a===previous[i])){
     schedule();
