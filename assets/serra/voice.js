@@ -88,6 +88,8 @@ export async function attachVoice(dialog, form, input, log) {
     dictate.textContent='Parar ditado';
     try{session.start()}catch{session.onerror({});session.onend()}
   });
+  // Once the visitor edits by hand, a late transcript must not replace it.
+  input.addEventListener('input',cancelDictation);
   // Mobile browsers may keep the dialog open when the page goes to the background.
   document.addEventListener('visibilitychange',()=>{if(document.hidden) cancelDictation()});
   window.addEventListener('pagehide',cancelDictation);
