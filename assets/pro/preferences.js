@@ -10,15 +10,20 @@
   try { accent.value = localStorage.getItem("gt-accent") || "amber"; } catch { /* Sem armazenamento, fica o padrão. */ }
   if (!accent.value) accent.value = "amber";
   root.dataset.accent = accent.value;
-  motion.checked = gtAnima();
   accent.addEventListener("change", () => save("gt-accent", root.dataset.accent = accent.value));
 
   let request = 0;
   let pending = null;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  function syncMotion() {
+    if (pending === null) motion.checked = gtAnima();
+  }
+  syncMotion();
+  reduced.addEventListener("change", syncMotion);
   function changeMotion(on) {
     const id = ++request;
     const current = () => id === request;
-    const limited = navigator.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const limited = navigator.connection?.saveData || reduced.matches;
     const mode = !on ? "off" : limited ? "sempre" : "on";
     // Guardar a escolha não depende de baixar as fotos ou de concluir a transição.
     save("gt-motion-pref", mode);
@@ -35,10 +40,10 @@
       return;
     }
     import("./fotos.js?v=3").then(photos => photos.trocar(apply,on,current)).catch(apply).finally(() => {
-      if (current()) pending = null;
+      if (current()) { pending = null; syncMotion(); }
     });
   }
   motion.addEventListener("change", () => changeMotion(motion.checked));
   document.querySelector("#anima").addEventListener("click", () => changeMotion(!(pending ?? gtAnima())));
-  document.querySelector("#gt-customize").onclick = () => panel.showModal();
+  document.querySelector("#gt-customize").onclick = () => { syncMotion(); panel.showModal(); };
 })();
