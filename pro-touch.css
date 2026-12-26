@@ -457,6 +457,7 @@ body.tracking .heist>.case-copy{text-shadow:0 2px 18px #0a0c10,0 0 2px #0a0c10}
 .contatos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px}
 footer{background:var(--night);color:var(--ivory);--text:var(--ivory);--bg:var(--night);--mark:var(--warm);--muted:#b4c2cf;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:28px var(--pad) 44px;font-size:.95rem}
 footer .btn{padding-inline:0}
+#pro-hub-status{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
 @media(pointer:coarse){.tecla{display:none}}
 .shortcuts[open]{width:100%}
 #terminal-form{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
