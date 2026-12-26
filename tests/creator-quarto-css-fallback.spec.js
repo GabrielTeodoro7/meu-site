@@ -19,3 +19,33 @@ for (const reducedMotion of ['reduce','no-preference']) {
     await expect(page.locator('#muay-thai')).toBeInViewport();
   });
 }
+
+test('a transição não reserva duas telas vazias enquanto o quarto carrega sem WebGL',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    const getContext=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(kind,...args){
+      return /webgl/i.test(kind)?null:getContext.call(this,kind,...args);
+    };
+  });
+  let arrived,release;
+  const requested=new Promise(resolve=>{arrived=resolve});
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/assets/serra/quarto.css?*',async route=>{
+    arrived();
+    await gate;
+    await route.continue();
+  });
+  try{
+    await page.goto('/');
+    await requested;
+    await expect(page.locator('html')).toHaveAttribute('data-serra','');
+    const passage=page.locator('.studio-view');
+    await expect(passage).toBeHidden({timeout:1200});
+    release();
+    await expect(page.locator('html')).toHaveClass(/\bquarto\b/);
+    await expect(passage).toBeHidden();
+    await expect(page.locator('#aovivo h2')).toBeVisible();
+  }finally{release();}
+});
