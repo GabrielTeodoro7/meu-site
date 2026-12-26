@@ -8,6 +8,7 @@
 
 
 #creator-nav{width:100%;order:5;justify-content:space-around;gap:10px}
+#creator-nav a{min-inline-size:44px;justify-content:center}
 .creator-header:not([data-menu-ready]){position:relative}
 .creator-header:not([data-menu-ready]) #creator-nav a{display:inline-flex;align-items:center;min-height:44px;padding-block:4px}
 }@media(max-width:760px){.creator-header{padding:10px 12px;gap:7px}.creator-brand{flex:1;font-size:13px}.creator-brand small{font-size:9px}.gt-mark{font-size:19px;padding:6px}.creator-header .btn{font-size:11px;padding:7px;min-height:44px}.pro-entry{order:4}.creator-header[data-menu-ready] .creator-menu{margin-inline-start:0}.creator-hero,.live-layout,.feature-banner{grid-template-columns:minmax(0,1fr)}.creator-stage{aspect-ratio:auto;min-height:clamp(152px,42vw,204px)}.stage-logo{font-size:clamp(60px,17vw,98px)}.creator-section{scroll-margin-top:110px}.feature-banner .faith-art{height:180px}.creator-pro{padding:18px}.creator-controls .btn{flex:1 1 140px}}@media(max-width:340px){.creator-brand small{display:none}.creator-header .btn{font-size:10px}}@media(prefers-reduced-motion:reduce){}
