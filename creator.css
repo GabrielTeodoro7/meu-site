@@ -27,6 +27,9 @@
   #fe .faith-catholic img{width:min(100%,230px);max-height:200px}
 }
 
+#gt-bot-status{position:fixed;z-index:26;right:max(12px,env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));margin:0;pointer-events:none}
+#gt-bot-status:empty{width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#gt-bot-status:not(:empty){width:min(246px,calc(100% - 28px));padding:8px 12px;border:1px solid #7890af;border-radius:10px;background:#111b2d;color:#f1f7ff;font-size:.8125rem;line-height:1.4}
 #gt-bot{position:fixed;z-index:25;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;width:56px;height:56px;border:0;border-radius:50%;background:transparent;color:#70ecff;cursor:grab;touch-action:none;user-select:none}
 #gt-bot svg{width:50px;height:50px;filter:drop-shadow(0 0 5px #1681dd);pointer-events:none}
 #gt-bot:focus-visible{outline:2px solid #5eeafa;outline-offset:3px}

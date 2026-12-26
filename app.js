@@ -3,10 +3,21 @@
 const tabs=[...document.querySelectorAll("[data-tab]")], panels=[...document.querySelectorAll(".panel")], menu=document.getElementById("menu-toggle"), nav=document.getElementById("site-nav");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 function closeMenu(){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}
-// Keep this breakpoint aligned with the collapsed Pro navigation in pro-touch.css.
-matchMedia("(width > 1200px)").addEventListener("change",({matches})=>{
-  if(matches)closeMenu();
-});
+// Switch focus and visibility together, before CSS hides the previous control.
+const compactMenu=matchMedia("(max-width:1200px)"), header=nav.closest(".topbar");
+const liveLink=document.getElementById("pro-live-link");
+function updateMenuLayout({matches:compact}){
+  const active=document.activeElement;
+  header.toggleAttribute("data-menu-compact",compact);
+  if(!compact){
+    closeMenu();
+    if(active===menu||active===liveLink)tabs[0]?.focus({preventScroll:true});
+  }else if(nav.contains(active)&&!nav.classList.contains("open")){
+    menu.focus({preventScroll:true});
+  }
+}
+compactMenu.addEventListener("change",updateMenuLayout);
+updateMenuLayout(compactMenu);
 menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape"||!nav.classList.contains("open"))return;
@@ -270,7 +281,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     switcher.textContent = switcher.title = moving ? "Parar animação" : "Ligar animação";
     const sheet = document.getElementById("fotos-css");
     if(sheet)sheet.media = moving ? "not all" : "all";
-    if(moving)import("./assets/filme/direcao.js?v=3").catch(()=>{});
+    if(moving)import("./assets/filme/direcao.js?v=4").catch(()=>{});
     else if(!navigator.connection?.saveData)import("./assets/pro/fotos.js?v=3").catch(()=>{});
   }
   function update(){

@@ -147,7 +147,7 @@ test('Perder o contexto de vídeo devolve a capa em CSS com retrato e nome',asyn
   await expect(page.locator('h1 span').first()).toHaveCSS('color','rgb(35, 39, 46)');
 });
 
-test('Sem placa de vídeo a abertura vira duas portas em CSS e não baixa o corredor',async({page})=>{
+test('Sem placa de vídeo o retrato fica no lugar e não baixa o corredor',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});
   const pedidos=[];
