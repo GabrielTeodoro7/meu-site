@@ -66,3 +66,12 @@ if("IntersectionObserver"in window){
   channels.observe(stream,{childList:true});
   addEventListener("scroll",schedule,{passive:true});
 }
+
+// No public status calls until an approved runtime has passed real live checks.
+// This constant is configured in code, not in editable creator metadata.
+const kickStatusEndpoint=null;
+if(kickStatusEndpoint){
+  import("./kick-status-display.mjs?v=1").then(({mountKickStatus})=>
+    mountKickStatus(live.querySelector("#live-description"),kickStatusEndpoint)
+  ).catch(()=>{});
+}
