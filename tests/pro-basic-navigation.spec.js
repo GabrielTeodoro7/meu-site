@@ -74,3 +74,23 @@ for(const width of [320,390])test('Navegação rápida permite nova tentativa a 
     expect(attempts).toBe(2);
   }finally{release();}
 });
+
+test('uma recuperação em segundo plano limpa o aviso da navegação rápida',async({page})=>{
+  await page.setViewportSize({width:320,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  let attempts=0;
+  await page.route('**/hub.js?*',route=>++attempts===1?route.fulfill({status:503}):route.continue());
+  await page.goto('/pro.html');
+  const button=page.getByRole('button',{name:/Navegação rápida/});
+  const status=page.locator('#pro-hub-status');
+  // Aciona pelo teclado sem rolar até o rodapé, para separar as duas tentativas.
+  await button.evaluate(el=>el.focus({preventScroll:true}));
+  await page.keyboard.press('Enter');
+  await expect(status).toContainText('Tente novamente.');
+  expect(attempts).toBe(1);
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  await expect.poll(()=>button.evaluate(el=>typeof el.onclick==='function')).toBe(true);
+  await expect(status).toBeHidden();
+  expect(attempts).toBe(2);
+  await expect(page.getByRole('dialog',{name:'Navegação rápida'})).toBeHidden();
+});
