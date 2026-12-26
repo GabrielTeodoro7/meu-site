@@ -111,7 +111,8 @@ function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(prim
 const labels={kick:"KICK",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
 let config={},posts=[],filter="todos",timer,clipsKnown=false,feedReady=false,configPending=true,postsPending=true;
 const savedKey="gt-saved-v1";
-let saved=new Set(),savedStore;
+let saved=new Set(),savedStore,savedOnlyHere=false;
+const savedNotice="A lista fica só nesta aba. O navegador não deixou guardar os favoritos.";
 function readSaved(){
   const value=JSON.parse(savedStore?.getItem(savedKey)||"[]");
   return new Set(Array.isArray(value)?value.filter(v=>typeof v==="string").slice(0,500):[]);
@@ -121,11 +122,14 @@ window.addEventListener("storage",event=>{
   if(!savedStore||event.storageArea!==savedStore||(event.key!==savedKey&&event.key!==null))return;
   try{saved=readSaved()}catch{return}
   if(filter==="salvos"){repaint();return}
+  syncVisibleFavorites();
+});
+function syncVisibleFavorites(){
   document.querySelectorAll("#creator-feed [data-save-content]").forEach(button=>{
     const card=button.closest("[data-content-key]");
     syncFavorite(button,saved.has(card.dataset.contentKey));
   });
-});
+}
 const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player"),watchAlternative=$("watch-alternative");
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
 function ytId(value){try{const u=new URL(value),h=u.hostname.replace(/^www\./,"");let id=h==="youtu.be"?u.pathname.slice(1):h==="youtube.com"||h==="m.youtube.com"?(u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]):null;return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null}catch{return null}}
@@ -181,8 +185,8 @@ const pending=configPending?"Carregando vídeos…":postsPending?"Carregando pub
 const summary=count?" "+count+" "+(count===1?"resultado":"resultados")+(pending?" · "+pending:!clipsKnown?" · Catálogo incompleto.":""):
   pending?" "+pending:
   !clipsKnown?" Não foi possível carregar o catálogo completo.":term?" Nenhum resultado para a busca.":" Nenhum conteúdo nesta lista.";
-const label=(scope?scope+":":"")+summary;
-if(status.textContent!==label.trim())status.textContent=label.trim();
+const label=((scope?scope+":":"")+summary).trim()+(savedOnlyHere?" "+savedNotice:"");
+if(status.textContent!==label)status.textContent=label;
 function showAllButton(label="Ver todos os conteúdos"){
   const all=node("button",label,"btn ghost");
   all.type="button";
@@ -237,7 +241,13 @@ favorite.onclick=()=>{
   if(saved.has(k))saved.delete(k);
   else if(saved.size<500)saved.add(k);
   else return;
-  try{savedStore?.setItem(savedKey,JSON.stringify([...saved]))}catch{}
+  const storage=savedStore;
+  try{storage?.setItem(savedKey,JSON.stringify([...saved]))}catch{savedStore=undefined;}
+  if(!savedStore&&!savedOnlyHere){
+    savedOnlyHere=true;
+    if(filter!=="salvos")status.textContent+=" "+savedNotice;
+    if(storage)syncVisibleFavorites();
+  }
   if(filter!=="salvos"){syncFavorite(favorite,saved.has(k));return;}
   const hadFocus=document.activeElement===favorite;
   const position=Array.from(root.querySelectorAll("[data-save-content]")).indexOf(favorite);
@@ -249,7 +259,7 @@ favorite.onclick=()=>{
   }
 };actions.append(favorite);e.append(actions);root.append(e)})}
 function syncFavorite(button,active){
-  button.textContent=active?"★ Salvo":"☆ Salvar";
+  button.textContent=active?(savedStore?"★ Salvo":"★ Salvo nesta aba"):"☆ Salvar";
   button.setAttribute("aria-pressed",String(active));
 }
 function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
