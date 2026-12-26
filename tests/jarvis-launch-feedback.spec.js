@@ -43,3 +43,35 @@ test('uma falha atrasada não atrapalha quem já voltou à busca',async({page})=
     await expect(search).toHaveValue('resenha');
   }finally{release();}
 });
+
+test('JARVIS recupera controles de voz local após falha de rede sem iniciar o microfone',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let imports=0;
+  await page.route('**/assets/serra/voice.js?*',r=>++imports===1?r.fulfill({status:503}):r.continue());
+  await page.addInitScript(()=>{
+    window.localVoiceStarts=0;
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:Object.assign(new EventTarget(),{getVoices:()=>[]})});
+    Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:class {
+      static async available(){return 'available'}
+      get processLocally(){return this.local}
+      set processLocally(value){this.local=value}
+      start(){window.localVoiceStarts++}
+    }});
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.locator('#gt-chat-q');
+  await input.fill('Onde eu vejo as lives?');
+  await dialog.getByRole('button',{name:'Opções de voz'}).press('Enter');
+  const retry=dialog.getByRole('button',{name:'Tentar carregar opções de voz novamente'});
+  await expect(retry).toBeVisible();
+  await expect(retry).toBeFocused();
+  await expect(retry).not.toHaveAttribute('aria-disabled','true');
+  await retry.press('Enter');
+  await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeFocused();
+  await expect(retry).toHaveCount(0);
+  await expect(input).toHaveValue('Onde eu vejo as lives?');
+  expect(imports).toBe(2);
+  expect(await page.evaluate(()=>window.localVoiceStarts)).toBe(0);
+});
