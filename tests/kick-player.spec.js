@@ -1,7 +1,10 @@
 const {test,expect}=require('@playwright/test');
+const still=page=>page.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
 for (const width of [320,1280]){
   test('official player is requested on approach, not at page load, '+width,async({page})=>{
     await page.setViewportSize({width,height:700});
+    // Exercise the player observer independently of the separate AV/3D benchmarks.
+    await still(page);
     const requests=[];
     await page.route('https://player.kick.com/**',route=>{
       requests.push(route.request().url());
@@ -25,6 +28,7 @@ for (const width of [320,1280]){
 
 test('direct Ao Vivo URL prepares the real KICK player without autoplay',async({page})=>{
   await page.setViewportSize({width:390,height:844});
+  await still(page);
   await page.route('https://player.kick.com/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<p>Player de teste</p>'}));
   await page.goto('/#aovivo');
   await expect(page.locator('#aovivo iframe')).toHaveAttribute('src',/autoplay=false&muted=true/);
@@ -46,6 +50,7 @@ test('passing through Ao Vivo on a menu jump does not move the clips heading off
 
 test('a broken agenda does not disable the independent KICK player', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
+  await still(page);
   await page.route('**/creator.json', route => route.fulfill({status:503,body:'Unavailable'}));
   await page.route('https://player.kick.com/**', route =>
     route.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'}));
@@ -58,4 +63,33 @@ test('a broken agenda does not disable the independent KICK player', async ({pag
   await frame.scrollIntoViewIfNeeded();
   await expect(frame.contentFrame().getByText('Player de teste')).toBeVisible();
   await expect(page.locator('#live-status')).toHaveText('Agenda indisponível');
+});
+
+test('um erro ao carregar o player não tira o canal oficial nem exige recarregar',async({page})=>{
+  await page.setViewportSize({width:320,height:660});
+  await still(page);
+  let moduleRequests=0, documents=0;
+  page.on('framenavigated',frame=>{if(frame===page.mainFrame())documents++});
+  await page.route('**/kick-player.js*',route=>++moduleRequests<=2?route.fulfill({status:503}):route.continue());
+  await page.route('https://player.kick.com/**',route=>route.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  const retry=live.getByRole('button',{name:'Tentar carregar o player novamente'});
+  await expect(retry).toBeVisible();
+  const box=await retry.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.x+box.width).toBeLessThanOrEqual(320);
+  await expect(live.getByRole('link',{name:/^Assistir na KICK/})).toHaveAttribute('href','https://kick.com/souoth');
+  await expect(live.locator('iframe')).toHaveCount(0);
+  expect(moduleRequests).toBe(1);
+  await retry.press('Enter');
+  await expect.poll(()=>moduleRequests).toBe(2);
+  await expect(retry).not.toHaveAttribute('aria-disabled','true');
+  await expect(retry).toBeFocused();
+  await retry.press('Enter');
+  await expect(live.locator('iframe')).toHaveAttribute('src',/autoplay=false&muted=true/);
+  await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
+  await expect(retry).toHaveCount(0);
+  expect(moduleRequests).toBe(3);
+  expect(documents).toBe(1);
 });
