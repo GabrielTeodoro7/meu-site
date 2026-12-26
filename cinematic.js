@@ -1,11 +1,24 @@
 (()=>{"use strict";
-const pref=document.getElementById("gt-prefs"),accent=document.getElementById("gt-accent"),motion=document.getElementById("gt-motion-pref");
+const root=document.documentElement,$=id=>document.getElementById(id);
+const pref=$("gt-prefs"),accent=$("gt-accent"),motion=$("gt-motion-pref");
 const read=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-accent.value=read("gt-accent","blue");if(!["blue","cyan","violet","amber"].includes(accent.value))accent.value="blue";
-motion.checked=read("gt-motion-pref","on")!=="off";
-function prefs(){document.documentElement.dataset.accent=accent.value;const mode=!motion.checked?"off":read("gt-motion-pref")==="sempre"?"sempre":"on";document.documentElement.dataset.gtMotion=mode;save("gt-accent",accent.value);save("gt-motion-pref",mode);const toggle=document.getElementById("motion-toggle");if(toggle&&toggle.getAttribute("aria-pressed")===String(motion.checked))toggle.click();}
-[accent,motion].forEach(e=>e.addEventListener("change",prefs));document.getElementById("gt-customize").onclick=()=>pref.showModal();
-// Quem liga a animação no topo é atendido mesmo que o aparelho peça menos movimento ou menos dados.
-document.getElementById("anima").onclick=()=>{motion.checked=!document.documentElement.hasAttribute("data-serra");save("gt-motion-pref",motion.checked?"sempre":"off");prefs();};
-prefs();
+accent.value=read("gt-accent","blue");
+if(!accent.value)accent.value="blue";
+root.dataset.accent=accent.value;
+accent.onchange=()=>save("gt-accent",root.dataset.accent=accent.value);
+
+const mode=read("gt-motion-pref","on");
+root.dataset.gtMotion=mode==="sempre"||mode==="off"?mode:"on";
+const active=()=>root.hasAttribute("data-serra");
+const sync=()=>{motion.checked=active()};
+new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:["data-serra"]});
+sync();
+function choose(on){
+  // A escolha explícita também permite ligar quando o aparelho pede menos movimento.
+  root.dataset.gtMotion=on?"sempre":"off";
+  save("gt-motion-pref",root.dataset.gtMotion);
+}
+motion.onchange=()=>choose(motion.checked);
+$("anima").onclick=()=>choose(!active());
+$("gt-customize").onclick=()=>{sync();pref.showModal()};
 })();
