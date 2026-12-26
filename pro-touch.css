@@ -1,6 +1,4 @@
-/* Modo Pro • um filme em capítulos. Sem script ou com movimento reduzido, a mesma
-   história aparece parada, na ordem de leitura. A classe .tracking liga a rolagem. */
-/* Preferências do Modo Pro, sem carregar os estilos da home. */
+/* Portfólio autônomo: .tracking anima; sem script ou com movimento reduzido, use a leitura estática. */
 .gt-prefs{width:min(92vw,470px);max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--text);padding:24px}.gt-prefs::backdrop{background:#0009}.gt-prefs label{display:block;margin:14px 0}.gt-prefs select{width:100%;padding:10px;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:8px;min-height:44px}
 .gt-prefs input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:8px}
 :root[data-accent=cyan]{--blue:#5be0da}:root[data-accent=violet]{--blue:#b8a2ff}:root[data-accent=amber]{--blue:#ffab69}
@@ -44,7 +42,7 @@ button,summary{cursor:pointer;background:none;border:0;padding:0}
 button,summary,.btn,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 summary{padding-block:.7em}
 :where(button,summary,a,input,select,[tabindex]):focus-visible{outline:3px solid var(--mark);outline-offset:4px;box-shadow:0 0 0 5px var(--bg)}
-:where(main,.panel,h3,a,button,input,summary){scroll-margin-block:calc(var(--bar) + 18px) 32px}
+:where(main,.panel,#projetos,h3,a,button,input,summary){scroll-margin-block:calc(var(--bar) + 18px) 32px}
 .skip-link{position:fixed;top:8px;left:10px;z-index:50;background:#fff;color:var(--night);padding:.7em;transform:translateY(-170%)}
 .skip-link:focus{transform:none}
 .btn,.admin-link,.simulate{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:46px;padding:12px 21px;text-decoration:none;font-size:.94rem;font-weight:600;line-height:1.35;border-radius:3px}
