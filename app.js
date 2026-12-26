@@ -195,8 +195,8 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   const hubStatus=document.getElementById("pro-hub-status");
   const script=src=>scripts[src]??=new Promise(done=>{
     const tag=document.createElement("script");
-    tag.onload=done;
-    tag.onerror=()=>{delete scripts[src];tag.remove();done();};
+    tag.onload=()=>done(true);
+    tag.onerror=()=>{delete scripts[src];tag.remove();done(false);};
     tag.src=src;document.body.append(tag);
   }),hub=()=>script("hub.js?v=3").then(()=>{
     if(!commandOpen.onclick)return false;
@@ -204,7 +204,34 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     hubStatus.hidden=true;
     return true;
   });
-  near([document.getElementById("panel-projetos")],"100%",()=>script("search.js?v=4"));
+  const loadSearch=()=>script("search.js?v=5");
+  near([document.getElementById("panel-projetos")],"100%",loadSearch);
+  for(const finder of document.querySelectorAll("[data-search]")){
+    const input=finder.querySelector('input[type="search"]');
+    const status=finder.querySelector("[data-search-status]");
+    const retry=finder.querySelector("[data-search-retry]");
+    if(!input||!status||!retry)continue;
+    let pending=false;
+    function request(){
+      if(pending||finder.dataset.searchReady)return;
+      pending=true;
+      retry.hidden=true;
+      status.textContent="Preparando a busca…";
+      loadSearch().then(()=>{
+        pending=false;
+        if(finder.dataset.searchReady)return;
+        status.textContent="A busca não carregou. Você ainda pode navegar pela página.";
+        retry.hidden=false;
+      });
+    }
+    const start=()=>{if(retry.hidden)request();};
+    input.addEventListener("focus",start);
+    input.addEventListener("input",start);
+    retry.addEventListener("click",()=>{
+      request();
+      input.focus({preventScroll:true});
+    });
+  }
   near([document.querySelector("footer")],"100%",hub);
   // Clique, Ctrl+K ou comando antes da hora: a página atende assim que o script carregar.
   const early=(el,type,again)=>{

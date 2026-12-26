@@ -94,3 +94,44 @@ test('uma recuperação em segundo plano limpa o aviso da navegação rápida',a
   expect(attempts).toBe(2);
   await expect(page.getByRole('dialog',{name:'Navegação rápida'})).toBeHidden();
 });
+
+test('busca de projetos recupera o filtro sem perder o texto digitado',async({page})=>{
+  await page.setViewportSize({width:320,height:844});
+  let attempts=0;
+  await page.route('**/search.js?*',route=>++attempts<=2?route.fulfill({status:503}):route.continue());
+  await page.route('https://api.github.com/**',route=>route.fulfill({json:[]}));
+  await page.goto('/pro.html#projetos');
+  await expect.poll(()=>attempts).toBe(1);
+  await expect(page.locator('script[src^="search.js"]')).toHaveCount(0);
+  const finder=page.locator('#panel-projetos .finder');
+  const field=finder.getByRole('searchbox');
+  await field.fill('LaunchControl');
+  await expect(finder.getByRole('status')).toContainText('A busca não carregou.');
+  await expect(field).toBeFocused();
+  const retry=finder.getByRole('button',{name:'Tentar busca novamente'});
+  await retry.press('Enter');
+  await expect(retry).toBeHidden();
+  await expect(field).toHaveValue('LaunchControl');
+  await expect(field).toBeFocused();
+  await expect(finder.getByRole('status')).toHaveText('1 projeto encontrado');
+  await expect(page.getByRole('heading',{name:'PedeON by GATEON'})).toBeHidden();
+  expect(attempts).toBe(3);
+});
+
+test('busca da Resenha pode ser usada ao entrar direto no capítulo',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  let ready=false;
+  await page.route('**/search.js?*',route=>ready?route.continue():route.fulfill({status:503}));
+  await page.route('**/posts.json',route=>route.fulfill({json:[{title:'Uma resenha de teste',text:'Conteúdo local de teste'}]}));
+  await page.goto('/pro.html#resenha');
+  const finder=page.locator('#panel-resenha .finder');
+  const field=finder.getByRole('searchbox');
+  await field.fill('teste');
+  const status=finder.getByRole('status');
+  await expect(status).toContainText('A busca não carregou.');
+  ready=true;
+  await finder.getByRole('button',{name:'Tentar busca novamente'}).click();
+  await expect(status).toHaveText('1 publicação encontrada');
+  await expect(field).toHaveValue('teste');
+  await expect(field).toBeFocused();
+});
