@@ -22,6 +22,16 @@ test.describe('Navegação essencial do portfólio sem JavaScript',()=>{
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     });
   }
+  test('link compartilhado dos projetos abre no título mesmo sem scripts',async({page})=>{
+    await page.setViewportSize({width:320,height:640});
+    await page.goto('/pro.html#projetos');
+    const title=page.getByRole('heading',{name:'Projetos',exact:true});
+    await expect(title).toBeInViewport({ratio:1,timeout:1800});
+    const bar=await page.getByRole('navigation',{name:'Atalhos do portfólio'}).boundingBox();
+    const heading=await title.boundingBox();
+    expect(heading.y).toBeGreaterThan(bar.y+bar.height);
+    await expect(page.locator('#panel-projetos #repo-search')).toBeHidden();
+  });
 });
 
 test('o cabeçalho funciona quando app.js não carrega e não duplica atalhos quando volta',async({page})=>{
