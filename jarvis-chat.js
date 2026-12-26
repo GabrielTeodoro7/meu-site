@@ -396,14 +396,23 @@ export default function initChat() {
     voice.type='button';
     voice.className='btn ghost voice-trigger';
     voice.textContent='Opções de voz';
+    let pending=false, attempt=0;
     voice.onclick=async()=>{
-      voice.disabled=true;
+      if(pending)return;
+      pending=true;
+      voice.setAttribute('aria-disabled','true');
       try{
-        const module=await import('./assets/serra/voice.js?v=3');
+        const module=await import('./assets/serra/voice.js?v=3'+(attempt?'&retry='+attempt:''));
         await module.attachVoice(chat,form,input,log);
+        const restore=chat.open&&document.activeElement===voice;
         voice.remove();
+        if(restore)(chat.querySelector('.voice-tools button:not([hidden])')||input).focus();
       }catch{
-        voice.textContent='Voz indisponível';
+        attempt++;
+        voice.textContent='Tentar carregar opções de voz novamente';
+      }finally{
+        pending=false;
+        voice.removeAttribute('aria-disabled');
       }
     };
     chat.querySelector("footer").append(voice);
