@@ -87,17 +87,19 @@ document.addEventListener("focusin",e=>{
 nav.addEventListener("click",e=>{
   const link=e.target.closest("a");
   if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!nav.classList.contains("open"))return;
+  const target=document.getElementById(link.hash.slice(1));
+  const heading=target?.querySelector("h2,h3");
   closeMenu();
-  const heading=document.getElementById(link.hash.slice(1))?.querySelector("h2,h3");
   if(!heading)return;
-  // Let the native fragment scroll and history update before transferring focus.
-  setTimeout(()=>{
-    if(!heading.hasAttribute("tabindex")){
-      heading.tabIndex=-1;
-      heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
-    }
-    heading.focus({preventScroll:true});
-  },0);
+  // Own the jump so a delayed native fragment navigation cannot steal focus.
+  e.preventDefault();
+  if(location.hash!==link.hash)history.pushState(null,"",link.hash);
+  target.scrollIntoView({behavior:"instant",block:"start"});
+  if(!heading.hasAttribute("tabindex")){
+    heading.tabIndex=-1;
+    heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
+  }
+  heading.focus({preventScroll:true});
 });
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeMenu(nav.contains(document.activeElement));
