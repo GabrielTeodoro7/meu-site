@@ -75,3 +75,37 @@ test('JARVIS recupera controles de voz local após falha de rede sem iniciar o m
   expect(imports).toBe(2);
   expect(await page.evaluate(()=>window.localVoiceStarts)).toBe(0);
 });
+
+test('leitura local não volta sozinha após colocar a página em segundo plano',async({page})=>{
+  await page.addInitScript(()=>{
+    const calls=window.localReading={started:0,stopped:0};
+    // Headless browsers do not provide an installed Portuguese speech pack.
+    for(const name of ['SpeechRecognition','webkitSpeechRecognition']){
+      Object.defineProperty(window,name,{configurable:true,value:undefined});
+    }
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{}});
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:Object.assign(new EventTarget(),{
+      getVoices:()=>[{lang:'pt-BR',localService:true}],
+      speak:()=>{calls.started++},
+      cancel:()=>{calls.stopped++}
+    })});
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByRole('button',{name:'Opções de voz'}).press('Enter');
+  const listen=dialog.getByRole('button',{name:'Ouvir resposta'});
+  await expect(listen).toBeVisible();
+  await listen.press('Enter');
+  await expect(dialog.getByRole('button',{name:'Parar leitura'})).toBeVisible();
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(listen).toBeVisible();
+  await page.evaluate(()=>{
+    Reflect.deleteProperty(document,'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(await page.evaluate(()=>window.localReading)).toEqual({started:1,stopped:1});
+});
