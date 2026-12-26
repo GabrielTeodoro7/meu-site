@@ -84,3 +84,24 @@ test('Melhores momentos retries a failed video catalog in place and retains the 
   await expect(page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'})).toBeHidden();
   expect(navigations).toBe(1);
 });
+
+test('o controle da agenda se recupera se o módulo de retentativa também falhar',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let configs=0, modules=0;
+  await page.route('**/creator.json',r=>++configs===1?r.fulfill({status:503}):r.fulfill({json:{
+    channels:{kick:'https://kick.com/souoth'},videos:[],
+    nextLive:{date:new Date(Date.now()+604800000).toISOString(),title:'Live de teste'}
+  }}));
+  await page.route('**/live-config-retry.js?*',r=>++modules===1?r.fulfill({status:503}):r.continue());
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  const retry=live.getByRole('button',{name:'Tentar carregar agenda e canais novamente'});
+  await expect(live.getByRole('link',{name:'Assistir na KICK'})).toBeVisible();
+  await expect(retry).toBeVisible();
+  expect(modules).toBe(2);
+  expect(configs).toBe(1);
+  await retry.press('Enter');
+  await expect(live.getByRole('status')).toHaveText('Próxima live agendada');
+  await expect(live.getByRole('link',{name:'Assistir na KICK'})).toBeFocused();
+  await expect(retry).toHaveCount(0);
+});
