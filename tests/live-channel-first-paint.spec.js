@@ -18,7 +18,7 @@ test.describe('Ao vivo sem JavaScript',()=>{
   });
 });
 
-test('link de live mantém foco quando a configuração chega depois',async({page})=>{
+test('link de live mantém ordem e foco quando a configuração chega fora de ordem',async({page})=>{
   // Este cenário é sobre o teclado e a agenda, sem WebGL ou iframe de terceiros.
   await page.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
   await page.route('https://player.kick.com/**',route=>route.abort());
@@ -29,7 +29,7 @@ test('link de live mantém foco quando a configuração chega depois',async({pag
   await page.route(config,async route=>{
     avisar();
     await wait;
-    await route.fulfill({json:{channels:{kick,youtube,tiktok},videos:[],nextLive:null}});
+    await route.fulfill({json:{channels:{tiktok,kick,youtube},videos:[],nextLive:null}});
   });
   try{
     await page.goto('/',{waitUntil:'domcontentloaded'});
@@ -48,6 +48,7 @@ test('link de live mantém foco quando a configuração chega depois',async({pag
     await (await chegada).finished();
     await expect(page.locator('#live-status')).toHaveText('Agenda a definir');
     await expect(links(page).getByRole('link')).toHaveCount(3);
+    expect(await links(page).getByRole('link').evaluateAll(items=>items.map(item=>item.dataset.liveChannel))).toEqual(['kick','youtube','tiktok']);
     expect(await original.evaluate(el=>el.isConnected)).toBe(true);
     await expect(link).toBeFocused();
   }finally{liberar()}
