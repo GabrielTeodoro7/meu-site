@@ -39,3 +39,28 @@ test('o cabeçalho funciona quando app.js não carrega e não duplica atalhos qu
   await page.getByRole('button',{name:'Menu',exact:true}).click();
   await expect(page.getByRole('navigation',{name:'Seções do site'}).getByRole('link',{name:'Contato'})).toBeVisible();
 });
+
+test('Navegação rápida pode ser tentada de novo após falha do módulo',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  let attempts=0, release;
+  const first=new Promise(resolve=>release=resolve);
+  await page.route('**/hub.js?*',async route=>{
+    if(++attempts!==1)return route.continue();
+    await first;
+    return route.fulfill({status:503});
+  });
+  const button=page.getByRole('button',{name:/Navegação rápida/});
+  const dialog=page.getByRole('dialog',{name:'Navegação rápida'});
+  try{
+    await page.goto('/pro.html');
+    await button.press('Enter');
+    await expect.poll(()=>attempts).toBe(1);
+    release();
+    await expect(page.locator('#pro-hub-status')).toContainText('Tente novamente.',{timeout:2000});
+    await expect(button).toBeFocused();
+    await button.press('Enter');
+    await expect(dialog.getByRole('searchbox')).toBeFocused();
+    await expect(page.locator('#pro-hub-status')).toBeHidden();
+    expect(attempts).toBe(2);
+  }finally{release();}
+});
