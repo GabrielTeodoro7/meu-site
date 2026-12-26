@@ -1,7 +1,10 @@
 const {test,expect}=require('@playwright/test');
+const still=page=>page.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
 for (const width of [320,1280]){
   test('official player is requested on approach, not at page load, '+width,async({page})=>{
     await page.setViewportSize({width,height:700});
+    // Exercise the player observer independently of the separate AV/3D benchmarks.
+    await still(page);
     const requests=[];
     await page.route('https://player.kick.com/**',route=>{
       requests.push(route.request().url());
@@ -25,6 +28,7 @@ for (const width of [320,1280]){
 
 test('direct Ao Vivo URL prepares the real KICK player without autoplay',async({page})=>{
   await page.setViewportSize({width:390,height:844});
+  await still(page);
   await page.route('https://player.kick.com/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<p>Player de teste</p>'}));
   await page.goto('/#aovivo');
   await expect(page.locator('#aovivo iframe')).toHaveAttribute('src',/autoplay=false&muted=true/);
@@ -46,6 +50,7 @@ test('passing through Ao Vivo on a menu jump does not move the clips heading off
 
 test('a broken agenda does not disable the independent KICK player', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
+  await still(page);
   await page.route('**/creator.json', route => route.fulfill({status:503,body:'Unavailable'}));
   await page.route('https://player.kick.com/**', route =>
     route.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'}));
@@ -62,7 +67,7 @@ test('a broken agenda does not disable the independent KICK player', async ({pag
 
 test('um erro ao carregar o player não tira o canal oficial nem exige recarregar',async({page})=>{
   await page.setViewportSize({width:320,height:660});
-  await page.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
+  await still(page);
   let moduleRequests=0, documents=0;
   page.on('framenavigated',frame=>{if(frame===page.mainFrame())documents++});
   await page.route('**/kick-player.js*',route=>++moduleRequests<=2?route.fulfill({status:503}):route.continue());
