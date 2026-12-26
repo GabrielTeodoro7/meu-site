@@ -93,3 +93,33 @@ test('um erro ao carregar o player não tira o canal oficial nem exige recarrega
   expect(moduleRequests).toBe(3);
   expect(documents).toBe(1);
 });
+
+test('economia de dados deixa a KICK disponível sem iniciar o player antes do pedido',async({page})=>{
+  await page.setViewportSize({width:390,height:700});
+  await page.addInitScript(()=>{
+    localStorage.setItem('gt-motion-pref','off');
+    Object.defineProperty(navigator,'connection',{value:{saveData:true}});
+  });
+  let modules=0, frames=0;
+  await page.route('**/kick-player.js*',route=>{modules++;return route.continue()});
+  await page.route('https://player.kick.com/**',route=>{
+    frames++;
+    return route.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'});
+  });
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  const trigger=live.getByRole('button',{name:'Carregar player da KICK'});
+  await expect(trigger).toBeVisible();
+  await expect(live.getByRole('link',{name:/^Assistir na KICK/})).toHaveAttribute('href','https://kick.com/souoth');
+  await expect(live.locator('iframe')).toHaveCount(0);
+  expect(modules).toBe(0);
+  expect(frames).toBe(0);
+  await trigger.press('Enter');
+  await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
+  const frame=live.locator('iframe');
+  await expect(frame).toHaveAttribute('src',/autoplay=false&muted=true/);
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame.contentFrame().getByText('Player de teste')).toBeVisible();
+  expect(modules).toBe(1);
+  expect(frames).toBe(1);
+});

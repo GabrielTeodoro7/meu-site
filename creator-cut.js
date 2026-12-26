@@ -44,6 +44,17 @@ if("IntersectionObserver"in window){
   let inView=false,delay,mounted=false,pending=false,attempt=0,retry;
   // The verified channel can play even when the separate schedule is unavailable.
   const allowed=()=>inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]');
+  function offer(label){
+    if(!retry){
+      retry=document.createElement("button");
+      retry.className="btn ghost";
+      retry.type="button";
+      retry.style.cssText="min-height:44px;margin-top:8px";
+      retry.onclick=load;
+      deck.append(retry);
+    }
+    if(retry.textContent!==label)retry.textContent=label;
+  }
   async function load(){
     if(!allowed()||pending)return;
     pending=true;
@@ -61,15 +72,7 @@ if("IntersectionObserver"in window){
       retry?.remove();
     }catch{
       attempt++;
-      if(allowed()&&!retry){
-        retry=document.createElement("button");
-        retry.className="btn ghost";
-        retry.type="button";
-        retry.style.cssText="min-height:44px;margin-top:8px";
-        retry.textContent="Tentar carregar o player novamente";
-        retry.onclick=load;
-        deck.append(retry);
-      }
+      if(allowed())offer("Tentar carregar o player novamente");
     }finally{
       pending=false;
       retry?.removeAttribute("aria-disabled");
@@ -77,7 +80,9 @@ if("IntersectionObserver"in window){
   }
   function schedule(){
     clearTimeout(delay);
-    if(allowed()&&!retry&&!pending)delay=setTimeout(load,460);
+    if(!allowed()||retry||pending)return;
+    if(navigator.connection?.saveData)offer("Carregar player da KICK");
+    else delay=setTimeout(load,460);
   }
   const visibility=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()},{threshold:.15});
   const channels=new MutationObserver(schedule);
