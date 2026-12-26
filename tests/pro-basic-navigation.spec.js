@@ -40,8 +40,8 @@ test('o cabeçalho funciona quando app.js não carrega e não duplica atalhos qu
   await expect(page.getByRole('navigation',{name:'Seções do site'}).getByRole('link',{name:'Contato'})).toBeVisible();
 });
 
-test('Navegação rápida pode ser tentada de novo após falha do módulo',async({page})=>{
-  await page.setViewportSize({width:390,height:844});
+for(const width of [320,390])test('Navegação rápida permite nova tentativa a '+width+' px',async({page})=>{
+  await page.setViewportSize({width,height:844});
   let attempts=0, release;
   const first=new Promise(resolve=>release=resolve);
   await page.route('**/hub.js?*',async route=>{
@@ -53,14 +53,44 @@ test('Navegação rápida pode ser tentada de novo após falha do módulo',async
   const dialog=page.getByRole('dialog',{name:'Navegação rápida'});
   try{
     await page.goto('/pro.html');
+    await page.addStyleTag({content:'html { font-size: 150% }'});
     await button.press('Enter');
     await expect.poll(()=>attempts).toBe(1);
     release();
-    await expect(page.locator('#pro-hub-status')).toContainText('Tente novamente.',{timeout:2000});
+    const status=page.locator('#pro-hub-status');
+    await expect(status).toContainText('Tente novamente.',{timeout:2000});
+    const fits=await status.evaluate(el=>{
+      const footer=el.closest('footer');
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      const text=range.getBoundingClientRect(),box=footer.getBoundingClientRect();
+      return text.left>=box.left && text.right<=box.right;
+    });
+    expect(fits).toBe(true);
     await expect(button).toBeFocused();
     await button.press('Enter');
     await expect(dialog.getByRole('searchbox')).toBeFocused();
     await expect(page.locator('#pro-hub-status')).toBeHidden();
     expect(attempts).toBe(2);
   }finally{release();}
+});
+
+test('uma recuperação em segundo plano limpa o aviso da navegação rápida',async({page})=>{
+  await page.setViewportSize({width:320,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  let attempts=0;
+  await page.route('**/hub.js?*',route=>++attempts===1?route.fulfill({status:503}):route.continue());
+  await page.goto('/pro.html');
+  const button=page.getByRole('button',{name:/Navegação rápida/});
+  const status=page.locator('#pro-hub-status');
+  // Aciona pelo teclado sem rolar até o rodapé, para separar as duas tentativas.
+  await button.evaluate(el=>el.focus({preventScroll:true}));
+  await page.keyboard.press('Enter');
+  await expect(status).toContainText('Tente novamente.');
+  expect(attempts).toBe(1);
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  await expect.poll(()=>button.evaluate(el=>typeof el.onclick==='function')).toBe(true);
+  await expect(status).toBeHidden();
+  expect(attempts).toBe(2);
+  await expect(page.getByRole('dialog',{name:'Navegação rápida'})).toBeHidden();
 });

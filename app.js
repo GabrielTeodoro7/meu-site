@@ -198,7 +198,12 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     tag.onload=done;
     tag.onerror=()=>{delete scripts[src];tag.remove();done();};
     tag.src=src;document.body.append(tag);
-  }),hub=()=>script("hub.js?v=3");
+  }),hub=()=>script("hub.js?v=3").then(()=>{
+    if(!commandOpen.onclick)return false;
+    hubStatus.textContent="";
+    hubStatus.hidden=true;
+    return true;
+  });
   near([document.getElementById("panel-projetos")],"100%",()=>script("search.js?v=4"));
   near([document.querySelector("footer")],"100%",hub);
   // Clique, Ctrl+K ou comando antes da hora: a página atende assim que o script carregar.
@@ -211,14 +216,12 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
       pending=true;
       hubStatus.hidden=false;
       hubStatus.textContent="Carregando atalhos…";
-      hub().then(()=>{
+      hub().then(ready=>{
         pending=false;
-        if(!commandOpen.onclick){
+        if(!ready){
           hubStatus.textContent="Os atalhos não carregaram. Tente novamente.";
           return;
         }
-        hubStatus.textContent="";
-        hubStatus.hidden=true;
         again();
       });
     });
