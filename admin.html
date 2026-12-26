@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="styles.css?v=7">
-<link rel="stylesheet" href="studio.css?v=5">
+<link rel="stylesheet" href="studio.css?v=6">
 <link rel="stylesheet" href="responsive.css?v=5">
 <script src="theme.js"></script>
 </head>
@@ -39,7 +39,7 @@
     <button class="btn primary" type="submit">Gerar arquivos para baixar</button>
     <section id="post-downloads" class="studio-downloads" aria-labelledby="post-downloads-title" hidden>
       <h3 id="post-downloads-title">Arquivos prontos para baixar</h3>
-      <p class="muted">Nada foi enviado. Para publicar pelo GitHub, revise o Markdown e a entrada JSON.</p>
+      <p id="post-download-instructions" class="muted">Nada foi enviado. Para publicar pelo GitHub, revise o Markdown e a entrada JSON.</p>
       <div class="studio-actions"><button class="btn ghost" id="download-post" type="button" disabled>Baixar Markdown</button><button class="btn ghost" id="download-entry" type="button" disabled>Baixar entrada JSON</button><a class="btn ghost" href="https://github.com/GabrielTeodoro7/meu-site#publicar-sem-colar-um-token-no-studio" target="_blank" rel="noopener noreferrer">Como publicar pelo GitHub ↗</a></div>
     </section>
     <button class="btn ghost" id="cancel-edit" type="button">Nova publicação / cancelar edição</button>
@@ -74,6 +74,6 @@
 <details class="studio-direct" id="config-direct"><summary>Publicação direta com token (opcional)</summary><p class="muted">Prefira baixar a configuração e publicar pelo GitHub. Fechar este painel limpa o token.</p><label>Token fine-grained do GitHub<input type="password" id="cfg-token" maxlength="256" autocomplete="new-password" spellcheck="false"></label><button class="btn ghost" type="submit" id="cfg-save" disabled>Salvar canais e agenda</button></details>
 <!-- /studio-local-only -->
 <p id="cfg-status" role="status" class="muted">Carregando configurações…</p></form></section></main>
-<script src="admin.js?v=15" defer></script><script src="creator-admin.js?v=11" defer></script>
+<script src="admin.js?v=16" defer></script><script src="creator-admin.js?v=11" defer></script>
 </body>
 </html>
