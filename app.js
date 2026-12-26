@@ -62,19 +62,33 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   const contact = document.getElementById("contato");
   contactLink.addEventListener("click",closeMenu);
 
-  const reposEl=document.getElementById("repos"), postsEl=document.getElementById("posts");
-  // A navegação e os estudos locais funcionam mesmo que o módulo dos índices falhe.
-  function feed(name, section, retryId){
-    import("./assets/pro/feeds.js?v=2").then(module=>module[name]()).catch(()=>{
-      section.dataset.listState="failed";
-      section.textContent="Não foi possível carregar a lista.";
-      const retry=document.getElementById(retryId);
-      retry.hidden=false;
-      retry.onclick=()=>location.reload();
-    });
+  let feeds,attempt=0;
+  function feed(name,section,retryId){
+    const retry=document.getElementById(retryId);
+    let pending=false;
+    function load(){
+      if(pending)return;
+      pending=true;
+      retry.setAttribute("aria-disabled","true");
+      feeds??=import("./assets/pro/feeds.js?v=2"+(attempt?"&retry="+attempt:"")).catch(error=>{
+        feeds=null;
+        attempt++;
+        throw error;
+      });
+      feeds.then(module=>module[name](),()=>{
+        pending=false;
+        section.dataset.listState="failed";
+        section.textContent="Não foi possível carregar a lista.";
+        retry.hidden=false;
+        retry.removeAttribute("aria-disabled");
+        retry.onclick=load;
+      });
+    }
+    return ()=>{if(retry.hidden)load()};
   }
-  function loadProjects(){feed("loadProjects",reposEl,"projects-retry")}
-  function loadPosts(){feed("loadPosts",postsEl,"posts-retry")}
+  const reposEl=document.getElementById("repos"), postsEl=document.getElementById("posts");
+  const loadProjects=feed("loadProjects",reposEl,"projects-retry");
+  const loadPosts=feed("loadPosts",postsEl,"posts-retry");
   function showHash() {
     const name=location.hash.slice(1);
     const heading=document.getElementById(name);
