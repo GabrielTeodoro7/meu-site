@@ -192,18 +192,37 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
 
   // A busca, a navegação rápida e os atalhos por texto chegam com as partes da página que os usam.
   const scripts={},commandOpen=document.getElementById("command-open");
+  const hubStatus=document.getElementById("pro-hub-status");
   const script=src=>scripts[src]??=new Promise(done=>{
     const tag=document.createElement("script");
-    tag.onload=tag.onerror=done;tag.src=src;document.body.append(tag);
+    tag.onload=done;
+    tag.onerror=()=>{delete scripts[src];tag.remove();done();};
+    tag.src=src;document.body.append(tag);
   }),hub=()=>script("hub.js?v=3");
   near([document.getElementById("panel-projetos")],"100%",()=>script("search.js?v=4"));
   near([document.querySelector("footer")],"100%",hub);
   // Clique, Ctrl+K ou comando antes da hora: a página atende assim que o script carregar.
-  const early=(el,type,again)=>el.addEventListener(type,event=>{
-    if(commandOpen.onclick)return;
-    event.preventDefault();
-    hub().then(()=>commandOpen.onclick&&again());
-  });
+  const early=(el,type,again)=>{
+    let pending=false;
+    el.addEventListener(type,event=>{
+      if(commandOpen.onclick)return;
+      event.preventDefault();
+      if(pending)return;
+      pending=true;
+      hubStatus.hidden=false;
+      hubStatus.textContent="Carregando atalhos…";
+      hub().then(()=>{
+        pending=false;
+        if(!commandOpen.onclick){
+          hubStatus.textContent="Os atalhos não carregaram. Tente novamente.";
+          return;
+        }
+        hubStatus.textContent="";
+        hubStatus.hidden=true;
+        again();
+      });
+    });
+  };
   early(commandOpen,"click",()=>commandOpen.click());
   const terminal=document.getElementById("terminal-form");
   early(terminal,"submit",()=>terminal.requestSubmit());
