@@ -41,24 +41,43 @@ update();
 // Don't insert a player above a visitor who is still scrolling to a different section.
 const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-links");
 if("IntersectionObserver"in window){
-  let inView=false,delay,mounted=false;
+  let inView=false,delay,mounted=false,pending=false,attempt=0,retry;
   // The verified channel can play even when the separate schedule is unavailable.
   const allowed=()=>inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]');
+  async function load(){
+    if(!allowed()||pending)return;
+    pending=true;
+    retry?.setAttribute("aria-disabled","true");
+    try{
+      const module=await import("./kick-player.js?v=2"+(attempt?"&retry="+attempt:""));
+      const box=deck.getBoundingClientRect();
+      if(!allowed()||box.bottom<=0||box.top>=innerHeight)return;
+      const heading=module.mount(live);
+      mounted=true;
+      visibility.disconnect();
+      channels.disconnect();
+      removeEventListener("scroll",schedule);
+      if(document.activeElement===retry)heading.focus();
+      retry?.remove();
+    }catch{
+      attempt++;
+      if(allowed()&&!retry){
+        retry=document.createElement("button");
+        retry.className="btn ghost";
+        retry.type="button";
+        retry.style.cssText="min-height:44px;margin-top:8px";
+        retry.textContent="Tentar carregar o player novamente";
+        retry.onclick=load;
+        deck.append(retry);
+      }
+    }finally{
+      pending=false;
+      retry?.removeAttribute("aria-disabled");
+    }
+  }
   function schedule(){
     clearTimeout(delay);
-    if(!allowed())return;
-    delay=setTimeout(async()=>{
-      try{
-        const module=await import("./kick-player.js");
-        const box=deck.getBoundingClientRect();
-        if(!allowed()||box.bottom<=0||box.top>=innerHeight)return;
-        module.mount(live);
-        mounted=true;
-        visibility.disconnect();
-        channels.disconnect();
-        removeEventListener("scroll",schedule);
-      }catch{}
-    },460);
+    if(allowed()&&!retry&&!pending)delay=setTimeout(load,460);
   }
   const visibility=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()},{threshold:.15});
   const channels=new MutationObserver(schedule);
