@@ -204,7 +204,34 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     hubStatus.hidden=true;
     return true;
   });
-  near([document.getElementById("panel-projetos")],"100%",()=>script("search.js?v=4"));
+  const loadSearch=()=>script("search.js?v=5");
+  near([document.getElementById("panel-projetos")],"100%",loadSearch);
+  for(const finder of document.querySelectorAll("[data-search]")){
+    const input=finder.querySelector('input[type="search"]');
+    const status=finder.querySelector("[data-search-status]");
+    const retry=finder.querySelector("[data-search-retry]");
+    if(!input||!status||!retry)continue;
+    let pending=false;
+    function request(){
+      if(pending||finder.dataset.searchReady)return;
+      pending=true;
+      retry.hidden=true;
+      status.textContent="Preparando a busca…";
+      loadSearch().then(()=>{
+        pending=false;
+        if(finder.dataset.searchReady)return;
+        status.textContent="A busca não carregou. Você ainda pode navegar pela página.";
+        retry.hidden=false;
+      });
+    }
+    const start=()=>{if(retry.hidden)request();};
+    input.addEventListener("focus",start);
+    input.addEventListener("input",start);
+    retry.addEventListener("click",()=>{
+      request();
+      input.focus({preventScroll:true});
+    });
+  }
   near([document.querySelector("footer")],"100%",hub);
   // Clique, Ctrl+K ou comando antes da hora: a página atende assim que o script carregar.
   const early=(el,type,again)=>{
@@ -233,18 +260,16 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!commandOpen.onclick){event.preventDefault();commandOpen.click()}
   });
 
-  // Os pôsteres ficam fora do primeiro carregamento. Sem JavaScript os
-  // links continuam abrindo os arquivos e o navegador usa o lazy nativo.
+  // O visor e as imagens não são necessários na primeira tela.
   const posters=document.querySelectorAll(".film a");
-  function reveal(link){
-    if (link.querySelector("img"))return;
-    const image=new Image(link.dataset.largura,link.dataset.altura);
-    image.alt=link.dataset.description;
-    image.decoding="async";
-    image.src=link.href;
-    link.querySelector(".film-crop").append(image);
-  }
-  near(posters,"55%",reveal);
+  const gallery=()=>import("./assets/pro/visor.js?v=1");
+  near(posters,"55%",link=>{gallery().then(m=>m.reveal(link)).catch(()=>{});});
+  for(const link of posters)link.addEventListener("click",event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button)return;
+    if(!document.getElementById("art-view")?.showModal)return;
+    event.preventDefault();
+    gallery().then(m=>m.open(link)).catch(()=>location.assign(link.href));
+  });
 
   // As imagens de cada capítulo esperam em <noscript> até ele ficar a uma tela de distância.
   // O lazy nativo começa cedo demais aqui e pesaria na primeira visita.
@@ -261,35 +286,6 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   // Religada a animação, o PedeON volta a precisar das telas soltas.
   if(waiting)new MutationObserver(()=>{waiting.unobserve(chapters[0]);waiting.observe(chapters[0])})
     .observe(document.documentElement,{attributes:true,attributeFilter:["data-gt-motion"]});
-
-  const viewer=document.getElementById("art-view");
-  if (viewer?.showModal){
-    const full=viewer.querySelector("a");
-    const label=viewer.querySelector("strong");
-    for(const link of posters)link.addEventListener("click",event=>{
-      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button)return;
-      reveal(link);
-      const photo=link.querySelector("img");
-      if(photo.complete&&!photo.naturalWidth)return;
-      event.preventDefault();
-      const first=photo.parentElement.getBoundingClientRect();
-      label.textContent=link.querySelector("span").textContent;
-      full.href=link.href;
-      full.replaceChildren(photo.cloneNode());
-      link.focus({preventScroll:true});
-      viewer.showModal();
-      if(!gtAnima()||!viewer.animate)return;
-      const last=full.getBoundingClientRect();
-      const x=first.left+first.width/2-last.left-last.width/2;
-      const y=first.top+first.height/2-last.top-last.height/2;
-      viewer.animate([
-        {transform:`translate(${x}px,${y}px) scale(${first.width/last.width})`},
-        {transform:"none"}
-      ],{duration:360,easing:"cubic-bezier(.2,.7,.2,1)"});
-    });
-    viewer.addEventListener("click",e=>{if(e.target===viewer)viewer.close()});
-    viewer.addEventListener("close",()=>full.replaceChildren());
-  }
 
   // A single, scroll-driven camera. Read all bounds before changing any layer.
   const hero = document.querySelector(".hero");

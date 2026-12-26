@@ -175,3 +175,13 @@ test('O painel de acessibilidade do Aprimore muda o capítulo e responde ao tecl
   await expect(scale).toHaveValue('150');
   await expect(panel).toContainText('150%');
 });
+
+test('o link da imagem abre mesmo se o visor não carregar',async({page})=>{
+  await page.setViewportSize({width:320,height:844});
+  await page.route('**/assets/pro/visor.js?*',route=>route.abort());
+  await page.route('https://api.github.com/**',route=>route.fulfill({json:[]}));
+  await page.goto('/pro.html#projetos');
+  const image=page.getByRole('link',{name:'Ampliar a tela do restaurante no PedeON'});
+  await image.press('Enter');
+  await expect(page).toHaveURL(/\/assets\/pro\/cenas\/pede-painel\.webp$/);
+});
