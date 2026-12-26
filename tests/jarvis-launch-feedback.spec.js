@@ -109,3 +109,29 @@ test('leitura local não volta sozinha após colocar a página em segundo plano'
   });
   expect(await page.evaluate(()=>window.localReading)).toEqual({started:1,stopped:1});
 });
+
+test('digitar durante o ditado preserva a pergunta e libera o microfone', async ({page})=>{
+  await page.addInitScript(()=>{
+    window.gtSessions=[];
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:Object.assign(new EventTarget(),{getVoices:()=>[]})});
+    Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:class {
+      static async available(){return 'available';}
+      get processLocally(){return this.local;}
+      set processLocally(value){this.local=value;}
+      start(){window.gtSessions.push(this);}
+      abort(){this.aborted=true;}
+    }});
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.getByLabel('Sua pergunta');
+  await dialog.getByRole('button',{name:'Opções de voz'}).click();
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  await input.fill('Onde fica o portfólio?');
+  await page.evaluate(()=>window.gtSessions[0].onresult?.({results:[[{transcript:'Reconhecimento atrasado'}]]}));
+  await expect(input).toHaveValue('Onde fica o portfólio?',{timeout:1200});
+  await expect(input).toBeFocused();
+  expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
+  await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeVisible();
+});
