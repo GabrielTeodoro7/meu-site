@@ -458,12 +458,17 @@ async function share(status){
     status.textContent="Não deu para compartilhar. Use o endereço na barra do navegador.";
   }
 }
+let sharing=false;
 for(const id of ["creator-share","community-share"])
   $(id).onclick=async()=>{
-    const status=$(id+"-status");
-    await share(status);
-    if(status.textContent && document.activeElement===$(id))
-      status.scrollIntoView({block:"nearest",behavior:"instant"});
+    if(sharing)return;
+    sharing=true;
+    try{
+      const status=$(id+"-status");
+      await share(status);
+      if(status.textContent && document.activeElement===$(id))
+        status.scrollIntoView({block:"nearest",behavior:"instant"});
+    }finally{sharing=false;}
   };
 function videoChannel(platform){
   return url(configLoaded?config.channels?.[platform]:
