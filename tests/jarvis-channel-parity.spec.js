@@ -142,3 +142,31 @@ for(const exit of ['visibilitychange','pagehide']){
     await expect(dialog.locator('.gt-ask')).toHaveCount(0);
   });
 }
+
+test('JARVIS ends local dictation when the visitor sends the draft',async({page})=>{
+  await page.addInitScript(()=>{
+    window.gtSessions=[];
+    window.SpeechRecognition=class {
+      static async available(){return 'available';}
+      get processLocally(){return this.local;}
+      set processLocally(value){this.local=value;}
+      start(){window.gtSessions.push(this);}
+      abort(){this.aborted=true;}
+    };
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.getByLabel('Sua pergunta');
+  await dialog.getByRole('button',{name:'Opções de voz'}).click();
+  await input.fill('Onde vejo a live?');
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  await input.press('Enter');
+  await expect(dialog.locator('.gt-ask')).toHaveText('Você: Onde vejo a live?');
+  expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
+  await page.evaluate(()=>window.gtSessions[0].onresult?.({results:[[{transcript:'Resultado antigo'}]]}));
+  await expect(input).toHaveValue('');
+  await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeVisible();
+  expect(await page.evaluate(()=>window.gtSessions.length)).toBe(1);
+});
