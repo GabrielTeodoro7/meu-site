@@ -28,3 +28,18 @@ test('the local guide goes to the Catholic section and filters its catalog conte
   await expect(page.locator('#creator-feed').getByRole('heading',{name:'Reflexão de teste'})).toBeVisible();
   await expect(page.locator('#creator-feed').getByRole('heading',{name:'Resenha de teste'})).toHaveCount(0);
 });
+
+test('a late hash notification for the current section does not stop the guide',async({page})=>{
+  await page.goto('/#fe');
+  const launch=page.getByRole('link',{name:'Por onde começar?'});
+  await page.route('**/creator-guide.js?*',async r=>{
+    await page.evaluate(()=>{
+      const current=new URL(location.href), previous=new URL(current);
+      previous.hash='#conteudo';
+      window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL:previous.href,newURL:current.href}));
+    });
+    await r.continue();
+  });
+  await launch.press('Enter');
+  await expect(page.getByRole('dialog',{name:'Seu rolê no GT'})).toBeVisible({timeout:2500});
+});

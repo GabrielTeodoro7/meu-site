@@ -519,7 +519,7 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     const active=()=>!document.hidden&&document.activeElement===guide&&location.href===startURL;
     guide.addEventListener("blur",cancel,options);
     guide.addEventListener("keydown",e=>{if(e.key==="Escape")cancel()},options);
-    window.addEventListener("hashchange",cancel,options);
+    window.addEventListener("hashchange",()=>{if(!active())cancel()},options);
     document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()},options);
     try{
       const path="./creator-guide.js?v=6"+(guideFailures?"&retry="+guideFailures:"");
