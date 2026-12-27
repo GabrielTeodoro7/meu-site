@@ -143,7 +143,7 @@ for(const exit of ['visibilitychange','pagehide']){
   });
 }
 
-test('JARVIS ends local dictation when the visitor sends the draft',async({page})=>{
+for(const method of ['Enter','atalho'])test('JARVIS encerra o ditado ao perguntar por '+method,async({page})=>{
   await page.addInitScript(()=>{
     window.gtSessions=[];
     window.SpeechRecognition=class {
@@ -162,11 +162,12 @@ test('JARVIS ends local dictation when the visitor sends the draft',async({page}
   await dialog.getByRole('button',{name:'Opções de voz'}).click();
   await input.fill('Onde vejo a live?');
   await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
-  await input.press('Enter');
-  await expect(dialog.locator('.gt-ask')).toHaveText('Você: Onde vejo a live?');
+  if(method==='Enter') await input.press('Enter');
+  else await dialog.getByRole('button',{name:'Tem live?',exact:true}).click();
+  await expect(dialog.locator('.gt-ask')).toHaveText(method==='Enter'?'Você: Onde vejo a live?':'Você: Tem live?');
   expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
   await page.evaluate(()=>window.gtSessions[0].onresult?.({results:[[{transcript:'Resultado antigo'}]]}));
-  await expect(input).toHaveValue('');
+  await expect(input).toHaveValue(method==='Enter'?'':'Onde vejo a live?');
   await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeVisible();
   expect(await page.evaluate(()=>window.gtSessions.length)).toBe(1);
 });

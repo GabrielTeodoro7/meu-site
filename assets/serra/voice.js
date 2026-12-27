@@ -90,10 +90,9 @@ export async function attachVoice(dialog, form, input, log) {
   });
   // Once the visitor edits by hand, a late transcript must not replace it.
   input.addEventListener('input',cancelDictation);
-  // Sending ends the microphone session before the chat clears the field.
-  form.addEventListener('submit',cancelDictation,true);
   // Mobile browsers may keep the dialog open when the page goes to the background.
   document.addEventListener('visibilitychange',()=>{if(document.hidden) cancelDictation()});
   window.addEventListener('pagehide',cancelDictation);
   dialog.addEventListener('close',()=>{cancelDictation();notice.textContent=''});
+  return cancelDictation;
 }
