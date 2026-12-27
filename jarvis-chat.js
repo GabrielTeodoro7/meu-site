@@ -402,7 +402,7 @@ export default function initChat() {
       pending=true;
       voice.setAttribute('aria-disabled','true');
       try{
-        const module=await import('./assets/serra/voice.js?v=5'+(attempt?'&retry='+attempt:''));
+        const module=await import('./assets/serra/voice.js?v=6'+(attempt?'&retry='+attempt:''));
         await module.attachVoice(chat,form,input,log);
         const restore=chat.open&&document.activeElement===voice;
         voice.remove();
