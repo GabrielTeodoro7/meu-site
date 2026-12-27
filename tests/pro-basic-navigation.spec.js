@@ -64,7 +64,9 @@ for(const width of [320,390])test('Navegação rápida permite nova tentativa a 
   try{
     await page.goto('/pro.html');
     await page.addStyleTag({content:'html { font-size: 150% }'});
-    await button.press('Enter');
+    // Separe a tentativa explícita da recuperação automática ao chegar ao rodapé.
+    await button.evaluate(el=>el.focus({preventScroll:true}));
+    await page.keyboard.press('Enter');
     await expect.poll(()=>attempts).toBe(1);
     release();
     const status=page.locator('#pro-hub-status');
