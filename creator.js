@@ -667,6 +667,7 @@ function refreshCreatorPosts(){
   }
   controls.forEach(button=>button.onclick=retryPosts);
 }
+$("clips-ui")?.removeAttribute("hidden");
 loadCreatorPosts().catch(()=>{}).finally(()=>{
   postsPending=false;
   pendingPostJump.abort();
