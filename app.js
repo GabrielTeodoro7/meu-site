@@ -274,7 +274,6 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!commandOpen.onclick){event.preventDefault();commandOpen.click()}
   });
 
-  // O visor e as imagens não são necessários na primeira tela.
   const posters=document.querySelectorAll(".film a");
   const gallery=()=>import("./assets/pro/visor.js?v=1");
   near(posters,"55%",link=>{gallery().then(m=>m.reveal(link)).catch(()=>{});});
@@ -282,11 +281,11 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button)return;
     if(!document.getElementById("art-view")?.showModal)return;
     event.preventDefault();
-    gallery().then(m=>m.open(link)).catch(()=>location.assign(link.href));
+    link.focus({preventScroll:true});
+    const active=()=>!document.hidden&&document.activeElement===link;
+    gallery().then(m=>{if(active())m.open(link)}).catch(()=>{if(active())location.assign(link.href)});
   });
 
-  // As imagens de cada capítulo esperam em <noscript> até ele ficar a uma tela de distância.
-  // O lazy nativo começa cedo demais aqui e pesaria na primeira visita.
   const chapters=document.querySelectorAll("#featured-projects article");
   function unpack(chapter){
     if(!gtAnima()&&chapter.matches(".pede"))return false;
