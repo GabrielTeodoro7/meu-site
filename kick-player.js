@@ -6,6 +6,7 @@ export function mount(section){
   panel.style.marginBlockStart="16px";
   const title=document.createElement("h3");
   title.textContent="Assista aqui";
+  title.tabIndex=-1;
   const notice=document.createElement("p");
   notice.className="muted";
   notice.textContent="O player oficial exibe a transmissão quando ela está no ar.";
@@ -26,4 +27,5 @@ export function mount(section){
   fallback.style.marginBlockStart="12px";
   panel.append(title,notice,frame,fallback);
   section.append(panel);
+  return title;
 }

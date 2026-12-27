@@ -53,5 +53,7 @@ jobs:
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - name: Preparar o mesmo pacote público do GitHub Pages
         run: bash .github/scripts/build_public_site.sh
+      - name: Conferir links internos e âncoras no pacote público
+        run: python3 .github/scripts/check_public_links.py --root _site
       - name: Conferir fluxos críticos no WebKit
         run: npx playwright test --config=playwright.webkit.config.cjs

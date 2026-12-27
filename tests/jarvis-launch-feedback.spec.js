@@ -43,3 +43,95 @@ test('uma falha atrasada não atrapalha quem já voltou à busca',async({page})=
     await expect(search).toHaveValue('resenha');
   }finally{release();}
 });
+
+test('JARVIS recupera controles de voz local após falha de rede sem iniciar o microfone',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  let imports=0;
+  await page.route('**/assets/serra/voice.js?*',r=>++imports===1?r.fulfill({status:503}):r.continue());
+  await page.addInitScript(()=>{
+    window.localVoiceStarts=0;
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:Object.assign(new EventTarget(),{getVoices:()=>[]})});
+    Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:class {
+      static async available(){return 'available'}
+      get processLocally(){return this.local}
+      set processLocally(value){this.local=value}
+      start(){window.localVoiceStarts++}
+    }});
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.locator('#gt-chat-q');
+  await input.fill('Onde eu vejo as lives?');
+  await dialog.getByRole('button',{name:'Opções de voz'}).press('Enter');
+  const retry=dialog.getByRole('button',{name:'Tentar carregar opções de voz novamente'});
+  await expect(retry).toBeVisible();
+  await expect(retry).toBeFocused();
+  await expect(retry).not.toHaveAttribute('aria-disabled','true');
+  await retry.press('Enter');
+  await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeFocused();
+  await expect(retry).toHaveCount(0);
+  await expect(input).toHaveValue('Onde eu vejo as lives?');
+  expect(imports).toBe(2);
+  expect(await page.evaluate(()=>window.localVoiceStarts)).toBe(0);
+});
+
+test('leitura local não volta sozinha após colocar a página em segundo plano',async({page})=>{
+  await page.addInitScript(()=>{
+    const calls=window.localReading={started:0,stopped:0};
+    // Headless browsers do not provide an installed Portuguese speech pack.
+    for(const name of ['SpeechRecognition','webkitSpeechRecognition']){
+      Object.defineProperty(window,name,{configurable:true,value:undefined});
+    }
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{}});
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:Object.assign(new EventTarget(),{
+      getVoices:()=>[{lang:'pt-BR',localService:true}],
+      speak:()=>{calls.started++},
+      cancel:()=>{calls.stopped++}
+    })});
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByRole('button',{name:'Opções de voz'}).press('Enter');
+  const listen=dialog.getByRole('button',{name:'Ouvir resposta'});
+  await expect(listen).toBeVisible();
+  await listen.press('Enter');
+  await expect(dialog.getByRole('button',{name:'Parar leitura'})).toBeVisible();
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(listen).toBeVisible();
+  await page.evaluate(()=>{
+    Reflect.deleteProperty(document,'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(await page.evaluate(()=>window.localReading)).toEqual({started:1,stopped:1});
+});
+
+test('digitar durante o ditado preserva a pergunta e libera o microfone', async ({page})=>{
+  await page.addInitScript(()=>{
+    window.gtSessions=[];
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:Object.assign(new EventTarget(),{getVoices:()=>[]})});
+    Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:class {
+      static async available(){return 'available';}
+      get processLocally(){return this.local;}
+      set processLocally(value){this.local=value;}
+      start(){window.gtSessions.push(this);}
+      abort(){this.aborted=true;}
+    }});
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.getByLabel('Sua pergunta');
+  await dialog.getByRole('button',{name:'Opções de voz'}).click();
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  await input.fill('Onde fica o portfólio?');
+  await page.evaluate(()=>window.gtSessions[0].onresult?.({results:[[{transcript:'Reconhecimento atrasado'}]]}));
+  await expect(input).toHaveValue('Onde fica o portfólio?',{timeout:1200});
+  await expect(input).toBeFocused();
+  expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
+  await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeVisible();
+});

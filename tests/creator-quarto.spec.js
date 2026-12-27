@@ -163,22 +163,35 @@ for(const [pref,estado] of [['off','parada'],['','ligada']]){
     await page.setViewportSize({width:390,height:844});
     await preparar(page);
     if(pref)await page.addInitScript(v=>localStorage.setItem('gt-motion-pref',v),pref);
-    // As publicações entram logo depois da montagem do quarto, acima da seção do link.
-    await page.addInitScript(()=>{window.montou=new Promise(r=>addEventListener('DOMContentLoaded',()=>new MutationObserver((_,o)=>{if(document.documentElement.classList.contains('quarto')){o.disconnect();r()}}).observe(document.documentElement,{attributes:true})))
-      const f=window.fetch;window.fetch=(u,...a)=>String(u).includes('posts.json')?window.montou.then(()=>f(u,...a)):f(u,...a)});
-    await page.goto('/#fe');
-    await expect(page.locator('#creator-feed .card')).toBeVisible();
-    const topo=()=>page.locator('#fe').evaluate(e=>Math.round(e.getBoundingClientRect().top));
-    await expect.poll(async()=>{const y=await topo();await page.waitForTimeout(700);return y===await topo()&&y>40&&y<110},{timeout:15000}).toBe(true);
-    await expect(page.locator('#fe')).toHaveCSS('outline-style','none');
-    // No primeiro gesto a página é da pessoa: nada a puxa de volta.
-    await page.mouse.wheel(0,500);
-    await page.waitForTimeout(900);
-    const livre=await topo();
-    expect(livre).toBeLessThan(-200);
-    await page.locator('#conteudo').evaluate(e=>{e.style.paddingBottom='400px'});
-    await page.waitForTimeout(500);
-    expect(await page.evaluate(()=>Math.round(document.querySelector('#fe').getBoundingClientRect().top))).not.toBe(72);
+    // Segura a resposta no teste, inclusive se o quarto já tiver montado antes do DOMContentLoaded.
+    let liberar;
+    const publicacoes=new Promise(resolve=>liberar=resolve);
+    await page.route('**/posts.json',async route=>{
+      await publicacoes;
+      return route.fulfill({json:[
+        {title:'Uma publicação atrasada',category:'resenha',text:'Conteúdo sintético da verificação.'},
+        {title:'Outra publicação atrasada',category:'resenha',text:'Conteúdo sintético da verificação.'}
+      ]});
+    });
+    try{
+      await page.goto('/#fe');
+      await expect(page.locator('html')).toHaveClass(/quarto/, {timeout:15000});
+      const cartao=page.locator('#creator-feed').getByRole('heading',{name:'Uma publicação atrasada'});
+      await expect(cartao).toHaveCount(0);
+      liberar();
+      await expect(cartao).toBeVisible();
+      const topo=()=>page.locator('#fe').evaluate(e=>Math.round(e.getBoundingClientRect().top));
+      await expect.poll(async()=>{const y=await topo();await page.waitForTimeout(700);return y===await topo()&&y>40&&y<110},{timeout:15000}).toBe(true);
+      await expect(page.locator('#fe')).toHaveCSS('outline-style','none');
+      // No primeiro gesto a página é da pessoa: nada a puxa de volta.
+      await page.mouse.wheel(0,500);
+      await page.waitForTimeout(900);
+      const livre=await topo();
+      expect(livre).toBeLessThan(-200);
+      await page.locator('#conteudo').evaluate(e=>{e.style.paddingBottom='400px'});
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(()=>Math.round(document.querySelector('#fe').getBoundingClientRect().top))).not.toBe(72);
+    }finally{liberar();}
   });
 }
 
@@ -219,5 +232,46 @@ for(const [mudanca,crescer] of [
     const livre=await topo();
     await anterior.evaluate(crescer,150);
     await expect.poll(async()=>await topo()-livre).toBeGreaterThan(50);
+  });
+}
+
+for(const arquivo of ['palco.js','quarto.css']){
+  test('Um gesto no celular não volta ao link quando '+arquivo+' termina de carregar',async({browser})=>{
+    const contexto=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    let liberar,chegou;
+    const espera=new Promise(r=>liberar=r),pedido=new Promise(r=>chegou=r);
+    try{
+      const page=await contexto.newPage();
+      await page.route('https://player.kick.com/**',r=>r.abort());
+      // Uma foto nova pode mudar a altura da seção. Conte apenas novos saltos ao link.
+      await page.addInitScript(()=>{
+        const nativo=Element.prototype.scrollIntoView;
+        window.saltosFe=0;
+        Element.prototype.scrollIntoView=function(...args){
+          if(this.id==='fe')window.saltosFe++;
+          return nativo.apply(this,args);
+        };
+      });
+      await page.route('**/'+arquivo+'?*',async r=>{chegou();await espera;await r.continue()});
+      await page.goto('/');
+      await page.locator('.pontos a[href="#fe"]').tap();
+      await expect(page).toHaveURL(/#fe$/);
+      await pedido;
+      const topo=()=>page.locator('#fe').evaluate(e=>Math.round(e.getBoundingClientRect().top));
+      await expect.poll(async()=>Math.abs(await topo())).toBeLessThan(230);
+      const toque=await contexto.newCDPSession(page);
+      await toque.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:165,y:740}]});
+      for(let y=700;y>=220;y-=40){
+        await toque.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:165,y}]});
+      }
+      // Encerre o gesto sem inércia que poderia mudar o conteúdo no meio da tela.
+      await page.waitForTimeout(160);
+      await toque.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await expect.poll(topo).toBeLessThan(-230);
+      const saltos=await page.evaluate(()=>window.saltosFe);
+      liberar();
+      await expect(page.locator('html')).toHaveClass(/quarto/);
+      expect(await page.evaluate(()=>window.saltosFe)).toBe(saltos);
+    }finally{liberar();await contexto.close();}
   });
 }

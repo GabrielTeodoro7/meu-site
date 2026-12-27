@@ -2,6 +2,7 @@ const {test,expect}=require('@playwright/test');
 
 async function installShareMock(page, mode) {
   await page.addInitScript(mode=>{
+    localStorage.setItem("gt-motion-pref","off");
     const calls=window.shareCalls={clipboard:[],native:[]};
     Object.defineProperty(navigator,'share',{value:mode==='copy'?undefined:async data=>{
       calls.native.push(data);
@@ -34,7 +35,7 @@ test('community share confirms the clean site link beside the focused button on 
 test('closing native share does not touch the clipboard',async({page})=>{
   await installShareMock(page,'cancel');
   await page.goto('/');
-  await page.locator('#creator-share').click();
+  await page.locator('#creator-share').press('Enter');
   expect(await page.evaluate(()=>window.shareCalls.native.length)).toBe(1);
   expect(await page.evaluate(()=>window.shareCalls.clipboard)).toEqual([]);
   await expect(page.locator('#creator-share-status')).toBeEmpty();
@@ -43,7 +44,7 @@ test('closing native share does not touch the clipboard',async({page})=>{
 test('when share and clipboard are both denied, the button shows an honest fallback',async({page})=>{
   await installShareMock(page,'denied');
   await page.goto('/');
-  await page.locator('#creator-share').click();
+  await page.locator('#creator-share').press('Enter');
   await expect(page.locator('#creator-share-status')).toHaveText('Não deu para compartilhar. Use o endereço na barra do navegador.');
   expect(await page.evaluate(()=>window.shareCalls.clipboard.length)).toBe(1);
   await expect(page.locator('#gt-intro-status')).toHaveCount(0);
@@ -59,4 +60,35 @@ test('the share confirmation remains visible with reduced motion', async ({ page
   await expect(status).toHaveText('Link do site copiado.');
   await expect(status).toHaveCSS('border-left-width', '3px');
   await expect(status).toHaveCSS('animation-name', 'none');
+});
+
+test('um toque duplo não copia o link se o compartilhamento é cancelado',async({browser})=>{
+  const context=await browser.newContext({hasTouch:true,isMobile:true,reducedMotion:'reduce',viewport:{width:390,height:700}});
+  try{
+    const page=await context.newPage();
+    await page.route('https://**/*',route=>route.abort());
+    await page.addInitScript(()=>{
+      localStorage.setItem("gt-motion-pref","off");
+      const calls=window.shareRace={native:0,clipboard:0};
+      Object.defineProperty(navigator,'share',{value:()=>{
+        const n=++calls.native;
+        if(n===1)return new Promise((resolve,reject)=>{
+          window.cancelShare=()=>reject(new DOMException('','AbortError'));
+        });
+        if(!calls.closed)return Promise.reject(new DOMException('','InvalidStateError'));
+        return Promise.resolve();
+      }});
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{calls.clipboard++}}});
+    });
+    await page.goto('/');
+    const share=page.locator('#creator-share');
+    await share.tap();
+    await expect.poll(()=>page.evaluate(()=>window.shareRace.native)).toBe(1);
+    await share.tap();
+    expect(await page.evaluate(()=>window.shareRace)).toEqual({native:1,clipboard:0});
+    await page.evaluate(()=>{window.shareRace.closed=true;window.cancelShare()});
+    await expect(page.locator('#creator-share-status')).toBeEmpty();
+    await share.tap();
+    expect(await page.evaluate(()=>window.shareRace)).toEqual({native:2,clipboard:0,closed:true});
+  }finally{await context.close()}
 });

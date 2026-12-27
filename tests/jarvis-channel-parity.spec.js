@@ -142,3 +142,32 @@ for(const exit of ['visibilitychange','pagehide']){
     await expect(dialog.locator('.gt-ask')).toHaveCount(0);
   });
 }
+
+for(const method of ['Enter','atalho'])test('JARVIS encerra o ditado ao perguntar por '+method,async({page})=>{
+  await page.addInitScript(()=>{
+    window.gtSessions=[];
+    window.SpeechRecognition=class {
+      static async available(){return 'available';}
+      get processLocally(){return this.local;}
+      set processLocally(value){this.local=value;}
+      start(){window.gtSessions.push(this);}
+      abort(){this.aborted=true;}
+    };
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.getByLabel('Sua pergunta');
+  await dialog.getByRole('button',{name:'Opções de voz'}).click();
+  await input.fill('Onde vejo a live?');
+  await dialog.getByRole('button',{name:'Ditar pergunta'}).click();
+  if(method==='Enter') await input.press('Enter');
+  else await dialog.getByRole('button',{name:'Tem live?',exact:true}).click();
+  await expect(dialog.locator('.gt-ask')).toHaveText(method==='Enter'?'Você: Onde vejo a live?':'Você: Tem live?');
+  expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
+  await page.evaluate(()=>window.gtSessions[0].onresult?.({results:[[{transcript:'Resultado antigo'}]]}));
+  await expect(input).toHaveValue(method==='Enter'?'':'Onde vejo a live?');
+  await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeVisible();
+  expect(await page.evaluate(()=>window.gtSessions.length)).toBe(1);
+});

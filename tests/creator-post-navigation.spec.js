@@ -97,3 +97,30 @@ test('an expired bookmark opens the Resenha without choosing another post for th
   await expect(section.getByRole('heading',{name:'Publicação disponível'})).toBeFocused();
   await expect(notice).toHaveCount(0);
 });
+
+for(const code of [200,503]){
+  test('um retorno atrasado da Resenha não tira a leitura depois de rolar ('+code+')',async({page})=>{
+    await page.setViewportSize({width:390,height:640});
+    let release;
+    const gate=new Promise(resolve=>release=resolve);
+    await page.route('**/posts.json',async route=>{
+      await gate;
+      return code===200
+        ?route.fulfill({json:[{date:'2026-12-08',title:'José na Resenha',text:'Um texto.'}]})
+        :route.fulfill({status:code});
+    });
+    await page.route('https://player.kick.com/**',route=>route.abort());
+    try{
+      await page.goto('/#resenha-2026-12-08-jose-na-resenha');
+      await expect(page.locator('html')).toHaveClass(/quarto/);
+      await page.mouse.move(155,320);
+      await page.mouse.wheel(0,490);
+      await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(300);
+      release();
+      const feedback=code===200?page.locator('#creator-posts h3'):page.getByRole('button',{name:'Tentar carregar a Resenha novamente'});
+      await expect(feedback).toHaveCount(1);
+      await expect(page.locator('body')).toBeFocused();
+      expect(await page.locator('#resenha').evaluate(e=>e.getBoundingClientRect().top)).toBeGreaterThan(640);
+    }finally{release();}
+  });
+}

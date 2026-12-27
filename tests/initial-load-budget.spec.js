@@ -34,8 +34,9 @@ for (const { path, name, maxKiB, maxRequests } of routes) {
         'Arcade and its styles should wait until the visitor gets close').toEqual([]);
     }
     if (name === 'Pro') {
-      expect(requested.map(url => new URL(url).pathname),
-        'Pro styles should not require the Creator cinematic bundle').not.toContain('/cinematic.css');
+      const files=requested.map(url => new URL(url).pathname);
+      expect(files,'Pro styles should not require the Creator cinematic bundle').not.toContain('/cinematic.css');
+      expect(files,'the gallery should wait until its images are nearby').not.toContain('/assets/pro/visor.js');
     }
     await expect(page.locator('iframe')).toHaveCount(0);
     // Keep the existing non-art limits. Bound the new local scene separately.

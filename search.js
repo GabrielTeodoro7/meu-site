@@ -4,10 +4,21 @@
     const input=document.getElementById(inputId),container=document.getElementById(containerId);
     if(!input||!container)return;
     const featured=projects&&document.getElementById("featured-projects");
-    const status=document.createElement("p");
-    status.className="muted";
-    status.setAttribute("role","status");
-    input.after(status);
+    const finder=input.closest("[data-search]");
+    if(finder?.dataset.searchReady)return;
+    const retry=finder?.querySelector("[data-search-retry]");
+    let status=finder?.querySelector("[data-search-status]");
+    if(!status){
+      status=document.createElement("p");
+      status.className="muted";
+      status.setAttribute("role","status");
+      input.after(status);
+    }
+    if(finder)finder.dataset.searchReady="true";
+    if(retry){
+      if(document.activeElement===retry)input.focus({preventScroll:true});
+      retry.hidden=true;
+    }
     const repoKey=item=>{
       const link=item.querySelector("a");
       return link&&link.pathname.replace(/\/$/,"").toLowerCase();

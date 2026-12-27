@@ -19,26 +19,34 @@ export async function attachVoice(dialog, form, input, log) {
   tools.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
   form.after(tools,notice);
   notice.textContent='A voz requer recursos locais em português do Brasil.';
-  let reading=false;
+  let reading=null;
   let mic;
   if (synth) {
     const localVoice = () => synth.getVoices().find(v=>v.localService && /^pt[-_]BR$/i.test(v.lang));
-    function stop(){
-      if(reading) synth.cancel();
-      reading=false;
+    function finish(){
+      reading=null;
       read.textContent='Ouvir resposta';
+    }
+    function stop(){
+      if(!reading)return;
+      finish(); // A late callback from this utterance must not affect a new one.
+      synth.cancel();
     }
     const read = control('Ouvir resposta',()=>{
       if(reading) return stop();
       const voice=localVoice();
       const answer=log.querySelector('p:not(.gt-ask):last-of-type');
-      if(!answer || !voice || mic) return;
+      if(!dialog.open || document.hidden || !answer || !voice || mic) return;
       const speech=new SpeechSynthesisUtterance(answer.firstChild.textContent);
       speech.lang='pt-BR';
       speech.voice=voice;
-      speech.onend=stop;
-      speech.onerror=()=>{stop();notice.textContent='Não consegui ler a resposta neste dispositivo.'};
-      reading=true;
+      speech.onend=()=>{if(reading===speech)finish()};
+      speech.onerror=()=>{
+        if(reading!==speech)return;
+        finish();
+        notice.textContent='Não consegui ler a resposta neste dispositivo.';
+      };
+      reading=speech;
       read.textContent='Parar leitura';
       synth.speak(speech);
     });
@@ -46,6 +54,8 @@ export async function attachVoice(dialog, form, input, log) {
     refresh();
     synth.addEventListener('voiceschanged',refresh);
     dialog.addEventListener('close',stop);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+    window.addEventListener('pagehide',stop);
   }
   if(!Recognition?.available || !('processLocally' in Recognition.prototype)) return;
   try {
@@ -78,8 +88,11 @@ export async function attachVoice(dialog, form, input, log) {
     dictate.textContent='Parar ditado';
     try{session.start()}catch{session.onerror({});session.onend()}
   });
+  // Once the visitor edits by hand, a late transcript must not replace it.
+  input.addEventListener('input',cancelDictation);
   // Mobile browsers may keep the dialog open when the page goes to the background.
   document.addEventListener('visibilitychange',()=>{if(document.hidden) cancelDictation()});
   window.addEventListener('pagehide',cancelDictation);
   dialog.addEventListener('close',()=>{cancelDictation();notice.textContent=''});
+  return cancelDictation;
 }

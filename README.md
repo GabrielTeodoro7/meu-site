@@ -2,7 +2,7 @@
 
 [Site no ar](https://gabrielteodoro7.github.io/meu-site/) · [Modo Pro](https://gabrielteodoro7.github.io/meu-site/pro.html) · [GT Studio (página pública)](https://gabrielteodoro7.github.io/meu-site/admin.html)
 
-- **TH (Gabriel Teodoro)** é o creator do Universo GT. A entrada principal reúne: transmissões, melhores momentos, fé, lifestyle, resenha e GT Arcade. A abertura cinematográfica pode ser iniciada manualmente; a reprodução automática fica nas preferências. Preferências, favoritos e recordes ficam no dispositivo.
+- **TH (Gabriel Teodoro)** é o creator do Universo GT. A entrada principal reúne: transmissões, melhores momentos, fé, lifestyle, resenha e GT Arcade. A entrada vai direto ao quarto do TH; a rolagem conduz as cenas, e o botão no topo para ou liga a animação. Preferências, favoritos e recordes ficam no navegador. Se ele não permitir gravar os favoritos, a lista funciona só naquela aba e o site avisa.
 - **J.A.R.V.I.S.** funciona por texto e ajuda a encontrar seções e conteúdos do próprio site. Em navegadores compatíveis, **Opções de voz** permite ouvir respostas com uma voz local em português do Brasil e, se houver reconhecimento local, ditar a pergunta. O microfone só é acionado ao clicar em **Ditar pergunta**; revise o texto antes de enviar. Não usa a voz do ChatGPT.
 - **[Portfólio profissional](https://gabrielteodoro7.github.io/meu-site/pro.html)** abre diretamente no trabalho de Gabriel Teodoro. Inclui o [currículo em PDF](https://gabrielteodoro7.github.io/meu-site/assets/pro/Gabriel-Teodoro.pdf), [LinkedIn](https://www.linkedin.com/in/gabriel-teodoro-07718a37b), quatro demonstrações locais e um [contato para oportunidades](https://gabrielteodoro7.github.io/meu-site/pro.html#contato). Os dados públicos do GitHub são consultados ao entrar em Projetos ou chegar à lista pela rolagem.
 - **GT Studio** permite preparar publicações, visualizar o texto e editar a configuração de canais e agenda. Dados publicados estão em `posts/`, `posts.json` e `creator.json`.
@@ -27,7 +27,7 @@ O 3D é WebGL2 escrito à mão em `assets/filme/`, sem biblioteca, modelo ou ví
 | --- | --- |
 | `direcao.js` | Liga a rolagem às cenas e escolhe o que desenhar |
 | `placa.js` | Pede o WebGL e recusa desenho por software |
-| `corredor.js` | Corredor, portas e estúdio branco. Também abre o Creator |
+| `corredor.js` | Corredor, portas e estúdio branco do Modo Pro |
 | `malha.js`, `glifos.js`, `carro.js` | Geometria, letras e carro montados na hora |
 | `mundo.js`, `cidade.js`, `caderno.js` | Luz e materiais, a rua do PedeON e a mesa do Aprimore |
 | `freio.js` | Roda e freio do LaunchControl |
@@ -62,7 +62,9 @@ O botão do topo diz "Parar animação" ou "Ligar animação" em qualquer largur
 
 [KICK: souoth](https://kick.com/souoth) · [YouTube: TH](https://www.youtube.com/@ugabrielteodoro) · [Instagram](https://www.instagram.com/ugabrielteodoro) · [TikTok](https://www.tiktok.com/@ugabrielteodoro)
 
-O [player oficial da KICK](https://help.kick.com/pt-BR/articles/8010826-como-fazer-embed-da-sua-livestream-da-kick) carrega ao entrar na área Ao Vivo, sem som ou reprodução automática na abertura. Se o player não funcionar, o link direto continua disponível. A agenda não informa se a transmissão está no ar. Um selo online/offline independente do player exige consulta autenticada à API da KICK; não use segredos no GitHub Pages. O catálogo não lista vídeos que ainda não foram cadastrados.
+Em [Ao vivo](https://gabrielteodoro7.github.io/meu-site/#aovivo), o player oficial da KICK carrega ao entrar na seção, sem reprodução automática. Se o navegador sinalizar economia de dados, o player espera pelo botão **Carregar player da KICK**. Se o módulo falhar, é possível tentar de novo sem recarregar a página. O link oficial continua disponível nos dois casos.
+
+**O player não é um indicador de live.** A agenda mostra horários cadastrados, não um status online/offline. O [rascunho de integração com a API oficial](https://github.com/GabrielTeodoro7/meu-site/pull/243) ainda não está ativo: precisa de um servidor autorizado, credenciais fora do GitHub Pages e um teste com início e encerramento de live real. O catálogo mostra apenas vídeos cadastrados.
 
 ## Publicação e segurança
 
@@ -96,9 +98,9 @@ npx playwright test --config=playwright.config.cjs
 Não inicie o servidor manualmente enquanto roda os testes: a configuração Playwright inicia seu próprio servidor na porta 8080. A hospedagem usa o workflow `pages.yml` para publicar apenas arquivos públicos da branch `main`, depois que os testes passarem. A mesma suíte roda em pull requests destinados à `main`.
 
 A checagem WebKit roda em paralelo sobre o pacote público: links oficiais sem
-JavaScript, navegação do quarto após girar a tela, recuperação sem a folha do
-quarto e capa do Modo Pro enquanto o 3D carrega. É um navegador simulado, não
-substitui testar Safari no iPhone. Para repetir a checagem localmente, após
+JavaScript, navegação após girar a tela, recuperação do player, compartilhamento,
+favoritos temporários e capa do Modo Pro. WebKit em CI não substitui testar o site
+em aparelhos físicos. O [roteiro para Android e iPhone](https://github.com/GabrielTeodoro7/meu-site/issues/230) continua aberto; não registre contas, rostos ou voz ao anexar evidências. Para repetir a checagem localmente, após
 instalar a dependência do Playwright indicada acima:
 
 ```sh
@@ -117,11 +119,9 @@ A verificação não altera arquivos nem substitui os testes no navegador.
 
 ### Orçamento da primeira visita
 
-A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. A home Creator tem teto de **110 KiB e 18 requisições**; o Modo Pro tem teto de **122 KiB de código, 102 KiB de arte e 14 requisições**, e a soma de 224 KiB também vale com a abertura em WebGL ligada. A cidade, o caderno, o freio, a estrada, a busca e a navegação rápida só são pedidos quando a rolagem se aproxima. O boneco em 3D chega depois da abertura e fica fora dessa conta: são 29 KiB, contando a geometria que ele divide com as outras cenas. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
+A suíte Playwright mede a primeira abertura em Chromium, com viewport de 390 × 844, sem interação e sem cache. No cenário sem interação, o Creator tem teto de **110 KiB fora da arte inicial e 92 KiB de arte**; o Modo Pro, **122 KiB fora da arte inicial e 102 KiB de arte**. Os tetos são de 18 e 14 requisições respectivamente, sem contar até quatro recursos de arte inicial. No Modo Pro, o teto total de 224 KiB também vale no teste com WebGL ligado. A cidade, o caderno, o freio, a estrada, a busca e a navegação rápida só são pedidos quando a rolagem se aproxima. O boneco em 3D chega depois da abertura e fica fora dessa conta: são 29 KiB, contando a geometria que ele divide com as outras cenas. O tamanho é medido antes da compressão. As duas páginas precisam abrir sem iframes nem chamadas de terceiros nesse cenário. Links externos e ações escolhidas pelo visitante ficam fora da medição.
 
-Linha de base local do Creator: **196,5 KiB / 17** com a animação parada, já com a foto da abertura. Com ela ligada, o quarto entra depois que a página termina de carregar e a soma vai a **389,1 KiB** em 28 requisições, com teto próprio de 395 KiB em `creator-quarto-webgl.spec.js`. A capa do vídeo no monitor, de 75 KiB, só é pedida na primeira rolagem.
-
-Linha de base local do Pro: **197,6 KiB / 11** sem WebGL, **223,2 KiB / 13** com WebGL e **189,7 KiB / 11** na versão em fotos. São limites contra regressões, não notas do Lighthouse ou medições de usuários em produção.
+No [teste de referência de 26/12/2026](https://github.com/GabrielTeodoro7/meu-site/actions/runs/51981888444), foram **199.101 bytes em 16 requisições** no Creator com movimento reduzido, e **202.762 bytes em 10 requisições** no Modo Pro. O quarto com WebGL tem teto separado de 395 KiB em `tests/creator-quarto-webgl.spec.js`. São medições de teste antes de compressão, não notas do Lighthouse nem dados de visitantes em produção.
 
 ### Entradas animadas em telas largas
 

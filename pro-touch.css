@@ -1,6 +1,4 @@
-/* Modo Pro • um filme em capítulos. Sem script ou com movimento reduzido, a mesma
-   história aparece parada, na ordem de leitura. A classe .tracking liga a rolagem. */
-/* Preferências do Modo Pro, sem carregar os estilos da home. */
+/* Portfólio autônomo: .tracking anima; sem script ou com movimento reduzido, use a leitura estática. */
 .gt-prefs{width:min(92vw,470px);max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--text);padding:24px}.gt-prefs::backdrop{background:#0009}.gt-prefs label{display:block;margin:14px 0}.gt-prefs select{width:100%;padding:10px;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:8px;min-height:44px}
 .gt-prefs input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:8px}
 :root[data-accent=cyan]{--blue:#5be0da}:root[data-accent=violet]{--blue:#b8a2ff}:root[data-accent=amber]{--blue:#ffab69}
@@ -44,7 +42,7 @@ button,summary{cursor:pointer;background:none;border:0;padding:0}
 button,summary,.btn,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 summary{padding-block:.7em}
 :where(button,summary,a,input,select,[tabindex]):focus-visible{outline:3px solid var(--mark);outline-offset:4px;box-shadow:0 0 0 5px var(--bg)}
-:where(main,.panel,h3,a,button,input,summary){scroll-margin-block:calc(var(--bar) + 18px) 32px}
+:where(main,.panel,#projetos,h3,a,button,input,summary){scroll-margin-block:calc(var(--bar) + 18px) 32px}
 .skip-link{position:fixed;top:8px;left:10px;z-index:50;background:#fff;color:var(--night);padding:.7em;transform:translateY(-170%)}
 .skip-link:focus{transform:none}
 .btn,.admin-link,.simulate{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:46px;padding:12px 21px;text-decoration:none;font-size:.94rem;font-weight:600;line-height:1.35;border-radius:3px}
@@ -457,6 +455,7 @@ body.tracking .heist>.case-copy{text-shadow:0 2px 18px #0a0c10,0 0 2px #0a0c10}
 .contatos{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px}
 footer{background:var(--night);color:var(--ivory);--text:var(--ivory);--bg:var(--night);--mark:var(--warm);--muted:#b4c2cf;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:28px var(--pad) 44px;font-size:.95rem}
 footer .btn{padding-inline:0}
+#pro-hub-status{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
 @media(pointer:coarse){.tecla{display:none}}
 .shortcuts[open]{width:100%}
 #terminal-form{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
@@ -492,9 +491,7 @@ body:has(#art-view[open]){overflow:hidden}
   #anima{margin-left:14px}
   #repos article{grid-template-columns:1fr 1fr}
 }
-/* Em pé: o nome se empilha e os capítulos ganham enquadramento próprio. */
 @media(max-aspect-ratio:1/1){
-  /* Sem WebGL: a camiseta segue até embaixo, sem emenda, para o texto se apoiar nela. */
   .hero{--foto:max(59svh,92vw)}
   .hero::before{content:"";position:absolute;z-index:3;inset:calc(25svh + var(--foto)*.84) 0 0;background:linear-gradient(#18191b00,#18191b calc(var(--foto)*.15))}
   .filme .hero::before{display:none}
@@ -509,7 +506,7 @@ body:has(#art-view[open]){overflow:hidden}
   .redes{left:50%;translate:-50% 0;bottom:max(8px,1.6svh);display:flex;gap:12px}
   .redes a{width:44px;height:44px;background:none;color:var(--ivory);box-shadow:inset 0 0 0 1px #fff6e85c}
   .boneco{translate:calc(50vw - .98em) calc(var(--nome) + .085em)}
-  .boneco span{left:calc(var(--k)*.62);top:calc(var(--k)*-.16)}
+  .boneco span{left:calc(var(--k)*.62);top:calc(var(--k)*-.16);width:max-content;max-width:47vw;white-space:normal}
 }
 @media(max-aspect-ratio:4/5){
   /* Em pé, a mesma turma se reagrupa e O Fiscal cresce por cima. */
@@ -535,7 +532,6 @@ body:has(#art-view[open]){overflow:hidden}
   .brand svg{height:1.85rem}
   .topbar{font-size:.85rem;gap:5px;padding-top:env(safe-area-inset-top,0)}
   #theme-toggle{width:40px}
-  /* "Parar animação" em duas linhas, para caber ao lado do menu. */
   #anima{width:74px;margin-left:7px;gap:7px;justify-content:start;text-align:left;white-space:normal;font-size:.75rem;line-height:1.15}
   #anima::before{flex:none}
   #menu-toggle{min-width:44px}
@@ -556,8 +552,9 @@ body:has(#art-view[open]){overflow:hidden}
   .tracking .mesa img{mask:linear-gradient(#0000,#000 9% 90%,#0000)}
   .tracking .mesa figcaption{left:var(--pad);right:var(--pad);width:auto;text-align:center;bottom:max(24px,5svh);font-size:1.7rem}
   .tracking .mesa figcaption span{font-size:.95rem}
-  figcaption{grid-template-columns:1fr;justify-items:center;text-align:center}
-  .simulate{grid-area:auto;margin-top:.4rem}
+  .study,figcaption{grid-template-columns:minmax(0,1fr)}
+  figcaption{justify-items:center;text-align:center}
+  .simulate{grid-area:auto;margin-top:.4rem;min-width:0;max-width:100%;white-space:normal}
   .trilho{gap:8px}
   .aparelho p{font-size:.9rem}
   .tracking .aparelho{--tela:min(56svh,540px);top:calc(50% - 34px)}
@@ -594,7 +591,7 @@ body:has(#art-view[open]){overflow:hidden}
   :root:not(.filme) .final::after{bottom:25svh;height:min(52svh,104vw)}
   .journal .section-intro{align-items:start}
   footer{justify-content:flex-start;gap:0 20px;padding-block:12px 20px;font-size:.88rem}
-  footer>*{white-space:nowrap}
+  footer>*{min-width:0;max-width:100%;white-space:normal}
   footer .btn{font-size:inherit}
 }
 @media(max-width:760px) and (max-height:700px){

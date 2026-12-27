@@ -175,3 +175,44 @@ test('O painel de acessibilidade do Aprimore muda o capítulo e responde ao tecl
   await expect(scale).toHaveValue('150');
   await expect(panel).toContainText('150%');
 });
+
+test('o link da imagem abre mesmo se o visor não carregar',async({page})=>{
+  await page.setViewportSize({width:320,height:844});
+  await page.route('**/assets/pro/visor.js?*',route=>route.abort());
+  await page.route('https://api.github.com/**',route=>route.fulfill({json:[]}));
+  await page.goto('/pro.html#projetos');
+  const image=page.getByRole('link',{name:'Ampliar a tela do restaurante no PedeON'});
+  await image.press('Enter');
+  await expect(page).toHaveURL(/\/assets\/pro\/cenas\/pede-painel\.webp$/);
+});
+
+for(const status of [200,503]){
+  test('o visor atrasado não interrompe quem voltou à busca ('+status+')',async({page})=>{
+    await page.setViewportSize({width:320,height:760});
+    await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
+    let ready,release;
+    const requested=new Promise(resolve=>ready=resolve),gate=new Promise(resolve=>release=resolve);
+    await page.route('**/assets/pro/visor.js?*',async route=>{
+      ready();
+      await gate;
+      return status===200?route.continue():route.fulfill({status});
+    });
+    try{
+      await page.goto('/pro.html#projetos');
+      const image=page.getByRole('link',{name:'Ampliar a tela do restaurante no PedeON'});
+      await image.press('Enter');
+      await requested;
+      const search=page.locator('#repo-search');
+      await search.fill('LaunchControl');
+      await expect(search).toBeFocused();
+      const response=page.waitForResponse(r=>r.url().includes('/assets/pro/visor.js?'));
+      release();
+      expect((await response).status()).toBe(status);
+      await page.waitForTimeout(350);
+      await expect(page).toHaveURL(/pro\.html#projetos$/);
+      await expect(page.locator('#art-view')).toBeHidden();
+      await expect(search).toBeFocused();
+      await expect(search).toHaveValue('LaunchControl');
+    }finally{release();}
+  });
+}

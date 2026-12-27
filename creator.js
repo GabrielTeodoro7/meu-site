@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-// The games are far below the first screen. Keep the first action while the controller loads.
+// Preserve a primeira ação do Arcade durante a carga.
 const games=$("gt-arcade")?.closest(".creator-arcade");
 if(games){
   const controls=[...games.querySelectorAll("#arcade-start,#memory-start,#memory-quick,#memory-challenge")];
@@ -53,7 +53,7 @@ if(games){
   }
 }
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
-const scene=()=>import("./creator-cut.js?v=12").catch(()=>{});
+const scene=()=>import("./creator-cut.js?v=14").catch(()=>{});
 addEventListener("scroll",scene,{once:true,passive:true});
 if(location.hash==="#aovivo")scene();
 const menu=$("creator-menu"),nav=$("creator-nav"),header=nav.closest(".creator-header");
@@ -64,7 +64,7 @@ function closeMenu(restoreFocus=false){
   menu.setAttribute("aria-expanded","false");
   if(restoreFocus)menu.focus({preventScroll:true});
 }
-// Keep this breakpoint aligned with the collapsed navigation in creator.css.
+// Mesmo breakpoint do CSS.
 const compactMenu=matchMedia("(max-width:1100px)");
 function updateMenuLayout({matches:compact}){
   const active=document.activeElement;
@@ -76,7 +76,14 @@ function updateMenuLayout({matches:compact}){
     menu.focus({preventScroll:true});
   }
 }
-compactMenu.addEventListener("change",updateMenuLayout);
+const nativeMenu=header.querySelector(".creator-native-menu");
+function adoptMenu(){
+  if(compactMenu.matches&&(nativeMenu?.open||nativeMenu?.contains(document.activeElement)))return;
+  header.setAttribute("data-menu-ready","");
+}
+compactMenu.addEventListener("change",event=>{updateMenuLayout(event);adoptMenu();});
+nativeMenu?.addEventListener("toggle",adoptMenu);
+nativeMenu?.addEventListener("focusout",()=>queueMicrotask(adoptMenu));
 document.addEventListener("click",e=>{
   if(nav.contains(e.target)||menu.contains(e.target))return;
   closeMenu(nav.contains(document.activeElement));
@@ -87,31 +94,34 @@ document.addEventListener("focusin",e=>{
 nav.addEventListener("click",e=>{
   const link=e.target.closest("a");
   if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!nav.classList.contains("open"))return;
+  const target=document.getElementById(link.hash.slice(1));
+  const heading=target?.querySelector("h2,h3");
   closeMenu();
-  const heading=document.getElementById(link.hash.slice(1))?.querySelector("h2,h3");
   if(!heading)return;
-  // Let the native fragment scroll and history update before transferring focus.
-  setTimeout(()=>{
-    if(!heading.hasAttribute("tabindex")){
-      heading.tabIndex=-1;
-      heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
-    }
-    heading.focus({preventScroll:true});
-  },0);
+  // Evite disputar o foco com o salto nativo.
+  e.preventDefault();
+  if(location.hash!==link.hash)history.pushState(null,"",link.hash);
+  target.scrollIntoView({behavior:"instant",block:"start"});
+  if(!heading.hasAttribute("tabindex")){
+    heading.tabIndex=-1;
+    heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
+  }
+  heading.focus({preventScroll:true});
 });
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeMenu(nav.contains(document.activeElement));
 });
-// Keep native links visible until the menu controls are wired.
+// Preserve o menu nativo em uso.
 updateMenuLayout(compactMenu);
-header.setAttribute("data-menu-ready","");
+adoptMenu();
 const allowed={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["instagram.com"],tiktok:["tiktok.com"],twitch:["twitch.tv"]};
 function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const hosts=platform?allowed[platform]:Object.values(allowed).flat();return hosts?.some(h=>u.hostname===h||u.hostname.endsWith("."+h))?u.href:null}catch{return null}}
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
 const labels={kick:"KICK",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
 let config={},posts=[],filter="todos",timer,clipsKnown=false,feedReady=false,configPending=true,postsPending=true;
 const savedKey="gt-saved-v1";
-let saved=new Set(),savedStore;
+let saved=new Set(),savedStore,savedOnlyHere=false;
+const savedNotice="A lista fica só nesta aba. O navegador não deixou guardar os favoritos.";
 function readSaved(){
   const value=JSON.parse(savedStore?.getItem(savedKey)||"[]");
   return new Set(Array.isArray(value)?value.filter(v=>typeof v==="string").slice(0,500):[]);
@@ -121,11 +131,14 @@ window.addEventListener("storage",event=>{
   if(!savedStore||event.storageArea!==savedStore||(event.key!==savedKey&&event.key!==null))return;
   try{saved=readSaved()}catch{return}
   if(filter==="salvos"){repaint();return}
+  syncVisibleFavorites();
+});
+function syncVisibleFavorites(){
   document.querySelectorAll("#creator-feed [data-save-content]").forEach(button=>{
     const card=button.closest("[data-content-key]");
     syncFavorite(button,saved.has(card.dataset.contentKey));
   });
-});
+}
 const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player"),watchAlternative=$("watch-alternative");
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
 function ytId(value){try{const u=new URL(value),h=u.hostname.replace(/^www\./,"");let id=h==="youtu.be"?u.pathname.slice(1):h==="youtube.com"||h==="m.youtube.com"?(u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]):null;return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null}catch{return null}}
@@ -181,8 +194,8 @@ const pending=configPending?"Carregando vídeos…":postsPending?"Carregando pub
 const summary=count?" "+count+" "+(count===1?"resultado":"resultados")+(pending?" · "+pending:!clipsKnown?" · Catálogo incompleto.":""):
   pending?" "+pending:
   !clipsKnown?" Não foi possível carregar o catálogo completo.":term?" Nenhum resultado para a busca.":" Nenhum conteúdo nesta lista.";
-const label=(scope?scope+":":"")+summary;
-if(status.textContent!==label.trim())status.textContent=label.trim();
+const label=((scope?scope+":":"")+summary).trim()+(savedOnlyHere?" "+savedNotice:"");
+if(status.textContent!==label)status.textContent=label;
 function showAllButton(label="Ver todos os conteúdos"){
   const all=node("button",label,"btn ghost");
   all.type="button";
@@ -237,7 +250,13 @@ favorite.onclick=()=>{
   if(saved.has(k))saved.delete(k);
   else if(saved.size<500)saved.add(k);
   else return;
-  try{savedStore?.setItem(savedKey,JSON.stringify([...saved]))}catch{}
+  const storage=savedStore;
+  try{storage?.setItem(savedKey,JSON.stringify([...saved]))}catch{savedStore=undefined;}
+  if(!savedStore&&!savedOnlyHere){
+    savedOnlyHere=true;
+    if(filter!=="salvos")status.textContent+=" "+savedNotice;
+    if(storage)syncVisibleFavorites();
+  }
   if(filter!=="salvos"){syncFavorite(favorite,saved.has(k));return;}
   const hadFocus=document.activeElement===favorite;
   const position=Array.from(root.querySelectorAll("[data-save-content]")).indexOf(favorite);
@@ -249,7 +268,7 @@ favorite.onclick=()=>{
   }
 };actions.append(favorite);e.append(actions);root.append(e)})}
 function syncFavorite(button,active){
-  button.textContent=active?"★ Salvo":"☆ Salvar";
+  button.textContent=active?(savedStore?"★ Salvo":"★ Salvo nesta aba"):"☆ Salvar";
   button.setAttribute("aria-pressed",String(active));
 }
 function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
@@ -309,7 +328,7 @@ function renderPosts(){
     root.append(e);
   });
   const target=resenhaBookmarkTarget(root);
-  if(target&&document.activeElement===document.body)focusResenhaTarget(target);
+  if(target&&canFinishPostJump())focusResenhaTarget(target);
 }
 function schedule(){
   clearTimeout(timer);
@@ -406,6 +425,7 @@ function channels(available){
     return;
   }
   const liveLinks=[], previous=Array.from(broadcast.children);
+  const liveOrder=["kick","youtube","tiktok","twitch"];
   Object.entries(config.channels||{}).forEach(([k,v])=>{
     const href=url(v,k);
     if(!href||!Object.hasOwn(labels,k))return;
@@ -417,7 +437,7 @@ function channels(available){
       shortcut.dataset.creatorChannel=k;
       root.append(shortcut);
     }
-    if(["tiktok","kick","twitch","youtube"].includes(k)){
+    if(liveOrder.includes(k)){
       const name=k==="kick"?"Assistir na KICK":k==="tiktok"?"Lives no TikTok":"Abrir "+labels[k];
       const channel=previous.find(a=>a.dataset.liveChannel===k)||link(name,href,true);
       if(channel.getAttribute("href")!==href)channel.href=href;
@@ -427,6 +447,7 @@ function channels(available){
       liveLinks.push(channel);
     }
   });
+  liveLinks.sort((a,b)=>liveOrder.indexOf(a.dataset.liveChannel)-liveOrder.indexOf(b.dataset.liveChannel));
   // A atualização comum da agenda não remonta os links nem desloca o foco.
   if(liveLinks.length&&liveLinks.length===previous.length&&liveLinks.every((a,i)=>a===previous[i])){
     schedule();
@@ -456,12 +477,17 @@ async function share(status){
     status.textContent="Não deu para compartilhar. Use o endereço na barra do navegador.";
   }
 }
+let sharing=false;
 for(const id of ["creator-share","community-share"])
   $(id).onclick=async()=>{
-    const status=$(id+"-status");
-    await share(status);
-    if(status.textContent && document.activeElement===$(id))
-      status.scrollIntoView({block:"nearest",behavior:"instant"});
+    if(sharing)return;
+    sharing=true;
+    try{
+      const status=$(id+"-status");
+      await share(status);
+      if(status.textContent && document.activeElement===$(id))
+        status.scrollIntoView({block:"nearest",behavior:"instant"});
+    }finally{sharing=false;}
   };
 function videoChannel(platform){
   return url(configLoaded?config.channels?.[platform]:
@@ -530,6 +556,21 @@ async function fetchJSON(path){
 }
 const postRoot=$("creator-posts");
 let postsReady=false,configKnown=false,configLoaded=false,postRetry;
+// Não mova quem já saiu do atalho do artigo.
+const pendingPostJump=new AbortController();
+let leftPostHash;
+function cancelPostJumpOnScroll(event){
+  if(!isResenhaPostLink()||event.defaultPrevented||event.target?.closest?.("dialog"))return;
+  if(event.type==="wheel"&&(event.ctrlKey||!event.deltaY))return;
+  if(event.type==="keydown"&&(!["PageUp","PageDown","Home","End","ArrowUp","ArrowDown"," "].includes(event.key)||
+    event.target?.closest?.("input,textarea,select,button,[contenteditable]")))return;
+  leftPostHash=location.hash;
+}
+for(const type of ["wheel","touchmove","keydown"]){
+  window.addEventListener(type,cancelPostJumpOnScroll,{passive:true,signal:pendingPostJump.signal});
+}
+function canFinishPostJump(){return leftPostHash!==location.hash&&document.activeElement===document.body;}
+
 window.addEventListener("hashchange",()=>{
   if(!postsReady)return;
   const target=resenhaBookmarkTarget(postRoot);
@@ -550,7 +591,10 @@ $("next-live").textContent="Verificando horário";
 $("live-countdown").textContent="";
 loadConfig().catch(()=>{
   channels(false);
-  import("./live-config-retry.js?v=3").then(m=>m.setup(loadConfig,repaint)).catch(()=>{});
+  import("./live-config-retry.js?v=4")
+    .catch(()=>import("./live-config-retry.js?v=4&retry=1"))
+    .then(m=>m.setup(loadConfig,repaint))
+    .catch(()=>{});
 }).finally(()=>{configPending=false;repaint()});
 function repaint(){
   // Keep the native dialog's return-focus target connected while it is open.
@@ -593,7 +637,7 @@ function refreshCreatorPosts(){
   searchPostRetry.type="button";
   $("creator-results").after(searchPostRetry);
   const controls=[postRetry,searchPostRetry];
-  if(isResenhaPostLink()&&document.activeElement===document.body){
+  if(isResenhaPostLink()&&canFinishPostJump()){
     postRetry.scrollIntoView({behavior:"instant",block:"center"});
     postRetry.focus({preventScroll:true});
   }
@@ -623,8 +667,10 @@ function refreshCreatorPosts(){
   }
   controls.forEach(button=>button.onclick=retryPosts);
 }
+$("clips-ui")?.removeAttribute("hidden");
 loadCreatorPosts().catch(()=>{}).finally(()=>{
   postsPending=false;
+  pendingPostJump.abort();
   refreshCreatorPosts();
   repaint();
 });

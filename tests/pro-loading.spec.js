@@ -327,3 +327,28 @@ test('Pro keeps known repository stats when only the GitHub profile stalls',asyn
     await expect(metric('Estrelas nos repositórios listados')).toHaveText('2');
   }finally{release()}
 });
+
+test('Modo Pro recupera o módulo dos repositórios sem recarregar ou apagar a busca',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  const calls=await stubData(page);
+  let modules=0, navigations=0;
+  page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++;});
+  await page.route('**/assets/pro/feeds.js?*',route=>++modules<=2?route.fulfill({status:503}):route.continue());
+  await page.goto('/pro.html#projetos');
+  const panel=page.locator('#panel-projetos');
+  const search=panel.getByRole('searchbox',{name:'Buscar projetos'});
+  const retry=panel.getByRole('button',{name:'Tentar carregar novamente'});
+  await expect(retry).toBeVisible();
+  await search.fill('LaunchControl');
+  await retry.press('Enter');
+  await expect.poll(()=>modules).toBe(2);
+  await expect(retry).not.toHaveAttribute('aria-disabled','true');
+  await expect(retry).toBeFocused();
+  await retry.press('Enter');
+  await expect(panel.locator('#repos')).toContainText('LaunchControl');
+  await expect(panel.locator('#repos')).toBeFocused();
+  await expect(retry).toBeHidden();
+  await expect(search).toHaveValue('LaunchControl');
+  expect(calls.repos).toBe(1);
+  expect(navigations).toBe(1);
+});

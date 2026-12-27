@@ -174,8 +174,20 @@
     var path = "posts/" + date + "-" + slug + ".md";
     var content = "# " + title + "\n\n" + date + "\n\n" + text + "\n";
     lastFile = { path: path, content: content, title: title, date: date, text: text, category:category, url:url };
+    const indexGuide=editing
+      ? "Substitua a entrada de “"+editing.title+"” ("+editing.date+") em posts.json."
+      : "Adicione uma entrada nova em posts.json sem sobrescrever a lista.";
+    let markdownGuide="Adicione "+path+".";
+    if(editing){
+      const oldPath="posts/"+editing.date+"-"+slugify(editing.title)+".md";
+      markdownGuide=oldPath===path
+        ? "Atualize "+path+" ou adicione o arquivo se ele não existir."
+        : "Revise a renomeação de "+oldPath+" para "+path+" no mesmo PR. Se o arquivo antigo não existir, adicione o novo.";
+    }
+    const instructions=document.getElementById("post-download-instructions");
+    if(instructions)instructions.textContent="Nada foi enviado. "+indexGuide+" "+markdownGuide;
     output.textContent = "Arquivo: " + path + "\n\n" + content +
-      "\n--- posts.json (adicione esta entrada no início da lista) ---\n" +
+      "\n--- " + indexGuide + " ---\n" +
       JSON.stringify(indexEntry(lastFile), null, 2);
     statusEl.textContent = "Arquivo gerado. Você pode baixá-lo sem informar um token.";
     enableDownloads(true);
