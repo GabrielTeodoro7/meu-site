@@ -13,8 +13,18 @@ test.describe('Ao vivo sem JavaScript',()=>{
     await expect(live.getByRole('link',{name:/Assistir na KICK/})).toHaveAttribute('href',kick);
     await expect(live.getByRole('link',{name:/Abrir YouTube/})).toHaveAttribute('href',youtube);
     await expect(live.getByRole('link',{name:/TikTok/})).toHaveAttribute('href',tiktok);
+    await expect(page.locator('#aovivo').getByRole('link')).toHaveCount(3);
+    await expect(page.locator('#aovivo a[href="'+kick+'"]')).toHaveCount(1);
     await expect(page.locator('#live-status')).toHaveAttribute('data-live-phase','unknown');
     await expect(page.locator('iframe')).toHaveCount(0);
+    await page.locator('#aovivo').focus();
+    for(const url of [kick,youtube,tiktok]){
+      await page.keyboard.press('Tab');
+      await expect(live.locator('a[href="'+url+'"]')).toBeFocused();
+    }
+    await page.keyboard.press('Tab');
+    await expect(live.getByRole('link',{name:/TikTok/})).not.toBeFocused();
+    await expect(page.locator('#aovivo :focus')).toHaveCount(0);
   });
 });
 
