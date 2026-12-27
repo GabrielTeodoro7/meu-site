@@ -321,7 +321,7 @@ function renderPosts(){
     root.append(e);
   });
   const target=resenhaBookmarkTarget(root);
-  if(target&&document.activeElement===document.body)focusResenhaTarget(target);
+  if(target&&canFinishPostJump())focusResenhaTarget(target);
 }
 function schedule(){
   clearTimeout(timer);
@@ -549,6 +549,21 @@ async function fetchJSON(path){
 }
 const postRoot=$("creator-posts");
 let postsReady=false,configKnown=false,configLoaded=false,postRetry;
+// An anchor may arrive before its article. Never jump after the reader has moved on.
+const pendingPostJump=new AbortController();
+let leftPostHash;
+function cancelPostJumpOnScroll(event){
+  if(!isResenhaPostLink()||event.defaultPrevented||event.target?.closest?.("dialog"))return;
+  if(event.type==="wheel"&&(event.ctrlKey||!event.deltaY))return;
+  if(event.type==="keydown"&&(!["PageUp","PageDown","Home","End","ArrowUp","ArrowDown"," "].includes(event.key)||
+    event.target?.closest?.("input,textarea,select,button,[contenteditable]")))return;
+  leftPostHash=location.hash;
+}
+for(const type of ["wheel","touchmove","keydown"]){
+  window.addEventListener(type,cancelPostJumpOnScroll,{passive:true,signal:pendingPostJump.signal});
+}
+function canFinishPostJump(){return leftPostHash!==location.hash&&document.activeElement===document.body;}
+
 window.addEventListener("hashchange",()=>{
   if(!postsReady)return;
   const target=resenhaBookmarkTarget(postRoot);
@@ -615,7 +630,7 @@ function refreshCreatorPosts(){
   searchPostRetry.type="button";
   $("creator-results").after(searchPostRetry);
   const controls=[postRetry,searchPostRetry];
-  if(isResenhaPostLink()&&document.activeElement===document.body){
+  if(isResenhaPostLink()&&canFinishPostJump()){
     postRetry.scrollIntoView({behavior:"instant",block:"center"});
     postRetry.focus({preventScroll:true});
   }
@@ -647,6 +662,7 @@ function refreshCreatorPosts(){
 }
 loadCreatorPosts().catch(()=>{}).finally(()=>{
   postsPending=false;
+  pendingPostJump.abort();
   refreshCreatorPosts();
   repaint();
 });
