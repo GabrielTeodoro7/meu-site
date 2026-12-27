@@ -88,9 +88,9 @@ main .hero h1 .accent{color:var(--fire)}
 .creator-main .creator-hero,.creator-main .ridge{width:100vw;max-width:none}
 .creator-header,.creator-hero{font-variant-emoji:text}
 @media(max-width:700px){
-  .creator-header[data-menu-ready]{display:flex;flex-wrap:wrap;gap:4px;padding:7px 10px}
+  .creator-header{display:flex;flex-wrap:wrap;gap:4px;padding:7px 10px}
   .creator-header .gt-mark{font-size:27px}
-  .creator-header[data-menu-ready] .btn{padding-inline:6px}
+  .creator-header .btn{padding-inline:6px}
   .creator-header #creator-nav.open{order:8;width:100%}
   #creator-social{padding-right:38px;justify-content:start;column-gap:clamp(4px,2vw,12px)}
   #creator-social a{font-size:clamp(11px,3vw,13px)}
