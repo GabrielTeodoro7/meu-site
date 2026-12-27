@@ -23,6 +23,8 @@ test('the Fé shortcut starts a fresh category view rather than carrying an unre
   await expect(heading).toBeInViewport();
   // Follow the same fragment again after returning to the Fé banner.
   const shortcut=page.getByRole('link',{name:/Explorar vídeos de fé/i});
+  // Leave the current fragment by keyboard before positioning the shortcut.
+  await page.keyboard.press('PageDown');
   await shortcut.scrollIntoViewIfNeeded();
   await expect(heading).not.toBeInViewport();
   await shortcut.press('Enter');
@@ -112,4 +114,34 @@ test('Category navigation keeps the fragment without stealing later focus',async
   await expect(all).toBeFocused({timeout:1200});
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-filter=todos]')).toBeFocused();
+});
+
+test('rolar com o quarto carregando não volta para o link já lido',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('**/creator.json',r=>r.fulfill({json:{videos:[
+    {title:'Vídeo de teste da categoria Fé',category:'fe',url:'https://youtu.be/123456789ab'}
+  ]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  let requested,release;
+  const ready=new Promise(resolve=>{requested=resolve});
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/assets/serra/quarto.css?*',async route=>{
+    requested();
+    await gate;
+    await route.continue();
+  });
+  try{
+    await page.goto('/');
+    await page.getByRole('link',{name:/Explorar vídeos de fé/i}).press('Enter');
+    await ready;
+    const heading=page.locator('#conteudo h2');
+    await expect(heading).toBeInViewport();
+    await page.mouse.move(180,370);
+    await page.mouse.wheel(0,850);
+    await expect(heading).not.toBeInViewport();
+    release();
+    await expect(page.locator('html')).toHaveClass(/\bquarto\b/);
+    await expect(heading).not.toBeInViewport();
+    await expect(page).toHaveURL(/#conteudo$/);
+  }finally{release();}
 });

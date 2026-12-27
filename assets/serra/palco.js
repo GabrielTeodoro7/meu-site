@@ -77,8 +77,20 @@ const lugar=()=>{const m=innerHeight/2,e=document.elementFromPoint(innerWidth/2,
 // Ligar ou parar também muda a altura do começo da página, antes da montagem. Por isso o ponto de leitura é guardado já no clique.
 let lido=null;for(const t of ["click","change"])document.addEventListener(t,()=>{lido=lugar()},true);
 let pedidoAnterior=vivo(),soltarTroca;
+// A folha e a cena podem chegar depois que a pessoa já saiu do destino inicial.
+const esperaLeitura=new AbortController();
+let saiuDoHash=null;
+function saiuDoDestino(e){
+  if(e.defaultPrevented||e.target?.closest?.("dialog"))return;
+  if(e.type==="wheel"&&(e.ctrlKey||!e.deltaY))return;
+  if(e.type==="keydown"&&(!["PageDown","PageUp","Home","End","ArrowDown","ArrowUp"].includes(e.key)||
+    e.target?.closest?.("input,textarea,select,[contenteditable]")))return;
+  saiuDoHash=location.hash;
+}
+for(const t of ["wheel","touchmove","keydown"])addEventListener(t,saiuDoDestino,{passive:true,signal:esperaLeitura.signal});
 function montagem(usa){
-  const montada=raiz.classList.contains("quarto"),salto=!montada&&(alvoQuarto()||$(":target")),onde=salto?null:montada&&lido&&performance.now()-lido.hora<1500?lido:lugar();
+  esperaLeitura.abort();
+  const montada=raiz.classList.contains("quarto"),salto=!montada&&saiuDoHash!==location.hash&&(alvoQuarto()||$(":target")),onde=salto?null:montada&&lido&&performance.now()-lido.hora<1500?lido:lugar();
   const mudouPedido=pedidoAnterior!==vivo();
   pedidoAnterior=vivo();
   if(mudouPedido)soltarTroca?.();
@@ -177,7 +189,7 @@ if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",e=>{ponte
 
 const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=4");
 // Sem a folha, a página conserva a navegação, atividades e foto de abertura do HTML.
-folha.addEventListener("error",()=>{passagem.remove();folha.remove()},{once:true});
+folha.addEventListener("error",()=>{esperaLeitura.abort();passagem.remove();folha.remove()},{once:true});
 folha.addEventListener("load",()=>{prepararQuarto();sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]})},{once:true});
 document.head.append(folha);
 // A cena começa a baixar junto com a folha.
