@@ -31,14 +31,19 @@ export function setup(loadConfig,repaint){
         countdown.textContent='A agenda será atualizada quando houver uma transmissão confirmada.';
       });
       repaint();
-      if(document.activeElement===agenda){
-        const target=broadcast.querySelector('a')||date;
+      const active=document.activeElement;
+      const target=active===agenda?(broadcast.querySelector('a')||date):active===videos?search:null;
+      controls.forEach(control=>control.remove());
+      if(target){
         if(target===date)date.tabIndex=-1;
         target.focus({preventScroll:true});
-      }else if(document.activeElement===videos){
-        search.focus({preventScroll:true});
+        const bounds=target.getBoundingClientRect();
+        // The sticky header can cover a focused link even when it is in the viewport.
+        const top=document.querySelector('.creator-header')?.getBoundingClientRect().bottom||0;
+        if(bounds.top<top||bounds.bottom>document.documentElement.clientHeight){
+          target.scrollIntoView({block:'center',behavior:'instant'});
+        }
       }
-      controls.forEach(control=>control.remove());
     }catch{
       status.textContent='Agenda indisponível';
       videos.textContent='Tentar carregar vídeos novamente';
