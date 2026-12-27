@@ -8,7 +8,7 @@ for(const [width,height,fallback] of [[320,568,false],[390,700,false],[667,375,f
     if(fallback)await page.route('**/creator.js?*',route=>route.abort());
     await page.goto('/');
     const menu=page.locator('#creator-menu');
-    if(!fallback)await menu.tap();
+    await (fallback?page.locator('.creator-native-menu summary'):menu).tap();
     const nav=page.getByRole('navigation',{name:'Navegação principal'});
     const faith=nav.getByRole('link',{name:'Fé',exact:true});
     await expect(faith).toBeVisible();

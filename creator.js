@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-// The games are far below the first screen. Keep the first action while the controller loads.
+// Preserve a primeira ação do Arcade durante a carga.
 const games=$("gt-arcade")?.closest(".creator-arcade");
 if(games){
   const controls=[...games.querySelectorAll("#arcade-start,#memory-start,#memory-quick,#memory-challenge")];
@@ -64,7 +64,7 @@ function closeMenu(restoreFocus=false){
   menu.setAttribute("aria-expanded","false");
   if(restoreFocus)menu.focus({preventScroll:true});
 }
-// Keep this breakpoint aligned with the collapsed navigation in creator.css.
+// Mesmo breakpoint do CSS.
 const compactMenu=matchMedia("(max-width:1100px)");
 function updateMenuLayout({matches:compact}){
   const active=document.activeElement;
@@ -76,7 +76,14 @@ function updateMenuLayout({matches:compact}){
     menu.focus({preventScroll:true});
   }
 }
-compactMenu.addEventListener("change",updateMenuLayout);
+const nativeMenu=header.querySelector(".creator-native-menu");
+function adoptMenu(){
+  if(compactMenu.matches&&(nativeMenu?.open||nativeMenu?.contains(document.activeElement)))return;
+  header.setAttribute("data-menu-ready","");
+}
+compactMenu.addEventListener("change",event=>{updateMenuLayout(event);adoptMenu();});
+nativeMenu?.addEventListener("toggle",adoptMenu);
+nativeMenu?.addEventListener("focusout",()=>queueMicrotask(adoptMenu));
 document.addEventListener("click",e=>{
   if(nav.contains(e.target)||menu.contains(e.target))return;
   closeMenu(nav.contains(document.activeElement));
@@ -91,7 +98,7 @@ nav.addEventListener("click",e=>{
   const heading=target?.querySelector("h2,h3");
   closeMenu();
   if(!heading)return;
-  // Own the jump so a delayed native fragment navigation cannot steal focus.
+  // Evite disputar o foco com o salto nativo.
   e.preventDefault();
   if(location.hash!==link.hash)history.pushState(null,"",link.hash);
   target.scrollIntoView({behavior:"instant",block:"start"});
@@ -104,9 +111,9 @@ nav.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeMenu(nav.contains(document.activeElement));
 });
-// Keep native links visible until the menu controls are wired.
+// Preserve o menu nativo em uso.
 updateMenuLayout(compactMenu);
-header.setAttribute("data-menu-ready","");
+adoptMenu();
 const allowed={kick:["kick.com"],youtube:["youtube.com","youtu.be"],instagram:["instagram.com"],tiktok:["tiktok.com"],twitch:["twitch.tv"]};
 function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const hosts=platform?allowed[platform]:Object.values(allowed).flat();return hosts?.some(h=>u.hostname===h||u.hostname.endsWith("."+h))?u.href:null}catch{return null}}
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
@@ -549,7 +556,7 @@ async function fetchJSON(path){
 }
 const postRoot=$("creator-posts");
 let postsReady=false,configKnown=false,configLoaded=false,postRetry;
-// An anchor may arrive before its article. Never jump after the reader has moved on.
+// Não mova quem já saiu do atalho do artigo.
 const pendingPostJump=new AbortController();
 let leftPostHash;
 function cancelPostJumpOnScroll(event){

@@ -7,10 +7,15 @@ for(const [width,blocked] of [[320,false],[390,true]]) {
       await page.setViewportSize({width,height:640});
       if(blocked) await page.route('**/creator.js?*',route=>route.abort());
       await page.goto('/');
-      const nav=page.getByRole('navigation',{name:'Navegação principal'});
-      const link=nav.getByRole('link',{name:'Fé',exact:true});
-      await expect(link).toBeVisible({timeout:1100});
+      const native=page.locator('.creator-native-menu');
+      const summary=native.locator('summary');
+      const link=native.getByRole('link',{name:'Fé',exact:true});
+      await expect(link).toBeHidden();
       await expect(page.locator('#creator-menu')).toBeHidden();
+      await expect(summary).toBeVisible();
+      expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await summary.press('Enter');
+      await expect(link).toBeVisible({timeout:1100});
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
       await link.press('Enter');
       await expect(page).toHaveURL(/#fe$/);
