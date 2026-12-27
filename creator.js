@@ -412,6 +412,7 @@ function schedule(){
   }
   cal.onclick=exportCalendar;
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+  addEventListener("pageshow",e=>{if(e.persisted)refresh()});
   refresh();
 }
 function channels(available){

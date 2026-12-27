@@ -256,3 +256,17 @@ test('calendar code returning after the event expires does not download',async({
     await expect(page.getByRole('link',{name:'Lives no TikTok'})).toBeFocused();
   }finally{release();}
 });
+
+test('a página volta do histórico sem oferecer calendário de um horário já passado',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await setAgenda(page,'2026-12-08T15:30:00-03:00');
+  const status=page.locator('#live-status');
+  const calendar=page.getByRole('button',{name:'Adicionar ao calendário'});
+  await expect(status).toHaveText('Próxima live agendada');
+  await expect(calendar).toBeVisible();
+  await page.clock.setSystemTime(new Date('2026-12-08T18:31:00Z'));
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+  await expect(status).toHaveText('Horário previsto passou',{timeout:1600});
+  await expect(calendar).toBeHidden();
+  await expect(page.locator('#live-countdown')).toContainText('não confirma');
+});
