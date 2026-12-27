@@ -5,6 +5,9 @@ test('Ao Vivo can recover agenda and channels without reloading or clearing a se
   let attempts=0,navigations=0,other=0;
   page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++;});
   await page.route('https://**/*',r=>{other++;return r.abort();});
+  // Direct Ao Vivo can load the independent player while the agenda is unavailable.
+  await page.route(url=>url.href==='https://player.kick.com/souoth?autoplay=false&muted=true',
+    r=>r.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'}));
   await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Uma resenha',category:'resenha'}]}));
   await page.route('**/creator.json',r=>++attempts<3?r.fulfill({status:503}):r.fulfill({json:{
     channels:{tiktok:'https://www.tiktok.com/@example'},videos:[],
