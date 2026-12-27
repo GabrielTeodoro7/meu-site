@@ -491,9 +491,7 @@ body:has(#art-view[open]){overflow:hidden}
   #anima{margin-left:14px}
   #repos article{grid-template-columns:1fr 1fr}
 }
-/* Em pé: o nome se empilha e os capítulos ganham enquadramento próprio. */
 @media(max-aspect-ratio:1/1){
-  /* Sem WebGL: a camiseta segue até embaixo, sem emenda, para o texto se apoiar nela. */
   .hero{--foto:max(59svh,92vw)}
   .hero::before{content:"";position:absolute;z-index:3;inset:calc(25svh + var(--foto)*.84) 0 0;background:linear-gradient(#18191b00,#18191b calc(var(--foto)*.15))}
   .filme .hero::before{display:none}
@@ -508,7 +506,7 @@ body:has(#art-view[open]){overflow:hidden}
   .redes{left:50%;translate:-50% 0;bottom:max(8px,1.6svh);display:flex;gap:12px}
   .redes a{width:44px;height:44px;background:none;color:var(--ivory);box-shadow:inset 0 0 0 1px #fff6e85c}
   .boneco{translate:calc(50vw - .98em) calc(var(--nome) + .085em)}
-  .boneco span{left:calc(var(--k)*.62);top:calc(var(--k)*-.16)}
+  .boneco span{left:calc(var(--k)*.62);top:calc(var(--k)*-.16);width:max-content;max-width:47vw;white-space:normal}
 }
 @media(max-aspect-ratio:4/5){
   /* Em pé, a mesma turma se reagrupa e O Fiscal cresce por cima. */
@@ -534,7 +532,6 @@ body:has(#art-view[open]){overflow:hidden}
   .brand svg{height:1.85rem}
   .topbar{font-size:.85rem;gap:5px;padding-top:env(safe-area-inset-top,0)}
   #theme-toggle{width:40px}
-  /* "Parar animação" em duas linhas, para caber ao lado do menu. */
   #anima{width:74px;margin-left:7px;gap:7px;justify-content:start;text-align:left;white-space:normal;font-size:.75rem;line-height:1.15}
   #anima::before{flex:none}
   #menu-toggle{min-width:44px}
@@ -555,8 +552,9 @@ body:has(#art-view[open]){overflow:hidden}
   .tracking .mesa img{mask:linear-gradient(#0000,#000 9% 90%,#0000)}
   .tracking .mesa figcaption{left:var(--pad);right:var(--pad);width:auto;text-align:center;bottom:max(24px,5svh);font-size:1.7rem}
   .tracking .mesa figcaption span{font-size:.95rem}
-  figcaption{grid-template-columns:1fr;justify-items:center;text-align:center}
-  .simulate{grid-area:auto;margin-top:.4rem}
+  .study,figcaption{grid-template-columns:minmax(0,1fr)}
+  figcaption{justify-items:center;text-align:center}
+  .simulate{grid-area:auto;margin-top:.4rem;min-width:0;max-width:100%;white-space:normal}
   .trilho{gap:8px}
   .aparelho p{font-size:.9rem}
   .tracking .aparelho{--tela:min(56svh,540px);top:calc(50% - 34px)}
@@ -593,7 +591,7 @@ body:has(#art-view[open]){overflow:hidden}
   :root:not(.filme) .final::after{bottom:25svh;height:min(52svh,104vw)}
   .journal .section-intro{align-items:start}
   footer{justify-content:flex-start;gap:0 20px;padding-block:12px 20px;font-size:.88rem}
-  footer>*{white-space:nowrap}
+  footer>*{min-width:0;max-width:100%;white-space:normal}
   footer .btn{font-size:inherit}
 }
 @media(max-width:760px) and (max-height:700px){
