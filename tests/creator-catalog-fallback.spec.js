@@ -24,6 +24,13 @@ test('falha no script não deixa a playlist parada em carregamento',async({page}
 });
 
 test('busca e filtros ganham interação quando o script está disponível',async({page})=>{
+  // O catálogo deve funcionar mesmo sem aceleração 3D; a cena tem testes próprios.
+  await page.addInitScript(()=>{
+    const getContext=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      return type==='webgl2'?null:getContext.call(this,type,...args);
+    };
+  });
   await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Clipe de teste',category:'games'}]}));
   await page.goto('/#conteudo');
   const clips=page.getByRole('region',{name:'Melhores momentos.'});
