@@ -234,3 +234,44 @@ for(const [mudanca,crescer] of [
     await expect.poll(async()=>await topo()-livre).toBeGreaterThan(50);
   });
 }
+
+for(const arquivo of ['palco.js','quarto.css']){
+  test('Um gesto no celular não volta ao link quando '+arquivo+' termina de carregar',async({browser})=>{
+    const contexto=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    let liberar,chegou;
+    const espera=new Promise(r=>liberar=r),pedido=new Promise(r=>chegou=r);
+    try{
+      const page=await contexto.newPage();
+      await page.route('https://player.kick.com/**',r=>r.abort());
+      // Uma foto nova pode mudar a altura da seção. Conte apenas novos saltos ao link.
+      await page.addInitScript(()=>{
+        const nativo=Element.prototype.scrollIntoView;
+        window.saltosFe=0;
+        Element.prototype.scrollIntoView=function(...args){
+          if(this.id==='fe')window.saltosFe++;
+          return nativo.apply(this,args);
+        };
+      });
+      await page.route('**/'+arquivo+'?*',async r=>{chegou();await espera;await r.continue()});
+      await page.goto('/');
+      await page.locator('.pontos a[href="#fe"]').tap();
+      await expect(page).toHaveURL(/#fe$/);
+      await pedido;
+      const topo=()=>page.locator('#fe').evaluate(e=>Math.round(e.getBoundingClientRect().top));
+      await expect.poll(async()=>Math.abs(await topo())).toBeLessThan(230);
+      const toque=await contexto.newCDPSession(page);
+      await toque.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:165,y:740}]});
+      for(let y=700;y>=220;y-=40){
+        await toque.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:165,y}]});
+      }
+      // Encerre o gesto sem inércia que poderia mudar o conteúdo no meio da tela.
+      await page.waitForTimeout(160);
+      await toque.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await expect.poll(topo).toBeLessThan(-230);
+      const saltos=await page.evaluate(()=>window.saltosFe);
+      liberar();
+      await expect(page.locator('html')).toHaveClass(/quarto/);
+      expect(await page.evaluate(()=>window.saltosFe)).toBe(saltos);
+    }finally{liberar();await contexto.close();}
+  });
+}

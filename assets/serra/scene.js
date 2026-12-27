@@ -54,7 +54,22 @@
   sync();
   // O quarto. Com a animação ligada ele entra assim que a página termina de carregar. Parada, só quando a pessoa começa a usar.
   // Sem o arquivo do quarto, a passagem ficaria vazia.
-  const palco=()=>import('./palco.js?v=10').catch(()=>document.querySelector('.studio-view')?.remove());
+  // A folha e a cena podem chegar depois que a pessoa já saiu do destino inicial.
+  const esperaLeitura=new AbortController();
+  let saiuDoHash=null;
+  function saiuDoDestino(e){
+    if(e.defaultPrevented||e.target?.closest?.("dialog"))return;
+    if(e.type==="wheel"&&(e.ctrlKey||!e.deltaY))return;
+    if(e.type==="keydown"&&(!["PageDown","PageUp","Home","End","ArrowDown","ArrowUp"].includes(e.key)||
+      e.target?.closest?.("input,textarea,select,[contenteditable]")))return;
+    saiuDoHash=location.hash;
+  }
+  for(const t of ["wheel","touchmove","keydown"])addEventListener(t,saiuDoDestino,{passive:true,signal:esperaLeitura.signal});
+  const cancelar=()=>esperaLeitura.abort();
+  let carregando;
+  const palco=()=>carregando??=import('./palco.js?v=11')
+    .then(m=>m.iniciar(()=>{cancelar();return saiuDoHash},cancelar))
+    .catch(()=>{cancelar();document.querySelector('.studio-view')?.remove()});
   if(scrollY>0 || location.hash) palco();
   else {
     if(root.hasAttribute('data-serra')) addEventListener('load',()=>(self.requestIdleCallback||setTimeout)(palco));
