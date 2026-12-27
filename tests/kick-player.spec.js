@@ -42,10 +42,17 @@ test('passing through Ao Vivo on a menu jump does not move the clips heading off
   await page.goto('/');
   await page.locator('#creator-menu').press('Enter');
   await page.locator('#creator-nav').getByRole('link',{name:'Conteúdo',exact:true}).press('Enter');
+  await expect(page).toHaveURL(/#conteudo$/);
   await expect(page.locator('#conteudo h2')).toBeFocused();
   await expect(page.locator('#conteudo h2')).toBeInViewport();
   await expect(page.locator('#aovivo iframe')).toHaveCount(0);
   expect(requested).toHaveLength(0);
+  const destination=page.url();
+  await page.goBack();
+  await expect(page).not.toHaveURL(destination);
+  await page.goForward();
+  await expect(page).toHaveURL(destination);
+  await expect(page.locator('#conteudo h2')).toBeInViewport();
 });
 
 test('a broken agenda does not disable the independent KICK player', async ({page}) => {
