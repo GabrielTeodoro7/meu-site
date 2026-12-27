@@ -591,8 +591,8 @@ $("next-live").textContent="Verificando horário";
 $("live-countdown").textContent="";
 loadConfig().catch(()=>{
   channels(false);
-  import("./live-config-retry.js?v=3")
-    .catch(()=>import("./live-config-retry.js?v=3&retry=1"))
+  import("./live-config-retry.js?v=4")
+    .catch(()=>import("./live-config-retry.js?v=4&retry=1"))
     .then(m=>m.setup(loadConfig,repaint))
     .catch(()=>{});
 }).finally(()=>{configPending=false;repaint()});

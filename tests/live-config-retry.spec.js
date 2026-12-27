@@ -108,3 +108,48 @@ test('o controle da agenda se recupera se o módulo de retentativa também falha
   await expect(live.getByRole('link',{name:'Assistir na KICK'})).toBeFocused();
   await expect(retry).toHaveCount(0);
 });
+
+test('retomar a agenda mantém o destino do foco na tela pequena',async({page})=>{
+  await page.setViewportSize({width:320,height:470});
+  await page.route('https://**/*',r=>r.abort());
+  let attempts=0;
+  await page.route('**/creator.json',r=>++attempts===1?r.fulfill({status:503}):r.fulfill({json:{
+    channels:{
+      kick:'https://kick.com/souoth',
+      youtube:'https://www.youtube.com/@ugabrielteodoro',
+      tiktok:'https://www.tiktok.com/@ugabrielteodoro'
+    },
+    videos:[]
+  }}));
+  await page.goto('/#aovivo');
+  const retry=page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'});
+  await retry.focus();
+  await retry.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+  await expect(retry).toBeInViewport();
+  await page.keyboard.press('Enter');
+  const target=page.locator('#live-links').getByRole('link',{name:'Assistir na KICK'});
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport({ratio:1});
+});
+
+test('a agenda não toma o foco de quem já continuou navegando',async({page})=>{
+  await page.setViewportSize({width:390,height:640});
+  await page.route('https://**/*',r=>r.abort());
+  let attempts=0,finish;
+  const ready=new Promise(resolve=>{finish=resolve;});
+  await page.route('**/creator.json',async r=>{
+    if(++attempts===1)return r.fulfill({status:503});
+    await ready;
+    return r.fulfill({json:{channels:{kick:'https://kick.com/souoth'},videos:[]}});
+  });
+  await page.goto('/#aovivo');
+  const retry=page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'});
+  await retry.press('Enter');
+  const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
+  try{
+    await expect(retry).toHaveAttribute('aria-disabled','true');
+    await search.focus();
+  }finally{finish();}
+  await expect(retry).toHaveCount(0);
+  await expect(search).toBeFocused();
+});
