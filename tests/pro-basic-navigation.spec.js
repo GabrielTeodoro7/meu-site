@@ -64,7 +64,9 @@ for(const width of [320,390])test('Navegação rápida permite nova tentativa a 
   try{
     await page.goto('/pro.html');
     await page.addStyleTag({content:'html { font-size: 150% }'});
-    await button.press('Enter');
+    // Separe a tentativa explícita da recuperação automática ao chegar ao rodapé.
+    await button.evaluate(el=>el.focus({preventScroll:true}));
+    await page.keyboard.press('Enter');
     await expect.poll(()=>attempts).toBe(1);
     release();
     const status=page.locator('#pro-hub-status');
@@ -145,3 +147,26 @@ test('busca da Resenha pode ser usada ao entrar direto no capítulo',async({page
   await expect(field).toHaveValue('teste');
   await expect(field).toBeFocused();
 });
+
+for(const width of [320,390]){
+  test('Modo Pro mantém rodapé e demonstrações dentro da tela com texto a 200% ('+width+')',async({page})=>{
+    await page.setViewportSize({width,height:760});
+    await page.route('https://api.github.com/**',r=>r.fulfill({json:[]}));
+    await page.goto('/pro.html#projetos');
+    await page.evaluate(()=>document.documentElement.style.setProperty('font-size','200%','important'));
+    await page.evaluate(()=>document.fonts.ready);
+    const sizes=await page.evaluate(()=>{
+      const r=e=>e.getBoundingClientRect();
+      return {
+        viewport:innerWidth,
+        document:document.documentElement.scrollWidth,
+        controls:[...document.querySelectorAll('.boneco span, .study .simulate,footer>a,#command-open,#gt-customize')].map(e=>[e.textContent.trim().split(/\s+/).slice(0,3).join(' '),Math.round(r(e).right),Math.round(r(e).left)])
+      };
+    });
+    expect(sizes.viewport).toBe(width);
+    expect(sizes.controls.filter(([,right,left])=>right>width+1||left< -1)).toEqual([]);
+    expect(sizes.document).toBe(width);
+    await page.getByRole('button',{name:'Enviar à cozinha'}).press('Enter');
+    await expect(page.locator('.pede')).toContainText('A cozinha recebe a comanda com os itens e o total.');
+  });
+}
