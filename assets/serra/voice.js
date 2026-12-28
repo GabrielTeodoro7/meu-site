@@ -83,10 +83,15 @@ export async function attachVoice(dialog, form, input, log) {
       }
     };
     session.onend=()=>{if(session===mic){mic=null;dictate.textContent='Ditar pergunta'}};
-    session.onerror=e=>{if(dialog.open && session===mic && e.error!=='aborted') notice.textContent='Microfone indisponível. Você pode digitar.'};
+    session.onerror=e=>{
+      if(session!==mic)return;
+      // Some browsers report an error without delivering a separate end event.
+      cancelDictation();
+      if(dialog.open && e.error!=='aborted') notice.textContent='Microfone indisponível. Você pode digitar.';
+    };
     notice.textContent='';
     dictate.textContent='Parar ditado';
-    try{session.start()}catch{session.onerror({});session.onend()}
+    try{session.start()}catch{session.onerror({})}
   });
   // Once the visitor edits by hand, a late transcript must not replace it.
   input.addEventListener('input',cancelDictation);

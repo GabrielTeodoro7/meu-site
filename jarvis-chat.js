@@ -404,7 +404,7 @@ export default function initChat() {
       pending=true;
       voice.setAttribute('aria-disabled','true');
       try{
-        const module=await import('./assets/serra/voice.js?v=7'+(attempt?'&retry='+attempt:''));
+        const module=await import('./assets/serra/voice.js?v=8'+(attempt?'&retry='+attempt:''));
         stopDictation=await module.attachVoice(chat,form,input,log);
         const restore=chat.open&&document.activeElement===voice;
         voice.remove();
