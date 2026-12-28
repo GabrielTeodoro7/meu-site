@@ -1,5 +1,10 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+async function within(p,ms){
+  let timer;
+  try{return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(reject,ms)})])}
+  finally{clearTimeout(timer)}
+}
 const games=$("gt-arcade")?.closest(".creator-arcade");
 if(games){
   const controls=[...games.querySelectorAll("#arcade-start,#memory-start,#memory-quick,#memory-challenge")];
@@ -7,15 +12,11 @@ if(games){
   async function loadArcade(){
     if(loading||ready)return;
     loading=true;
-    let deadline;
     try{
-      const {mountArcade}=await Promise.race([
-        import("./arcade.js?v=16"+(attempt?"&retry="+attempt:"")),
-        new Promise((_,reject)=>{deadline=setTimeout(reject,8000)})
-      ]);
+      const {mountArcade}=await within(import("./arcade.js?v=16"+(attempt?"&retry="+attempt:"")),8000);
       mountArcade();
       ready=true;
-    }catch{attempt++}finally{clearTimeout(deadline);loading=false}
+    }catch{attempt++}finally{loading=false}
     const play=pending;
     pending=null;
     if(!play)return;
@@ -386,12 +387,8 @@ function schedule(){
     pending=true;
     feedback.hidden=true;
     cal.setAttribute("aria-busy","true");
-    let limit;
     try{
-      const {downloadCalendar}=await Promise.race([
-        import("./calendar-export.js?v=1"+(attempt?"&retry="+attempt:"")),
-        new Promise((_,reject)=>{limit=setTimeout(reject,8000);})
-      ]);
+      const {downloadCalendar}=await within(import("./calendar-export.js?v=1"+(attempt?"&retry="+attempt:"")),8000);
       if(cal.onclick!==exportCalendar)return;
       if(+date<=Date.now()){refresh();return;}
       downloadCalendar(date,title);
@@ -402,7 +399,6 @@ function schedule(){
         feedback.hidden=false;
       }
     }finally{
-      clearTimeout(limit);
       pending=false;
       if(cal.onclick===exportCalendar)cal.removeAttribute("aria-busy");
     }
@@ -446,7 +442,7 @@ function channels(available){
     }
   });
   liveLinks.sort((a,b)=>liveOrder.indexOf(a.dataset.liveChannel)-liveOrder.indexOf(b.dataset.liveChannel));
-  // A atualização comum da agenda não remonta os links nem desloca o foco.
+  // Preserve o foco nos canais.
   if(liveLinks.length&&liveLinks.length===previous.length&&liveLinks.every((a,i)=>a===previous[i])){
     schedule();
     return;
@@ -510,7 +506,7 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     if(guide.hasAttribute("aria-busy"))return;
     guide.setAttribute("aria-busy","true");
     guideStatus.textContent="Carregando roteiro…";
-    let deadline,cancel;
+    let cancel;
     const abandoned=new Promise(resolve=>{cancel=()=>resolve(null)});
     const listeners=new AbortController(),options={signal:listeners.signal};
     const startURL=location.href;
@@ -521,10 +517,7 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
     document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()},options);
     try{
       const path="./creator-guide.js?v=6"+(guideFailures?"&retry="+guideFailures:"");
-      const module=await Promise.race([
-        import(path),abandoned,
-        new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error("Roteiro indisponível")),6000)})
-      ]);
+      const module=await within(Promise.race([import(path),abandoned]),6000);
       if(!module)return;
       if(active())module.open(guide,noClipOptions,category=>{search.value="";select(category)});
     }catch{
@@ -536,7 +529,6 @@ if(typeof HTMLDialogElement!=="undefined"&&HTMLDialogElement.prototype.showModal
         map.focus({preventScroll:true});
       }
     }finally{
-      clearTimeout(deadline);
       listeners.abort();
       guide.removeAttribute("aria-busy");
       guideStatus.textContent="";
@@ -587,15 +579,24 @@ $("live-status").textContent="Consultando agenda…";
 $("live-status").dataset.livePhase="loading";
 $("next-live").textContent="Verificando horário";
 $("live-countdown").textContent="";
-loadConfig().catch(()=>{
-  channels(false);
-  import("./live-config-retry.js?v=4")
-    .catch(()=>import("./live-config-retry.js?v=4&retry=1"))
-    .then(m=>m.setup(loadConfig,repaint))
-    .catch(()=>{});
-}).finally(()=>{configPending=false;repaint()});
+async function enableConfigRetry(){
+  for(const retry of ["","&retry=1"]){
+    try{
+      const m=await within(import("./live-config-retry.js?v=4"+retry),4000);
+      m.setup(loadConfig,repaint);
+      return;
+    }catch{}
+  }
+  for(const id of ["live-links","creator-results"]){
+    const b=node("button","Recarregar para tentar novamente","btn ghost");
+    b.type="button";
+    b.onclick=()=>location.reload();
+    $(id).after(b);
+  }
+}
+loadConfig().catch(()=>{channels(false);enableConfigRetry()}).finally(()=>{configPending=false;repaint()});
 function repaint(){
-  // Keep the native dialog's return-focus target connected while it is open.
+  // Preserve dialog return focus.
   if(watch.open){feedDirty=true;return}
   clipsKnown=configKnown&&postsReady;
   feedReady=true;
