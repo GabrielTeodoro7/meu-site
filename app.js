@@ -313,7 +313,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     const sheet = document.getElementById("fotos-css");
     if(sheet)sheet.media = moving ? "not all" : "all";
     if(moving)import("./assets/filme/direcao.js?v=4").catch(()=>{});
-    else if(!navigator.connection?.saveData)import("./assets/pro/fotos.js?v=3").catch(()=>{});
+    else if(!navigator.connection?.saveData)import("./assets/pro/fotos.js?v=4").catch(()=>{});
   }
   function update(){
     frame = 0;

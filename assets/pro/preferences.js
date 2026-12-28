@@ -25,7 +25,7 @@
     const current = () => id === request;
     const limited = navigator.connection?.saveData || reduced.matches;
     const mode = !on ? "off" : limited ? "sempre" : "on";
-    // Guardar a escolha não depende de baixar as fotos ou de concluir a transição.
+    // Salva antes de baixar as fotos.
     save("gt-motion-pref", mode);
     motion.checked = on;
     pending = on;
@@ -39,9 +39,13 @@
       pending = null;
       return;
     }
-    import("./fotos.js?v=3").then(photos => photos.trocar(apply,on,current)).catch(apply).finally(() => {
-      if (current()) { pending = null; syncMotion(); }
-    });
+    let expired = false;
+    const finish = () => { if (current()) { pending = null; syncMotion(); } };
+    // Pausa mesmo que as fotos não respondam.
+    const timer = setTimeout(() => { expired = true; apply(); finish(); }, 1000);
+    import("./fotos.js?v=4").then(p => p.trocar(apply,on,() => current() && !expired))
+      .catch(() => { if (!expired) apply(); })
+      .finally(() => { clearTimeout(timer); finish(); });
   }
   motion.addEventListener("change", () => changeMotion(motion.checked));
   document.querySelector("#anima").addEventListener("click", () => changeMotion(!(pending ?? gtAnima())));
