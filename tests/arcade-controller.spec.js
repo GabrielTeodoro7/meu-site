@@ -48,3 +48,41 @@ test('a carga atrasada do Arcade permite tentar de novo sem registrar duas parti
     await expect(page.locator('#arcade-target')).toBeFocused();
   }finally{release()}
 });
+
+for(const {game,anchor,button,notice,focus} of [
+  {game:'reflex',anchor:'gt-arcade',button:'#arcade-start',notice:'#arcade-status',focus:'#arcade-target'},
+  {game:'memory',anchor:'gt-memory',button:'#memory-start',notice:'#memory-status',focus:'.memory-card'}
+]){
+  test(`Arcade: ${game} permite nova tentativa após o módulo demorar`,async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(()=>{delete window.IntersectionObserver;});
+    await page.clock.install();
+    let attempts=0,release;
+    const slow=new Promise(resolve=>release=resolve);
+    await page.route(`**/arcade-${game}.js?*`,async route=>{
+      if(++attempts===1)await slow;
+      return route.continue();
+    });
+    try{
+      await page.goto('/#'+anchor);
+      const control=page.locator(button);
+      await control.press('Enter');
+      await expect.poll(()=>attempts).toBe(1);
+      await page.clock.fastForward(8100);
+      await expect(page.locator(notice)).toContainText(/tentar de novo|tentar novamente/,{timeout:1500});
+      await expect(control).not.toHaveAttribute('aria-busy','true');
+      await expect(control).toBeFocused();
+      await control.press('Enter');
+      const target=page.locator(focus).first();
+      await expect(target).toBeFocused();
+      const status=await page.locator(notice).textContent();
+      const late=page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/arcade-'+game+'.js'));
+      release();
+      await late;
+      await page.clock.runFor(50);
+      await expect(target).toBeFocused();
+      await expect(page.locator(notice)).toHaveText(status);
+      expect(attempts).toBe(2);
+    }finally{release()}
+  });
+}

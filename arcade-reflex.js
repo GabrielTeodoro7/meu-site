@@ -1,4 +1,4 @@
-(() => {
+export function mount(){
   "use strict";
   const root = document.getElementById("gt-arcade")?.closest("section");
   if (!root) return;
@@ -121,4 +121,4 @@
     returnFocusAt = null;
     if (shouldReturn) focusInView(start);
   });
-})();
+}
