@@ -1,4 +1,4 @@
-(() => {
+export function mount(){
   'use strict';
   const root = document.getElementById('gt-memory');
   if (!root) return;
@@ -154,4 +154,4 @@
   quick.disabled = false;
   start.disabled = false;
   challenge.disabled = false;
-})();
+}

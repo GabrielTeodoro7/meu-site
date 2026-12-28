@@ -10,7 +10,7 @@ if(games){
     let deadline;
     try{
       const {mountArcade}=await Promise.race([
-        import("./arcade.js?v=15"+(attempt?"&retry="+attempt:"")),
+        import("./arcade.js?v=16"+(attempt?"&retry="+attempt:"")),
         new Promise((_,reject)=>{deadline=setTimeout(reject,8000)})
       ]);
       mountArcade();
