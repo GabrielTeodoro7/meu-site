@@ -177,8 +177,8 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
     const live=page.locator('#aovivo');
     const retry=live.getByRole('button',{name:'Tentar carregar o player novamente'});
     await expect(retry).toBeVisible({timeout:1500});
-    const playerStatus=live.locator('#kick-player-status');
-    await expect(playerStatus).toHaveAttribute('role','status');
+    const playerStatus=live.getByRole('status',{name:'Player da KICK',exact:true});
+    await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda a definir');
     await expect(playerStatus).toHaveText('O player da KICK não carregou. Você pode tentar novamente.');
     await expect(live.getByRole('link',{name:/^Assistir na KICK/})).toHaveAttribute('href','https://kick.com/souoth');
     await expect(live.locator('iframe')).toHaveCount(0);

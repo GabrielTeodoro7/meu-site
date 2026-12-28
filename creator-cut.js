@@ -46,6 +46,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
   const playerStatus=document.createElement("span");
   playerStatus.id="kick-player-status";
   playerStatus.setAttribute("role","status");
+  playerStatus.setAttribute("aria-label","Player da KICK");
   playerStatus.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
   deck.append(playerStatus);
   // The verified channel can play even when the separate schedule is unavailable.
