@@ -171,3 +171,42 @@ for(const method of ['Enter','atalho'])test('JARVIS encerra o ditado ao pergunta
   await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeVisible();
   expect(await page.evaluate(()=>window.gtSessions.length)).toBe(1);
 });
+
+test('JARVIS libera o ditado após erro mesmo sem evento de encerramento',async({page})=>{
+  await page.addInitScript(()=>{
+    window.gtSessions=[];
+    window.SpeechRecognition=class {
+      static async available(){return 'available';}
+      get processLocally(){return this.local;}
+      set processLocally(value){this.local=value;}
+      start(){window.gtSessions.push(this);}
+      abort(){this.aborted=true;}
+    };
+  });
+  await page.setViewportSize({width:320,height:680});
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.getByLabel('Sua pergunta');
+  await dialog.getByRole('button',{name:'Opções de voz'}).click();
+  await input.fill('Rascunho por texto');
+  const dictate=dialog.getByRole('button',{name:'Ditar pergunta'});
+  await dictate.click();
+  await page.evaluate(()=>{
+    const session=window.gtSessions[0];
+    session.onerror({error:'not-allowed'});
+    session.onresult?.({results:[[{transcript:'Resultado da sessão com erro'}]]});
+  });
+  await expect(dialog.getByText('Microfone indisponível. Você pode digitar.')).toBeVisible();
+  await expect(dictate).toBeVisible({timeout:2000});
+  await expect(input).toHaveValue('Rascunho por texto');
+  expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
+  await dictate.click();
+  await page.evaluate(()=>{
+    window.gtSessions[0].onend?.();
+    window.gtSessions[1].onresult({results:[[{transcript:'Onde vejo os clipes?'}]]});
+    window.gtSessions[1].onend();
+  });
+  await expect(input).toHaveValue('Onde vejo os clipes?');
+  await expect(dialog.locator('.gt-ask')).toHaveCount(0);
+});
