@@ -90,3 +90,6 @@ export async function trocar(aplicar,liga,atual){
 const voltar=marcar(true);montar();voltar();
 if(!gtAnima()){turma();folha()}
 vigiar();
+// Também reavalia fotos próximas se o controle pausou antes da folha carregar.
+new MutationObserver(()=>{if(!gtAnima()){turma();vigiar()}})
+  .observe(raiz,{attributes:true,attributeFilter:["data-gt-motion"]});

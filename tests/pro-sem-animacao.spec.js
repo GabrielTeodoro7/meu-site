@@ -141,3 +141,36 @@ test('a chave de alto contraste troca a foto e as cores do capítulo inteiro', a
   await page.getByRole('button', { name: 'Reiniciar' }).or(page.locator('.aprimore .simulate')).first().click();
   await expect(page.getByRole('switch', { name: 'Alto contraste' })).not.toBeChecked();
 });
+
+for(const recurso of ['fotos.js','fotos.css']){
+  test('pausar o Pro não depende de '+recurso+' responder',async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.clock.install();
+    let liberar, iniciou;
+    const espera=new Promise(resolve=>liberar=resolve);
+    const requisicao=new Promise(resolve=>iniciou=resolve);
+    await page.route('**/assets/pro/'+recurso+'?*',async route=>{
+      iniciou();
+      await espera;
+      await route.continue();
+    });
+    try{
+      await page.goto('/pro.html');
+      await expect(page.locator('body')).toHaveClass(/tracking/);
+      await parar(page).click();
+      await requisicao;
+      await page.clock.fastForward(1300);
+      await expect(page.locator('html')).toHaveAttribute('data-gt-motion','off',{timeout:1300});
+      await expect(page.locator('body')).not.toHaveClass(/tracking/);
+      await expect(ligar(page)).toBeVisible();
+      expect(await page.evaluate(()=>localStorage.getItem('gt-motion-pref'))).toBe('off');
+      const resposta=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/'+recurso));
+      liberar();
+      await resposta;
+      await expect(page.locator('#fotos-css')).toHaveAttribute('href',/fotos\.css/);
+      await ligar(page).click();
+      await expect(page.locator('body')).toHaveClass(/tracking/);
+      await expect(parar(page)).toBeVisible();
+    }finally{liberar()}
+  });
+}
