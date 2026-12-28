@@ -252,7 +252,7 @@ export default function initChat() {
     return p;
   }
   const form = chat.querySelector('form');
-  let stopDictation;
+  let stopVoice;
   function choices(host, labels) {
     if (!labels?.length) return;
     const group = document.createElement('span');
@@ -274,7 +274,7 @@ export default function initChat() {
   }
   function ask(question) {
     if (!chat.open || !question) return;
-    stopDictation?.();
+    stopVoice?.();
     // Only the most recent recognized public topic is kept, and only until close.
     log.querySelector('.gt-chat-choices')?.remove();
     while (log.children.length >= 11) log.firstElementChild.remove();
@@ -404,8 +404,8 @@ export default function initChat() {
       pending=true;
       voice.setAttribute('aria-disabled','true');
       try{
-        const module=await import('./assets/serra/voice.js?v=8'+(attempt?'&retry='+attempt:''));
-        stopDictation=await module.attachVoice(chat,form,input,log);
+        const module=await import('./assets/serra/voice.js?v=9'+(attempt?'&retry='+attempt:''));
+        stopVoice=await module.attachVoice(chat,form,input,log);
         const restore=chat.open&&document.activeElement===voice;
         voice.remove();
         if(restore)(chat.querySelector('.voice-tools button:not([hidden])')||input).focus();
