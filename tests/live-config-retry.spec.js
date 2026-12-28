@@ -17,7 +17,7 @@ test('Ao Vivo can recover agenda and channels without reloading or clearing a se
   const retry=page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'});
   const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
   const live=page.locator('#aovivo');
-  await expect(live.getByRole('status')).toHaveText('Agenda indisponível');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda indisponível');
   await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(1);
   const links=live.locator('#live-links a');
   await expect(links).toHaveText(['Assistir na KICK ↗','Abrir YouTube ↗','Abrir perfil oficial no TikTok ↗']);
@@ -28,11 +28,11 @@ test('Ao Vivo can recover agenda and channels without reloading or clearing a se
   await search.fill('uma resenha');
   await retry.press('Enter');
   await expect.poll(()=>attempts).toBe(2);
-  await expect(live.getByRole('status')).toHaveText('Agenda indisponível');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda indisponível');
   await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(1);
   await expect(retry).toBeFocused();
   await retry.press('Enter');
-  await expect(live.getByRole('status')).toHaveText('Próxima live agendada');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Próxima live agendada');
   await expect(offlineYouTube).toHaveCount(0);
   await expect(live.getByRole('link',{name:'Lives no TikTok'})).toBeFocused();
   await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(0);
@@ -51,7 +51,7 @@ test('recovery without a published date restores the unscheduled agenda',async({
   await page.goto('/#aovivo');
   const live=page.locator('#aovivo');
   await live.getByRole('button',{name:'Tentar carregar agenda e canais novamente'}).press('Enter');
-  await expect(live.getByRole('status')).toHaveText('Agenda a definir');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda a definir');
   await expect(live.getByRole('heading',{name:'A definir'})).toBeFocused();
   await expect(live.getByRole('button',{name:'Adicionar ao calendário'})).toBeHidden();
 });
@@ -104,7 +104,7 @@ test('o controle da agenda se recupera se o módulo de retentativa também falha
   expect(modules).toBe(2);
   expect(configs).toBe(1);
   await retry.press('Enter');
-  await expect(live.getByRole('status')).toHaveText('Próxima live agendada');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Próxima live agendada');
   await expect(live.getByRole('link',{name:'Assistir na KICK'})).toBeFocused();
   await expect(retry).toHaveCount(0);
 });

@@ -43,6 +43,12 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
 {
   const canObserve=typeof IntersectionObserver==="function";
   let inView=!canObserve,delay,mounted=false,pending=false,attempt=0,retry;
+  const playerStatus=document.createElement("span");
+  playerStatus.id="kick-player-status";
+  playerStatus.setAttribute("role","status");
+  playerStatus.setAttribute("aria-label","Player da KICK");
+  playerStatus.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+  deck.append(playerStatus);
   // The verified channel can play even when the separate schedule is unavailable.
   const allowed=()=>inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]');
   function offer(label){
@@ -59,8 +65,11 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
   async function load(){
     if(!allowed()||pending)return;
     pending=true;
-    retry?.setAttribute("aria-disabled","true");
-    let deadline;
+    if(retry){
+      retry.setAttribute("aria-disabled","true");
+      playerStatus.textContent="Carregando o player da KICK.";
+    }
+    let deadline, failed=false;
     try{
       // A stalled module must not leave the player pending indefinitely.
       const module=await Promise.race([
@@ -79,9 +88,14 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       retry?.remove();
     }catch{
       attempt++;
-      if(allowed())offer("Tentar carregar o player novamente");
+      if(allowed()){
+        failed=true;
+        offer("Tentar carregar o player novamente");
+        playerStatus.textContent="O player da KICK não carregou. Você pode tentar novamente.";
+      }
     }finally{
       clearTimeout(deadline);
+      if(!failed)playerStatus.textContent="";
       pending=false;
       retry?.removeAttribute("aria-disabled");
     }

@@ -204,11 +204,11 @@ test('Creator does not announce an undefined date while the agenda is still load
   await page.goto('/#aovivo');
   await started;
   const area=page.locator('#aovivo');
-  await expect(area.getByRole('status')).toHaveText('Consultando agenda…',{timeout:1200});
+  await expect(area.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Consultando agenda…',{timeout:1200});
   await expect(area.locator('#next-live')).not.toHaveText('A definir');
   await expect(area.getByRole('button',{name:'Adicionar ao calendário'})).toBeHidden();
   release();
-  await expect(area.getByRole('status')).toHaveText('Próxima live agendada');
+  await expect(area.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Próxima live agendada');
   await expect(area.getByRole('heading',{name:'Transmissão de teste'})).toBeVisible();
   await expect(area.getByRole('button',{name:'Adicionar ao calendário'})).toBeVisible();
 });
