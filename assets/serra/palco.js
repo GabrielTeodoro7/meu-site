@@ -181,7 +181,7 @@ if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",e=>{ponte
 
 export function iniciar(gesto,cancelar){
   consumirGesto=gesto;
-  const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=4");
+  const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=5");
   // Sem a folha, a página conserva a navegação, atividades e foto de abertura do HTML.
   folha.addEventListener("error",()=>{cancelar();passagem.remove();folha.remove()},{once:true});
   folha.addEventListener("load",()=>{prepararQuarto();sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]})},{once:true});
