@@ -153,3 +153,48 @@ test('a agenda não toma o foco de quem já continuou navegando',async({page})=>
   await expect(retry).toHaveCount(0);
   await expect(search).toBeFocused();
 });
+
+test('agenda recupera o controle quando o primeiro módulo não termina de baixar',async({page})=>{
+  await page.route('https://**/*',r=>r.abort());
+  await page.clock.install();
+  let modules=0,configs=0,release;
+  const slow=new Promise(resolve=>release=resolve);
+  await page.route('**/creator.json',r=>++configs===1?r.fulfill({status:503}):r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/live-config-retry.js?*',async r=>{
+    if(++modules===1)await slow;
+    return r.continue();
+  });
+  try{
+    await page.goto('/#aovivo',{waitUntil:'domcontentloaded'});
+    await expect.poll(()=>modules).toBe(1);
+    await page.clock.fastForward(4100);
+    const retry=page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'});
+    await expect(retry).toBeVisible({timeout:1600});
+    const late=page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/live-config-retry.js'));
+    release();
+    await late;
+    await page.clock.runFor(50);
+    await expect(retry).toHaveCount(1);
+    expect(modules).toBe(2);
+    await retry.press('Enter');
+    await expect(page.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda a definir');
+    expect(configs).toBe(2);
+  }finally{release()}
+});
+
+test('agenda e vídeos oferecem recarregar quando nenhuma retentativa pôde carregar',async({page})=>{
+  await page.route('https://**/*',r=>r.abort());
+  let configs=0;
+  await page.route('**/creator.json',r=>++configs===1?r.fulfill({status:503}):r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/live-config-retry.js?*',r=>r.fulfill({status:503}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  const fallback=live.getByRole('button',{name:'Recarregar para tentar novamente'});
+  await expect(live.locator('#live-links a')).toHaveCount(3);
+  await expect(fallback).toBeVisible({timeout:1600});
+  await expect(page.locator('#conteudo').getByRole('button',{name:'Recarregar para tentar novamente'})).toBeVisible();
+  await fallback.press('Enter');
+  await expect.poll(()=>configs).toBe(2);
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda a definir');
+  expect(new URL(page.url()).hash).toBe('#aovivo');
+});
