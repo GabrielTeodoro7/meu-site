@@ -1,5 +1,4 @@
-(() => {
-  "use strict";
+export function mountArcade(){
   const start = document.getElementById("arcade-start");
   if (start) {
     const status = document.getElementById("arcade-status");
@@ -90,4 +89,4 @@
     }
   }
 
-})();
+}

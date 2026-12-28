@@ -1,34 +1,31 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-// Preserve a primeira ação do Arcade durante a carga.
 const games=$("gt-arcade")?.closest(".creator-arcade");
 if(games){
   const controls=[...games.querySelectorAll("#arcade-start,#memory-start,#memory-quick,#memory-challenge")];
-  let loading=false,ready=false,pending=null;
-  function loadArcade(){
+  let loading=false,ready=false,pending=null,attempt=0;
+  async function loadArcade(){
     if(loading||ready)return;
     loading=true;
-    const script=node("script");
-    script.src="./arcade.js?v=14";
-    script.onload=()=>{
+    let deadline;
+    try{
+      const {mountArcade}=await Promise.race([
+        import("./arcade.js?v=15"+(attempt?"&retry="+attempt:"")),
+        new Promise((_,reject)=>{deadline=setTimeout(reject,8000)})
+      ]);
+      mountArcade();
       ready=true;
-      const play=pending;
-      pending=null;
-      if(!play)return;
-      play.button.removeAttribute("aria-busy");
-      play.status.textContent=play.button.id==="arcade-start"?"Pronto para começar.":"Pronto. Escolha um modo para jogar.";
-      if(!document.hidden&&document.activeElement===play.focus)play.button.click();
-    };
-    script.onerror=()=>{
-      loading=false;
-      if(pending){
-        pending.button.removeAttribute("aria-busy");
-        pending.status.textContent="O Arcade não carregou. Selecione um modo para tentar novamente.";
-      }
-      pending=null;
-      script.remove();
-    };
-    document.head.append(script);
+    }catch{attempt++}finally{clearTimeout(deadline);loading=false}
+    const play=pending;
+    pending=null;
+    if(!play)return;
+    play.button.removeAttribute("aria-busy");
+    if(!ready){
+      play.status.textContent="O Arcade não carregou. Selecione um modo para tentar novamente.";
+      return;
+    }
+    play.status.textContent=play.button.id==="arcade-start"?"Pronto para começar.":"Pronto. Escolha um modo para jogar.";
+    if(!document.hidden&&document.activeElement===play.focus)play.button.click();
   }
   games.addEventListener("click",e=>{
     const button=e.target.closest("button");
