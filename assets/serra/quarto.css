@@ -2,6 +2,7 @@
    Em pé, a cena ocupa o alto da tela e o texto sobe por cima dela. */
 .quarto{--noite:#04121c}
 .quarto body{background:var(--noite)}
+.quarto .creator-footer{--muted:#c0cbd3;--blue2:#a6d9f8;background:var(--noite)}
 .quarto-tela{position:fixed;z-index:-1;left:0;top:0;width:100vw;height:100vh;height:100lvh;visibility:hidden;pointer-events:none;animation:quarto-abre .7s}
 @keyframes quarto-abre{from{opacity:0}}
 .quarto .creator-main>:is(.creator-section,.creator-pro,.creator-controls,.creator-map){--text:#f6f1e8;--muted:#c0cbd3;--line:#ffffff2b;--bg2:#0e2432;--card:#0a1e2a;--creator-surface:#0a1e2a;--blue:#ff9b62;--creator-accent:#ff9b62;--lado:max(6vw,calc((100vw - 1560px)/2));color:var(--text);animation:none}
