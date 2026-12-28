@@ -40,8 +40,9 @@ update();
 
 // Don't insert a player above a visitor who is still scrolling to a different section.
 const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-links");
-if("IntersectionObserver"in window){
-  let inView=false,delay,mounted=false,pending=false,attempt=0,retry;
+{
+  const canObserve=typeof IntersectionObserver==="function";
+  let inView=!canObserve,delay,mounted=false,pending=false,attempt=0,retry;
   // The verified channel can play even when the separate schedule is unavailable.
   const allowed=()=>inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]');
   function offer(label){
@@ -62,10 +63,11 @@ if("IntersectionObserver"in window){
     try{
       const module=await import("./kick-player.js?v=2"+(attempt?"&retry="+attempt:""));
       const box=deck.getBoundingClientRect();
-      if(!allowed()||box.bottom<=0||box.top>=innerHeight)return;
+      const controlFocused=retry&&document.activeElement===retry;
+      if(!allowed()||(!controlFocused&&(box.bottom<=0||box.top>=innerHeight)))return;
       const heading=module.mount(live);
       mounted=true;
-      visibility.disconnect();
+      visibility?.disconnect();
       channels.disconnect();
       removeEventListener("scroll",schedule);
       if(document.activeElement===retry)heading.focus();
@@ -81,12 +83,14 @@ if("IntersectionObserver"in window){
   function schedule(){
     clearTimeout(delay);
     if(!allowed()||retry||pending)return;
-    if(navigator.connection?.saveData)offer("Carregar player da KICK");
+    if(!canObserve||navigator.connection?.saveData)offer("Carregar player da KICK");
     else delay=setTimeout(load,460);
   }
-  const visibility=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()},{threshold:.15});
+  const visibility=canObserve?new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()},{threshold:.15}):null;
   const channels=new MutationObserver(schedule);
-  visibility.observe(deck);
   channels.observe(stream,{childList:true});
-  addEventListener("scroll",schedule,{passive:true});
+  if(visibility){
+    visibility.observe(deck);
+    addEventListener("scroll",schedule,{passive:true});
+  }else schedule();
 }

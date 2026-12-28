@@ -130,3 +130,28 @@ test('economia de dados deixa a KICK disponível sem iniciar o player antes do p
   expect(modules).toBe(1);
   expect(frames).toBe(1);
 });
+
+test('sem observador de visibilidade, a KICK pode ser carregada manualmente',async({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  await still(page);
+  await page.addInitScript(()=>{delete window.IntersectionObserver});
+  const requests=[];
+  await page.route('https://player.kick.com/**',route=>{
+    requests.push(route.request().url());
+    return route.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'});
+  });
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  await expect(live.getByRole('link',{name:/^Assistir na KICK/})).toHaveAttribute('href','https://kick.com/souoth');
+  const trigger=live.getByRole('button',{name:'Carregar player da KICK'});
+  await expect(trigger).toBeVisible({timeout:3000});
+  expect(requests).toHaveLength(0);
+  await expect(live.locator('iframe')).toHaveCount(0);
+  await trigger.press('Enter');
+  await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
+  const frame=live.locator('iframe');
+  await expect(frame).toHaveAttribute('src',/autoplay=false&muted=true/);
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame.contentFrame().getByText('Player de teste')).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
