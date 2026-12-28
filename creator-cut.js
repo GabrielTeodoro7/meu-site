@@ -60,8 +60,13 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     if(!allowed()||pending)return;
     pending=true;
     retry?.setAttribute("aria-disabled","true");
+    let deadline;
     try{
-      const module=await import("./kick-player.js?v=2"+(attempt?"&retry="+attempt:""));
+      // A stalled module must not leave the player pending indefinitely.
+      const module=await Promise.race([
+        import("./kick-player.js?v=2"+(attempt?"&retry="+attempt:"")),
+        new Promise((_,reject)=>{deadline=setTimeout(reject,8000)})
+      ]);
       const box=deck.getBoundingClientRect();
       const controlFocused=retry&&document.activeElement===retry;
       if(!allowed()||(!controlFocused&&(box.bottom<=0||box.top>=innerHeight)))return;
@@ -76,6 +81,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       attempt++;
       if(allowed())offer("Tentar carregar o player novamente");
     }finally{
+      clearTimeout(deadline);
       pending=false;
       retry?.removeAttribute("aria-disabled");
     }
