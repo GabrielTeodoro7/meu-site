@@ -86,3 +86,33 @@ for(const {game,anchor,button,notice,focus} of [
     }finally{release()}
   });
 }
+
+for (const first of ['arcade-start','memory-start']) {
+  test('Arcade respeita a última escolha durante a carga inicial, após '+first,async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(()=>{delete window.IntersectionObserver;});
+    let attempts=0,reflex=0,release;
+    const gate=new Promise(resolve=>release=resolve);
+    await page.route('**/arcade.js?*',async route=>{attempts++;await gate;return route.continue()});
+    await page.route('**/arcade-reflex.js?*',route=>{reflex++;return route.continue()});
+    try{
+      await page.goto('/#gt-arcade');
+      const original=page.locator('#'+first),quick=page.locator('#memory-quick');
+      const originalNotice=page.locator(first==='arcade-start'?'#arcade-status':'#memory-status');
+      const initial=await originalNotice.textContent();
+      await original.press('Enter');
+      await expect.poll(()=>attempts).toBe(1);
+      await expect(original).toHaveAttribute('aria-busy','true');
+      await quick.press('Enter');
+      await expect(quick).toHaveAttribute('aria-busy','true',{timeout:1500});
+      await expect(original).not.toHaveAttribute('aria-busy','true');
+      if(first==='arcade-start')await expect(originalNotice).toHaveText(initial);
+      release();
+      await expect(page.locator('.memory-card')).toHaveCount(8);
+      await expect(page.locator('.memory-card').first()).toBeFocused();
+      await expect(quick).not.toHaveAttribute('aria-busy','true');
+      expect(attempts).toBe(1);
+      expect(reflex).toBe(0);
+    }finally{release()}
+  });
+}
