@@ -22,7 +22,7 @@ if(games){
     if(!play)return;
     play.button.removeAttribute("aria-busy");
     if(!ready){
-      play.status.textContent="O Arcade não carregou. Selecione um modo para tentar novamente.";
+      play.status.textContent="Arcade indisponível. Escolha um modo para tentar novamente.";
       return;
     }
     play.status.textContent=play.button.id==="arcade-start"?"Pronto para começar.":"Pronto. Escolha um modo para jogar.";
@@ -32,9 +32,9 @@ if(games){
     const button=e.target.closest("button");
     if(ready||!controls.includes(button))return;
     e.stopImmediatePropagation();
-    if(pending)return;
     const status=$(button.id==="arcade-start"?"arcade-status":"memory-status");
-    pending={button,status,focus:document.activeElement};
+    if(pending){pending.button.removeAttribute("aria-busy");pending.status.textContent=pending.idle}
+    pending={button,status,idle:status.textContent,focus:document.activeElement};
     button.setAttribute("aria-busy","true");
     status.textContent="Carregando Arcade…";
     loadArcade();
