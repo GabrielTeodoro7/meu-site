@@ -135,3 +135,37 @@ test('digitar durante o ditado preserva a pergunta e libera o microfone', async 
   expect(await page.evaluate(()=>window.gtSessions[0].aborted)).toBe(true);
   await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeVisible();
 });
+
+test('uma nova pergunta interrompe a leitura anterior sem reproduzir outra por conta própria',async({page})=>{
+  await page.addInitScript(()=>{
+    const speech=window.testSpeech={started:[],stopped:0};
+    for(const name of ['SpeechRecognition','webkitSpeechRecognition']){
+      Object.defineProperty(window,name,{configurable:true,value:undefined});
+    }
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text}}});
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:Object.assign(new EventTarget(),{
+      getVoices:()=>[{lang:'pt-BR',localService:true}],
+      speak:item=>speech.started.push(item),
+      cancel:()=>{speech.stopped++}
+    })});
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByRole('button',{name:'Opções de voz'}).press('Enter');
+  const input=dialog.getByLabel('Sua pergunta');
+  const listen=dialog.getByRole('button',{name:'Ouvir resposta'});
+  await input.fill('Qual é a KICK?');
+  await input.press('Enter');
+  await listen.press('Enter');
+  await expect(dialog.getByRole('button',{name:'Parar leitura'})).toBeVisible();
+  await input.fill('Qual é o Instagram?');
+  await input.press('Enter');
+  await expect(dialog.getByRole('link',{name:'Abrir Instagram'})).toBeVisible();
+  await expect(listen).toBeVisible({timeout:1200});
+  expect(await page.evaluate(()=>({started:testSpeech.started.length,stopped:testSpeech.stopped}))).toEqual({started:1,stopped:1});
+  await listen.press('Enter');
+  await page.evaluate(()=>testSpeech.started[0].onend?.());
+  await expect(dialog.getByRole('button',{name:'Parar leitura'})).toBeVisible();
+  expect(await page.evaluate(()=>testSpeech.started[1].text)).toContain('Instagram');
+});

@@ -21,6 +21,8 @@ export async function attachVoice(dialog, form, input, log) {
   notice.textContent='A voz requer recursos locais em português do Brasil.';
   let reading=null;
   let mic;
+  let stopReading=()=>{};
+  const stopVoice=()=>{stopReading();cancelDictation()};
   if (synth) {
     const localVoice = () => synth.getVoices().find(v=>v.localService && /^pt[-_]BR$/i.test(v.lang));
     function finish(){
@@ -32,6 +34,7 @@ export async function attachVoice(dialog, form, input, log) {
       finish(); // A late callback from this utterance must not affect a new one.
       synth.cancel();
     }
+    stopReading=stop;
     const read = control('Ouvir resposta',()=>{
       if(reading) return stop();
       const voice=localVoice();
@@ -57,10 +60,10 @@ export async function attachVoice(dialog, form, input, log) {
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
     window.addEventListener('pagehide',stop);
   }
-  if(!Recognition?.available || !('processLocally' in Recognition.prototype)) return;
+  if(!Recognition?.available || !('processLocally' in Recognition.prototype)) return stopVoice;
   try {
-    if(await Recognition.available({langs:['pt-BR'],processLocally:true})!=='available') return;
-  }catch{return}
+    if(await Recognition.available({langs:['pt-BR'],processLocally:true})!=='available') return stopVoice;
+  }catch{return stopVoice}
   function cancelDictation(){
     const session=mic;
     if(!session) return;
@@ -83,10 +86,15 @@ export async function attachVoice(dialog, form, input, log) {
       }
     };
     session.onend=()=>{if(session===mic){mic=null;dictate.textContent='Ditar pergunta'}};
-    session.onerror=e=>{if(dialog.open && session===mic && e.error!=='aborted') notice.textContent='Microfone indisponível. Você pode digitar.'};
+    session.onerror=e=>{
+      if(session!==mic)return;
+      // Some browsers report an error without delivering a separate end event.
+      cancelDictation();
+      if(dialog.open && e.error!=='aborted') notice.textContent='Microfone indisponível. Você pode digitar.';
+    };
     notice.textContent='';
     dictate.textContent='Parar ditado';
-    try{session.start()}catch{session.onerror({});session.onend()}
+    try{session.start()}catch{session.onerror({})}
   });
   // Once the visitor edits by hand, a late transcript must not replace it.
   input.addEventListener('input',cancelDictation);
@@ -94,5 +102,5 @@ export async function attachVoice(dialog, form, input, log) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden) cancelDictation()});
   window.addEventListener('pagehide',cancelDictation);
   dialog.addEventListener('close',()=>{cancelDictation();notice.textContent=''});
-  return cancelDictation;
+  return stopVoice;
 }

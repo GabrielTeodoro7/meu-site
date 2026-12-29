@@ -40,8 +40,15 @@ update();
 
 // Don't insert a player above a visitor who is still scrolling to a different section.
 const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-links");
-if("IntersectionObserver"in window){
-  let inView=false,delay,mounted=false,pending=false,attempt=0,retry;
+{
+  const canObserve=typeof IntersectionObserver==="function";
+  let inView=!canObserve,delay,mounted=false,pending=false,attempt=0,retry;
+  const playerStatus=document.createElement("span");
+  playerStatus.id="kick-player-status";
+  playerStatus.setAttribute("role","status");
+  playerStatus.setAttribute("aria-label","Player da KICK");
+  playerStatus.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+  deck.append(playerStatus);
   // The verified channel can play even when the separate schedule is unavailable.
   const allowed=()=>inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]');
   function offer(label){
@@ -58,22 +65,37 @@ if("IntersectionObserver"in window){
   async function load(){
     if(!allowed()||pending)return;
     pending=true;
-    retry?.setAttribute("aria-disabled","true");
+    if(retry){
+      retry.setAttribute("aria-disabled","true");
+      playerStatus.textContent="Carregando o player da KICK.";
+    }
+    let deadline, failed=false;
     try{
-      const module=await import("./kick-player.js?v=2"+(attempt?"&retry="+attempt:""));
+      // A stalled module must not leave the player pending indefinitely.
+      const module=await Promise.race([
+        import("./kick-player.js?v=2"+(attempt?"&retry="+attempt:"")),
+        new Promise((_,reject)=>{deadline=setTimeout(reject,8000)})
+      ]);
       const box=deck.getBoundingClientRect();
-      if(!allowed()||box.bottom<=0||box.top>=innerHeight)return;
+      const controlFocused=retry&&document.activeElement===retry;
+      if(!allowed()||(!controlFocused&&(box.bottom<=0||box.top>=innerHeight)))return;
       const heading=module.mount(live);
       mounted=true;
-      visibility.disconnect();
+      visibility?.disconnect();
       channels.disconnect();
       removeEventListener("scroll",schedule);
       if(document.activeElement===retry)heading.focus();
       retry?.remove();
     }catch{
       attempt++;
-      if(allowed())offer("Tentar carregar o player novamente");
+      if(allowed()){
+        failed=true;
+        offer("Tentar carregar o player novamente");
+        playerStatus.textContent="O player da KICK não carregou. Você pode tentar novamente.";
+      }
     }finally{
+      clearTimeout(deadline);
+      if(!failed)playerStatus.textContent="";
       pending=false;
       retry?.removeAttribute("aria-disabled");
     }
@@ -81,14 +103,16 @@ if("IntersectionObserver"in window){
   function schedule(){
     clearTimeout(delay);
     if(!allowed()||retry||pending)return;
-    if(navigator.connection?.saveData)offer("Carregar player da KICK");
+    if(!canObserve||navigator.connection?.saveData)offer("Carregar player da KICK");
     else delay=setTimeout(load,460);
   }
-  const visibility=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()},{threshold:.15});
+  const visibility=canObserve?new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()},{threshold:.15}):null;
   const channels=new MutationObserver(schedule);
-  visibility.observe(deck);
   channels.observe(stream,{childList:true});
-  addEventListener("scroll",schedule,{passive:true});
+  if(visibility){
+    visibility.observe(deck);
+    addEventListener("scroll",schedule,{passive:true});
+  }else schedule();
 }
 
 // No public status calls until an approved runtime has passed real live checks.

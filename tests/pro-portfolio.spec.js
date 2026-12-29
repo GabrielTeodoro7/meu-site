@@ -67,6 +67,16 @@ for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],
     await advance('.ascent',.3);
     await expect.poll(async()=>(await names())[0]).toBeLessThan(left);
     expect((await names())[1]).toBeGreaterThan(right);
+    // Keep the downloaded scene pending until the first visit on desktop.
+    // Its unloaded transform must not become the baseline for the return trip.
+    let releaseHeist;
+    if(width===1440){
+      const pending=new Promise(resolve=>{releaseHeist=resolve});
+      await page.route('**/assets/filme/bicho.js?*',async route=>{
+        await pending;
+        await route.continue();
+      });
+    }
     const go=(chapter,at)=>page.locator(chapter).evaluate(async(el,f)=>{
       const box=el.getBoundingClientRect();
       scrollBy({top:box.top+f*(box.height-innerHeight),behavior:'instant'});
@@ -76,6 +86,10 @@ for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[768,1024],
       const read=()=>page.locator(moving).evaluate(el=>getComputedStyle(el).transform);
       await go(scene,at);
       await expect(page.locator(moving)).toBeInViewport();
+      if(scene==='.heist'){
+        releaseHeist?.();
+        await expect.poll(read).not.toBe('none');
+      }
       const before=await read();
       await go(scene,at+.12);
       await expect.poll(read).not.toBe(before);

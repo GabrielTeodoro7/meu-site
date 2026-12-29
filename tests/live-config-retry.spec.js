@@ -17,7 +17,7 @@ test('Ao Vivo can recover agenda and channels without reloading or clearing a se
   const retry=page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'});
   const search=page.getByRole('searchbox',{name:'Buscar conteúdo'});
   const live=page.locator('#aovivo');
-  await expect(live.getByRole('status')).toHaveText('Agenda indisponível');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda indisponível');
   await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(1);
   const links=live.locator('#live-links a');
   await expect(links).toHaveText(['Assistir na KICK ↗','Abrir YouTube ↗','Abrir perfil oficial no TikTok ↗']);
@@ -28,11 +28,11 @@ test('Ao Vivo can recover agenda and channels without reloading or clearing a se
   await search.fill('uma resenha');
   await retry.press('Enter');
   await expect.poll(()=>attempts).toBe(2);
-  await expect(live.getByRole('status')).toHaveText('Agenda indisponível');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda indisponível');
   await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(1);
   await expect(retry).toBeFocused();
   await retry.press('Enter');
-  await expect(live.getByRole('status')).toHaveText('Próxima live agendada');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Próxima live agendada');
   await expect(offlineYouTube).toHaveCount(0);
   await expect(live.getByRole('link',{name:'Lives no TikTok'})).toBeFocused();
   await expect(live.getByRole('link',{name:'Abrir perfil oficial no TikTok'})).toHaveCount(0);
@@ -51,7 +51,7 @@ test('recovery without a published date restores the unscheduled agenda',async({
   await page.goto('/#aovivo');
   const live=page.locator('#aovivo');
   await live.getByRole('button',{name:'Tentar carregar agenda e canais novamente'}).press('Enter');
-  await expect(live.getByRole('status')).toHaveText('Agenda a definir');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda a definir');
   await expect(live.getByRole('heading',{name:'A definir'})).toBeFocused();
   await expect(live.getByRole('button',{name:'Adicionar ao calendário'})).toBeHidden();
 });
@@ -104,7 +104,7 @@ test('o controle da agenda se recupera se o módulo de retentativa também falha
   expect(modules).toBe(2);
   expect(configs).toBe(1);
   await retry.press('Enter');
-  await expect(live.getByRole('status')).toHaveText('Próxima live agendada');
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Próxima live agendada');
   await expect(live.getByRole('link',{name:'Assistir na KICK'})).toBeFocused();
   await expect(retry).toHaveCount(0);
 });
@@ -152,4 +152,49 @@ test('a agenda não toma o foco de quem já continuou navegando',async({page})=>
   }finally{finish();}
   await expect(retry).toHaveCount(0);
   await expect(search).toBeFocused();
+});
+
+test('agenda recupera o controle quando o primeiro módulo não termina de baixar',async({page})=>{
+  await page.route('https://**/*',r=>r.abort());
+  await page.clock.install();
+  let modules=0,configs=0,release;
+  const slow=new Promise(resolve=>release=resolve);
+  await page.route('**/creator.json',r=>++configs===1?r.fulfill({status:503}):r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/live-config-retry.js?*',async r=>{
+    if(++modules===1)await slow;
+    return r.continue();
+  });
+  try{
+    await page.goto('/#aovivo',{waitUntil:'domcontentloaded'});
+    await expect.poll(()=>modules).toBe(1);
+    await page.clock.fastForward(4100);
+    const retry=page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'});
+    await expect(retry).toBeVisible({timeout:1600});
+    const late=page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/live-config-retry.js'));
+    release();
+    await late;
+    await page.clock.runFor(50);
+    await expect(retry).toHaveCount(1);
+    expect(modules).toBe(2);
+    await retry.press('Enter');
+    await expect(page.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda a definir');
+    expect(configs).toBe(2);
+  }finally{release()}
+});
+
+test('agenda e vídeos oferecem recarregar quando nenhuma retentativa pôde carregar',async({page})=>{
+  await page.route('https://**/*',r=>r.abort());
+  let configs=0;
+  await page.route('**/creator.json',r=>++configs===1?r.fulfill({status:503}):r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/live-config-retry.js?*',r=>r.fulfill({status:503}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  const fallback=live.getByRole('button',{name:'Recarregar para tentar novamente'});
+  await expect(live.locator('#live-links a')).toHaveCount(3);
+  await expect(fallback).toBeVisible({timeout:1600});
+  await expect(page.locator('#conteudo').getByRole('button',{name:'Recarregar para tentar novamente'})).toBeVisible();
+  await fallback.press('Enter');
+  await expect.poll(()=>configs).toBe(2);
+  await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda a definir');
+  expect(new URL(page.url()).hash).toBe('#aovivo');
 });

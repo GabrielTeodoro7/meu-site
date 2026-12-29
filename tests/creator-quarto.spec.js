@@ -105,6 +105,17 @@ for(const caminho of ['botão','preferências']){
 test('O recorte da seção em um link direto não altera o ponto de leitura',async({page})=>{
   await page.setViewportSize({width:600,height:900});
   await preparar(page);
+  await page.route('**/quarto/oi-p.webp',async r=>{
+    await new Promise(resolve=>setTimeout(resolve,1500));
+    await r.continue();
+  });
+  // A foto pode terminar depois do recorte. Pause só o relógio da animação
+  // neste teste para medir duas posições reais, sem depender da duração da rede.
+  await page.route('**/assets/serra/scene.css?*',async r=>{
+    const response=await r.fetch();
+    const css=await response.text();
+    await r.fulfill({response,body:css+'\n#fe{animation-play-state:paused!important}'});
+  });
   await page.goto('/#fe');
   const secao=page.locator('#fe');
   const posicoes=await secao.evaluate(e=>{
@@ -112,12 +123,14 @@ test('O recorte da seção em um link direto não altera o ponto de leitura',asy
     if(!a)return null;
     a.pause();
     a.currentTime=0;
-    const antes=e.getBoundingClientRect().top;
+    const antes=e.getBoundingClientRect().top,recorteInicial=getComputedStyle(e).clipPath;
     a.currentTime=300;
-    return {delta:Math.abs(e.getBoundingClientRect().top-antes),recorte:getComputedStyle(e).clipPath};
+    return {delta:Math.abs(e.getBoundingClientRect().top-antes),recorteInicial,recorte:getComputedStyle(e).clipPath};
   });
   expect(posicoes).not.toBeNull();
+  expect(posicoes.recorteInicial).toMatch(/^inset/);
   expect(posicoes.recorte).toMatch(/^inset/);
+  expect(posicoes.recorte).not.toBe(posicoes.recorteInicial);
   expect(posicoes.delta).toBeLessThanOrEqual(2);
 });
 

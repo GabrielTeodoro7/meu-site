@@ -116,8 +116,14 @@ async function abrirPlaca(){
   return {gl,tela};
 }
 async function rodar({gl,tela}){
-  const imagem=async u=>createImageBitmap(await fetch(aqui(u)).then(r=>{if(!r.ok)throw Error(u);return r.blob()}),{premultiplyAlpha:"none",colorSpaceConversion:"none"});
-  const [m,luz]=await Promise.all([import("../filme/quarto.js?v=3"),imagem("quarto-luz.webp?v=1"),document.fonts.load("100px Anton","TH")]);
+  const carga=new AbortController();
+  let prazo;
+  const imagem=async u=>createImageBitmap(await fetch(aqui(u),{signal:carga.signal}).then(r=>{if(!r.ok)throw Error(u);return r.blob()}),{premultiplyAlpha:"none",colorSpaceConversion:"none"});
+  // Se a rede deixar um recurso pendurado, volta às fotos. Uma resposta tardia não remonta a cena.
+  const [m,luz]=await Promise.race([
+    Promise.all([import("../filme/quarto.js?v=3"),imagem("quarto-luz.webp?v=1"),document.fonts.load("100px Anton","TH")]),
+    new Promise((_,falhou)=>{prazo=setTimeout(()=>falhou(Error("tempo de carga do quarto")),8000)})
+  ]).finally(()=>{clearTimeout(prazo);carga.abort()});
   // A capa do vídeo no monitor só aparece mais para baixo, então é pedida na primeira rolagem.
   const desenhar=await m.criarQuarto(gl,{luz,respiro});
   // Na abertura a cena entra por baixo da foto igual a ela. Nas outras seções ela clareia aos poucos.
@@ -181,7 +187,7 @@ if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",e=>{ponte
 
 export function iniciar(gesto,cancelar){
   consumirGesto=gesto;
-  const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=4");
+  const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=5");
   // Sem a folha, a página conserva a navegação, atividades e foto de abertura do HTML.
   folha.addEventListener("error",()=>{cancelar();passagem.remove();folha.remove()},{once:true});
   folha.addEventListener("load",()=>{prepararQuarto();sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]})},{once:true});

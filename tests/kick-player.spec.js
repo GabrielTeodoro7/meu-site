@@ -130,3 +130,70 @@ test('economia de dados deixa a KICK disponível sem iniciar o player antes do p
   expect(modules).toBe(1);
   expect(frames).toBe(1);
 });
+
+test('sem observador de visibilidade, a KICK pode ser carregada manualmente',async({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  await still(page);
+  await page.addInitScript(()=>{delete window.IntersectionObserver});
+  const requests=[];
+  await page.route('https://player.kick.com/**',route=>{
+    requests.push(route.request().url());
+    return route.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'});
+  });
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  await expect(live.getByRole('link',{name:/^Assistir na KICK/})).toHaveAttribute('href','https://kick.com/souoth');
+  const trigger=live.getByRole('button',{name:'Carregar player da KICK'});
+  await expect(trigger).toBeVisible({timeout:3000});
+  expect(requests).toHaveLength(0);
+  await expect(live.locator('iframe')).toHaveCount(0);
+  await trigger.press('Enter');
+  await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
+  const frame=live.locator('iframe');
+  await expect(frame).toHaveAttribute('src',/autoplay=false&muted=true/);
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame.contentFrame().getByText('Player de teste')).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
+
+test('um módulo da KICK que não responde oferece nova tentativa sem remontar após resposta tardia',async({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  await still(page);
+  await page.clock.install();
+  let attempts=0, release, markReleased, releaseRetry;
+  const heldRetry=new Promise(resolve=>releaseRetry=resolve);
+  const stuck=new Promise(resolve=>release=resolve);
+  const released=new Promise(resolve=>markReleased=resolve);
+  await page.route('**/kick-player.js?*',async route=>{
+    if(++attempts!==1){await heldRetry;return route.continue()}
+    await stuck;
+    try{await route.continue()}finally{markReleased()}
+  });
+  await page.route('https://player.kick.com/**',route=>route.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'}));
+  try{
+    await page.goto('/#aovivo');
+    await expect.poll(()=>attempts).toBe(1);
+    await page.clock.fastForward(8100);
+    const live=page.locator('#aovivo');
+    const retry=live.getByRole('button',{name:'Tentar carregar o player novamente'});
+    await expect(retry).toBeVisible({timeout:1500});
+    const playerStatus=live.getByRole('status',{name:'Player da KICK',exact:true});
+    await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda a definir');
+    await expect(playerStatus).toHaveText('O player da KICK não carregou. Você pode tentar novamente.');
+    await expect(live.getByRole('link',{name:/^Assistir na KICK/})).toHaveAttribute('href','https://kick.com/souoth');
+    await expect(live.locator('iframe')).toHaveCount(0);
+    await retry.press('Enter');
+    await expect(playerStatus).toHaveText('Carregando o player da KICK.');
+    await expect(retry).toBeFocused();
+    releaseRetry();
+    await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
+    await expect(live.locator('iframe')).toHaveCount(1);
+    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=2'));
+    release();
+    await released;
+    await lateResponse;
+    await expect(live.locator('iframe')).toHaveCount(1);
+    await expect(playerStatus).toBeEmpty();
+    expect(attempts).toBe(2);
+  }finally{release();releaseRetry()}
+});
