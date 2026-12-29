@@ -596,7 +596,6 @@ async function enableConfigRetry(){
 }
 loadConfig().catch(()=>{channels(false);enableConfigRetry()}).finally(()=>{configPending=false;repaint()});
 function repaint(){
-  // Preserve dialog return focus.
   if(watch.open){feedDirty=true;return}
   clipsKnown=configKnown&&postsReady;
   feedReady=true;
@@ -610,7 +609,7 @@ function repaint(){
   if(insideFeed){
     const updated=controlIndex<0?null:Array.from(feed.children).find(e=>e.dataset.contentKey===card.dataset.contentKey);
     const control=updated?.querySelectorAll(controls)[controlIndex];
-    if(control)control.focus();
+    if(control)control.focus({preventScroll:true});
     else if(savedPosition>=0){
       const remaining=feed.querySelectorAll("[data-save-content]");
       const next=remaining[Math.min(savedPosition,remaining.length-1)]||document.querySelector('[data-filter="salvos"]');

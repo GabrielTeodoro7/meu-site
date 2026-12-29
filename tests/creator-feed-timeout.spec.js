@@ -44,3 +44,38 @@ for(const [filename,button,kept,recovered,payload] of [
     }finally{release()}
   });
 }
+
+test('chegar conteúdo em segundo plano não devolve a rolagem ao cartão focado',async({page})=>{
+  await page.setViewportSize({width:390,height:700});
+  await page.route('https://**/*',route=>route.abort());
+  await page.route('**/creator.json',route=>route.fulfill({json:catalog}));
+  let release;
+  const slow=new Promise(resolve=>{release=resolve});
+  await page.route('**/posts.json',async route=>{
+    await slow;
+    await route.fulfill({json:articles});
+  });
+  try{
+    await page.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
+    await page.goto('/');
+    await page.locator('h1').press('Shift');
+    await expect(page.locator('html')).toHaveClass(/\bquarto\b/);
+    await page.evaluate(()=>document.fonts.ready);
+    // Isola o scroll provocado pelo foco da ancoragem de layout do navegador.
+    await page.addStyleTag({content:'html,body{overflow-anchor:none!important;scroll-behavior:auto!important}'});
+    const feed=page.locator('#creator-feed');
+    const card=feed.getByRole('button',{name:'Salvar: Clipe de teste'});
+    await card.focus();
+    await expect(card).toBeFocused();
+    const position=await page.evaluate(()=>{
+      window.scrollTo({top:0,behavior:'instant'});
+      return window.scrollY;
+    });
+    expect(position).toBe(0);
+    await expect(card).not.toBeInViewport();
+    release();
+    await expect(feed.getByRole('heading',{name:'Resenha de teste'})).toBeVisible();
+    await expect(card).toBeFocused();
+    expect(Math.abs(await page.evaluate(()=>window.scrollY)-position)).toBeLessThanOrEqual(2);
+  }finally{release()}
+});
