@@ -608,13 +608,12 @@ function repaint(){
   cards();
   if(insideFeed){
     const updated=controlIndex<0?null:Array.from(feed.children).find(e=>e.dataset.contentKey===card.dataset.contentKey);
-    const control=updated?.querySelectorAll(controls)[controlIndex];
-    if(control)control.focus({preventScroll:true});
-    else if(savedPosition>=0){
+    let control=updated?.querySelectorAll(controls)[controlIndex];
+    if(!control&&savedPosition>=0){
       const remaining=feed.querySelectorAll("[data-save-content]");
-      const next=remaining[Math.min(savedPosition,remaining.length-1)]||document.querySelector('[data-filter="salvos"]');
-      next?.focus();
-    }else search.focus({preventScroll:true});
+      control=remaining[Math.min(savedPosition,remaining.length-1)]||document.querySelector('[data-filter="salvos"]');
+    }
+    (control||search).focus({preventScroll:true});
   }
 }
 function loadCreatorPosts(){

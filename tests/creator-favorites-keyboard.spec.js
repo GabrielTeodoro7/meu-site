@@ -77,3 +77,35 @@ test('Creator tabs share favorites without reloading or stealing focus',async({c
   await expect(saved).toBeFocused();
   await expect(saved).toHaveAttribute('aria-pressed','true');
 });
+
+test('remover um salvo em outra aba não puxa a rolagem do Creator',async({context,page})=>{
+  await page.setViewportSize({width:390,height:700});
+  await context.route('https://**/*',route=>route.abort());
+  await context.route('**/creator.json',route=>route.fulfill({json:{channels:{},videos:[]}}));
+  await context.route('**/posts.json',route=>route.fulfill({json:[
+    {title:'Primeiro salvo',category:'resenha'},{title:'Segundo salvo',category:'games'}
+  ]}));
+  await context.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
+  await page.goto('/');
+  const other=await context.newPage();
+  await other.goto('/');
+  const first=p=>p.locator('#creator-feed').getByRole('button',{name:'Salvar: Primeiro salvo'});
+  const second=page.locator('#creator-feed').getByRole('button',{name:'Salvar: Segundo salvo'});
+  await first(other).press('Enter');
+  await other.locator('#creator-feed').getByRole('button',{name:'Salvar: Segundo salvo'}).press('Enter');
+  await page.bringToFront();
+  await page.locator('h1').press('Shift');
+  await expect(page.locator('html')).toHaveClass(/\bquarto\b/);
+  await page.evaluate(()=>document.fonts.ready);
+  await page.addStyleTag({content:'html,body{overflow-anchor:none!important;scroll-behavior:auto!important}'});
+  await page.locator('[data-filter=salvos]').press('Enter');
+  await expect(first(page)).toHaveAttribute('aria-pressed','true');
+  await first(page).focus();
+  await expect(first(page)).toBeFocused();
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await expect(first(page)).not.toBeInViewport();
+  await first(other).press('Enter');
+  await expect(first(page)).toHaveCount(0);
+  await expect(second).toBeFocused();
+  expect(await page.evaluate(()=>Math.abs(window.scrollY))).toBeLessThanOrEqual(2);
+});
