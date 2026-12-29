@@ -306,7 +306,6 @@ function focusResenhaTarget(target){
   target.scrollIntoView({behavior:"instant",block:"start"});
   target.focus({preventScroll:true});
 }
-// O resumo termina numa palavra inteira.
 function excerpt(value){const text=String(value||"").trim();return text.length<=240?text:text.slice(0,240).replace(/\s+\S*$/,"")+"…"}
 function dateOf(value){
   const time=node("time",/^\d{4}-\d\d-\d\d$/.test(value)?new Date(value+"T12:00").toLocaleDateString("pt-BR",{dateStyle:"long"}):String(value||""));
@@ -442,8 +441,7 @@ function channels(available){
     }
   });
   liveLinks.sort((a,b)=>liveOrder.indexOf(a.dataset.liveChannel)-liveOrder.indexOf(b.dataset.liveChannel));
-  // Preserve o foco nos canais.
-  if(liveLinks.length&&liveLinks.length===previous.length&&liveLinks.every((a,i)=>a===previous[i])){
+    if(liveLinks.length&&liveLinks.length===previous.length&&liveLinks.every((a,i)=>a===previous[i])){
     schedule();
     return;
   }
