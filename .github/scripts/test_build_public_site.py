@@ -17,7 +17,7 @@ class BuildPublicSiteTest(unittest.TestCase):
             (root / "assets/example.svg").write_text("<svg/>")
             baseline = {
                 "index.html", "pro.html", "admin.html", "posts.json", "creator.json",
-                "favicon.svg", "robots.txt", "sitemap.xml", ".nojekyll",
+                "favicon.svg", "robots.txt", "sitemap.xml", ".nojekyll", "kick-status-display.mjs",
             }
             for name in baseline | {p.name for p in ROOT.glob("*.js")} | {p.name for p in ROOT.glob("*.css")}:
                 (root / name).write_text(name)
@@ -25,6 +25,8 @@ class BuildPublicSiteTest(unittest.TestCase):
                 (root / name).write_text("synthetic local fixture")
             (root / "jarvis-server").mkdir()
             (root / "jarvis-server/demo.js").write_text("synthetic server fixture")
+            (root / "backend/kick-status").mkdir(parents=True)
+            (root / "backend/kick-status/server.mjs").write_text("synthetic server fixture")
             (root / "assets/serra").mkdir()
             (root / "media").mkdir()
             retained = ("media/abertura-th.html", "media/other-video.webm")
@@ -42,7 +44,7 @@ class BuildPublicSiteTest(unittest.TestCase):
             for name in retired:
                 self.assertFalse((site / name).exists())
                 self.assertEqual((root / name).read_text(), name)
-            for name in ("scratch-local.js", "scratch-local.css", "jarvis-server", "cinematic-intro.js", "cinematic-intro.css"):
+            for name in ("scratch-local.js", "scratch-local.css", "jarvis-server", "backend", "cinematic-intro.js", "cinematic-intro.css"):
                 self.assertFalse((site / name).exists())
 
 

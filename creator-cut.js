@@ -114,3 +114,12 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     addEventListener("scroll",schedule,{passive:true});
   }else schedule();
 }
+
+// No public status calls until an approved runtime has passed real live checks.
+// This constant is configured in code, not in editable creator metadata.
+const kickStatusEndpoint=null;
+if(kickStatusEndpoint){
+  import("./kick-status-display.mjs?v=1").then(({mountKickStatus})=>
+    mountKickStatus(live.querySelector("#live-description"),kickStatusEndpoint)
+  ).catch(()=>{});
+}

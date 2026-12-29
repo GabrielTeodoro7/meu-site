@@ -10,7 +10,7 @@ cp \
   jarvis-dialog.css jarvis-signal.css motion.css pro-touch.css responsive.css studio.css styles.css \
   admin.js app.js arcade-memory.js arcade-reflex.js arcade.js cinematic.js \
   creator-admin.js creator-cut.js creator-cut.css creator-guide.js creator.js github-stats.js hub.js jarvis-chat.js jarvis-launch.js \
-  calendar-export.js kick-player.js live-config-retry.js motion.js prefs-motion.js search.js theme.js \
+  calendar-export.js kick-player.js kick-status-display.mjs live-config-retry.js motion.js prefs-motion.js search.js theme.js \
   "$site_dir/"
 # The hosted Studio prepares exports; credential controls remain in the local copy.
 sed '/^<!-- studio-local-only -->$/,/^<!-- \/studio-local-only -->$/d' admin.html > "$site_dir/admin.html"
