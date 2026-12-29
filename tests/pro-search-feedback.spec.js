@@ -16,7 +16,7 @@ test('Pro project search distinguishes loading, a partial list and confirmed res
   const panel=page.locator('#panel-projetos');
   await panel.getByRole('searchbox').fill('Busca Exemplo');
   const hint=panel.getByRole('status');
-  expect(await hint.textContent()).toBe('Buscando também na lista do GitHub…');
+  await expect(hint).toHaveText('Buscando também na lista do GitHub…');
   unblock();
   await expect(hint).toHaveText('Nenhum destaque corresponde. A lista do GitHub está indisponível.');
   await panel.getByRole('searchbox').fill('LaunchControl');
@@ -30,19 +30,29 @@ test('Pro project search distinguishes loading, a partial list and confirmed res
 });
 
 test('Pro Resenha search distinguishes an unavailable list from zero matches',async({page})=>{
-  let unblock,n=0;
+  let unblock,releaseSearch,n=0;
   const pending=new Promise(resolve=>{unblock=resolve});
+  const searchModule=new Promise(resolve=>{releaseSearch=resolve});
+  await page.route('**/search.js?*',async route=>{
+    await searchModule;
+    await route.continue();
+  });
   await page.route('**/posts.json',async route=>{
     if(++n===1){await pending;return route.fulfill({status:503});}
     return route.fulfill({json:[{title:'Outra publicação',text:'Conteúdo de teste'}]});
   });
-  await page.goto('/pro.html#resenha');
-  const panel=page.locator('#panel-resenha');
-  await panel.getByRole('searchbox').fill('Não está aqui');
-  const hint=panel.getByRole('status');
-  expect(await hint.textContent()).toBe('Carregando publicações para a busca…');
-  unblock();
-  await expect(hint).toHaveText('A busca fica indisponível até a Resenha carregar.');
-  await panel.getByRole('button',{name:'Tentar carregar novamente'}).click();
-  await expect(hint).toHaveText('Nenhuma publicação encontrada.');
+  try{
+    await page.goto('/pro.html#resenha',{waitUntil:'domcontentloaded'});
+    const panel=page.locator('#panel-resenha');
+    await panel.getByRole('searchbox').fill('Não está aqui');
+    const hint=panel.getByRole('status');
+    await expect(hint).toHaveText('Preparando a busca…');
+    releaseSearch();
+    // O módulo chegou, mas a lista ainda está em trânsito.
+    await expect(hint).toHaveText('Carregando publicações para a busca…');
+    unblock();
+    await expect(hint).toHaveText('A busca fica indisponível até a Resenha carregar.');
+    await panel.getByRole('button',{name:'Tentar carregar novamente'}).click();
+    await expect(hint).toHaveText('Nenhuma publicação encontrada.');
+  }finally{releaseSearch();unblock()}
 });
