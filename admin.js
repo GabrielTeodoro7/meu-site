@@ -125,6 +125,7 @@
   const libraryRetry=document.getElementById("studio-posts-retry");
   const libraryButton=libraryRetry.querySelector("button");
   let libraryLoading=false;
+  let publishedPosts=null;
   async function loadLibrary(){
     if(libraryLoading)return;
     libraryLoading=true;
@@ -140,6 +141,7 @@
       const root=libraryRoot;
       root.replaceChildren();
     posts.forEach(p=>{const row=document.createElement("article");row.className="studio-post-row";const title=document.createElement("strong");title.textContent=p.title;const date=document.createElement("span");date.textContent=p.date;const edit=document.createElement("button");edit.type="button";edit.className="btn ghost";edit.textContent="Editar";edit.onclick=()=>{if(!maySwitchDraft())return;editing={title:p.title,date:p.date,state:postState(p)};deleting=false;document.getElementById("title").value=p.title;dateInput.value=p.date;document.getElementById("text").value=p.text;document.getElementById("post-category").value=p.category||"resenha";document.getElementById("post-video").value=p.url||"";cleanDraft=draftValues();syncLeaveGuard();preview();statusEl.textContent="Editando publicação. Gere a nova versão antes de salvar.";form.scrollIntoView({block:"start"});};row.append(title,date,edit);if(publishButton&&tokenField){const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Excluir";remove.onclick=()=>{if(!confirm("Excluir a publicação "+p.title+"?"))return;editing={title:p.title,date:p.date,state:postState(p)};deleting=true;enableDownloads(false);output.textContent="Nenhum arquivo para exportar. A ação atual é uma exclusão.";lastFile={title:p.title,date:p.date,path:"posts/"+p.date+"-"+slugify(p.title)+".md"};statusEl.textContent="Exclusão preparada. No editor, abra “Publicação direta com token” para revisar e confirmar.";};row.append(remove);}root.append(row);});
+      publishedPosts=posts;
       if(!posts.length)root.textContent="Nenhuma publicação.";
       if(document.activeElement===libraryButton)document.getElementById("studio-posts-title").focus();
       libraryRetry.hidden=true;
@@ -178,6 +180,13 @@
     if(url){try{var u=new URL(url);if(u.protocol!=="https:"||u.username||u.password||u.port||!["kick.com","youtube.com","youtu.be","instagram.com","tiktok.com","twitch.tv"].some(h=>u.hostname===h||u.hostname.endsWith("."+h)))throw Error();}catch(e){statusEl.textContent="Informe um link HTTPS de uma plataforma de vídeo aceita.";return;}}
     var slug = slugify(title);
     var path = "posts/" + date + "-" + slug + ".md";
+    if (publishedPosts?.some(p => p?.date === date && typeof p.title === "string" &&
+      slugify(p.title) === slug && !(editing?.date === p.date && editing.title === p.title))) {
+      preview();
+      statusEl.textContent = "Esse título e essa data geram o mesmo arquivo de uma publicação existente. Troque o título ou a data, ou use Editar na lista.";
+      document.getElementById("title").focus();
+      return;
+    }
     var content = "# " + title + "\n\n" + date + "\n\n" + text + "\n";
     lastFile = { path: path, content: content, title: title, date: date, text: text, category:category, url:url };
     const indexGuide=editing
@@ -191,7 +200,10 @@
         : "Revise a renomeação de "+oldPath+" para "+path+" no mesmo PR. Se o arquivo antigo não existir, adicione o novo.";
     }
     const instructions=document.getElementById("post-download-instructions");
-    if(instructions)instructions.textContent="Nada foi enviado. "+indexGuide+" "+markdownGuide;
+    const nameGuide=publishedPosts===null
+      ? " O Studio ainda não verificou a lista. Confira se o nome já existe no GitHub antes de publicar."
+      : "";
+    if(instructions)instructions.textContent="Nada foi enviado. "+indexGuide+" "+markdownGuide+nameGuide;
     output.textContent = "Arquivo: " + path + "\n\n" + content +
       "\n--- " + indexGuide + " ---\n" +
       JSON.stringify(indexEntry(lastFile), null, 2);

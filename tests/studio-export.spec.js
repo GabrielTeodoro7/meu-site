@@ -113,3 +113,50 @@ test('Studio rejects whitespace-only title and text without losing the draft',as
   expect(await readFile(await (await pending).path(),'utf8')).toMatch(/^# Resenha de teste\n\n\d{4}-\d{2}-\d{2}\n\nTexto recuperado\.\n$/);
   expect(calls).toEqual([]);
 });
+
+test('Studio rejects a new post that would reuse a published filename, but allows editing it',async({page})=>{
+  await page.setViewportSize({width:390,height:700});
+  const published={title:'Resenha de sábado!',date:'2026-12-19',text:'Texto publicado.',category:'resenha',url:''};
+  await page.route('**/posts.json',route=>route.fulfill({json:[published]}));
+  const calls=[];
+  await page.route('https://api.github.com/**',route=>{calls.push(route.request().method());return route.abort()});
+  await page.goto('/admin.html');
+  const edit=page.locator('#studio-posts').getByRole('button',{name:'Editar',exact:true});
+  const title=page.locator('#title'),date=page.locator('#date'),body=page.locator('#text');
+  const generate=page.getByRole('button',{name:'Gerar arquivos para baixar'});
+  const download=page.locator('#download-post');
+  await expect(edit).toBeVisible();
+  await title.fill('RESENHA DE SABADO');
+  await date.fill(published.date);
+  await body.fill('Uma resenha diferente.');
+  await generate.press('Enter');
+  await expect(page.locator('#status')).toContainText('Esse título e essa data geram o mesmo arquivo');
+  await expect(download).toBeDisabled();
+  await expect(title).toBeFocused();
+  await expect(body).toHaveValue('Uma resenha diferente.');
+
+  page.once('dialog',dialog=>dialog.accept());
+  await edit.click();
+  await expect(body).toHaveValue(published.text);
+  await body.fill('Atualização da publicação.');
+  await generate.press('Enter');
+  await expect(download).toBeEnabled();
+  await expect(page.locator('#post-download-instructions')).toContainText('Substitua a entrada');
+  const pending=page.waitForEvent('download');
+  await download.press('Enter');
+  const file=await pending;
+  expect(file.suggestedFilename()).toBe('2026-12-19-resenha-de-sabado.md');
+  expect(await readFile(await file.path(),'utf8')).toContain('Atualização da publicação.');
+  expect(calls).toEqual([]);
+});
+
+test('Studio keeps local downloads available when duplicate checking is unavailable',async({page})=>{
+  await page.route('**/posts.json',route=>route.abort());
+  await page.goto('/admin.html');
+  await expect(page.locator('#studio-posts')).toContainText('Não foi possível carregar');
+  await page.locator('#title').fill('Resenha offline');
+  await page.locator('#text').fill('Rascunho disponível sem rede.');
+  await page.getByRole('button',{name:'Gerar arquivos para baixar'}).press('Enter');
+  await expect(page.locator('#download-post')).toBeEnabled();
+  await expect(page.locator('#post-download-instructions')).toContainText('Confira se o nome já existe no GitHub');
+});
