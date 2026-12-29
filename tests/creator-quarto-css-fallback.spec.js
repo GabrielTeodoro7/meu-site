@@ -49,3 +49,28 @@ test('a transição não reserva duas telas vazias enquanto o quarto carrega sem
     await expect(page.locator('#aovivo h2')).toBeVisible();
   }finally{release();}
 });
+
+test('Creator preserva a navegação se a folha do quarto não chega',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.route('https://player.kick.com/**',route=>route.abort());
+  let release,finished;
+  const gate=new Promise(resolve=>{release=resolve});
+  const done=new Promise(resolve=>{finished=resolve});
+  await page.route('**/assets/serra/quarto.css?*',async route=>{
+    try{await gate;await route.continue()}catch{}finally{finished()}
+  });
+  try{
+    const requested=page.waitForRequest('**/assets/serra/quarto.css?*');
+    await page.goto('/#aovivo',{waitUntil:'domcontentloaded'});
+    await requested;
+    await expect(page.locator('.studio-view')).toHaveCount(0,{timeout:12000});
+    await page.locator('.pontos a[href="#muay-thai"]').press('Enter');
+    await expect(page).toHaveURL(/#muay-thai$/);
+    await expect(page.locator('#muay-thai')).toBeInViewport();
+    release();
+    await done;
+    await expect(page.locator('.quarto-tela,.fixa,.cena')).toHaveCount(0);
+    await expect(page.locator('#lifestyle > .lifestyle-grid')).toBeVisible();
+  }finally{release();}
+});

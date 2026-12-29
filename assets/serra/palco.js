@@ -188,9 +188,17 @@ if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",e=>{ponte
 export function iniciar(gesto,cancelar){
   consumirGesto=gesto;
   const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=5");
-  // Sem a folha, a página conserva a navegação, atividades e foto de abertura do HTML.
-  folha.addEventListener("error",()=>{cancelar();passagem.remove();folha.remove()},{once:true});
-  folha.addEventListener("load",()=>{prepararQuarto();sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]})},{once:true});
+  // Uma folha pendurada também deve deixar a navegação, atividades e foto do HTML.
+  const prazo=setTimeout(falhou,8000);
+  function falhou(){
+    clearTimeout(prazo);cancelar();passagem.remove();folha.remove();placa=rodando=null;
+  }
+  folha.addEventListener("error",falhou,{once:true});
+  folha.addEventListener("load",()=>{
+    clearTimeout(prazo);
+    if(!folha.isConnected)return; // A resposta tardia não deve remontar a página.
+    prepararQuarto();sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]});
+  },{once:true});
   document.head.append(folha);
   // A cena começa a baixar junto com a folha.
   if(vivo()){rodando=(placa=abrirPlaca()).then(rodar);rodando.catch(()=>{})}

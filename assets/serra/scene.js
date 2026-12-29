@@ -67,7 +67,7 @@
   for(const t of ["wheel","touchmove","keydown"])addEventListener(t,saiuDoDestino,{passive:true,signal:esperaLeitura.signal});
   const cancelar=()=>esperaLeitura.abort();
   let carregando;
-  const palco=()=>carregando??=import('./palco.js?v=13')
+  const palco=()=>carregando??=import('./palco.js?v=14')
     .then(m=>m.iniciar(()=>{cancelar();return saiuDoHash},cancelar))
     .catch(()=>{cancelar();document.querySelector('.studio-view')?.remove()});
   if(scrollY>0 || location.hash) palco();
