@@ -83,3 +83,33 @@ for(const width of [320,1280]){
     expect(calls).toBe(0);
   });
 }
+
+test('Studio rejects whitespace-only title and text without losing the draft',async({page})=>{
+  await page.setViewportSize({width:320,height:700});
+  const calls=[];
+  await page.route('https://api.github.com/**',route=>{calls.push(route.request().method());return route.abort()});
+  await page.goto('/admin.html');
+  const title=page.locator('#title'),body=page.locator('#text'),status=page.locator('#status');
+  const generate=page.getByRole('button',{name:'Gerar arquivos para baixar'});
+  const download=page.locator('#download-post');
+  await title.fill('   ');
+  await body.fill('  Texto que deve ficar.  ');
+  await generate.press('Enter');
+  await expect(status).toHaveText('Escreva um título para gerar os arquivos.');
+  await expect(title).toBeFocused();
+  await expect(body).toHaveValue('  Texto que deve ficar.  ');
+  await expect(download).toBeDisabled();
+  await title.fill('  Resenha de teste  ');
+  await body.fill(' \n\t ');
+  await generate.press('Enter');
+  await expect(status).toHaveText('Escreva o texto do post para gerar os arquivos.');
+  await expect(body).toBeFocused();
+  await expect(title).toHaveValue('  Resenha de teste  ');
+  await expect(download).toBeDisabled();
+  await body.fill('  Texto recuperado.  ');
+  await generate.press('Enter');
+  const pending=page.waitForEvent('download');
+  await download.press('Enter');
+  expect(await readFile(await (await pending).path(),'utf8')).toMatch(/^# Resenha de teste\n\n\d{4}-\d{2}-\d{2}\n\nTexto recuperado\.\n$/);
+  expect(calls).toEqual([]);
+});
