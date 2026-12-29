@@ -167,6 +167,12 @@
     var title = document.getElementById("title").value.trim();
     var date = dateInput.value;
     var text = document.getElementById("text").value.trim();
+    if (!title || !text) {
+      preview();
+      statusEl.textContent = title ? "Escreva o texto do post para gerar os arquivos." : "Escreva um título para gerar os arquivos.";
+      document.getElementById(title ? "text" : "title").focus();
+      return;
+    }
     var category=document.getElementById("post-category").value;
     var url=document.getElementById("post-video").value.trim();
     if(url){try{var u=new URL(url);if(u.protocol!=="https:"||u.username||u.password||u.port||!["kick.com","youtube.com","youtu.be","instagram.com","tiktok.com","twitch.tv"].some(h=>u.hostname===h||u.hostname.endsWith("."+h)))throw Error();}catch(e){statusEl.textContent="Informe um link HTTPS de uma plataforma de vídeo aceita.";return;}}
