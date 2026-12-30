@@ -24,8 +24,20 @@ export function mount(section){
   fallback.target="_blank";
   fallback.rel="noopener noreferrer";
   fallback.textContent="Abrir o canal na KICK ↗";
-  fallback.style.marginBlockStart="12px";
-  panel.append(title,notice,frame,fallback);
+  // Um iframe externo pode ficar em branco mesmo após o módulo carregar.
+  // Só o visitante pede nova conexão; não inferir status da live pelo evento load.
+  const actions=document.createElement("div"),retry=document.createElement("button");
+  actions.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px";
+  retry.type="button";
+  retry.className="btn ghost";
+  retry.textContent="Recarregar player da KICK";
+  retry.style.cssText="min-height:44px;white-space:normal";
+  retry.onclick=()=>{
+    frame.src=config;
+    retry.focus({preventScroll:true});
+  };
+  actions.append(fallback,retry);
+  panel.append(title,notice,frame,actions);
   section.append(panel);
   return title;
 }

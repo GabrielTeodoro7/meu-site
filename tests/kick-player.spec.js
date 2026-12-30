@@ -188,7 +188,7 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
     releaseRetry();
     await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
     await expect(live.locator('iframe')).toHaveCount(1);
-    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=2'));
+    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=3'));
     release();
     await released;
     await lateResponse;
@@ -196,4 +196,27 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
     await expect(playerStatus).toBeEmpty();
     expect(attempts).toBe(2);
   }finally{release();releaseRetry()}
+});
+
+for(const width of [320,390,1280])test('KICK: recuperar transmissão interrompida sem sair da seção a '+width,async({page})=>{
+  await still(page);
+  await page.setViewportSize({width,height:700});
+  let requests=0;
+  await page.route('https://player.kick.com/**',route=>++requests===1?route.abort():route.fulfill({contentType:'text/html',body:'<p>Player recuperado</p>'}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo'),frame=live.locator('iframe');
+  await frame.scrollIntoViewIfNeeded();
+  await expect.poll(()=>requests).toBe(1);
+  const retry=live.getByRole('button',{name:'Recarregar player da KICK'});
+  await expect(retry).toBeVisible({timeout:2000});
+  await retry.press('Enter');
+  await expect(frame.contentFrame().getByText('Player recuperado')).toBeVisible();
+  await expect(retry).toBeFocused();
+  await expect(frame).toHaveCount(1);
+  await expect(frame).toHaveAttribute('src','https://player.kick.com/souoth?autoplay=false&muted=true');
+  await expect(page.locator('#live-status')).toHaveText('Agenda a definir');
+  await expect(page).toHaveURL(/#aovivo$/);
+  expect(requests).toBe(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  expect((await retry.boundingBox()).height).toBeGreaterThanOrEqual(44);
 });
