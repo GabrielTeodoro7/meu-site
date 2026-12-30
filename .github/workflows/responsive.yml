@@ -53,5 +53,8 @@ jobs:
         run: bash .github/scripts/build_public_site.sh
       - name: Conferir links internos e âncoras no pacote público
         run: python3 .github/scripts/check_public_links.py --root _site
-      - name: Conferir fluxos críticos no WebKit
-        run: npx playwright test --config=playwright.webkit.config.cjs
+      # A suíte cresceu; mantenha o limite de 120 s por lote e execute todos os testes.
+      - name: Conferir fluxos críticos no WebKit (1/2)
+        run: npx playwright test --config=playwright.webkit.config.cjs --shard=1/2
+      - name: Conferir fluxos críticos no WebKit (2/2)
+        run: npx playwright test --config=playwright.webkit.config.cjs --shard=2/2
