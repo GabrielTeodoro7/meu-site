@@ -60,3 +60,35 @@ for(const mode of ['leitura bloqueada','JSON incompleto','formato desconhecido',
     await expect(save).toBeVisible();
   });
 }
+
+for(const width of [320,390,1280]){
+  test('limite de favoritos avisa no cartão e permite trocar um salvo em '+width,async({page})=>{
+    await page.setViewportSize({width,height:780});
+    const full=['|Anterior',...Array.from({length:499},(_,i)=>String(i))];
+    await page.addInitScript(list=>{
+      localStorage.setItem('gt-motion-pref','off');
+      localStorage.setItem('gt-saved-v1',JSON.stringify(list));
+    },full);
+    await page.route('https://**/*',r=>r.abort());
+    await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
+    await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Anterior'},{title:'Novo'}]}));
+    await page.goto('/');
+    await expect(page.locator("#creator-results")).toHaveText(/^2 resultados$/);
+    const next=page.getByRole('button',{name:'Salvar: Novo'});
+    const old=page.getByRole('button',{name:'Salvar: Anterior'});
+    const warning=page.locator('#creator-feed article').filter({has:next}).getByRole('alert');
+    const list=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gt-saved-v1')));
+    await expect(old).toHaveAttribute('aria-pressed','true');
+    await next.press('Enter');
+    await expect(next).toBeFocused();
+    await expect(next).toHaveAttribute('aria-pressed','false');
+    expect(await list()).toEqual(full);
+    await expect(warning).toContainText(/500.*[Rr]emova/,{timeout:1500});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await old.press('Space');
+    await expect(warning).toHaveCount(0);
+    await next.press('Enter');
+    await expect(next).toHaveAttribute('aria-pressed','true');
+    expect(await list()).toEqual([...full.slice(1),'|Novo']);
+  });
+}
