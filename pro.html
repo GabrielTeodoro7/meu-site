@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <!-- CSP: o hash permite somente o script inline de preferência inicial; os testes conferem ambos os modos. -->
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-cW+09ykqmDYtPBTkqVa1/zLdoLB2wVk0gOynw1iX0BA=';object-src 'none';base-uri 'none';form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070b12">
   <meta name="referrer" content="strict-origin-when-cross-origin">
