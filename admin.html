@@ -73,7 +73,17 @@
 <!-- studio-local-only -->
 <details class="studio-direct" id="config-direct"><summary>Publicação direta com token (opcional)</summary><p class="muted">Prefira baixar a configuração e publicar pelo GitHub. Fechar este painel limpa o token.</p><label>Token fine-grained do GitHub<input type="password" id="cfg-token" maxlength="256" autocomplete="new-password" spellcheck="false"></label><button class="btn ghost" type="submit" id="cfg-save" disabled>Salvar canais e agenda</button></details>
 <!-- /studio-local-only -->
-<p id="cfg-status" role="status" class="muted">Carregando configurações…</p></form></section></main>
-<script src="admin.js?v=19" defer></script><script src="creator-admin.js?v=11" defer></script>
+<p id="cfg-status" role="status" class="muted">Carregando configurações…</p></form></section>
+<section class="card studio-library"><h2>Catálogo de vídeos</h2><p class="muted">Prepare um clipe ou vídeo já publicado em uma rede oficial, sem alterar a agenda ou os posts.</p>
+<details class="studio-direct"><summary>Preparar vídeo para o catálogo</summary><form id="catalog-entry" class="admin">
+<label>Título do vídeo<input name="title" maxlength="160" required></label>
+<label>Link do vídeo<input name="url" type="url" maxlength="1000" required placeholder="https://..."></label>
+<label>Categoria do vídeo<select name="category"><option value="games">Games</option><option value="resenha">Resenha</option><option value="lifestyle">Lifestyle</option><option value="fe">Fé</option></select></label>
+<label>Data do vídeo<input name="date" type="date" required></label>
+<label>Descrição do vídeo (opcional)<textarea name="description" maxlength="500" rows="3"></textarea></label>
+<button type="submit" class="btn primary">Baixar entrada de vídeo</button>
+<p class="muted" role="status"></p><p class="muted">Revise o catálogo e adicione a entrada à lista <code>videos</code> do <code>creator.json</code> pelo GitHub. Não substitua o arquivo inteiro. A ferramenta não verifica a autoria do vídeo.</p>
+</form></details></section></main>
+<script src="admin.js?v=19" defer></script><script src="creator-admin.js?v=12" defer></script>
 </body>
 </html>
