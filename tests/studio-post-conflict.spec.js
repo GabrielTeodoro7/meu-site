@@ -57,3 +57,27 @@ test('Studio can edit an unchanged original while preserving another GitHub post
   expect(JSON.parse(index.content)).toEqual([other,{...tracked,text:'Minha nova versão em rascunho.'}]);
   await expect(page.locator('#token')).toHaveValue('');
 });
+
+test('Studio invalidates an exported new post if the delayed library reveals a collision',async({page})=>{
+  let release;
+  const wait=new Promise(resolve=>release=resolve);
+  await page.route('**/posts.json',async r=>{await wait;return r.fulfill({json:[original]})});
+  try{
+    await page.goto('/admin.html');
+    await page.locator('#title').fill(original.title);
+    await page.locator('#date').fill(original.date);
+    await page.locator('#text').fill('Meu texto novo.');
+    await page.locator('#post-form button[type=submit]').click();
+    await expect(page.locator('#download-post')).toBeEnabled();
+    release();
+    await expect(page.locator('#studio-posts')).toContainText(original.title);
+    await expect(page.locator('#download-post')).toBeDisabled({timeout:1500});
+    await expect(page.locator('#download-entry')).toBeDisabled();
+    await expect(page.locator('#status')).toContainText('mesmo arquivo');
+    await expect(page.locator('#title')).toBeFocused();
+    await expect(page.locator('#text')).toHaveValue('Meu texto novo.');
+    await page.locator('#title').fill('Uma nova resenha');
+    await page.locator('#post-form button[type=submit]').click();
+    await expect(page.locator('#download-post')).toBeEnabled();
+  }finally{release()}
+});
