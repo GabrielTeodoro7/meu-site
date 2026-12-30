@@ -27,3 +27,30 @@ for(const width of [320,390])test('o primeiro clique em Personalizar funciona se
     await expect(page.getByRole('checkbox',{name:'Ativar animações'})).toBeChecked();
   }finally{release()}
 });
+
+for(const width of [320,390,1280])test('Personalizar responde mesmo com o script do catálogo pendente: '+width,async({browser,baseURL})=>{
+  const context=await browser.newContext({baseURL,hasTouch:true,viewport:{width,height:740},reducedMotion:'no-preference'});
+  const page=await context.newPage();
+  let release;
+  const gate=new Promise(r=>release=r);
+  await page.route('**/creator.js?*',async route=>{await gate;await route.continue().catch(()=>{})});
+  await page.route('https://**/*',route=>route.abort());
+  try{
+    const pending=page.waitForRequest('**/creator.js?*');
+    await page.goto('/',{waitUntil:'commit'});
+    await pending;
+    await expect(page.locator("html")).toHaveAttribute("data-accent","blue");
+    await expect(page.locator('#anima')).toHaveText('Parar animação');
+    await page.locator('#gt-customize').tap();
+    const motion=page.getByRole('checkbox',{name:'Ativar animações'});
+    await expect(motion).toBeChecked({timeout:2400});
+    await motion.uncheck();
+    await expect(page.locator('html')).not.toHaveAttribute('data-serra');
+    release();
+    await page.waitForLoadState('domcontentloaded');
+    await expect(motion).not.toBeChecked();
+    await page.getByRole('button',{name:'Concluir'}).press('Enter');
+    await expect(page.locator('#gt-prefs')).not.toBeVisible();
+    await expect(page.locator('#anima')).toHaveText('Ligar animação');
+  }finally{release();await context.close()}
+});

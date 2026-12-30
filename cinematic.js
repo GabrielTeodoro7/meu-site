@@ -1,24 +1,26 @@
 (()=>{"use strict";
-const root=document.documentElement,$=id=>document.getElementById(id);
-const pref=$("gt-prefs"),accent=$("gt-accent"),motion=$("gt-motion-pref");
-const read=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-accent.value=read("gt-accent","blue");
-if(!accent.value)accent.value="blue";
-root.dataset.accent=accent.value;
-accent.onchange=()=>save("gt-accent",root.dataset.accent=accent.value);
-
-const mode=read("gt-motion-pref","on");
-root.dataset.gtMotion=mode==="sempre"||mode==="off"?mode:"on";
-const active=()=>root.hasAttribute("data-serra");
-const sync=()=>{motion.checked=active()};
-new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:["data-serra"]});
-sync();
-function choose(on){
-  // A escolha explícita também permite ligar quando o aparelho pede menos movimento.
-  root.dataset.gtMotion=on?"sempre":"off";
-  save("gt-motion-pref",root.dataset.gtMotion);
+const $=id=>document.getElementById(id),d=document.documentElement.dataset,
+a=$("gt-accent"),m=$("gt-motion-pref"),b=$("anima"),key="gt-motion-pref",
+read=k=>{try{return localStorage.getItem(k)}catch{}},
+save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+a.value=read("gt-accent");
+d.accent=a.value||"blue";
+a.value=d.accent;
+a.onchange=()=>save("gt-accent",d.accent=a.value);
+const mode=read(key),reduce=matchMedia("(prefers-reduced-motion: reduce)"),net=navigator.connection;
+d.gtMotion=["sempre","off"].includes(mode)?mode:"on";
+function sync(){
+  m.checked=d.gtMotion==="sempre"||d.gtMotion!=="off"&&!reduce.matches&&!net?.saveData;
+  b.textContent=b.title=m.checked?"Parar animação":"Ligar animação";
 }
-motion.onchange=()=>choose(motion.checked);
-$("anima").onclick=()=>choose(!active());
-$("gt-customize").onclick=()=>{sync();pref.showModal()};
+function choose(on){
+  save(key,d.gtMotion=on?"sempre":"off");
+  sync();
+}
+reduce.addEventListener("change",sync);
+net?.addEventListener?.("change",sync);
+sync();
+m.onchange=()=>choose(m.checked);
+b.onclick=()=>choose(!m.checked);
+$("gt-customize").onclick=()=>{sync();$("gt-prefs").showModal()};
 })();
