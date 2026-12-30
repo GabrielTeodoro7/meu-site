@@ -70,6 +70,8 @@ Em [Ao vivo](https://gabrielteodoro7.github.io/meu-site/#aovivo), o player ofici
 
 O GitHub Pages é estático. **O GT Studio publicado é um editor público, não um painel privado.** Ele gera prévias, rascunhos e arquivos de exportação, mas não recebe credenciais nem publica. Não use o editor público para rascunhos confidenciais. O backend Java em `backend/` não faz parte do deploy.
 
+As páginas Creator e Pro limitam scripts, conexões e quadros incorporados por Content Security Policy (CSP). O Creator permite conexões do próprio site e apenas os players oficiais da KICK e do YouTube (domínio youtube-nocookie.com); o Pro permite também a API pública do GitHub e não incorpora quadros externos. Antes de ativar uma nova integração, revise os domínios necessários e teste a política. A CSP é uma proteção adicional, não substitui autenticação nem validação no servidor.
+
 Publique pela sua sessão autenticada no GitHub, de preferência por uma branch e um pull request. A opção antiga de publicação direta continua disponível apenas na cópia de desenvolvimento local, fora do pacote do Pages. Nunca coloque tokens no código, no repositório ou em mensagens.
 
 ### Publicar sem colar um token no Studio
