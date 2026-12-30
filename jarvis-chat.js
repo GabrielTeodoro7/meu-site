@@ -87,7 +87,24 @@ export default function initChat() {
   ];
   const networks = {kick:["KICK","https://kick.com/souoth"],youtube:["YouTube","https://www.youtube.com/@ugabrielteodoro"],instagram:["Instagram","https://www.instagram.com/ugabrielteodoro"],tiktok:["TikTok","https://www.tiktok.com/@ugabrielteodoro"]};
   const dashboard = chat.querySelector('#gt-brief');
-  let facts = {};
+  let facts = {}, agendaTimer;
+  function agendaText(){
+    const at=facts.at;
+    if(at===undefined)return '';
+    if(!(at>Date.now()))return 'Sem horário futuro anunciado.';
+    const fmt=timeZone=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone}).format(at);
+    const br=fmt('America/Sao_Paulo'),local=fmt();
+    return 'Próximo horário previsto: '+br+' (Brasília).'+(local===br?'':' Seu horário: '+local+'.');
+  }
+  function refreshAgenda(){
+    clearTimeout(agendaTimer);
+    if(!chat.open)return;
+    updatePanel();
+    const wait=facts.at-Date.now();
+    if(wait>0)agendaTimer=setTimeout(refreshAgenda,Math.min(wait,2147483647));
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAgenda()});
+  window.addEventListener('pageshow',refreshAgenda);
   let topic = '';
   let refresh;
   const panelValues = [];
@@ -124,7 +141,7 @@ export default function initChat() {
           return facts.channels?.length ? 'Canais com link no Universo GT: ' + facts.channels.join(', ') + '. Os links ficam em Ao Vivo.' :
             'Não consegui confirmar os canais agora. Confira os links publicados na área Ao Vivo.';
         }
-        return facts.agenda || 'Não consegui confirmar um horário agora. Dá pra conferir a agenda em Ao Vivo.';
+        return agendaText() || 'Não consegui confirmar um horário agora. Dá pra conferir a agenda em Ao Vivo.';
       },
     },
     '#conteudo': {
@@ -199,7 +216,7 @@ export default function initChat() {
   }
   function updatePanel() {
     [
-      facts.agenda || 'Dados da agenda não disponíveis.',
+      agendaText() || 'Dados da agenda não disponíveis.',
       facts.clips || 'Dados dos clipes não disponíveis.',
       facts.resenha || 'Publicações não disponíveis.',
       'Projetos e currículo.',
@@ -245,10 +262,9 @@ export default function initChat() {
           if (!current() || !d || typeof d !== 'object' || Array.isArray(d)) return;
           videos = d.videos;
           const raw = d.nextLive?.date;
-          const at = typeof raw === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/.test(raw) ? Date.parse(raw) : NaN;
-          facts.agenda = at > Date.now()
-            ? 'Próximo horário previsto: ' + new Intl.DateTimeFormat('pt-BR', { dateStyle:'short', timeStyle:'short', timeZone:'America/Sao_Paulo' }).format(at) + ' (Brasília).'
-            : 'Sem horário futuro anunciado.';
+          const at = typeof raw === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/i.test(raw) ? Date.parse(raw) : NaN;
+          facts.at=at;
+          refreshAgenda();
           facts.channels = Object.entries({tiktok:'TikTok',kick:'Kick',youtube:'YouTube',twitch:'Twitch'})
             .filter(([key]) => platformUrl(d.channels?.[key],platformHosts[key]))
             .map(([, label]) => label);
@@ -458,12 +474,14 @@ export default function initChat() {
   }
   chat.addEventListener('close', () => {
     if (chat.open) return;
+    clearTimeout(agendaTimer);
     refresh?.abort();
     reset();
   });
   return () => {
     if (chat.open) return;
     reset();
+    clearTimeout(agendaTimer);
     facts = {};
     choices(bubble('Salve! O que você tá a fim de fazer por aqui?',false),firstChoices);
     chat.showModal();
