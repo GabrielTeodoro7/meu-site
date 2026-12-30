@@ -41,20 +41,22 @@ function montar(){
 // Parado, o HappyMart aparece com a turma completa.
 const turma=()=>{$('.crew [value="4"]').checked=true};
 
-let pedidoFolha,montado=false;
+let pedidoFolha,montado=false,tentativa=0;
 function folha(){
   if(montado)return Promise.resolve(true);
   if(pedidoFolha)return pedidoFolha;
   // A folha é opcional: não bloqueia a capa nem monta quadros sem estilos.
   pedidoFolha=new Promise(pronto=>{
-    const l=document.createElement("link");l.id="fotos-css";l.rel="stylesheet";l.media="not all";l.href=new URL("./fotos.css?v=2",import.meta.url).href;
+    const l=document.createElement("link");l.id="fotos-css";l.href=new URL("./fotos.css?v=3"+(tentativa?"&retry="+tentativa:""),import.meta.url).href;
+    const preload=l.relList?.supports?.("preload");
+    l.rel=preload?"preload":"stylesheet";if(preload)l.as="style";
     const prazo=setTimeout(falhou,8000);
     function falhou(){
       if(!l.isConnected||l.dataset.ready)return;
-      clearTimeout(prazo);l.remove();pedidoFolha=null;raiz.dataset.fotos="falhou";pronto(false);
+      clearTimeout(prazo);l.remove();pedidoFolha=null;tentativa++;raiz.dataset.fotos="falhou";pronto(false);
     }
     l.addEventListener("error",falhou,{once:true});
-    l.addEventListener("load",()=>{
+    function estilizada(){
       if(!l.isConnected)return;
       clearTimeout(prazo);
       function montarQuandoLivre(){
@@ -66,11 +68,16 @@ function folha(){
         const parado=!gtAnima(),voltar=parado?marcar(true):()=>{};
         $("[data-pro-gesto]")?.removeAttribute("data-pro-gesto");
         montar();montado=true;l.dataset.ready="true";delete raiz.dataset.fotos;
-        if(parado){l.media="all";voltar();vigiar()}
+        if(parado){raiz.setAttribute("data-pro-fotos","");voltar();vigiar()}
         pronto(true);
       }
       montarQuandoLivre();
+    }
+    if(preload)l.addEventListener("load",()=>{
+      if(!l.isConnected)return;
+      l.addEventListener("load",estilizada,{once:true});l.rel="stylesheet";
     },{once:true});
+    else l.addEventListener("load",estilizada,{once:true});
     document.head.append(l);
   });
   return pedidoFolha;
@@ -111,7 +118,7 @@ function marcar(chegando){
     };
     corrigir();
     if(gtAnima()||!("ResizeObserver" in window)){requestAnimationFrame(()=>requestAnimationFrame(restaurar));return}
-    // Trocar a mídia da folha pode aplicar os estilos em outro frame/requisição.
+    // Ajustes tardios do layout não devem deslocar quem está lendo.
     // Mantenha a leitura durante o ajuste, nunca depois de um novo gesto.
     const fim=new AbortController(),o=new ResizeObserver(()=>{if(!fim.signal.aborted)corrigir()});
     const parar=()=>{o.disconnect();fim.abort();clearTimeout(prazo);restaurar()};

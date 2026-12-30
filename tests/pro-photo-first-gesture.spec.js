@@ -10,6 +10,8 @@ for(const width of [320,390,768,1440])test('primeiro clique no contraste durante
   try{
     await page.goto('/pro.html#projeto-aprimore',{waitUntil:'domcontentloaded'});
     await requested;
+    // Isole a chegada da folha das fotos do ajuste inicial de fontes/âncora.
+    await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
     const button=page.locator('.aprimore .simulate');
     await button.scrollIntoViewIfNeeded();
     await expect(button).toBeInViewport();
