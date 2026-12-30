@@ -57,10 +57,19 @@ function folha(){
     l.addEventListener("load",()=>{
       if(!l.isConnected)return;
       clearTimeout(prazo);
-      const parado=!gtAnima(),voltar=parado?marcar(true):()=>{};
-      montar();montado=true;l.dataset.ready="true";delete raiz.dataset.fotos;
-      if(parado){l.media="all";voltar();vigiar()}
-      pronto(true);
+      function montarQuandoLivre(){
+        if(!l.isConnected)return;
+        const g=$("[data-pro-gesto]")?.dataset.proGesto||"",idade=performance.now()-Number(g.slice(1));
+        if(g[0]==="p"&&idade<5000||g[0]==="s"&&idade<350||$(":is(button,a,input,select,summary,label):active")){
+          requestAnimationFrame(montarQuandoLivre);return;
+        }
+        const parado=!gtAnima(),voltar=parado?marcar(true):()=>{};
+        $("[data-pro-gesto]")?.removeAttribute("data-pro-gesto");
+        montar();montado=true;l.dataset.ready="true";delete raiz.dataset.fotos;
+        if(parado){l.media="all";voltar();vigiar()}
+        pronto(true);
+      }
+      montarQuandoLivre();
     },{once:true});
     document.head.append(l);
   });
@@ -70,24 +79,50 @@ export const preparar=()=>{if(!gtAnima())turma();return folha()};
 
 // Marca o título de quem chegou por um link, ou o texto mais perto do meio da tela,
 // e devolve a página a ele depois que a altura muda. Na chegada vale o primeiro texto visível.
+let liberarMarcacao,marcacao=0;
 function marcar(chegando){
-  if(scrollY<innerHeight*.3)return()=>{};
+  liberarMarcacao?.();
+  const atual=++marcacao;
+  if(scrollY<innerHeight*.3){raiz.style.overflowAnchor="";return()=>{}}
   // Sem a âncora automática do navegador, que faria a mesma correção de novo.
   raiz.style.overflowAnchor="none";
-  const foco=document.activeElement,f=foco?.matches("main :is(h2,h3)")&&foco.getBoundingClientRect(),chegada=f&&f.bottom>0&&f.top<innerHeight;
-  let alvo=chegada?[foco,f.top]:null,menor=1/0;
+  // Prefira o controle em foco ou recém-acionado, se ainda estiver na tela.
+  const gesto=$('main [data-pro-gesto^="s"]');
+  const recente=gesto&&performance.now()-Number(gesto.dataset.proGesto.slice(1))<1100;
+  const candidatos=[document.activeElement,recente?gesto:null];
+  const chegada=candidatos.map(e=>[e,e?.matches("main :is(h2,h3,button,a,input,select,summary,label)")&&e.getBoundingClientRect()])
+    .find(([,r])=>r?.height&&r.bottom>0&&r.top<innerHeight);
+  let alvo=chegada?[chegada[0],chegada[1].top]:null,menor=1/0;
   if(!chegada)for(const el of $$("main :is(h1,h2,h3,p,dt,strong,legend,figcaption,summary)")){
     const r=el.getBoundingClientRect(),d=chegando?r.bottom:Math.abs((r.top+r.bottom-innerHeight)/2);
     if(r.height&&r.bottom>90&&r.top<innerHeight-20&&d<menor&&(!el.checkVisibility||el.checkVisibility({opacityProperty:true,visibilityProperty:true}))){menor=d;alvo=[el,r.top]}
   }
   return()=>{
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{raiz.style.overflowAnchor=""}));
-    if(!alvo)return;
-    const [el,topo]=alvo,r=el.getBoundingClientRect(),cena=el.closest(".study,.loja"),rua=el.closest(".aparelho"),capitulo=el.closest("article,section,main");
+    const restaurar=()=>{if(atual===marcacao){raiz.style.overflowAnchor="";liberarMarcacao=null}};
+    if(!alvo){requestAnimationFrame(()=>requestAnimationFrame(restaurar));return}
+    const [el,topo]=alvo,cena=el.closest(".study,.loja"),rua=el.closest(".aparelho"),capitulo=el.closest("article,section,main");
     // No filme a cena fica presa à tela: quem estava numa foto volta para o começo dela.
     // Nas fotos, quem estava numa parada da rua encontra a foto da mesma parada.
-    const y=gtAnima()&&cena?$(".case-copy",capitulo).getBoundingClientRect().bottom-innerHeight*.15:rua?rua.getBoundingClientRect().top-70:r.height?r.top-topo:capitulo.getBoundingClientRect().top;
-    scrollBy({top:y,behavior:"instant"});
+    const corrigir=()=>{
+      if(!el.isConnected)return;
+      const r=el.getBoundingClientRect();
+      const y=gtAnima()&&cena?$(".case-copy",capitulo).getBoundingClientRect().bottom-innerHeight*.15:rua?rua.getBoundingClientRect().top-70:r.height?r.top-topo:capitulo.getBoundingClientRect().top;
+      if(Math.abs(y)>1)scrollBy({top:y,behavior:"instant"});
+    };
+    corrigir();
+    if(gtAnima()||!("ResizeObserver" in window)){requestAnimationFrame(()=>requestAnimationFrame(restaurar));return}
+    // Trocar a mídia da folha pode aplicar os estilos em outro frame/requisição.
+    // Mantenha a leitura durante o ajuste, nunca depois de um novo gesto.
+    const fim=new AbortController(),o=new ResizeObserver(()=>{if(!fim.signal.aborted)corrigir()});
+    const parar=()=>{o.disconnect();fim.abort();clearTimeout(prazo);restaurar()};
+    const prazo=setTimeout(parar,2500);liberarMarcacao=parar;
+    $$("main,.panel,.featured,.track").forEach(e=>o.observe(e,{box:"border-box"}));
+    for(const t of ["pointerdown","touchstart","wheel","keydown","resize","hashchange"])addEventListener(t,parar,{passive:true,signal:fim.signal});
+    // Uma mudança de preferência do aparelho também deixa de preservar o ponto anterior.
+    const preferencia=new MutationObserver(()=>{if(gtAnima())parar()});
+    preferencia.observe(raiz,{attributes:true,attributeFilter:["data-gt-motion"]});
+    fim.signal.addEventListener("abort",()=>preferencia.disconnect(),{once:true});
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",parar,{signal:fim.signal});
   };
 }
 
