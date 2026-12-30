@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-uqKlafS6WD9GzIZONR1Rx7x8zD0xpSFUzF8CgjUM+9w=';object-src 'none';base-uri 'none';form-action 'none';connect-src 'self' https://api.github.com;frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Q9EQBps4Mr1t/D67VOjrcDA+EAK7y19elii+U56FnnU=';object-src 'none';base-uri 'none';form-action 'none';connect-src 'self' https://api.github.com;frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070b12">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -37,7 +37,7 @@
       try{if(localStorage.getItem("gt-motion-pref")==="sempre")r.dataset.gtMotion="sempre"}catch{}
       self.gtAnima=()=>{const m=r.dataset.gtMotion;return m==="sempre"||m!=="off"&&!poupa&&!matchMedia("(prefers-reduced-motion: reduce)").matches};
       if(gtAnima()){
-        const l=document.createElement("link");l.rel="modulepreload";l.href="assets/filme/direcao.js?v=4";document.head.append(l);
+        const l=document.createElement("link");l.rel="modulepreload";l.href="assets/filme/direcao.js?v=5";document.head.append(l);
         if(self.WebGL2RenderingContext&&!location.hash){r.classList.add("boneco-espera");setTimeout(()=>r.classList.remove("boneco-espera"),3500)}
       }
     })(document.documentElement)
@@ -421,7 +421,7 @@
   </form>
   <a target="_blank" rel="noopener" aria-label="Abrir imagem em tamanho original"></a>
 </dialog>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 <script src="assets/pro/preferences.js?v=9" defer></script>
 </body>
 </html>
