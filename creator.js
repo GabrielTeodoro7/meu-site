@@ -62,7 +62,6 @@ function closeMenu(restoreFocus=false){
   menu.setAttribute("aria-expanded","false");
   if(restoreFocus)menu.focus({preventScroll:true});
 }
-// Mesmo breakpoint do CSS.
 const compactMenu=matchMedia("(max-width:1100px)");
 function updateMenuLayout({matches:compact}){
   const active=document.activeElement;
@@ -96,7 +95,6 @@ nav.addEventListener("click",e=>{
   const heading=target?.querySelector("h2,h3");
   closeMenu();
   if(!heading)return;
-  // Evite disputar o foco com o salto nativo.
   e.preventDefault();
   if(location.hash!==link.hash)history.pushState(null,"",link.hash);
   target.scrollIntoView({behavior:"instant",block:"start"});
@@ -344,9 +342,11 @@ function schedule(){
     return;
   }
   const title=typeof next.title==="string"&&next.title.trim()?next.title.trim():"Próxima transmissão";
-  const time=node("time",date.toLocaleString("pt-BR",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Sao_Paulo"})+" (Brasília)");
+  const fmt=timeZone=>date.toLocaleString("pt-BR",{dateStyle:"medium",timeStyle:"short",timeZone});
+  const br=fmt("America/Sao_Paulo"),local=fmt(),time=node("time",br+" (Brasília)");
   time.dateTime=date.toISOString();
   $("next-live").replaceChildren(time);
+  if(local!==br)$("next-live").append(node("br"),node("small","Seu horário: "+local));
   $("live-title").textContent=title;
   function refresh(){
     clearTimeout(timer);

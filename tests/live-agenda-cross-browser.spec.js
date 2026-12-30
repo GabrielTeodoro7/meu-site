@@ -71,3 +71,27 @@ test('Retomar a agenda restaura seus controles e permite baixar um calendário v
   expect(contents).toContain('DTSTART:'+date.replace(/[-:]/g,'').replace(/\.\d{3}/,'')+'\r\n');
   expect(contents).toContain('SUMMARY:Resenha de teste\r\n');
 });
+
+for(const [zone,width,hour,day] of [
+  ['Asia/Tokyo',320,'03:02',9],
+  ['America/Manaus',390,'14:02',8],
+  ['America/Sao_Paulo',1280,null,8]
+])test.describe('Horário do visitante em '+zone,()=>{
+  test.use({timezoneId:zone});
+  test('a agenda mostra a data local só quando difere de Brasília',async({page})=>{
+    await page.setViewportSize({width,height:740});
+    await page.clock.install({time:new Date('2026-12-08T18:00:00Z')});
+    await page.route('**/creator.json',r=>r.fulfill({json:agenda('2026-12-08T15:02:00-03:00')}));
+    await page.goto('/#aovivo');
+    const heading=page.locator('#next-live');
+    await expect(heading.locator('time')).toHaveAttribute('datetime','2026-12-08T18:02:00.000Z');
+    await expect(heading).toContainText('15:02 (Brasília)');
+    const local=heading.locator('small');
+    if(hour){
+      await expect(local).toContainText('Seu horário: '+day+' de dez');
+      await expect(local).toContainText(hour);
+    }else await expect(local).toHaveCount(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await expect(page.locator('#live-calendar')).toBeVisible();
+  });
+});
