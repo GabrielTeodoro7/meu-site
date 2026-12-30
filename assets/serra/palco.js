@@ -118,7 +118,14 @@ async function abrirPlaca(){
 async function rodar({gl,tela}){
   const carga=new AbortController();
   let prazo;
-  const imagem=async u=>createImageBitmap(await fetch(aqui(u),{signal:carga.signal}).then(r=>{if(!r.ok)throw Error(u);return r.blob()}),{premultiplyAlpha:"none",colorSpaceConversion:"none"});
+  // A luz passa pelo canvas 2D antes de ir à GPU. Usar ImageBitmap nessa etapa
+  // derrubou o processo do WebKit em tela larga; o decoder de Image evita essa passagem.
+  const imagem=async u=>{
+    const blob=await fetch(aqui(u),{signal:carga.signal}).then(r=>{if(!r.ok)throw Error(u);return r.blob()});
+    const url=URL.createObjectURL(blob);
+    try{const img=new Image();img.src=url;await img.decode();return img}
+    finally{URL.revokeObjectURL(url)}
+  };
   // Se a rede deixar um recurso pendurado, volta às fotos. Uma resposta tardia não remonta a cena.
   const [m,luz]=await Promise.race([
     Promise.all([import("../filme/quarto.js?v=3"),imagem("quarto-luz.webp?v=1"),document.fonts.load("100px Anton","TH")]),

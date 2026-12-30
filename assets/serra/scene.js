@@ -79,7 +79,7 @@
   },op);
   const cancelar=()=>{esperaLeitura.abort();clearTimeout(prazo);toque=null};
   let carregando;
-  const palco=()=>carregando??=import('./palco.js?v=15')
+  const palco=()=>carregando??=import('./palco.js?v=16')
     .then(m=>m.iniciar(()=>{cancelar();return saiuDoHash},cancelar,()=>toque!==null))
     .catch(()=>{cancelar();document.querySelector('.studio-view')?.remove()});
   if(scrollY>0 || location.hash) palco();

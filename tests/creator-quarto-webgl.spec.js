@@ -134,3 +134,21 @@ test('A cena só começa a baixar com a página pronta e cabe no próprio orçam
   // Página e cena juntas, antes da compressão. A capa do vídeo no monitor só vem na primeira rolagem.
   expect(peso,'peso da abertura com a cena').toBeLessThanOrEqual(395*1024);
 });
+
+// A integração de ImageBitmap com o canvas 2D do quarto derrubou o WebKit
+// em tela larga. A iluminação deve ser decodificada sem depender desse caminho.
+for(const [width,height] of [[1280,720],[390,844]])test('O quarto usa o decoder de imagem sem ImageBitmap a '+width,async({page})=>{
+  await page.setViewportSize({width,height});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const erros=await comWebGL(page);
+  await page.addInitScript(()=>{
+    window.chamadasBitmap=0;
+    window.createImageBitmap=()=>{window.chamadasBitmap++;throw new Error('ImageBitmap indisponível')};
+  });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/quarto-vivo/,{timeout:60000});
+  await expect(page.locator('canvas.quarto-tela')).toBeVisible();
+  await expect.poll(()=>cores(page),{timeout:40000}).toBeGreaterThan(12);
+  expect(await page.evaluate(()=>window.chamadasBitmap)).toBe(0);
+  expect(erros).toEqual([]);
+});
