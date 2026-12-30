@@ -90,12 +90,18 @@ python3 -m http.server 8080
 Para rodar os testes no Chromium:
 
 ```sh
-npm install --no-save --package-lock=false @playwright/test@1.56.1
+npm install --ignore-scripts --no-save --package-lock=false @playwright/test@1.56.1 axe-core@4.10.3
 npx playwright install chromium
 npx playwright test --config=playwright.config.cjs
 ```
 
 Não inicie o servidor manualmente enquanto roda os testes: a configuração Playwright inicia seu próprio servidor na porta 8080. A hospedagem usa o workflow `pages.yml` para publicar apenas arquivos públicos da branch `main`, depois que os testes passarem. A mesma suíte roda em pull requests destinados à `main`.
+
+A suíte Chromium inclui uma barreira automatizada de acessibilidade com axe-core,
+nos três HTMLs públicos, em 390 e 1440 px, nos temas claro e escuro. Violações
+detectadas fazem o teste falhar. Resultados inconclusivos (por exemplo, contraste
+sobre gradientes ou fotografias) ficam anotados para revisão manual; a ausência
+de violações automáticas não demonstra conformidade integral com WCAG.
 
 A checagem WebKit roda em paralelo sobre o pacote público: links oficiais sem
 JavaScript, navegação após girar a tela, recuperação do player, compartilhamento,
