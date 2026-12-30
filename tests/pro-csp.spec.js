@@ -1,6 +1,11 @@
 const {test,expect}=require('@playwright/test');
 const fs=require('node:fs/promises');
 
+// Atualize o hash CSP se o inicializador inline mudar. Ele decide filme/fotos
+// antes da primeira pintura, preserva a escolha explícita mesmo com movimento reduzido,
+// evita baixar a arte substituta enquanto o boneco carrega e aplica a folha de fotos
+// antes de medir o layout das âncoras. Os comentários ficam fora do pacote público.
+
 for(const preference of ['off','sempre']){
   test(`Modo Pro mantém a preferência ${preference} e bloqueia scripts inline inesperados`,async({page})=>{
     await page.setViewportSize({width:390,height:844});
