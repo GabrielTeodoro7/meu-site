@@ -1,5 +1,4 @@
 // Direção do Modo Pro: a rolagem conduz câmera, luz e objetos, nos dois sentidos.
-// A página continua completa sem este arquivo.
 import {abrirWebGL} from "./placa.js?v=1";
 const raiz=document.documentElement,corpo=document.body,$=(s,e=document)=>e?.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const pode=self.gtAnima;
@@ -67,16 +66,23 @@ async function ligar(){
   const tela=document.createElement("canvas");tela.className="filme-tela";tela.setAttribute("aria-hidden","true");
   const gl=abrirWebGL(tela,{alpha:false,antialias:true,depth:true});
   if(!gl)throw Error("sem WebGL");
-  const retrato=$(".pro-signature img");await retrato.decode();
-  const bmp=url=>fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.blob()}).then(b=>createImageBitmap(b,{premultiplyAlpha:"none",colorSpaceConversion:"none"}));
-  const [m,homem,relevo,telas]=await Promise.all([import("./corredor.js?v=2"),createImageBitmap(retrato,{premultiplyAlpha:"none",colorSpaceConversion:"none"}).catch(()=>retrato),bmp("assets/serra/gabriel-relevo.webp"),bmp("assets/serra/telas.webp"),document.fonts.load("100px Anton","GABRIELTEODORO")]);
-  const desenhar=await m.criarCorredor(gl,{homem,relevo,telas});
+  const carga=new AbortController();let prazo,desenhar,m;
+  try{
+    const retrato=$(".pro-signature img"),opcoes={premultiplyAlpha:"none",colorSpaceConversion:"none"};
+    const bmp=url=>fetch(url,{signal:carga.signal}).then(r=>{if(!r.ok)throw Error(url);return r.blob()}).then(b=>createImageBitmap(b,opcoes));
+    // A textura atrasada não pode tomar o lugar do retrato.
+    const [modulo,homem,relevo,telas]=await Promise.race([
+      retrato.decode().then(()=>{if(carga.signal.aborted)throw Error("cancelado");return Promise.all([import("./corredor.js?v=2"),createImageBitmap(retrato,opcoes).catch(()=>retrato),bmp("assets/serra/gabriel-relevo.webp"),bmp("assets/serra/telas.webp"),document.fonts.load("100px Anton","GABRIELTEODORO")])}),
+      new Promise((_,falhou)=>{prazo=setTimeout(()=>falhou(Error("tempo de carga")),8000)})
+    ]).finally(()=>{clearTimeout(prazo);carga.abort()});
+    m=modulo;desenhar=await m.criarCorredor(gl,{homem,relevo,telas});
+  }catch(e){gl.getExtension("WEBGL_lose_context")?.loseContext();throw e}
   tela.addEventListener("webglcontextlost",ev=>{ev.preventDefault();desligar()});
   $("main").before(tela);tela.after(iris);
   return {gl,tela,desenhar,plano:m.plano,qualidade:Math.min(1.5e6,Math.max(5e5,W*H*(devicePixelRatio>1.5?1.1:1))),media:16,nitido:false};
 }
 function desligar(){filme?.tela.remove();filme=freio=mundo.cidade=mundo.caderno=mundo.estrada=null;mundo.ligado=false;escrito.clear();raiz.classList.remove("filme","freio","boneco-espera","mundo","estrada");pedir()}
-// As cenas se montam em fatias. Depois de alguns milissegundos, a vez volta para a rolagem e os toques.
+// Cede o controle à rolagem e aos toques entre fatias da cena.
 let cedeu=0;const respiro=()=>performance.now()-cedeu<6?null:new Promise(r=>setTimeout(()=>{cedeu=performance.now();r()}));
 // Se o capítulo já está à vista, a composição do DOM sai antes e a cena entra por baixo do véu.
 async function trocarMundo(visto){
@@ -271,7 +277,6 @@ let ligando=null;
 function comecar(){
   acordar();
   if(!pode()){limpar();corte=null;raiz.classList.remove("filme","freio","boneco-espera");return}
-  // Religado no topo, o filme recomeça pelas portas.
   if(filme){if(scrollY<H*.3)T=0;filme.nitido=false;raiz.classList.toggle("freio",!!freio);raiz.classList.toggle("mundo",mundo.ligado);return}
   ligando??=ligar().then(f=>{
     filme=f;antes=performance.now();

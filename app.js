@@ -318,7 +318,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     switcher.textContent = switcher.title = moving ? "Parar animação" : "Ligar animação";
     const sheet = document.getElementById("fotos-css");
     document.documentElement.toggleAttribute("data-pro-fotos",!moving&&!!sheet?.dataset.ready);
-    if(moving)import("./assets/filme/direcao.js?v=4").catch(()=>{});
+    if(moving)import("./assets/filme/direcao.js?v=5").catch(()=>{});
     else if(!navigator.connection?.saveData && document.documentElement.dataset.fotos!=="falhou")import("./assets/pro/fotos.js?v=7").then(m=>m.preparar()).catch(()=>{});
   }
   function update(){

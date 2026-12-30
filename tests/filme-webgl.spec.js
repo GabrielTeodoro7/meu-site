@@ -159,3 +159,29 @@ test('Sem placa de vídeo o retrato fica no lugar e não baixa o corredor',async
   await expect(page.locator('.pro-signature img')).toBeVisible();
   await expect(page.locator('h1')).toBeInViewport({ratio:1});
 });
+
+test('Pro cancela texturas penduradas sem ativar a cena depois de continuar lendo',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await comWebGL(page);
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  const requested=page.waitForRequest('**/assets/serra/telas.webp');
+  await page.route('**/assets/serra/telas.webp',async route=>{
+    await gate;
+    await route.continue().catch(()=>{});
+  });
+  try{
+    await page.goto('/pro.html',{waitUntil:'domcontentloaded'});
+    await requested;
+    const cancelado=page.waitForEvent('requestfailed',{predicate:r=>r.url().endsWith('/assets/serra/telas.webp'),timeout:15000});
+    await expect(page.locator('.pro-signature img')).toBeVisible();
+    await page.locator('#panel-projetos').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+    await expect(page.locator('#projetos')).toBeInViewport();
+    await cancelado;
+    await expect(page.locator('html')).not.toHaveClass(/\bfilme\b/);
+    release();
+    await page.waitForTimeout(1200);
+    await expect(page.locator('canvas.filme-tela')).toHaveCount(0);
+    await expect(page.locator('#projetos')).toBeInViewport();
+  }finally{release()}
+});
