@@ -95,3 +95,26 @@ for(const [zone,width,hour,day] of [
     await expect(page.locator('#live-calendar')).toBeVisible();
   });
 });
+
+test.describe('Agenda no guia local',()=>{
+  test.use({timezoneId:'Asia/Tokyo'});
+  test('JARVIS deixa de anunciar um horário vencido com o painel aberto',async({page})=>{
+    await page.setViewportSize({width:320,height:680});
+    await page.clock.install({time:new Date('2026-12-08T18:00:00Z')});
+    await page.route('**/creator.json',r=>r.fulfill({json:agenda('2026-12-08T15:02:00-03:00')}));
+    await page.goto('/');
+    await page.locator('#gt-bot').press('Enter');
+    const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+    await dialog.getByText('Painel GT',{exact:true}).click();
+    const item=dialog.locator('li').filter({hasText:'Próximo horário previsto:'});
+    await expect(item).toContainText('15:02 (Brasília)');
+    await expect(item).toContainText(/Seu horário: 09\/12\/(?:20)?26,?\s+03:02/);
+    await page.clock.fastForward(125000);
+    await expect(item).toHaveCount(0,{timeout:1600});
+    await expect(dialog.getByText(/Sem horário futuro anunciado/)).toBeVisible();
+    const input=dialog.getByLabel('Sua pergunta');
+    await input.fill('Quando é a próxima live?');
+    await input.press('Enter');
+    await expect(dialog.locator('#gt-chat-log p').last()).toContainText('Sem horário futuro anunciado.');
+  });
+});
