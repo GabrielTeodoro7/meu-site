@@ -2,6 +2,14 @@ export default function initChat() {
   const chat = document.getElementById('gt-chat');
   const log = document.getElementById('gt-chat-log');
   const input = document.getElementById('gt-chat-q');
+  // A short viewport can leave the focused question clipped inside the dialog.
+  // Scroll only the dialog, preserving the page position and the typed draft.
+  window.addEventListener('resize', () => {
+    if (!chat.open || document.activeElement !== input) return;
+    const field = input.getBoundingClientRect(), box = chat.getBoundingClientRect();
+    if (field.bottom > box.bottom - 4) chat.scrollTop += field.bottom - box.bottom + 4;
+    else if (field.top < box.top + 4) chat.scrollTop += field.top - box.top - 4;
+  });
   const latestIntent = /\b(ultim\w*|recent\w*|novo|nova)\b/;
   function knownDate(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
