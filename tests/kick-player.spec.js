@@ -189,9 +189,10 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
     releaseRetry();
     await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
     await expect(live.locator('iframe')).toHaveCount(1);
-    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=3'));
+    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=4'));
     release();
     await released;
+    await live.locator('iframe').scrollIntoViewIfNeeded();
     await lateResponse;
     await page.waitForLoadState('load');
     await expect(live.locator('iframe').contentFrame().getByText('Player de teste')).toBeVisible();
@@ -222,4 +223,44 @@ for(const width of [320,390,1280])test('KICK: recuperar transmissão interrompid
   expect(requests).toBe(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   expect((await retry.boundingBox()).height).toBeGreaterThanOrEqual(44);
+});
+
+for(const width of [320,390,1280])test('KICK: desligar interrompe o player até reabrir em '+width,async({page})=>{
+  await still(page);
+  await page.setViewportSize({width,height:740});
+  let requests=0;
+  await page.route('https://player.kick.com/**',route=>route.fulfill({
+    contentType:'text/html',body:'<p>Player '+(++requests)+'</p>'
+  }));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo'),frame=live.locator('iframe');
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame.contentFrame().getByText('Player 1')).toBeVisible();
+  const stop=live.getByRole('button',{name:'Desligar player da KICK'});
+  const resume=live.getByRole('button',{name:'Reabrir player da KICK'});
+  const retry=live.getByRole('button',{name:'Recarregar player da KICK'});
+  await expect(stop).toBeVisible({timeout:1800});
+  expect((await stop.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await stop.press('Enter');
+  await expect(resume).toBeFocused();
+  await expect(resume).toHaveAttribute('aria-expanded','false');
+  await expect(retry).toBeHidden();
+  await expect(frame).toHaveCount(0);
+  await expect(live.getByRole('link',{name:'Abrir o canal na KICK'})).toHaveAttribute('href','https://kick.com/souoth');
+  await page.locator('#conteudo').scrollIntoViewIfNeeded();
+  await resume.scrollIntoViewIfNeeded();
+  // Observe a janela de 460 ms em que a rolagem poderia remontar o player.
+  await page.waitForTimeout(700);
+  await expect(frame).toHaveCount(0);
+  expect(requests).toBe(1);
+  await resume.press('Space');
+  await expect(stop).toBeFocused();
+  await expect(stop).toHaveAttribute('aria-expanded','true');
+  await expect(retry).toBeVisible();
+  await expect(frame).toHaveCount(1);
+  await frame.scrollIntoViewIfNeeded();
+  await expect(frame.contentFrame().getByText('Player 2')).toBeVisible();
+  await expect(frame).toHaveAttribute('src','https://player.kick.com/souoth?autoplay=false&muted=true');
+  expect(requests).toBe(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });

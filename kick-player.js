@@ -36,8 +36,29 @@ export function mount(section){
     frame.src=config;
     retry.focus({preventScroll:true});
   };
-  actions.append(fallback,retry);
-  panel.append(title,notice,frame,actions);
+  actions.append(fallback);
+  // Remover o iframe encerra a reprodução, inclusive se o áudio estiver ligado.
+  const toggle=document.createElement("button");
+  toggle.type="button";
+  toggle.className="btn ghost";
+  toggle.style.cssText="min-height:44px;white-space:normal;margin-bottom:12px";
+  const slot=document.createElement("div");
+  slot.id="kick-player-slot";
+  toggle.setAttribute("aria-controls",slot.id);
+  function setOpen(open){
+    toggle.setAttribute("aria-expanded",String(open));
+    toggle.textContent=open?"Desligar player da KICK":"Reabrir player da KICK";
+    if(open){
+      slot.append(frame);
+      actions.append(retry);
+    }else{
+      frame.remove();
+      retry.remove();
+    }
+  }
+  toggle.onclick=()=>setOpen(!slot.contains(frame));
+  setOpen(true);
+  panel.append(title,notice,toggle,slot,actions);
   section.append(panel);
   return title;
 }
