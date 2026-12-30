@@ -9,9 +9,16 @@ accent.onchange=()=>save("gt-accent",root.dataset.accent=accent.value);
 
 const mode=read("gt-motion-pref","on");
 root.dataset.gtMotion=mode==="sempre"||mode==="off"?mode:"on";
-const active=()=>root.hasAttribute("data-serra");
-const sync=()=>{motion.checked=active()};
-new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:["data-serra"]});
+// As preferências podem ficar prontas antes da cena e do catálogo.
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+const active=()=>root.dataset.gtMotion==="sempre"||root.dataset.gtMotion!=="off"&&!reduce.matches&&!navigator.connection?.saveData;
+const sync=()=>{
+  motion.checked=active();
+  $("anima").textContent=$("anima").title=motion.checked?"Parar animação":"Ligar animação";
+};
+reduce.addEventListener("change",sync);
+navigator.connection?.addEventListener?.("change",sync);
+new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:["data-gt-motion"]});
 sync();
 function choose(on){
   // A escolha explícita também permite ligar quando o aparelho pede menos movimento.
