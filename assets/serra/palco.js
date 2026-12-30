@@ -185,7 +185,7 @@ function quadro(agora){
 addEventListener("scroll",pedir,{passive:true});addEventListener("resize",pedir);document.addEventListener("visibilitychange",pedir);
 if(matchMedia("(pointer:fine)").matches)addEventListener("pointermove",e=>{ponteiro=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1]},{passive:true});
 
-export function iniciar(gesto,cancelar){
+export function iniciar(gesto,cancelar,pressionando){
   consumirGesto=gesto;
   const folha=document.createElement("link");folha.rel="stylesheet";folha.href=aqui("quarto.css?v=5");
   // Uma folha pendurada também deve deixar a navegação, atividades e foto do HTML.
@@ -197,7 +197,12 @@ export function iniciar(gesto,cancelar){
   folha.addEventListener("load",()=>{
     clearTimeout(prazo);
     if(!folha.isConnected)return; // A resposta tardia não deve remontar a página.
-    prepararQuarto();sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]});
+    // Não mude a posição de um controle entre pressionar e soltar.
+    function montar(){
+      if(pressionando()||$(":is(button,a,input,select,summary):active")){requestAnimationFrame(montar);return}
+      prepararQuarto();sincronizar();new MutationObserver(sincronizar).observe(raiz,{attributes:true,attributeFilter:["data-serra"]});
+    }
+    montar();
   },{once:true});
   document.head.append(folha);
   // A cena começa a baixar junto com a folha.
