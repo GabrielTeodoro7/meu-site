@@ -71,12 +71,13 @@ test('Studio editor and publication list are readable without waiting for motion
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/admin.html', {waitUntil:'domcontentloaded'});
   const content=page.locator('.studio-head,.studio-editor,.studio-preview,.studio-library');
-  await expect(content).toHaveCount(5);
+  await expect(content).toHaveCount(6);
+  await expect(page.getByRole('heading',{name:'Catálogo de vídeos'})).toBeVisible();
   const styles=await content.evaluateAll(nodes=>nodes.map(node=>{
     const style=getComputedStyle(node);
     return [style.opacity,style.animationName];
   }));
-  expect(styles).toEqual(Array.from({length:5},()=>['1','none']));
+  expect(styles).toEqual(Array.from({length:6},()=>['1','none']));
   const title=page.getByRole('textbox',{name:'Título do post'});
   await title.press('Tab');
   await expect(page.getByLabel('Data',{exact:true})).toBeFocused();

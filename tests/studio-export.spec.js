@@ -54,7 +54,7 @@ for(const width of [320,1280]){
     await page.route('https://api.github.com/**',route=>{calls++;return route.abort();});
     await page.setViewportSize({width,height:700});
     await page.goto('/admin.html');
-    const category=page.getByLabel('Categoria');
+    const category=page.locator('#post-form').getByLabel('Categoria');
     const panel=page.getByRole('region',{name:'Arquivos prontos para baixar'});
     const generate=page.getByRole('button',{name:'Gerar arquivos para baixar'});
     const markdown=page.getByRole('button',{name:'Baixar Markdown'});
