@@ -228,3 +228,67 @@ test('JARVIS mantém o texto e permite novo ditado se a criação da sessão fal
   await expect(dictate).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('opções de voz: módulo pendurado permite repetir sem duplicar os controles',async({page})=>{
+  await page.clock.install();
+  let release,requests=0;
+  const gate=new Promise(resolve=>release=resolve);
+  await page.route('**/assets/serra/voice.js?*',async route=>{
+    if(++requests===1)await gate;
+    await route.continue().catch(()=>{});
+  });
+  await page.addInitScript(()=>{
+    window.starts=0;
+    Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:class {
+      static async available(){return 'available'}
+      get processLocally(){return true}
+      start(){window.starts++}
+    }});
+  });
+  try{
+    await page.goto('/');
+    await page.locator('#gt-bot').press('Enter');
+    const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'}),input=dialog.locator('#gt-chat-q');
+    await input.fill('Como vejo os cortes?');
+    await dialog.getByRole('button',{name:'Opções de voz'}).press('Enter');
+    await expect.poll(()=>requests).toBe(1);
+    await page.clock.fastForward(8100);
+    const retry=dialog.getByRole('button',{name:'Tentar carregar opções de voz novamente'});
+    await expect(retry).toBeFocused({timeout:2000});
+    await retry.press('Enter');
+    await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toBeVisible();
+    const late=page.waitForResponse(r=>r.url().includes('/voice.js?')&&!r.url().includes('retry='));
+    release();
+    await (await late).finished();
+    await page.evaluate(()=>new Promise(r=>setTimeout(r,100)));
+    await expect(dialog.locator('.voice-tools')).toHaveCount(1);
+    await expect(input).toHaveValue('Como vejo os cortes?');
+    expect(requests).toBe(2);
+    expect(await page.evaluate(()=>window.starts)).toBe(0);
+  }finally{release()}
+});
+
+test('uma verificação de ditado travada libera a digitação e ignora resposta tardia',async({page})=>{
+  await page.clock.install();
+  await page.addInitScript(()=>{
+    window.starts=0;
+    Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:class {
+      static available(){return new Promise(r=>window.readyForSpeech=r)}
+      get processLocally(){return true}
+      start(){window.starts++}
+    }});
+  });
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'}),input=dialog.locator('#gt-chat-q');
+  await input.fill('Onde está o canal?');
+  await dialog.getByRole('button',{name:'Opções de voz'}).press('Enter');
+  await page.waitForFunction(()=>!!window.readyForSpeech);
+  await page.clock.fastForward(5100);
+  await expect(dialog.getByText(/Não foi possível verificar o ditado local/)).toBeVisible();
+  await expect(dialog.locator('.voice-trigger')).toHaveCount(0);
+  await page.evaluate(()=>window.readyForSpeech('available'));
+  await expect(dialog.getByRole('button',{name:'Ditar pergunta'})).toHaveCount(0);
+  await expect(input).toHaveValue('Onde está o canal?');
+  expect(await page.evaluate(()=>window.starts)).toBe(0);
+});

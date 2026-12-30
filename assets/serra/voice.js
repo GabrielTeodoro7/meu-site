@@ -67,9 +67,15 @@ export async function attachVoice(dialog, form, input, log) {
     window.addEventListener('pagehide',stop);
   }
   if(!Recognition?.available || !('processLocally' in Recognition.prototype)) return stopVoice;
+  let timer;
   try {
-    if(await Recognition.available({langs:['pt-BR'],processLocally:true})!=='available') return stopVoice;
-  }catch{return stopVoice}
+    const state=await Promise.race([
+      Recognition.available({langs:['pt-BR'],processLocally:true}),
+      new Promise(resolve=>{timer=setTimeout(()=>resolve('timeout'),5000)})
+    ]);
+    if(state==='timeout')notice.textContent='Não foi possível verificar o ditado local. Você pode digitar.';
+    if(state!=='available')return stopVoice;
+  }catch{return stopVoice}finally{clearTimeout(timer)}
   function cancelDictation(){
     const session=mic;
     if(!session) return;

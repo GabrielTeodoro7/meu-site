@@ -436,7 +436,12 @@ export default function initChat() {
       pending=true;
       voice.setAttribute('aria-disabled','true');
       try{
-        const module=await import('./assets/serra/voice.js?v=10'+(attempt?'&retry='+attempt:''));
+        // Só a tentativa vigente pode instalar os controles, mesmo se o módulo anterior chegar depois.
+        let timer;
+        const module=await Promise.race([
+          import('./assets/serra/voice.js?v=11'+(attempt?'&retry='+attempt:'')),
+          new Promise((_,reject)=>{timer=setTimeout(reject,8000)})
+        ]).finally(()=>clearTimeout(timer));
         stopVoice=await module.attachVoice(chat,form,input,log);
         const restore=chat.open&&document.activeElement===voice;
         voice.remove();
