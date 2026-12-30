@@ -169,3 +169,62 @@ test('uma nova pergunta interrompe a leitura anterior sem reproduzir outra por c
   await expect(dialog.getByRole('button',{name:'Parar leitura'})).toBeVisible();
   expect(await page.evaluate(()=>testSpeech.started[1].text)).toContain('Instagram');
 });
+
+test('JARVIS recupera a leitura quando o serviço local lança erro síncrono',async({page})=>{
+  await page.addInitScript(()=>{
+    window.gtReads=0;
+    for(const name of ['SpeechRecognition','webkitSpeechRecognition'])Object.defineProperty(window,name,{configurable:true,value:undefined});
+    Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text}}});
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:Object.assign(new EventTarget(),{
+      getVoices:()=>[{lang:'pt-BR',localService:true}],
+      speak:item=>{if(++window.gtReads===1)throw new Error('Serviço local indisponível');window.gtLastRead=item;},
+      cancel:()=>{}
+    })});
+  });
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  await dialog.getByRole('button',{name:'Opções de voz'}).press('Enter');
+  const listen=dialog.getByRole('button',{name:'Ouvir resposta'});
+  await listen.press('Enter');
+  await expect(dialog.getByText('Não consegui ler a resposta neste dispositivo.')).toBeVisible({timeout:1000});
+  await expect(listen).toBeVisible();
+  await listen.press('Enter');
+  await expect(dialog.getByRole('button',{name:'Parar leitura'})).toBeVisible();
+  await page.evaluate(()=>window.gtLastRead.onend());
+  await expect(listen).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('JARVIS mantém o texto e permite novo ditado se a criação da sessão falhar',async({page})=>{
+  await page.addInitScript(()=>{
+    window.gtMicCreates=0;window.gtMicStarts=0;
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:Object.assign(new EventTarget(),{getVoices:()=>[]})});
+    Object.defineProperty(window,'SpeechRecognition',{configurable:true,value:class {
+      static async available(){return 'available';}
+      constructor(){if(++window.gtMicCreates===1)throw new Error('Microfone indisponível');}
+      get processLocally(){return this.local}
+      set processLocally(v){this.local=v}
+      start(){window.gtMicStarts++;window.gtMic=this}
+      abort(){}
+    }});
+  });
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/');
+  await page.locator('#gt-bot').press('Enter');
+  const dialog=page.getByRole('dialog',{name:'J.A.R.V.I.S.'});
+  const input=dialog.getByLabel('Sua pergunta');
+  await dialog.getByRole('button',{name:'Opções de voz'}).click();
+  await input.fill('Rascunho');
+  const dictate=dialog.getByRole('button',{name:'Ditar pergunta'});
+  await dictate.click();
+  await expect(dialog.getByText('Microfone indisponível. Você pode digitar.')).toBeVisible({timeout:1000});
+  await expect(input).toHaveValue('Rascunho');
+  expect(await page.evaluate(()=>window.gtMicStarts)).toBe(0);
+  await dictate.click();
+  await page.evaluate(()=>{window.gtMic.onresult({results:[[{transcript:'Onde vejo a live?'}]]});window.gtMic.onend()});
+  await expect(input).toHaveValue('Onde vejo a live?');
+  await expect(dictate).toBeVisible();
+  expect(errors).toEqual([]);
+});
