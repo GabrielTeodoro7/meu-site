@@ -41,11 +41,32 @@ function montar(){
 // Parado, o HappyMart aparece com a turma completa.
 const turma=()=>{$('.crew [value="4"]').checked=true};
 
+let pedidoFolha,montado=false;
 function folha(){
-  let l=document.getElementById("fotos-css");
-  if(!l){l=document.createElement("link");l.id="fotos-css";l.rel="stylesheet";l.media=gtAnima()?"not all":"all";l.href=new URL("./fotos.css?v=2",import.meta.url).href;document.head.append(l)}
-  return l.sheet?Promise.resolve():new Promise(pronto=>{l.addEventListener("load",pronto,{once:true});l.addEventListener("error",pronto,{once:true})});
+  if(montado)return Promise.resolve(true);
+  if(pedidoFolha)return pedidoFolha;
+  // A folha é opcional: não bloqueia a capa nem monta quadros sem estilos.
+  pedidoFolha=new Promise(pronto=>{
+    const l=document.createElement("link");l.id="fotos-css";l.rel="stylesheet";l.media="not all";l.href=new URL("./fotos.css?v=2",import.meta.url).href;
+    const prazo=setTimeout(falhou,8000);
+    function falhou(){
+      if(!l.isConnected||l.dataset.ready)return;
+      clearTimeout(prazo);l.remove();pedidoFolha=null;raiz.dataset.fotos="falhou";pronto(false);
+    }
+    l.addEventListener("error",falhou,{once:true});
+    l.addEventListener("load",()=>{
+      if(!l.isConnected)return;
+      clearTimeout(prazo);
+      const parado=!gtAnima(),voltar=parado?marcar(true):()=>{};
+      montar();montado=true;l.dataset.ready="true";delete raiz.dataset.fotos;
+      if(parado){l.media="all";voltar();vigiar()}
+      pronto(true);
+    },{once:true});
+    document.head.append(l);
+  });
+  return pedidoFolha;
 }
+export const preparar=()=>{if(!gtAnima())turma();return folha()};
 
 // Marca o título de quem chegou por um link, ou o texto mais perto do meio da tela,
 // e devolve a página a ele depois que a altura muda. Na chegada vale o primeiro texto visível.
@@ -84,12 +105,9 @@ export async function trocar(aplicar,liga,atual){
   if(!liga){await folha();if(!atual())return;turma()}
   const voltar=marcar();
   aplicar(liga);await null; // app.js e direcao.js reagem à troca antes da medida
-  voltar();vigiar();if(atual())avisar(liga?"Animação ligada.":"Animação desligada. Agora em fotos.");
+  voltar();if(montado)vigiar();if(atual())avisar(liga?"Animação ligada.":montado?"Animação desligada. Agora em fotos.":"Animação desligada. Fotos indisponíveis.");
 }
 
-const voltar=marcar(true);montar();voltar();
-if(!gtAnima()){turma();folha()}
-vigiar();
 // Também reavalia fotos próximas se o controle pausou antes da folha carregar.
-new MutationObserver(()=>{if(!gtAnima()){turma();vigiar()}})
+new MutationObserver(()=>{if(!gtAnima()){turma();if(montado)vigiar()}})
   .observe(raiz,{attributes:true,attributeFilter:["data-gt-motion"]});

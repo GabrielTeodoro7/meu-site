@@ -5,7 +5,7 @@ module.exports=defineConfig({
   // Só fluxos com asserções independentes do motor; a suíte Chromium inteira continua obrigatória.
   testMatch:['**/creator-hotspot-anchor.spec.js','**/creator-nav-touch.spec.js','**/creator-share.spec.js','**/creator-favorites-storage.spec.js','**/creator-quarto-css-fallback.spec.js',
     '**/creator-controls-first-tap.spec.js','**/creator-motion-preference-sync.spec.js','**/creator-signal-colors.spec.js','**/creator-social-fallback.spec.js','**/creator-catalog-fallback.spec.js','**/creator-video-official-fallback.spec.js','**/live-channel-first-paint.spec.js','**/kick-player.spec.js','**/live-agenda-cross-browser.spec.js',
-    '**/pro-motion-preference-sync.spec.js','**/pro-first-paint.spec.js','**/pro-csp.spec.js','**/public-network-boundaries.spec.js','**/pro-basic-navigation.spec.js','**/pro-menu-resize.spec.js','**/jarvis-launch-feedback.spec.js','**/studio-edit-export.spec.js','**/studio-public-artifact.spec.js'],
+    '**/pro-motion-preference-sync.spec.js','**/pro-first-paint.spec.js','**/pro-photo-css-resilience.spec.js','**/pro-csp.spec.js','**/public-network-boundaries.spec.js','**/pro-basic-navigation.spec.js','**/pro-menu-resize.spec.js','**/jarvis-launch-feedback.spec.js','**/studio-edit-export.spec.js','**/studio-public-artifact.spec.js'],
   workers:1,
   retries:0,
   timeout:30000,

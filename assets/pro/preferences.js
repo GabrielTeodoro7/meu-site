@@ -43,7 +43,7 @@
     const finish = () => { if (current()) { pending = null; syncMotion(); } };
     // Pausa mesmo que as fotos não respondam.
     const timer = setTimeout(() => { expired = true; apply(); finish(); }, 1000);
-    import("./fotos.js?v=4").then(p => p.trocar(apply,on,() => current() && !expired))
+    import("./fotos.js?v=5").then(p => p.trocar(apply,on,() => current() && !expired))
       .catch(() => { if (!expired) apply(); })
       .finally(() => { clearTimeout(timer); finish(); });
   }

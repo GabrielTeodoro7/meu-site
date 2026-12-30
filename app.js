@@ -288,7 +288,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
 
   const chapters=document.querySelectorAll("#featured-projects article");
   function unpack(chapter){
-    if(!gtAnima()&&chapter.matches(".pede"))return false;
+    if(!gtAnima()&&chapter.matches(".pede")&&document.documentElement.dataset.fotos!=="falhou")return false;
     for(const pending of chapter.querySelectorAll("noscript.perto")){
       const box=document.createElement("template");
       box.innerHTML=pending.textContent;
@@ -298,7 +298,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   const waiting=near(chapters,"100%",unpack);
   // Religada a animação, o PedeON volta a precisar das telas soltas.
   if(waiting)new MutationObserver(()=>{waiting.unobserve(chapters[0]);waiting.observe(chapters[0])})
-    .observe(document.documentElement,{attributes:true,attributeFilter:["data-gt-motion"]});
+    .observe(document.documentElement,{attributes:true,attributeFilter:["data-gt-motion","data-fotos"]});
 
   // A single, scroll-driven camera. Read all bounds before changing any layer.
   const hero = document.querySelector(".hero");
@@ -311,9 +311,9 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   function stage(moving){
     switcher.textContent = switcher.title = moving ? "Parar animação" : "Ligar animação";
     const sheet = document.getElementById("fotos-css");
-    if(sheet)sheet.media = moving ? "not all" : "all";
+    if(sheet?.dataset.ready)sheet.media = moving ? "not all" : "all";
     if(moving)import("./assets/filme/direcao.js?v=4").catch(()=>{});
-    else if(!navigator.connection?.saveData)import("./assets/pro/fotos.js?v=4").catch(()=>{});
+    else if(!navigator.connection?.saveData && document.documentElement.dataset.fotos!=="falhou")import("./assets/pro/fotos.js?v=5").then(m=>m.preparar()).catch(()=>{});
   }
   function update(){
     frame = 0;
