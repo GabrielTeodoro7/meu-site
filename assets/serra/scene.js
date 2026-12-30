@@ -65,10 +65,22 @@
     saiuDoHash=location.hash;
   }
   for(const t of ["wheel","touchmove","keydown"])addEventListener(t,saiuDoDestino,{passive:true,signal:esperaLeitura.signal});
-  const cancelar=()=>esperaLeitura.abort();
+  // Um toque pode começar antes de o módulo do quarto chegar.
+  let toque=null,prazo;
+  const op={capture:true,passive:true,signal:esperaLeitura.signal};
+  addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||!e.target.closest?.("button,a,input,select,summary"))return;
+    clearTimeout(prazo);toque=e.pointerId;
+    prazo=setTimeout(()=>toque=null,5000);
+  },op);
+  for(const t of ["pointerup","pointercancel","blur"])addEventListener(t,e=>{
+    if(t==="blur"?e.target!==window:e.pointerId!==toque)return;
+    clearTimeout(prazo);prazo=setTimeout(()=>toque=null,50);
+  },op);
+  const cancelar=()=>{esperaLeitura.abort();clearTimeout(prazo);toque=null};
   let carregando;
-  const palco=()=>carregando??=import('./palco.js?v=14')
-    .then(m=>m.iniciar(()=>{cancelar();return saiuDoHash},cancelar))
+  const palco=()=>carregando??=import('./palco.js?v=15')
+    .then(m=>m.iniciar(()=>{cancelar();return saiuDoHash},cancelar,()=>toque!==null))
     .catch(()=>{cancelar();document.querySelector('.studio-view')?.remove()});
   if(scrollY>0 || location.hash) palco();
   else {
