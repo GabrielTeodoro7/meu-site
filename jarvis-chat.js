@@ -56,10 +56,18 @@ export default function initChat() {
       return 'Não consegui acessar seus recordes neste navegador.';
     }
   }
+  const gameHref = 'pro.html#projeto-deu-bicho';
+  const gameIntent = /\b(deu[ -]*bicho|happy[ -]*mart|guaxin(?:im|ins)|gateon games)\b/;
+  const gameStatus = /\b(baix\w*|download|lanc\w*|disponivel|jogar|data|quando|sai|sair)\b/;
+  const gameTeam = /\b(jogadores?|equipe|cooperativo|coop|multiplayer|bots?|sozinho|quantas pessoas|quantos podem jogar|quantos itens)\b/;
+  const gameFollowUp = /^(?:e )?(?:(?:ja )?(?:da (?:pra|para)|posso) (?:baixar|jogar)|quantos (?:jogadores|podem jogar|itens)|quantas pessoas|quando (?:vai )?(?:lanca|lancar|sai|sair|estreia)|(?:qual (?:a |o )?)?(?:data de lancamento|lancamento)|como funciona)[?!. ]*$/;
+  const gameIntro = 'DEU BICHO! é um jogo de terror cooperativo em desenvolvimento pela GATEON Games, com C++ e Unreal Engine 5.5. No HappyMart, a equipe de guaxinins coleta os itens da missão e procura a saída.';
   const intents = [
     [/\b(animac\w*|movimento|efeitos visuais|preferencias|personalizar|cor de destaque)\b/, 'Em Personalizar experiência você pode desligar as animações e escolher a cor do site. A escolha fica só neste dispositivo.', '#gt-customize', 'Abrir preferências'],
     [/\b(parcer\w*|collabs?|patrocin\w*|publi)\b/, 'Em Parcerias e collabs você encontra o contato para propor uma ação, live ou projeto com o Universo GT.', '#parcerias', 'Ver Parcerias'],
-    [/\b(pede\s?on|gateon|gation)\b/, 'O PedeON by GATEON é um projeto de pedidos para restaurantes. Tem um protótipo demonstrativo e um painel conectado ao Supabase para cardápio e pedidos. Está em desenvolvimento, sem lançamento comercial.', 'pro.html#projeto-pedeon', 'Ver PedeON no Modo Pro'],
+    [gameIntent, gameIntro, gameHref, 'Ver DEU BICHO! no Modo Pro'],
+    [/\bpede\s?on\b/, 'O PedeON by GATEON é um projeto de pedidos para restaurantes. Tem um protótipo demonstrativo e um painel conectado ao Supabase para cardápio e pedidos. Está em desenvolvimento, sem lançamento comercial.', 'pro.html#projeto-pedeon', 'Ver PedeON no Modo Pro'],
+    [/\b(gateon|gation)\b/, 'GATEON é a marca empresarial em construção do Gabriel Teodoro. Entre seus projetos estão o PedeON, voltado a pedidos de restaurantes, e a GATEON Games, responsável pelo jogo DEU BICHO! Não é um anúncio de lançamento comercial.', 'pro.html#projetos', 'Ver projetos da GATEON'],
     [/\b(launch\s?control)\b/, 'O LaunchControl organiza pedidos de manutenção e orçamentos entre clientes, oficinas e fornecedores. O back-end usa Java e Spring Boot.', 'pro.html#projeto-launchcontrol', 'Ver LaunchControl no Modo Pro'],
     [/\b(aprimore)\b/, 'O Aprimore 6.0 reúne atividades, rotina escolar e recursos de acessibilidade. A plataforma usa React 19, TypeScript, TanStack Start e Supabase.', 'pro.html#projeto-aprimore', 'Ver Aprimore no Modo Pro'],
     [/\b(acend[ea]r? o palco|jogo do palco|quebra-cabeca do palco)\b|^palco[?!. ]*$/, stageRules, stageHref, 'Jogar Acende o Palco'],
@@ -91,6 +99,15 @@ export default function initChat() {
   const partnerWhat = /\b(o que|quais dados|quais informacoes|como preparar)\b/;
   const partnerFollowUp = /^(?:e )?(?:onde (?:eu )?(?:mando|envio)|qual (?:o )?(?:contato|perfil|canal)|o que (?:eu )?(?:mando|envio)|como preparar(?: a proposta)?)[?!. ]*$/;
   const threads = {
+    [gameHref]: {
+      ask:gameIntro,
+      options:['Quantos jogadores?', 'Já dá para baixar?'],
+      detail(key) {
+        if (gameTeam.test(key)) return 'O Modo Pro demonstra a regra de meta e ameaça para um a quatro jogadores, numa partida sem bots. Isso não confirma que o multiplayer ou o jogo completo estejam publicados.';
+        if (gameStatus.test(key)) return 'O projeto está em desenvolvimento. Ainda não tenho uma data de lançamento nem uma versão pública confirmada para baixar. Confira o estudo no Modo Pro.';
+        return gameIntro;
+      },
+    },
     '#parcerias': {
       ask:'Quer achar o canal oficial ou saber o que mandar na proposta?',
       options:['Onde mando?', 'O que mando?'],
@@ -318,14 +335,20 @@ export default function initChat() {
       (topic === '#conteudo' && /\b(salvos|favoritos|quantos clipes)\b/.test(key)) ||
       (topic === '#gt-arcade' && memoryFollowUp.test(key)) ||
       (topic === '#parcerias' && partnerFollowUp.test(key)) ||
-      (topic === '#resenha' && latestIntent.test(key));
-    const topicShortcut = (topic === '#parcerias' && partnerFollowUp.test(key)) || (topic === stageHref && stageRecord.test(key));
-    const hit = (topicShortcut ? current : null) ||
-      intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
+      (topic === '#resenha' && latestIntent.test(key)) ||
+      (topic === gameHref && gameFollowUp.test(key));
+    const topicShortcut = (topic === '#parcerias' && partnerFollowUp.test(key)) ||
+      (topic === stageHref && stageRecord.test(key)) || (topic === gameHref && gameFollowUp.test(key));
+    // Uma live sobre o jogo continua sendo uma pergunta da agenda, não do lançamento.
+    const gameLive = gameIntent.test(key) && /\b(lives?|ao vivo|transmiss\w*|agenda)\b/.test(key) &&
+      !/\b(lanc\w*|baix\w*|download|parcer\w*|collabs?|patrocin\w*)\b/.test(key);
+    const hit = (gameLive ? intents.find(row => row[2] === '#aovivo') : null) ||
+      (topicShortcut ? current : null) || intents.find(([pattern]) => pattern.test(key)) || (sameTopic ? current : null);
     const href = hit?.[2];
     const thread = threads[href];
     const memory = href === '#gt-arcade' && (memoryIntent.test(key) || (recordIntent.test(key) && /\b(classico|desafio|rapido)\b/.test(key)) || (topic === href && memoryFollowUp.test(key)));
-    const requestedDetail = href === '#aovivo' ? /\b(tem|esta|ta|rolando|agora|agenda|quando|horas|horario|canais|onde|quais)\b/.test(key) :
+    const requestedDetail = href === gameHref ? gameStatus.test(key) || gameTeam.test(key) :
+      href === '#aovivo' ? /\b(tem|esta|ta|rolando|agora|agenda|quando|horas|horario|canais|onde|quais)\b/.test(key) :
       href === '#conteudo' ? videoIntent.test(key) || savedIntent.test(key) || /\b(tem|quantos)\b/.test(key) :
       href === '#parcerias' ? partnerWhere.test(key) || partnerWhat.test(key) || partnerFollowUp.test(key) :
       href === '#gt-arcade' && (memory || recordIntent.test(key) || /\breflexo\b/.test(key));
@@ -341,7 +364,8 @@ export default function initChat() {
       msg = latestHeading ? 'A publicação mais recente na Resenha é “' + latestHeading.textContent + '”.' :
         latest ? 'Ainda não consegui confirmar qual é a publicação mais recente. Confira na Resenha.' : hit[1];
       if (href === '#resenha' && !latest) suggestions = ['Qual a última publicação?'];
-      if (href === 'pro.html') suggestions = ['PedeON', 'Aprimore', 'LaunchControl'];
+      if (href === 'pro.html') suggestions = ['PedeON', 'Aprimore', 'LaunchControl', 'DEU BICHO!'];
+      if (href === 'pro.html#projetos') suggestions = ['PedeON', 'DEU BICHO!'];
     } else {
       msg = /^(oi|ola|e ai|salve|fala)[?!. ]*$/.test(key) ?
         'Salve! O que você tá a fim de fazer por aqui?' :
