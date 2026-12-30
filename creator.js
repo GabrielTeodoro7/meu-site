@@ -115,8 +115,10 @@ function url(value,platform){try{const u=new URL(value);if(u.protocol!=="https:"
 function link(name,href,primary=false){const a=node("a",name+" ↗","btn "+(primary?"primary":"ghost"));a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
 const labels={kick:"KICK",youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",twitch:"Twitch"},cats={games:"Games",fe:"Fé",lifestyle:"Lifestyle",resenha:"Resenha"};
 let config={},posts=[],filter="todos",timer,clipsKnown=false,feedReady=false,configPending=true,postsPending=true;
-const savedKey="gt-saved-v1";
-let saved=new Set(),savedStore,savedOnlyHere=false;
+const savedKey="gt-saved-v1",limit=node("p","Limite de 500 favoritos. Remova um para salvar outro.");
+limit.role="alert";
+const favorites=()=>$("creator-feed").querySelectorAll("[data-save-content]");
+let saved=new Set(),savedStore,tabOnly=false;
 const savedNotice="A lista fica só nesta aba. O navegador não deixou guardar os favoritos.";
 function readSaved(){
   try{
@@ -132,10 +134,11 @@ window.addEventListener("storage",event=>{
   if(!savedStore||event.storageArea!==savedStore||(event.key!==savedKey&&event.key!==null))return;
   saved=readSaved();
   if(filter==="salvos"){repaint();return}
-  syncVisibleFavorites();
+  syncSaved();
 });
-function syncVisibleFavorites(){
-  document.querySelectorAll("#creator-feed [data-save-content]").forEach(button=>{
+function syncSaved(){
+  limit.remove();
+  favorites().forEach(button=>{
     const card=button.closest("[data-content-key]");
     syncFavorite(button,saved.has(card.dataset.contentKey));
   });
@@ -195,7 +198,7 @@ const pending=configPending?"Carregando vídeos…":postsPending?"Carregando pub
 const summary=count?" "+count+" "+(count===1?"resultado":"resultados")+(pending?" · "+pending:!clipsKnown?" · Catálogo incompleto.":""):
   pending?" "+pending:
   !clipsKnown?" Não foi possível carregar o catálogo completo.":term?" Nenhum resultado para a busca.":" Nenhum conteúdo nesta lista.";
-const label=((scope?scope+":":"")+summary).trim()+(savedOnlyHere?" "+savedNotice:"");
+const label=((scope?scope+":":"")+summary).trim()+(tabOnly?" "+savedNotice:"");
 if(status.textContent!==label)status.textContent=label;
 function showAllButton(label="Ver todos os conteúdos"){
   const all=node("button",label,"btn ghost");
@@ -248,22 +251,23 @@ favorite.dataset.saveContent="";
 favorite.setAttribute("aria-label","Salvar: "+p.title);
 syncFavorite(favorite,saved.has(k));
 favorite.onclick=()=>{
+  limit.remove();
   if(saved.has(k))saved.delete(k);
   else if(saved.size<500)saved.add(k);
-  else return;
+  else return e.append(limit);
   const storage=savedStore;
   try{storage?.setItem(savedKey,JSON.stringify([...saved]))}catch{savedStore=undefined;}
-  if(!savedStore&&!savedOnlyHere){
-    savedOnlyHere=true;
+  if(!savedStore&&!tabOnly){
+    tabOnly=true;
     if(filter!=="salvos")status.textContent+=" "+savedNotice;
-    if(storage)syncVisibleFavorites();
+    if(storage)syncSaved();
   }
   if(filter!=="salvos"){syncFavorite(favorite,saved.has(k));return;}
   const hadFocus=document.activeElement===favorite;
-  const position=Array.from(root.querySelectorAll("[data-save-content]")).indexOf(favorite);
+  const position=Array.from(favorites()).indexOf(favorite);
   cards();
   if(hadFocus){
-    const remaining=root.querySelectorAll("[data-save-content]");
+    const remaining=favorites();
     const next=remaining[Math.min(position,remaining.length-1)]||document.querySelector('[data-filter="salvos"]');
     next?.focus();
   }
@@ -613,7 +617,7 @@ function repaint(){
     const updated=controlIndex<0?null:Array.from(feed.children).find(e=>e.dataset.contentKey===card.dataset.contentKey);
     let control=updated?.querySelectorAll(controls)[controlIndex];
     if(!control&&savedPosition>=0){
-      const remaining=feed.querySelectorAll("[data-save-content]");
+      const remaining=favorites();
       control=remaining[Math.min(savedPosition,remaining.length-1)]||document.querySelector('[data-filter="salvos"]');
     }
     (control||search).focus({preventScroll:true});
