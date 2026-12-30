@@ -8,7 +8,16 @@ for(const width of [320,390,820])test('Creator header does not move the hero whe
     await page.goto('/',{waitUntil:'commit'});
     const hero=page.locator('main');
     await expect(hero).toBeVisible();
-    await page.evaluate(()=>document.fonts.ready);
+    // Com o script defer retido, fonts.ready pode esperar pela página inteira.
+    // Carregue e confira cada fonte antes de comparar a posição do conteúdo.
+    const fonts=await page.evaluate(async()=>{
+      const faces=[...document.fonts];
+      await Promise.all(faces.map(face=>face.load()));
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return faces.map(face=>[face.family,face.status]);
+    });
+    expect(fonts).toContainEqual(['Anton','loaded']);
+    expect(fonts.every(([,status])=>status==='loaded')).toBe(true);
     const before=(await hero.boundingBox()).y;
     release();
     await expect(page.locator('.creator-header')).toHaveAttribute('data-menu-ready','');
@@ -32,7 +41,8 @@ test('Creator keeps an open native menu usable while the site script arrives',as
     const faith=native.getByRole('link',{name:'Fé',exact:true});
     await faith.focus();
     release();
-    // This element becomes interactive only after Creator finishes wiring the header.
+    // Personalizar já funciona antes do catálogo. Aguarde o script defer do menu.
+    await page.waitForLoadState('domcontentloaded');
     await page.getByRole('button',{name:'Personalizar experiência'}).click();
     await page.keyboard.press('Escape');
     await expect(header).not.toHaveAttribute('data-menu-ready','');
