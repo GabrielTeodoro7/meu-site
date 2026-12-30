@@ -3,7 +3,7 @@
 const tabs=[...document.querySelectorAll("[data-tab]")], panels=[...document.querySelectorAll(".panel")], menu=document.getElementById("menu-toggle"), nav=document.getElementById("site-nav");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 function closeMenu(){nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}
-// Switch focus and visibility together, before CSS hides the previous control.
+// Move o foco antes de ocultar o menu.
 const compactMenu=matchMedia("(max-width:1200px)"), header=nav.closest(".topbar");
 const liveLink=document.getElementById("pro-live-link");
 function updateMenuLayout({matches:compact}){
@@ -36,15 +36,13 @@ function focusPanelHeading(panel){
 function showTab(name,scroll,keyboard=false){
   const panel=panels.find(p=>p.id==="panel-"+name);
   if(!panel)return;
-  // The full portfolio stays in document order, including without scripts.
-  // Only the legacy Creator handoff is conditional.
+  // Só a passagem ao Creator é condicional.
   const handoff = document.getElementById("panel-aovivo");
   handoff.hidden = panel !== handoff;
   closeMenu();
   if(scroll){
     if(location.hash!=="#"+name)history.pushState(null,"","#"+name);
-    // Keyboard jumps and distant destinations go straight to the target. A long
-    // smooth jump through lazy content can leave the focused heading off screen.
+    // Saltos distantes e por teclado mantêm o título visível.
     const near = Math.abs(panel.getBoundingClientRect().top) < 1.8 * innerHeight;
     const animate = near && !keyboard && gtAnima();
     panel.scrollIntoView({behavior:animate?"smooth":"instant",block:"start"});
@@ -114,8 +112,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   }
   document.body.classList.add("enhanced");
   document.body.classList.toggle("tracking",gtAnima());
-  // Resolve explicit project jumps synchronously. Hashchange otherwise races
-  // the next Tab key and restores focus to a heading the reader already left.
+  // Resolva o link antes do próximo Tab para não roubar o foco.
   for (const link of document.querySelectorAll('a[href^="#projeto-"]')) {
     link.addEventListener("click", event=>{
       if(event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
@@ -125,8 +122,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     });
   }
   if(!showHash())showTab("sobre",false);
-  // Track the original bookmark only while the reader stays on it. Wait for
-  // layout before observing earlier feeds.
+  // Preserve a âncora inicial até as fontes e o layout chegarem.
   const landing = document.activeElement;
   const fragment = location.hash;
   const initialY = scrollY;
@@ -141,7 +137,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     });
   addEventListener("hashchange",()=>{if(!showHash()&&!location.hash)showTab("sobre",false)});
 
-  // Changing a demo never sends a request or stores any data.
+  // Demonstrações locais, sem envio de dados.
   for(const figure of document.querySelectorAll(".study")){
     const button = figure.querySelector(".simulate");
     const caption = figure.querySelector(".demo-caption");
@@ -158,7 +154,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     button.hidden = false;
   }
 
-  // Controles do capítulo Aprimore: mesmas opções e limites do painel original.
+  // Controles de acessibilidade do Aprimore.
   const access=document.querySelector(".acesso"), board=access.closest(".study");
   access.hidden=false;
   access.addEventListener("input",({target})=>{
@@ -168,7 +164,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
     }else board.classList.toggle(target.value,target.checked);
   });
 
-  // Scroll, keyboard shortcuts and explicit fragments share one set of requests.
+  // Uma só busca para rolagem, teclado e links.
   for (const [id,load] of [["repo-search",loadProjects],["post-search",loadPosts]]) {
     const search=document.getElementById(id);
     search.addEventListener("focus",()=>load(),{once:true});
@@ -182,8 +178,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
         if(target===reposEl)loadProjects();
         if(target===postsEl)loadPosts();
       }
-    // A destination just below an empty feed must not request the feed
-    // behind the fixed navigation bar and push that destination away.
+    // Não carregue a lista atrás do cabeçalho e desloque o destino.
     }, {rootMargin:"-80px 0px 0px"});
     positioned.then(()=>{
       lazy.observe(reposEl);
@@ -300,27 +295,37 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
   if(waiting)new MutationObserver(()=>{waiting.unobserve(chapters[0]);waiting.observe(chapters[0])})
     .observe(document.documentElement,{attributes:true,attributeFilter:["data-gt-motion","data-fotos"]});
 
-  // A single, scroll-driven camera. Read all bounds before changing any layer.
+  // Uma câmera: leia as medidas antes de mover cenas.
   const hero = document.querySelector(".hero");
   const ascent = document.querySelector(".ascent");
   const scenes = new Set();
   const stages = [...document.querySelectorAll("[data-scene]")];
   const switcher = document.getElementById("anima");
   let frame = 0, pointer = 0;
+  // Registre o gesto mesmo antes de carregar fotos.js.
+  let gesto;
+  for(const t of ["pointerdown","pointerup","pointercancel","blur"])addEventListener(t,e=>{
+    if(document.getElementById("fotos-css")?.dataset.ready|| (t==="blur"?e.target!==window:!e.isPrimary))return;
+    if(t==="pointerdown"){
+      gesto?.removeAttribute("data-pro-gesto");
+      gesto=e.target.closest?.("button,a,input,select,summary,label");
+    }
+    if(gesto)gesto.dataset.proGesto=(t==="pointerdown"?"p":t==="pointerup"?"s":"c")+performance.now();
+  },true);
+
   // Com animação entra a direção do filme. Sem ela, a mesma história vem em fotos.
   function stage(moving){
     switcher.textContent = switcher.title = moving ? "Parar animação" : "Ligar animação";
     const sheet = document.getElementById("fotos-css");
     if(sheet?.dataset.ready)sheet.media = moving ? "not all" : "all";
     if(moving)import("./assets/filme/direcao.js?v=4").catch(()=>{});
-    else if(!navigator.connection?.saveData && document.documentElement.dataset.fotos!=="falhou")import("./assets/pro/fotos.js?v=5").then(m=>m.preparar()).catch(()=>{});
+    else if(!navigator.connection?.saveData && document.documentElement.dataset.fotos!=="falhou")import("./assets/pro/fotos.js?v=6").then(m=>m.preparar()).catch(()=>{});
   }
   function update(){
     frame = 0;
     const h = window.innerHeight;
     const moving = gtAnima();
-    // A pending scroll frame can observe a media change before its event.
-    // Reconcile the animation state in that same frame, even if delivery lags.
+    // Reconcilie a preferência mesmo se o evento chegar depois.
     if (document.body.classList.contains("tracking") !== moving) setTracking(moving);
     const selected = panels.filter(p=>!p.hidden && p.getBoundingClientRect().top<=h*.36).pop();
     const visible = moving ? [...scenes].map(scene=>{
@@ -347,8 +352,7 @@ document.addEventListener("focusin",e=>{if(!nav.contains(e.target)&&!menu.contai
         const delta = (h*.5 - (box.top+box.height*.5))/(h+box.height);
         scene.style.setProperty("--depth",delta.toFixed(4));
         if (object) {
-          // A case can exceed one screen on a phone. Synchronize with the
-          // physical study, so it assembles while it is actually in view.
+          // Sincronize com o estudo, não com a seção inteira.
           const center = (h - object.top - object.height*.5)/h;
           const progress = Math.min(1,Math.max(0,center));
           const t = progress*progress*(3-2*progress);
