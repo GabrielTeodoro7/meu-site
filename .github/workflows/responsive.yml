@@ -27,7 +27,7 @@ jobs:
           node-version: '22'
       - name: Testar verificações de publicação
         run: python3 -m unittest discover -s .github/scripts
-      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npm install --ignore-scripts --no-save --package-lock=false @playwright/test@1.56.1 axe-core@4.10.3
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --config=playwright.config.cjs
   webkit:
