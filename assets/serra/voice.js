@@ -32,7 +32,7 @@ export async function attachVoice(dialog, form, input, log) {
     function stop(){
       if(!reading)return;
       finish(); // A late callback from this utterance must not affect a new one.
-      synth.cancel();
+      try{synth.cancel()}catch{notice.textContent='Não consegui interromper a leitura neste dispositivo.'}
     }
     stopReading=stop;
     const read = control('Ouvir resposta',()=>{
@@ -40,18 +40,24 @@ export async function attachVoice(dialog, form, input, log) {
       const voice=localVoice();
       const answer=log.querySelector('p:not(.gt-ask):last-of-type');
       if(!dialog.open || document.hidden || !answer || !voice || mic) return;
-      const speech=new SpeechSynthesisUtterance(answer.firstChild.textContent);
-      speech.lang='pt-BR';
-      speech.voice=voice;
-      speech.onend=()=>{if(reading===speech)finish()};
-      speech.onerror=()=>{
-        if(reading!==speech)return;
-        finish();
+      try{
+        const speech=new SpeechSynthesisUtterance(answer.firstChild.textContent);
+        speech.lang='pt-BR';
+        speech.voice=voice;
+        speech.onend=()=>{if(reading===speech)finish()};
+        speech.onerror=()=>{
+          if(reading!==speech)return;
+          finish();
+          notice.textContent='Não consegui ler a resposta neste dispositivo.';
+        };
+        reading=speech;
+        notice.textContent='';
+        read.textContent='Parar leitura';
+        synth.speak(speech);
+      }catch{
+        stop();
         notice.textContent='Não consegui ler a resposta neste dispositivo.';
-      };
-      reading=speech;
-      read.textContent='Parar leitura';
-      synth.speak(speech);
+      }
     });
     const refresh=()=>{read.hidden=!localVoice();read.style.display=read.hidden?'none':''};
     refresh();
@@ -74,10 +80,13 @@ export async function attachVoice(dialog, form, input, log) {
   const dictate=control('Ditar pergunta',()=>{
     if(reading || !dialog.open || document.hidden) return;
     if(mic){cancelDictation();return}
-    const session=new Recognition();
-    session.lang='pt-BR';
-    session.processLocally=true;
-    if(session.processLocally!==true) return;
+    let session;
+    try{
+      session=new Recognition();
+      session.lang='pt-BR';
+      session.processLocally=true;
+      if(session.processLocally!==true)throw new Error('local-only');
+    }catch{notice.textContent='Microfone indisponível. Você pode digitar.';return}
     mic=session;
     session.onresult=event=>{
       if(dialog.open && !document.hidden && session===mic){
