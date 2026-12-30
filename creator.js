@@ -119,13 +119,18 @@ const savedKey="gt-saved-v1";
 let saved=new Set(),savedStore,savedOnlyHere=false;
 const savedNotice="A lista fica só nesta aba. O navegador não deixou guardar os favoritos.";
 function readSaved(){
-  const value=JSON.parse(savedStore?.getItem(savedKey)||"[]");
-  return new Set(Array.isArray(value)?value.filter(v=>typeof v==="string").slice(0,500):[]);
+  try{
+    savedStore=localStorage;
+    const v=JSON.parse(savedStore.getItem(savedKey)??"[]");
+    if(Array.isArray(v)&&v.length<=500&&v.every(k=>typeof k==="string"))return new Set(v);
+  }catch{}
+  savedStore=undefined;
+  return saved;
 }
-try{savedStore=localStorage;saved=readSaved()}catch{}
+saved=readSaved();
 window.addEventListener("storage",event=>{
   if(!savedStore||event.storageArea!==savedStore||(event.key!==savedKey&&event.key!==null))return;
-  try{saved=readSaved()}catch{return}
+  saved=readSaved();
   if(filter==="salvos"){repaint();return}
   syncVisibleFavorites();
 });
