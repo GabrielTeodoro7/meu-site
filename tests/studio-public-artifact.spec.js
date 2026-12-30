@@ -10,6 +10,8 @@ test('a versão pública do Studio exporta sem pedir token nem gravar no GitHub'
   try{
     execFileSync('bash',['.github/scripts/build_public_site.sh',dir]);
     await page.route('**/admin.html',route=>route.fulfill({path:join(dir,'admin.html'),contentType:'text/html; charset=utf-8'}));
+    await page.route('**/creator-admin.js?*',route=>route.fulfill({path:join(dir,'creator-admin.js'),contentType:'text/javascript; charset=utf-8'}));
+    await page.route('**/studio-catalog.js?*',route=>route.fulfill({path:join(dir,'studio-catalog.js'),contentType:'text/javascript; charset=utf-8'}));
     const unexpected=[];
     page.on('pageerror',error=>unexpected.push(error.message));
     await page.route('https://api.github.com/**',route=>{unexpected.push(route.request().method());return route.abort();});
@@ -32,6 +34,16 @@ test('a versão pública do Studio exporta sem pedir token nem gravar no GitHub'
     expect(JSON.parse(await readFile(await (await config).path(),'utf8')).nextLive.title).toBe('Agenda de teste');
     await expect(page.locator('#cfg-live-title')).toHaveValue('Agenda de teste');
     await page.locator('#creator-settings').evaluate(form=>form.requestSubmit());
+    await expect(page.locator('#cfg-live-title')).toHaveValue('Agenda de teste');
+    await page.getByText('Preparar vídeo para o catálogo',{exact:true}).click();
+    const entry=page.locator('#catalog-entry');
+    await entry.getByLabel('Título do vídeo').fill('Teste de catálogo');
+    await entry.getByLabel('Link do vídeo').fill('https://youtu.be/abc123DEF45');
+    await entry.getByLabel('Data do vídeo').fill('2026-12-30');
+    const clip=page.waitForEvent('download');
+    await entry.getByRole('button',{name:'Baixar entrada de vídeo'}).click();
+    expect(JSON.parse(await readFile(await (await clip).path(),'utf8'))).toEqual({title:'Teste de catálogo',url:'https://youtu.be/abc123DEF45',category:'games',date:'2026-12-30'});
+    await expect(entry.getByRole('status')).toContainText('Nada foi publicado');
     await expect(page.locator('#cfg-live-title')).toHaveValue('Agenda de teste');
     expect(unexpected).toEqual([]);
   }finally{rmSync(dir,{recursive:true,force:true});}

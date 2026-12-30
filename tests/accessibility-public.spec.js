@@ -26,7 +26,10 @@ for(const colorScheme of ['light','dark']){
         await page.goto('/'+path);
         await expect(page.locator('html')).toHaveAttribute('data-theme',colorScheme);
         if(path==='index.html')await expect(page.locator('#live-status')).not.toHaveText('Consultando agenda…');
-        if(path==='admin.html')await expect(page.locator('#studio-posts')).not.toHaveText('Carregando…');
+        if(path==='admin.html'){
+          await expect(page.locator('#studio-posts')).not.toHaveText('Carregando…');
+          await page.getByText('Preparar vídeo para o catálogo',{exact:true}).click();
+        }
         // Inject only through the local test browser, without changing the site's CSP.
         await page.evaluate(source);
         const result=await page.evaluate(()=>axe.run({

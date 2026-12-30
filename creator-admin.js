@@ -138,4 +138,28 @@ form.addEventListener("submit",async e=>{e.preventDefault();if(!loaded||pendingC
   status.textContent="Os canais ou a agenda mudaram no GitHub. Baixe suas alterações e, quando quiser, carregue a versão encontrada para revisar. Nada foi publicado.";
   resolve.focus({preventScroll:true});
   return;
-}const data=configFile(old,changes);const content=btoa(Array.from(new TextEncoder().encode(data),b=>String.fromCharCode(b)).join(""));await api(path,"PUT",{message:"Atualizar canais e agenda Creator",content,sha:file.sha,branch:"main"});loaded=JSON.parse(data);lastConfigForm=submittedForm;syncConfigLeaveGuard();status.textContent="Configuração salva. A página pública será atualizada pelo deploy.";}catch(err){status.textContent="Não foi possível salvar: "+err.message;}finally{token="";headers.Authorization="";button.disabled=Boolean(pendingConfig);}});})();
+}const data=configFile(old,changes);const content=btoa(Array.from(new TextEncoder().encode(data),b=>String.fromCharCode(b)).join(""));await api(path,"PUT",{message:"Atualizar canais e agenda Creator",content,sha:file.sha,branch:"main"});loaded=JSON.parse(data);lastConfigForm=submittedForm;syncConfigLeaveGuard();status.textContent="Configuração salva. A página pública será atualizada pelo deploy.";}catch(err){status.textContent="Não foi possível salvar: "+err.message;}finally{token="";headers.Authorization="";button.disabled=Boolean(pendingConfig);}});
+const clip=$("catalog-entry");
+if(clip){
+  const button=clip.querySelector("button"),feedback=clip.querySelector('[role="status"]');
+  const snapshot=()=>JSON.stringify([...new FormData(clip)]);
+  let pending=false,attempt=0;
+  clip.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(pending)return;
+    const initial=snapshot();
+    pending=true;button.setAttribute("aria-disabled","true");
+    feedback.textContent="Preparando exportação…";
+    let timeout;
+    try{
+      const module=await Promise.race([
+        import("./studio-catalog.js?v=1"+(attempt?"&retry="+attempt:"")),
+        new Promise((_,reject)=>{timeout=setTimeout(reject,8000)})
+      ]);
+      if(snapshot()!==initial){feedback.textContent="Campos alterados. Confira e tente novamente.";return;}
+      module.downloadVideo(clip,(pendingConfig||loaded)?.videos);
+    }catch{attempt++;feedback.textContent="Não foi possível preparar o vídeo. Tente novamente.";}
+    finally{clearTimeout(timeout);pending=false;button.removeAttribute("aria-disabled");}
+  });
+}
+})();
