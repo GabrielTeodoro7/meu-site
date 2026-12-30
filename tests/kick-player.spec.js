@@ -171,7 +171,8 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
   });
   await page.route('https://player.kick.com/**',route=>route.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'}));
   try{
-    await page.goto('/#aovivo');
+    // O primeiro import fica retido pelo teste. Aguarde load só depois de soltá-lo.
+    await page.goto('/#aovivo',{waitUntil:'domcontentloaded'});
     await expect.poll(()=>attempts).toBe(1);
     await page.clock.fastForward(8100);
     const live=page.locator('#aovivo');
@@ -192,6 +193,8 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
     release();
     await released;
     await lateResponse;
+    await page.waitForLoadState('load');
+    await expect(live.locator('iframe').contentFrame().getByText('Player de teste')).toBeVisible();
     await expect(live.locator('iframe')).toHaveCount(1);
     await expect(playerStatus).toBeEmpty();
     expect(attempts).toBe(2);
