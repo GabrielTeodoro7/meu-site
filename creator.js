@@ -400,9 +400,13 @@ function schedule(){
       status.dataset.livePhase="scheduled";
     }
     cal.hidden=false;
-    const mins=Math.ceil(remaining/60000);
-    countdown.textContent=remaining<60000?"Falta menos de 1 minuto.":Math.floor(mins/1440)+"d "+Math.floor(mins%1440/60)+"h "+mins%60+"min";
-    timer=setTimeout(refresh,Math.min(remaining,30000));
+    const minute=60000,mins=Math.ceil(remaining/minute);
+    const days=Math.floor(mins/1440),hours=Math.floor(mins%1440/60);
+    countdown.textContent=remaining<minute?"Falta menos de 1 minuto.":
+      (days?days+"d ":"")+(hours?hours+"h ":"")+mins%60+"min";
+    // Alinhar ao próximo minuto da agenda, não à hora em que a página abriu.
+    const delay=remaining<minute?remaining:remaining===minute?1:(remaining%minute||minute)+1;
+    timer=setTimeout(refresh,delay);
   }
   let attempt=0, pending=false;
   async function exportCalendar(){
