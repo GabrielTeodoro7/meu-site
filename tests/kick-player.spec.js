@@ -209,7 +209,11 @@ for(const width of [320,390,1280])test('KICK: recuperar transmissão interrompid
   await page.route('https://player.kick.com/**',route=>++requests===1?route.abort():route.fulfill({contentType:'text/html',body:'<p>Player recuperado</p>'}));
   await page.goto('/#aovivo');
   const live=page.locator('#aovivo'),frame=live.locator('iframe');
-  await frame.scrollIntoViewIfNeeded();
+  // A navegação por teclado solta a âncora inicial antes de chegar ao iframe lazy.
+  await expect(page.locator('html')).toHaveClass(/\bquarto\b/);
+  await page.keyboard.press('ArrowDown');
+  await frame.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await expect(frame).toBeInViewport({ratio:0.99});
   await expect.poll(()=>requests).toBe(1);
   const retry=live.getByRole('button',{name:'Recarregar player da KICK'});
   await expect(retry).toBeVisible({timeout:2000});
@@ -263,4 +267,18 @@ for(const width of [320,390,1280])test('KICK: desligar interrompe o player até 
   await expect(frame).toHaveAttribute('src','https://player.kick.com/souoth?autoplay=false&muted=true');
   expect(requests).toBe(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+
+  const landscape=width===320?[740,320]:width===390?[844,390]:[1280,540];
+  const current=await frame.elementHandle();
+  await page.setViewportSize({width:landscape[0],height:landscape[1]});
+  await frame.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  const box=await frame.boundingBox();
+  expect(box.width).toBeGreaterThan(landscape[1]*1.4);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(landscape[0]);
+  expect(Math.abs(box.width*9/16-box.height)).toBeLessThan(2);
+  expect(box.height).toBeLessThanOrEqual(landscape[1]);
+  await expect(frame).toBeInViewport({ratio:0.99});
+  expect(await current.evaluate(el=>el.isConnected)).toBe(true);
+  await expect(frame.contentFrame().getByText('Player 2')).toBeVisible();
+  expect(requests).toBe(2);
 });
