@@ -192,7 +192,7 @@ function cards(){if(!feedReady)return;const root=$("creator-feed");root.replaceC
 const term=searchKey(search.value);
 const words=term?term.split(/\s+/):[];
 const seen=new Set();
-const matches=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,kind:"video"}))]
+const matches=posts.concat(videos())
   .filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true})
   .filter(p=>{
     if(!words.length)return true;
