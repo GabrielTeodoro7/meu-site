@@ -344,7 +344,7 @@ function dateOf(value){
   if(value)time.dateTime=value;
   return time;
 }
-function renderPosts(){
+function renderPosts(jump=true){
   const root=$("creator-posts");
   root.replaceChildren();
   if(!posts.length)root.append(node("p","Nenhuma publicação disponível no momento.","muted"));
@@ -357,7 +357,7 @@ function renderPosts(){
     root.append(e);
   });
   const target=resenhaBookmarkTarget(root);
-  if(target&&canFinishPostJump())focusResenhaTarget(target);
+  if(jump&&target&&canFinishPostJump())focusResenhaTarget(target);
 }
 // Validar o dia civil antes de aplicar o fuso: Date normaliza 31/04 para 01/05.
 // Mesma regra em creator.js e jarvis-chat.js, que podem carregar separadamente.
@@ -525,7 +525,7 @@ async function share(status,trigger){
 }
 let sharing=false;
 // WebKit pode terminar o salto do fragmento depois de selecionar o link.
-function keepSelection(box){
+function keepSelection(box,recover=true){
   const field=box.tagName==="INPUT";
   const until=performance.now()+1800;
   const guard=new AbortController();
@@ -551,7 +551,7 @@ function keepSelection(box){
     if(r.top>=innerHeight||r.bottom<=0)box.scrollIntoView({block:"center",behavior:"instant"});
   },options);
   box.addEventListener("blur",e=>{
-    if(e.relatedTarget||!location.hash||field&&box.dataset.recovered||performance.now()>until)return stop();
+    if(!recover||e.relatedTarget||!location.hash||field&&box.dataset.recovered||performance.now()>until)return stop();
     requestAnimationFrame(()=>{
       if(!guard.signal.aborted&&document.hasFocus()&&document.activeElement===document.body&&box.isConnected){
         stop();if(field)box.dataset.recovered="1";
@@ -747,20 +747,24 @@ function refreshCreatorPosts(){
   if(isResenhaPostLink()&&canFinishPostJump()){
     postRetry.scrollIntoView({behavior:"instant",block:"center"});
     postRetry.focus({preventScroll:true});
+    keepSelection(postRetry,false);
   }
-  async function retryPosts(){
+  async function retryPosts(event){
+    const automatic=event.type==="online";
     if(postRetry.getAttribute("aria-disabled")==="true")return;
+    if(!automatic&&event.detail===0&&location.hash&&document.activeElement===event.currentTarget)keepSelection(event.currentTarget);
     controls.forEach(button=>button.setAttribute("aria-disabled","true"));
     postRoot.replaceChildren(node("p","Carregando publicações…","muted"));
     try{
       await loadCreatorPosts();
       repaint();
-      refreshCreatorPosts();
+      removeEventListener("online",retryPosts);
+      renderPosts(!automatic);
       if(document.activeElement===postRetry){
         const bookmark=resenhaBookmarkTarget(postRoot);
-        if(bookmark)focusResenhaTarget(bookmark);
+        if(bookmark&&!automatic)focusResenhaTarget(bookmark);
         else{
-          const target=postRoot.querySelector("h3")||postRoot;
+          const target=bookmark||postRoot.querySelector("h3")||postRoot;
           target.tabIndex=-1;
           target.focus({preventScroll:true});
         }
@@ -773,6 +777,7 @@ function refreshCreatorPosts(){
     }
   }
   controls.forEach(button=>button.onclick=retryPosts);
+  addEventListener("online",retryPosts,{once:true});
 }
 $("clips-ui")?.removeAttribute("hidden");
 loadCreatorPosts().catch(()=>{}).finally(()=>{

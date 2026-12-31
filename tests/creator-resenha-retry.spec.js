@@ -128,3 +128,37 @@ test('Creator search retries the missing publications without losing the filter 
   await expect(filter).toHaveAttribute('aria-pressed','true');
   expect(calls).toBe(2);
 });
+
+for(const width of [320,390,1280])test('Resenha recupera a busca na reconexão sem repetir consultas em '+width,async({page})=>{
+  await page.setViewportSize({width,height:750});
+  let calls=0,configs=0;
+  await page.route('**/creator.json',r=>{configs++;return r.continue()});
+  await page.route('**/posts.json',r=>++calls===1?r.abort():r.fulfill({json:[
+    {title:'História recuperada',category:'resenha'},{title:'História extra',category:'games'}
+  ]}));
+  await page.goto('/');
+  const search=page.locator('#creator-search');
+  const retry=page.getByRole('button',{name:'Tentar carregar publicações novamente'});
+  await expect(retry).toBeVisible();
+  await page.locator('[data-filter="resenha"]').click();
+  await search.fill('historia');
+  await page.evaluate(()=>{for(let n=0;n<3;n++)window.dispatchEvent(new Event('online'))});
+  await expect(page.locator('#creator-results')).toHaveText('Resenha: 1 resultado',{timeout:1800});
+  await expect(search).toHaveValue('historia');
+  await expect(search).toBeFocused();
+  await expect(retry).toHaveCount(0);
+  expect(calls).toBe(2);
+  expect(configs).toBe(1);
+});
+
+test('Resenha não força retorno ao artigo ao reconectar depois de sair do botão',async({page})=>{
+  let calls=0;
+  await page.route('**/posts.json',r=>++calls===1?r.abort():r.fulfill({json:[{title:'Relato'}]}));
+  await page.goto('/#resenha-relato');
+  const retry=page.getByRole('button',{name:'Tentar carregar a Resenha novamente'});
+  await expect(retry).toBeFocused();
+  await retry.evaluate(b=>{b.blur();window.scrollTo({top:0,behavior:'instant'});window.dispatchEvent(new Event('online'))});
+  await expect(page.locator('#resenha-relato')).toBeAttached({timeout:1800});
+  await expect(page.locator('#resenha-relato')).not.toBeFocused();
+  expect(await page.evaluate(()=>window.scrollY)).toBeLessThan(50);
+});
