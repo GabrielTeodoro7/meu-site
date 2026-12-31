@@ -37,3 +37,37 @@ test('Catálogo disponível continua respeitando seus canais configurados',async
   await expect(feed.getByRole('heading')).toHaveText('Ainda não há vídeos aqui.');
   await expect(feed.getByRole('link')).toHaveCount(0);
 });
+
+for(const [width,height] of [[568,320],[844,390],[320,640]]){
+  test('vídeo cabe inteiro no diálogo sem rolagem lateral em '+width+'x'+height,async({page})=>{
+    await page.setViewportSize({width,height});
+    await page.addInitScript(()=>localStorage.setItem('gt-motion-pref','off'));
+    await page.route('https://**/*',r=>r.abort());
+    const title='Corte'+'x'.repeat(65);
+    await page.route('**/creator.json',r=>r.fulfill({json:{videos:[{title,url:'https://youtu.be/abc123DEF45'}]}}));
+    await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+    await page.goto('/');
+    const cover=page.getByRole('button',{name:'Assistir '+title});
+    await cover.press('Enter');
+    const dialog=page.getByRole('dialog',{name:title});
+    const close=dialog.getByRole('button',{name:'Fechar'});
+    await expect(close).toBeFocused();
+    const frame=dialog.locator('iframe');
+    await frame.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    const box=await frame.boundingBox();
+    expect(box.width).toBeGreaterThan(200);
+    expect(Math.abs(box.width*9/16-box.height)).toBeLessThan(2);
+    expect(await dialog.evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
+    await expect(frame).toBeInViewport({ratio:0.99});
+    if(width===320){
+      const original=await frame.elementHandle();
+      await page.setViewportSize({width:height,height:width});
+      await frame.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await expect(frame).toBeInViewport({ratio:0.99});
+      expect(await original.evaluate(el=>el.isConnected)).toBe(true);
+      expect(await dialog.evaluate(el=>el.scrollWidth-el.clientWidth)).toBe(0);
+    }
+    await page.keyboard.press('Escape');
+    await expect(cover).toBeFocused();
+  });
+}
