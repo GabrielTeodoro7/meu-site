@@ -198,3 +198,27 @@ test('agenda e vídeos oferecem recarregar quando nenhuma retentativa pôde carr
   await expect(live.getByRole('status',{name:'Agenda de lives',exact:true})).toHaveText('Agenda a definir');
   expect(new URL(page.url()).hash).toBe('#aovivo');
 });
+
+for(const width of [320,390,1280])test('reconexão recupera a agenda uma vez sem perder a busca em '+width,async({page})=>{
+  await page.setViewportSize({width,height:740});
+  let requests=0,nav=0;
+  page.on('framenavigated',f=>{if(f===page.mainFrame())nav++});
+  if(width===320)await page.route('**/live-config-retry.js?*',r=>r.abort());
+  await page.route('https://**/*',r=>r.abort());
+  await page.route('**/creator.json',r=>++requests===1?r.abort():r.fulfill({json:{
+    channels:{kick:'https://kick.com/souoth'},videos:[],nextLive:null
+  }}));
+  await page.goto('/');
+  const retry=page.getByRole('button',{name:width===320?'Recarregar para tentar novamente':'Tentar carregar agenda e canais novamente'}).first();
+  await expect(retry).toBeAttached();
+  const search=page.locator('#creator-search');
+  await search.click();
+  await search.fill('resenha');
+  await page.evaluate(()=>{for(let i=0;i<3;i++)window.dispatchEvent(new Event('online'))});
+  await expect(page.locator('#live-status')).toHaveText('Agenda a definir',{timeout:1800});
+  await expect(retry).toHaveCount(0);
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('resenha');
+  expect(requests).toBe(2);
+  expect(nav).toBe(1);
+});

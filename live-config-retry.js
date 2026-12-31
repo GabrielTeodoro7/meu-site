@@ -52,4 +52,5 @@ export function setup(loadConfig,repaint){
     }
   }
   controls.forEach(control=>control.onclick=retry);
+  return ()=>{if(agenda.isConnected)retry()};
 }

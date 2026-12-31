@@ -678,19 +678,31 @@ $("live-status").dataset.livePhase="loading";
 $("next-live").textContent="Verificando horário";
 $("live-countdown").textContent="";
 async function enableConfigRetry(){
+  let reconnect,back=false;
+  addEventListener("online",()=>{back=true;reconnect?.()},{once:true});
   for(const retry of ["","&retry=1"]){
     try{
-      const m=await within(import("./live-config-retry.js?v=4"+retry),4000);
-      m.setup(loadConfig,repaint);
+      const m=await within(import("./live-config-retry.js?v=5"+retry),4000);
+      reconnect=m.setup(loadConfig,repaint);
+      if(back)reconnect();
       return;
     }catch{}
   }
-  for(const id of ["live-links","creator-results"]){
+  const buttons=["live-links","creator-results"].map(id=>{
     const b=node("button","Recarregar para tentar novamente","btn ghost");
     b.type="button";
     b.onclick=()=>location.reload();
     $(id).after(b);
-  }
+    return b;
+  });
+  reconnect=async()=>{
+    try{await loadConfig()}catch{return}
+    repaint();
+    const i=buttons.indexOf(document.activeElement);
+    buttons.forEach(b=>b.remove());
+    if(i>=0)(i?search:$("live-links").querySelector("a")||$("creator-search")).focus();
+  };
+  if(back)reconnect();
 }
 loadConfig().catch(()=>{channels(false);enableConfigRetry()}).finally(()=>{configPending=false;repaint()});
 function repaint(){
