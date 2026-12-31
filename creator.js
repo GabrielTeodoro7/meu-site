@@ -192,12 +192,13 @@ function cards(){if(!feedReady)return;const root=$("creator-feed");root.replaceC
 const term=searchKey(search.value);
 const words=term?term.split(/\s+/):[];
 const seen=new Set();
-const matches=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,kind:"video"}))]
+const matches=posts.concat(videos())
   .filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true})
   .filter(p=>{
     if(!words.length)return true;
     const haystack=searchKey([p.title,p.text,p.description,cats[p.category]||"Resenha"].filter(Boolean).join(" "));
     return words.every(word=>haystack.includes(word)||
+      (Object.hasOwn(allowed,word)&&url(p.url,word))||
       (p.category==="games"&&/^jogos?$/.test(word))||
       (/^videos?$/.test(word)&&isVideo(p)));
   });
