@@ -251,3 +251,26 @@ test('search keeps available matches reachable and flags partial results',async(
   await expect(section.getByRole('heading',{name:'Resenha entre amigos'})).toBeVisible();
   await expect(status).toHaveText('1 resultado · Catálogo incompleto.');
 });
+
+for(const width of [320,390,1280])test('Vídeos sem correspondência mantém canais sem enviar o termo em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  const channels={youtube:'https://www.youtube.com/@ugabrielteodoro',tiktok:'https://www.tiktok.com/@ugabrielteodoro'};
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels,videos:[]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.goto('/#conteudo');
+  const feed=page.locator('#creator-feed'),search=page.locator('#creator-search');
+  await page.locator('[data-filter="videos"]').press('Enter');
+  await search.fill('meu termo privado');
+  await expect(feed.getByText('Nada encontrado.')).toBeVisible();
+  await expect(feed.getByRole('link')).toHaveCount(2,{timeout:2500});
+  for(const href of Object.values(channels)){
+    const channel=feed.locator('a[href="'+href+'"]');
+    await expect(channel).toBeVisible();
+    await expect(channel).toHaveAttribute('rel',/noreferrer/);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  await feed.getByRole('button',{name:'Limpar busca'}).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+  await expect(feed.getByRole('link')).toHaveCount(2);
+});
