@@ -468,7 +468,7 @@ function channels(available){
   }
   schedule();
 }
-async function share(status){
+async function share(status,trigger){
   const href=location.origin+location.pathname;
   status.textContent="";
   if(navigator.share){
@@ -482,16 +482,17 @@ async function share(status){
     const label=node("label","Não deu para compartilhar. Copie o link:"),box=node("input",null,"search-field");
     box.readOnly=true;
     box.value=href;
-    box.onfocus=()=>keepSelection(box);
+    box.onfocus=()=>{box.select();keepSelection(box)};
     box.onclick=()=>box.select();
     label.append(box);
     status.append(label);
+    if(trigger&&location.hash&&document.activeElement===trigger)keepSelection(trigger);
   }
 }
 let sharing=false;
 // WebKit pode terminar o salto do fragmento depois de selecionar o link.
 function keepSelection(box){
-  box.select();
+  const field=box.tagName==="INPUT";
   if(!window.IntersectionObserver)return;
   const until=performance.now()+1800;
   const guard=new AbortController(),observer=new IntersectionObserver(([entry])=>{
@@ -509,10 +510,11 @@ function keepSelection(box){
     if(r.top>=innerHeight||r.bottom<=0)box.scrollIntoView({block:"center",behavior:"instant"});
   },options);
   box.addEventListener("blur",e=>{
-    if(e.relatedTarget||!location.hash||box.dataset.recovered||performance.now()>until)return stop();
+    if(e.relatedTarget||!location.hash||field&&box.dataset.recovered||performance.now()>until)return stop();
     requestAnimationFrame(()=>{
       if(!guard.signal.aborted&&document.hasFocus()&&document.activeElement===document.body&&box.isConnected){
-        stop();box.dataset.recovered="1";box.focus({preventScroll:true});
+        stop();if(field)box.dataset.recovered="1";
+        box.focus({preventScroll:true});
         if(document.activeElement===box)box.scrollIntoView({block:"center",behavior:"instant"});
       }
     });
@@ -521,12 +523,12 @@ function keepSelection(box){
   setTimeout(stop,5000);
 }
 for(const id of ["creator-share","community-share"])
-  $(id).onclick=async()=>{
+  $(id).onclick=async event=>{
     if(sharing)return;
     sharing=true;
     try{
       const status=$(id+"-status");
-      await share(status);
+      await share(status,event.detail===0?event.currentTarget:null);
       if(status.textContent && document.activeElement===$(id))
         status.scrollIntoView({block:"nearest",behavior:"instant"});
     }finally{sharing=false;}
