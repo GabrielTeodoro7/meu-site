@@ -18,13 +18,20 @@ export function mountArcade(){
   const start = document.getElementById("arcade-start");
   if (start) {
     const status = document.getElementById("arcade-status");
-    try {
-      const n = Number(localStorage.getItem("gt-reaction-best"));
-      if (Number.isSafeInteger(n) && n > 0)
-        document.getElementById("arcade-best").textContent = n + " ms";
-    } catch {}
+    function showBest(){
+      try {
+        const n = Number(localStorage.getItem("gt-reaction-best"));
+        if (Number.isSafeInteger(n) && n > 0)
+          document.getElementById("arcade-best").textContent = n + " ms";
+      } catch {}
+    }
+    showBest();
+    function beforeMount(event){
+      if(event.key==="gt-reaction-best")showBest();
+    }
+    window.addEventListener("storage",beforeMount);
     let loading = false, loaded = false;
-    const load=gameLoader("./arcade-reflex.js?v=10");
+    const load=gameLoader("./arcade-reflex.js?v=11");
     start.addEventListener("keydown", event => {
       if (event.repeat && event.key === "Enter") event.preventDefault();
     });
@@ -37,6 +44,7 @@ export function mountArcade(){
       start.setAttribute("aria-busy","true");
       status.textContent = "Carregando desafio de reflexo…";
       loaded=await load();
+      if(loaded)window.removeEventListener("storage",beforeMount);
       loading=false;
       start.removeAttribute("aria-busy");
       if(!loaded){
@@ -52,7 +60,7 @@ export function mountArcade(){
     const controls = memory.querySelectorAll("#memory-quick,#memory-start,#memory-challenge");
     const notice = memory.querySelector("#memory-status");
     let pending, loading = false, loaded = false;
-    const load=gameLoader("./arcade-memory.js?v=8");
+    const load=gameLoader("./arcade-memory.js?v=9");
     async function loadMemory() {
       if (loading || loaded) return;
       loading=true;

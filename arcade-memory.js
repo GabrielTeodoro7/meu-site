@@ -35,6 +35,11 @@ export function mount(){
   }
   for (const option of Object.values(modes)) readBest(option);
 
+  window.addEventListener('storage',event=>{
+    const option=Object.values(modes).find(item=>item.recordKey===event.key);
+    if(option&&readBest(option)&&option===mode)recordOutput.textContent=records.get(mode)??'—';
+  });
+
   function renderCounter() {
     attemptsOutput.textContent = String(attempts);
     pairsOutput.textContent = matched + ' / ' + mode.pairs.length;

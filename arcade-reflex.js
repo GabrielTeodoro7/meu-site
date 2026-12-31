@@ -16,6 +16,11 @@ export function mount(){
     } catch { return false; }
   }
   readBest();
+  window.addEventListener("storage",event=>{
+    if(event.key!=="gt-reaction-best")return;
+    const previous=record;
+    if(readBest()&&record!==previous)best.textContent=record+" ms";
+  });
 
   function render() {
     score.textContent = points === null ? "—" : points + " ms";
