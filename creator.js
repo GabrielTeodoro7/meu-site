@@ -187,8 +187,10 @@ const matches=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,k
   .filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true})
   .filter(p=>{
     if(!words.length)return true;
-    const haystack=searchKey([p.title,p.text,p.description,cats[p.category]].filter(Boolean).join(" "));
-    return words.every(word=>haystack.includes(word));
+    const haystack=searchKey([p.title,p.text,p.description,cats[p.category]||"Resenha"].filter(Boolean).join(" "));
+    return words.every(word=>haystack.includes(word)||
+      (p.category==="games"&&/^jogos?$/.test(word))||
+      (/^videos?$/.test(word)&&isVideo(p)));
   });
 const combined=matches.filter(p=>filter==="todos"||filter==="salvos"&&saved.has(key(p))||filter==="videos"&&isVideo(p)||(p.category||"resenha")===filter)
   .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));

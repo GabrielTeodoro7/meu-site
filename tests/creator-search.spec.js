@@ -274,3 +274,27 @@ for(const width of [320,390,1280])test('Vídeos sem correspondência mantém can
   await expect(search).toHaveValue('');
   await expect(feed.getByRole('link')).toHaveCount(2);
 });
+
+for(const width of [320,390,1280])test('Busca combina tipo, categoria e título em português em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {title:'Primeira partida',category:'games'},
+    {title:'Bastidores do treino'}
+  ]}));
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[
+    {title:'Partida decisiva',url:'https://youtu.be/abcdefghijk',category:'games'},
+    {title:'Treino da semana',url:'https://youtu.be/abcdefghijL',category:'lifestyle'}
+  ]}}));
+  await page.goto('/#conteudo');
+  const titles=page.locator('#creator-feed h3'),search=page.locator('#creator-search');
+  await expect(titles).toHaveCount(4);
+  await search.fill('vídeos jogos partida');
+  await expect(titles).toHaveText(['Partida decisiva'],{timeout:2000});
+  await search.fill('jogo');
+  await expect(titles).toHaveCount(2);
+  await search.fill('VIDEO treino');
+  await expect(titles).toHaveText(['Treino da semana']);
+  await search.fill('resenha treino');
+  await expect(titles).toHaveText(['Bastidores do treino']);
+  await expect(search).toBeFocused();
+});
