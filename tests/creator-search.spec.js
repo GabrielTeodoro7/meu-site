@@ -325,3 +325,30 @@ for(const width of [320,390,1280])test('busca combina plataforma e tema pelo dom
   }
   await expect(page.locator('#watch-player iframe')).toHaveCount(0);
 });
+
+for(const width of [320,390,1280])test('busca geral vazia oferece apenas a rede pedida sem enviar a consulta em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.goto('/#conteudo');
+  const feed=page.locator('#creator-feed'),search=page.locator('#creator-search');
+  await search.click();
+  await expect(page.locator('#creator-results')).toHaveText('Nenhum conteúdo nesta lista.');
+  for(const [term,href] of [
+    ['KICK','https://kick.com/souoth'],['YouTube','https://www.youtube.com/@ugabrielteodoro'],
+    ['TikTok','https://www.tiktok.com/@ugabrielteodoro'],['Instagram','https://www.instagram.com/ugabrielteodoro']
+  ]){
+    await search.fill('assunto privado '+term+' '+term);
+    const link=feed.getByRole('link');
+    await expect(link).toHaveCount(1,{timeout:1500});
+    await expect(link).toHaveAttribute('href',href);
+    await expect(link).toHaveAttribute('rel','noopener noreferrer');
+    await expect(link).toHaveAccessibleName(new RegExp(term));
+    await expect(search).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await search.fill('kickbox');
+  await expect(feed.getByRole('link')).toHaveCount(0);
+  await feed.getByRole('button',{name:'Limpar busca'}).press('Enter');
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+});
