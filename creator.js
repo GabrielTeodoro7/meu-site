@@ -493,6 +493,7 @@ let sharing=false;
 function keepSelection(box){
   box.select();
   if(!window.IntersectionObserver)return;
+  const until=performance.now()+1800;
   const guard=new AbortController(),observer=new IntersectionObserver(([entry])=>{
     if(!guard.signal.aborted&&entry.intersectionRatio<.98&&document.activeElement===box)
       box.scrollIntoView({block:"center",behavior:"instant"});
@@ -501,16 +502,23 @@ function keepSelection(box){
   const options={signal:guard.signal,passive:true};
   for(const event of ["wheel","touchstart","pointerdown","keydown","resize","hashchange"])
     addEventListener(event,stop,options);
+  // O salto nativo pode ocorrer depois da medição do observador.
+  if(location.hash)addEventListener("scroll",()=>{
+    if(document.activeElement!==box||performance.now()>until)return;
+    const r=box.getBoundingClientRect();
+    if(r.top>=innerHeight||r.bottom<=0)box.scrollIntoView({block:"center",behavior:"instant"});
+  },options);
   box.addEventListener("blur",e=>{
-    if(e.relatedTarget||!location.hash||box.dataset.recovered)return stop();
+    if(e.relatedTarget||!location.hash||box.dataset.recovered||performance.now()>until)return stop();
     requestAnimationFrame(()=>{
       if(!guard.signal.aborted&&document.hasFocus()&&document.activeElement===document.body&&box.isConnected){
         stop();box.dataset.recovered="1";box.focus({preventScroll:true});
+        if(document.activeElement===box)box.scrollIntoView({block:"center",behavior:"instant"});
       }
     });
   },options);
   observer.observe(box);
-  setTimeout(stop,1800);
+  setTimeout(stop,5000);
 }
 for(const id of ["creator-share","community-share"])
   $(id).onclick=async()=>{
