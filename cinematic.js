@@ -17,6 +17,9 @@ function choose(on){
   save(key,d.gtMotion=on?"sempre":"off");
   sync();
 }
+addEventListener("storage",e=>{
+  if(e.key===key&&e.newValue==="off"&&e.storageArea===localStorage&&read(key)==="off"){d.gtMotion="off";sync()}
+});
 reduce.addEventListener("change",sync);
 net?.addEventListener?.("change",sync);
 sync();
