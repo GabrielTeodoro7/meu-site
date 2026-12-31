@@ -41,14 +41,31 @@ test('closing native share does not touch the clipboard',async({page})=>{
   await expect(page.locator('#creator-share-status')).toBeEmpty();
 });
 
-test('when share and clipboard are both denied, the button shows an honest fallback',async({page})=>{
-  await installShareMock(page,'denied');
-  await page.goto('/');
-  await page.locator('#creator-share').press('Enter');
-  await expect(page.locator('#creator-share-status')).toHaveText('Não deu para compartilhar. Use o endereço na barra do navegador.');
-  expect(await page.evaluate(()=>window.shareCalls.clipboard.length)).toBe(1);
-  await expect(page.locator('#gt-intro-status')).toHaveCount(0);
-});
+for(const [id,width] of [['creator-share',320],['community-share',390],['creator-share',1280]]){
+  test('compartilhamento bloqueado oferece endereço limpo e selecionável em '+width,async({page,baseURL})=>{
+    await page.setViewportSize({width,height:720});
+    await installShareMock(page,'denied');
+    await page.goto('/?origem=teste#redes');
+    const trigger=page.locator('#'+id),status=page.locator('#'+id+'-status');
+    await trigger.press('Enter');
+    await expect(status).toContainText('Não deu para compartilhar.',{timeout:1500});
+    const address=status.getByRole('textbox',{name:/Copie o link/});
+    await expect(address).toBeVisible({timeout:1000});
+    await expect(address).toHaveValue(new URL('/',baseURL).href);
+    await expect(address).toHaveAttribute('readonly','');
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(address).toBeFocused();
+    expect(await address.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd))).toBe(new URL('/',baseURL).href);
+    expect(await page.evaluate(()=>window.shareCalls.clipboard.length)).toBe(1);
+    await expect(page.locator('#gt-intro-status')).toHaveCount(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{}});
+    await trigger.press('Enter');
+    await expect(status).toHaveText('Link do site copiado.');
+    await expect(address).toHaveCount(0);
+  });
+}
 
 test('the share confirmation remains visible with reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
