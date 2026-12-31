@@ -95,6 +95,8 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       retry?.remove();
     }catch{
       attempt++;
+      // Se a rede caiu durante o import automático, o evento online retoma a carga.
+      if(!manual&&navigator.onLine===false)return;
       if(allowed()){
         failed=true;
         offer("Tentar carregar o player novamente");

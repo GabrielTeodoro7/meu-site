@@ -51,7 +51,7 @@ if(games){
   }
 }
 const mq=matchMedia('(min-width:701px)');function motion(){if(!mq.matches)return;document.querySelector('[href^="styles.css?"]').insertAdjacentHTML('afterend','<link rel="stylesheet" href="desktop-motion.css?v=6">');mq.removeEventListener('change',motion)}mq.addEventListener('change',motion);motion();
-const scene=()=>navigator.onLine===false?addEventListener("online",scene,{once:true}):import("./creator-cut.js?v=22").catch(()=>{});
+const scene=()=>navigator.onLine===false?addEventListener("online",scene,{once:true}):import("./creator-cut.js?v=23").catch(()=>{});
 addEventListener("scroll",scene,{once:true,passive:true});
 if(location.hash==="#aovivo")scene();
 const menu=$("creator-menu"),nav=$("creator-nav"),header=nav.closest(".creator-header");

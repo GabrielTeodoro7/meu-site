@@ -363,3 +363,28 @@ for(const width of [320,390,1280])test('KICK retoma a carga automática após re
   await expect(frame).toHaveAttribute('data-original','yes');
   expect(requests).toHaveLength(1);
 });
+
+for(const width of [320,390,1280])test('KICK volta após perder a conexão no meio da importação em '+width,async({page,context})=>{
+  await page.setViewportSize({width,height:800});
+  await still(page);
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g'}}));
+  await page.route('https://player.kick.com/**',r=>r.fulfill({body:'teste'}));
+  const modules=[];
+  await page.route('**/kick-player.js*',async r=>{
+    modules.push(r.request().url());
+    if(modules.length>1)return r.continue();
+    await context.setOffline(true);
+    await expect.poll(()=>page.evaluate(()=>navigator.onLine)).toBe(false);
+    await r.abort('internetdisconnected');
+  });
+  await page.goto('/#aovivo');
+  await expect.poll(()=>modules.length).toBe(1);
+  const live=page.locator('#aovivo');
+  await page.waitForTimeout(800);
+  await expect(live.locator('iframe')).toHaveCount(0);
+  expect(modules).toHaveLength(1);
+  await context.setOffline(false);
+  await expect(live.locator('iframe')).toHaveCount(1);
+  expect(modules).toHaveLength(2);
+  expect(modules[1]).not.toBe(modules[0]);
+});
