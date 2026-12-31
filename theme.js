@@ -1,20 +1,32 @@
-(function(){
+(()=>{
 "use strict";
-var modes=["system","light","dark"], labels={system:"Tema: sistema",light:"Tema: claro",dark:"Tema: escuro"};
-var mode="system", media=window.matchMedia("(prefers-color-scheme: dark)");
-try { var saved=localStorage.getItem("gt-theme"); if(modes.includes(saved)) mode=saved; } catch(e){}
-// Set an explicit opt-out in the head, before CSS can animate the page.
-try { if(localStorage.getItem("gt-motion-pref")==="off") document.documentElement.dataset.gtMotion="off"; } catch(e){}
+const key="gt-theme",modes=["system","light","dark"],labels=["sistema","claro","escuro"],root=document.documentElement.dataset,media=matchMedia("(prefers-color-scheme: dark)");
+let mode=0,button;
 function apply(){
- document.documentElement.dataset.theme=mode==="system"?(media.matches?"dark":"light"):mode;
- var button=document.getElementById("theme-toggle");
- if(button){button.textContent=labels[mode];button.setAttribute("aria-label",labels[mode]+". Clique para alternar.");}
+ root.theme=mode?modes[mode]:media.matches?"dark":"light";
+ if(button){
+  button.textContent="Tema: "+labels[mode];
+  button.setAttribute("aria-label",button.textContent+". Clique para alternar.");
+ }
 }
-apply();
-document.addEventListener("DOMContentLoaded",function(){
+function read(){
+ try{mode=Math.max(0,modes.indexOf(localStorage.getItem(key)))}catch{}
  apply();
- var button=document.getElementById("theme-toggle");
- if(button) button.addEventListener("click",function(){mode=modes[(modes.indexOf(mode)+1)%modes.length];try{localStorage.setItem("gt-theme",mode);}catch(e){}apply();});
+}
+try{if(localStorage.getItem("gt-motion-pref")==="off")root.gtMotion="off"}catch{}
+read();
+addEventListener("storage",e=>{
+ if(e.key!==null&&e.key!==key)return;
+ try{if(e.storageArea===localStorage)read()}catch{}
 });
-if(media.addEventListener)media.addEventListener("change",apply);
+document.addEventListener("DOMContentLoaded",()=>{
+ button=document.getElementById("theme-toggle");
+ apply();
+ button?.addEventListener("click",()=>{
+  mode=(mode+1)%modes.length;
+  try{localStorage.setItem(key,modes[mode])}catch{}
+  apply();
+ });
+});
+media.addEventListener?.("change",apply);
 })();
