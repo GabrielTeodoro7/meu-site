@@ -50,7 +50,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
   playerStatus.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
   deck.append(playerStatus);
   // The verified channel can play even when the separate schedule is unavailable.
-  const allowed=()=>inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]');
+  const allowed=()=>!document.hidden&&inView&&!mounted&&stream.querySelector('a[href="https://kick.com/souoth"]');
   function offer(label){
     if(!retry){
       retry=document.createElement("button");
@@ -87,6 +87,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       visibility?.disconnect();
       channels.disconnect();
       removeEventListener("scroll",schedule);
+      document.removeEventListener("visibilitychange",schedule);
       if(document.activeElement===retry)heading.focus();
       retry?.remove();
     }catch{
@@ -112,6 +113,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
   const visibility=canObserve?new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()},{threshold:.15}):null;
   const channels=new MutationObserver(schedule);
   channels.observe(stream,{childList:true});
+  document.addEventListener("visibilitychange",schedule);
   if(visibility){
     visibility.observe(deck);
     addEventListener("scroll",schedule,{passive:true});
