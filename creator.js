@@ -155,8 +155,9 @@ const search=$("creator-search"),watch=$("creator-watch"),player=$("watch-player
 function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+String(p.title||"")}
 function ytId(value){try{const u=new URL(value),h=u.hostname.replace(/^www\./,"");let id=h==="youtu.be"?u.pathname.slice(1):h==="youtube.com"||h==="m.youtube.com"?(u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]):null;return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null}catch{return null}}
 function youtubeStart(value){
-  const params=new URL(value).searchParams;
-  const time=params.get("t")??params.get("start")??"";
+  const {searchParams:params,hash}=new URL(value);
+  // Older clip links put the start time after # instead of in the query.
+  const time=params.get("t")??params.get("start")??new URLSearchParams(hash.slice(1)).get("t")??"";
   if(!time||time.length>18)return 0;
   const parts=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(time);
   const seconds=/^\d+$/.test(time)?Number(time):parts?
