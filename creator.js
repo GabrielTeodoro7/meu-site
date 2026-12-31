@@ -240,6 +240,13 @@ if(!combined.length){
     clear.type="button";
     clear.onclick=()=>{search.value="";cards();search.focus()};
     const actions=actionRow();
+    if(filter==="todos"){
+      for(const platform of ["kick","youtube","tiktok","instagram"]){
+        if(!words.includes(platform))continue;
+        const href=platform==="tiktok"?tiktokProfile():videoChannel(platform);
+        if(href)actions.append(link("Ver TH "+(platform==="kick"?"na ":"no ")+labels[platform],href,true));
+      }
+    }
     actions.append(clear);
     if(filter!=="todos"&&matches.length)actions.append(showAllButton("Buscar em todos os conteúdos"));
     if(filter==="videos")addVideoChannels(actions,videoChannel("youtube"),tiktokProfile());
