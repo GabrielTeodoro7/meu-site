@@ -1,13 +1,13 @@
 (() => {
   "use strict";
   const root = document.documentElement;
-  const panel = document.querySelector("#gt-prefs");
+  const panel = document.getElementById("gt-prefs");
   const accent = panel.querySelector("#gt-accent");
   const motion = panel.querySelector("#gt-motion-pref");
   function save(key, value) {
-    try { localStorage.setItem(key, value); } catch { /* Continua válido até recarregar a página. */ }
+    try { localStorage.setItem(key, value); } catch {}
   }
-  try { accent.value = localStorage.getItem("gt-accent") || "amber"; } catch { /* Sem armazenamento, fica o padrão. */ }
+  try { accent.value = localStorage.getItem("gt-accent") || "amber"; } catch {}
   if (!accent.value) accent.value = "amber";
   root.dataset.accent = accent.value;
   accent.addEventListener("change", () => save("gt-accent", root.dataset.accent = accent.value));
@@ -20,13 +20,13 @@
   }
   syncMotion();
   reduced.addEventListener("change", syncMotion);
-  function changeMotion(on) {
+  function changeMotion(on, local=true) {
     const id = ++request;
     const current = () => id === request;
     const limited = navigator.connection?.saveData || reduced.matches;
     const mode = !on ? "off" : limited ? "sempre" : "on";
     // Salva antes de baixar as fotos.
-    save("gt-motion-pref", mode);
+    if (local) save("gt-motion-pref", mode);
     motion.checked = on;
     pending = on;
     const apply = () => {
@@ -47,7 +47,11 @@
       .catch(() => { if (!expired) apply(); })
       .finally(() => { clearTimeout(timer); finish(); });
   }
+  addEventListener("storage", e => {
+    if (e.key==="gt-motion-pref" && e.newValue==="off" && e.storageArea===localStorage &&
+        localStorage.getItem(e.key)==="off") changeMotion(false,false);
+  });
   motion.addEventListener("change", () => changeMotion(motion.checked));
-  document.querySelector("#anima").addEventListener("click", () => changeMotion(!(pending ?? gtAnima())));
-  document.querySelector("#gt-customize").onclick = () => { syncMotion(); panel.showModal(); };
+  document.getElementById("anima").addEventListener("click", () => changeMotion(!(pending ?? gtAnima())));
+  document.getElementById("gt-customize").onclick = () => { syncMotion(); panel.showModal(); };
 })();
