@@ -284,3 +284,20 @@ for(const width of [320,390,1280])test('agenda entra no último minuto sem esper
   await expect(page.locator('#live-status')).toHaveText('Horário previsto passou');
   await expect(page.locator('#live-calendar')).toBeHidden();
 });
+
+for(const [width,date] of [[320,'2099-02-29T21:00-03:00'],[390,'2099-04-31T10:00:00Z'],[1280,'2099-01-10T24:00:00Z']]){
+  test('Agenda e painel não remanejam datas impossíveis em '+width,async({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[],nextLive:{date}}}));
+    await page.goto('/');
+    await expect(page.locator('#live-status')).toHaveText('Agenda a definir',{timeout:2500});
+    await expect(page.locator('#live-calendar')).toBeHidden();
+    await page.getByRole('button',{name:'Conversar com J.A.R.V.I.S.'}).click();
+    await page.getByText('Painel GT',{exact:true}).click();
+    await expect(page.locator('#gt-brief')).toContainText('Sem horário futuro anunciado.');
+  });
+}
+test('agenda aceita dia bissexto com mudança de data em UTC',async({page})=>{
+  await setAgenda(page,'2028-02-29T23:30-03:00');
+  await expect(page.locator('#next-live time')).toHaveAttribute('datetime','2028-03-01T02:30:00.000Z');
+});

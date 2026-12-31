@@ -350,11 +350,20 @@ function renderPosts(){
   const target=resenhaBookmarkTarget(root);
   if(target&&canFinishPostJump())focusResenhaTarget(target);
 }
+// Validar o dia civil antes de aplicar o fuso: Date normaliza 31/04 para 01/05.
+// Mesma regra em creator.js e jarvis-chat.js, que podem carregar separadamente.
+function agendaTimestamp(raw){
+  if(typeof raw!=="string"||raw.startsWith("0000-")||
+    !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(raw))return NaN;
+  const day=raw.slice(0,10),civil=new Date(day+"T00:00:00Z");
+  if(!Number.isFinite(+civil)||civil.toISOString().slice(0,10)!==day)return NaN;
+  return Date.parse(raw.toUpperCase());
+}
 function schedule(){
   clearTimeout(timer);
   const next=config.nextLive;
   const raw=next?.date;
-  const date=typeof raw==="string"&&/(?:Z|[+-]\d{2}:\d{2})$/i.test(raw)?new Date(raw):null;
+  const date=new Date(agendaTimestamp(raw));
   const status=$("live-status"), countdown=$("live-countdown"), cal=$("live-calendar"), feedback=$("calendar-feedback");
   cal.removeAttribute("aria-busy");
   feedback.hidden=true;
