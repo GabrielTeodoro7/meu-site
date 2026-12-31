@@ -137,3 +137,17 @@ for(const width of [320,390,1280]){
     await expect(address).toBeFocused();
   });
 }
+
+test('a seleção não recupera o foco quando o visitante segue com Tab',async({page})=>{
+  await installShareMock(page,'denied');
+  await page.goto('/#redes');
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  await page.locator('#creator-share').press('Enter');
+  const address=page.locator('#creator-share-status input[readonly]');
+  await expect(address).toBeVisible();
+  await address.evaluate(el=>{const next=document.createElement("input");next.id="next-field";el.after(next)});
+  await address.focus();
+  await page.keyboard.press('Tab');
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await expect(page.locator('#next-field')).toBeFocused();
+});

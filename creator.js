@@ -482,12 +482,36 @@ async function share(status){
     const label=node("label","Não deu para compartilhar. Copie o link:"),box=node("input",null,"search-field");
     box.readOnly=true;
     box.value=href;
-    box.onfocus=box.onclick=()=>box.select();
+    box.onfocus=()=>keepSelection(box);
+    box.onclick=()=>box.select();
     label.append(box);
     status.append(label);
   }
 }
 let sharing=false;
+// WebKit pode terminar o salto do fragmento depois de selecionar o link.
+function keepSelection(box){
+  box.select();
+  if(!window.IntersectionObserver)return;
+  const guard=new AbortController(),observer=new IntersectionObserver(([entry])=>{
+    if(!guard.signal.aborted&&entry.intersectionRatio<.98&&document.activeElement===box)
+      box.scrollIntoView({block:"center",behavior:"instant"});
+  },{threshold:.98});
+  const stop=()=>{observer.disconnect();guard.abort()};
+  const options={signal:guard.signal,passive:true};
+  for(const event of ["wheel","touchstart","pointerdown","keydown","resize","hashchange"])
+    addEventListener(event,stop,options);
+  box.addEventListener("blur",e=>{
+    if(e.relatedTarget||!location.hash||box.dataset.recovered)return stop();
+    requestAnimationFrame(()=>{
+      if(!guard.signal.aborted&&document.hasFocus()&&document.activeElement===document.body&&box.isConnected){
+        stop();box.dataset.recovered="1";box.focus({preventScroll:true});
+      }
+    });
+  },options);
+  observer.observe(box);
+  setTimeout(stop,1800);
+}
 for(const id of ["creator-share","community-share"])
   $(id).onclick=async()=>{
     if(sharing)return;
