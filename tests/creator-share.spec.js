@@ -131,5 +131,9 @@ for(const width of [320,390,1280]){
     await expect(address).toBeInViewport({ratio:.98,timeout:900});
     await expect(address).toBeFocused();
     expect(await address.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd))).toBe(new URL('/',baseURL).href);
+    // Outro bloco acima termina de ganhar altura depois da montagem.
+    await page.evaluate(()=>{document.documentElement.style.overflowAnchor=document.body.style.overflowAnchor="none";document.querySelector(".creator-hero").style.paddingBottom="540px"});
+    await expect(address).toBeInViewport({ratio:.98,timeout:900});
+    await expect(address).toBeFocused();
   });
 }

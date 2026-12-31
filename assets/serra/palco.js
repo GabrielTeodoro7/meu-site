@@ -105,7 +105,14 @@ function montagem(usa){
     if(montada&&mudouPedido)soltarTroca=segurar(corrigir,{tempo:900,primeiro:true});
   }
   requestAnimationFrame(()=>requestAnimationFrame(()=>ancora("")));
-  if(campo)campo.scrollIntoView({block:"nearest",behavior:"instant"});
+  if(campo){
+    const manter=()=>{
+      if(document.activeElement===campo)campo.scrollIntoView({block:"nearest",behavior:"instant"});
+    };
+    manter();
+    const soltar=segurar(manter,{primeiro:true,tempo:1200});
+    campo.addEventListener("blur",soltar,{once:true});
+  }
   if(!usa)fotos();
 }
 
