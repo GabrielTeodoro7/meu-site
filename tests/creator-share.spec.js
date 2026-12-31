@@ -109,3 +109,27 @@ test('um toque duplo não copia o link se o compartilhamento é cancelado',async
     expect(await page.evaluate(()=>window.shareRace)).toEqual({native:2,clipboard:0,closed:true});
   }finally{await context.close()}
 });
+
+for(const width of [320,390,1280]){
+  test('cenário atrasado não tira o endereço selecionado da tela em '+width,async({page,baseURL})=>{
+    await page.setViewportSize({width,height:720});
+    await installShareMock(page,'denied');
+    let release;
+    const gate=new Promise(resolve=>{release=resolve});
+    await page.route('**/serra/quarto.css*',async route=>{await gate;await route.continue()});
+    await page.goto('/?origem=teste#redes',{waitUntil:'domcontentloaded'});
+    const trigger=page.locator('#creator-share');
+    await trigger.press('Enter');
+    const address=page.locator('#creator-share-status input');
+    await expect(address).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(address).toBeFocused();
+    await expect(address).toBeInViewport({ratio:.98});
+    release();
+    await expect(page.locator('html')).toHaveClass(/quarto/);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    await expect(address).toBeInViewport({ratio:.98,timeout:900});
+    await expect(address).toBeFocused();
+    expect(await address.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd))).toBe(new URL('/',baseURL).href);
+  });
+}

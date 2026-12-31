@@ -80,7 +80,7 @@
   const cancelar=()=>{esperaLeitura.abort();clearTimeout(prazo);toque=null};
   let carregando;
   // Uma rodada iniciada antes da montagem tem prioridade sobre o salto inicial.
-  const palco=()=>carregando??=import('./palco.js?v=16')
+  const palco=()=>carregando??=import('./palco.js?v=17')
     .then(m=>m.iniciar(()=>{cancelar();return document.activeElement?.matches(".creator-arcade button")?location.hash:saiuDoHash},cancelar,()=>toque!==null))
     .catch(()=>{cancelar();document.querySelector('.studio-view')?.remove()});
   if(scrollY>0 || location.hash) palco();
