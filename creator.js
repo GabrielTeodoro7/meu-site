@@ -253,17 +253,19 @@ favorite.setAttribute("aria-label","Salvar: "+p.title);
 syncFavorite(favorite,saved.has(k));
 favorite.onclick=()=>{
   limit.remove();
-  if(saved.has(k))saved.delete(k);
-  else if(saved.size<500)saved.add(k);
-  else return e.append(limit);
+  // Preserve a intenção do botão mesmo se o evento de outra aba ainda não chegou.
+  const remove=favorite.getAttribute("aria-pressed")==="true";
+  if(savedStore)saved=readSaved();
+  if(remove)saved.delete(k);
+  else if(saved.has(k)||saved.size<500)saved.add(k);
+  else {syncSaved();return e.append(limit)}
   const storage=savedStore;
   try{storage?.setItem(savedKey,JSON.stringify([...saved]))}catch{savedStore=undefined;}
   if(!savedStore&&!tabOnly){
     tabOnly=true;
     if(filter!=="salvos")status.textContent+=" "+savedNotice;
-    if(storage)syncSaved();
   }
-  if(filter!=="salvos"){syncFavorite(favorite,saved.has(k));return;}
+  if(filter!=="salvos"){syncSaved();return;}
   const hadFocus=document.activeElement===favorite;
   const position=Array.from(favorites()).indexOf(favorite);
   cards();

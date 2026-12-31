@@ -92,3 +92,36 @@ for(const width of [320,390,1280]){
     expect(await list()).toEqual([...full.slice(1),'|Novo']);
   });
 }
+
+for(const width of [320,390,1280]){
+  test('favoritos preservam a escolha antes do evento de outra aba em '+width,async({context,page})=>{
+    await page.setViewportSize({width,height:780});
+    await context.route('https://**/*',route=>route.abort());
+    await context.route('**/creator.json',route=>route.fulfill({json:{channels:{},videos:[]}}));
+    await context.route('**/posts.json',route=>route.fulfill({json:[{title:'Um'},{title:'Dois'}]}));
+    // Simula uma aba que ainda não recebeu a notificação de mudanças.
+    await page.addInitScript(()=>addEventListener('storage',e=>{
+      if(e.key==='gt-saved-v1')e.stopImmediatePropagation();
+    },true));
+    const other=await context.newPage();
+    for(const tab of [other,page]){
+      await tab.goto('/#conteudo');
+      await expect(tab.locator('#creator-results')).toHaveText('2 resultados');
+    }
+    const first=page.getByRole('button',{name:'Salvar: Um'});
+    const second=page.getByRole('button',{name:'Salvar: Dois'});
+    const list=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gt-saved-v1')));
+    await other.getByRole('button',{name:'Salvar: Um'}).click();
+    await expect.poll(list).toEqual(['|Um']);
+    await expect(first).toHaveAttribute('aria-pressed','false');
+    await second.press('Enter');
+    expect(await list()).toEqual(['|Um','|Dois']);
+    await expect(first).toHaveAttribute('aria-pressed','true');
+    await expect(second).toBeFocused();
+    await expect(other.getByRole("button",{name:"Salvar: Dois"})).toHaveAttribute("aria-pressed","true");
+    await other.getByRole('button',{name:'Salvar: Um'}).click();
+    await expect.poll(list).toEqual(['|Dois']);
+    await first.press('Space');
+    expect(await list()).toEqual(['|Dois']);
+  });
+}
