@@ -114,6 +114,7 @@ for(const width of [320,390,1280]){
   test('cenário atrasado não tira o endereço selecionado da tela em '+width,async({page,baseURL})=>{
     await page.setViewportSize({width,height:720});
     await installShareMock(page,'denied');
+    await page.clock.install();
     let release;
     const gate=new Promise(resolve=>{release=resolve});
     await page.route('**/serra/quarto.css*',async route=>{await gate;await route.continue()});
@@ -131,10 +132,14 @@ for(const width of [320,390,1280]){
     await expect(address).toBeInViewport({ratio:.98,timeout:900});
     await expect(address).toBeFocused();
     expect(await address.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd))).toBe(new URL('/',baseURL).href);
+    await page.clock.fastForward(2600);
     // Outro bloco acima termina de ganhar altura depois da montagem.
     await page.evaluate(()=>{document.documentElement.style.overflowAnchor=document.body.style.overflowAnchor="none";document.querySelector(".creator-hero").style.paddingBottom="540px"});
     await expect(address).toBeInViewport({ratio:.98,timeout:900});
     await expect(address).toBeFocused();
+    await page.evaluate(()=>{window.dispatchEvent(new WheelEvent("wheel",{deltaY:800}));window.scrollBy({top:800,behavior:"instant"})});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    await expect(address).not.toBeInViewport();
   });
 }
 
