@@ -298,3 +298,30 @@ for(const width of [320,390,1280])test('Busca combina tipo, categoria e título 
   await expect(titles).toHaveText(['Bastidores do treino']);
   await expect(search).toBeFocused();
 });
+
+for(const width of [320,390,1280])test('busca combina plataforma e tema pelo domínio oficial em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.route('**/creator.json',r=>r.fulfill({json:{videos:[
+    {title:'Final do campeonato',category:'games',url:'https://youtu.be/abc123DEF45?si=tiktok'},
+    {title:'Treino',url:'https://www.youtube.com/shorts/abc123DEF46'},
+    {title:'Bastidores',url:'https://www.tiktok.com/@teste/video/123'},
+    {title:'Partida',url:'https://kick.com/teste'},
+    {title:'Viagem',url:'https://www.instagram.com/reel/teste/'}
+  ]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {title:'Fora do catálogo',url:'https://youtube.com.example.org/teste'},
+    {title:'História',url:'https://www.twitch.tv/teste'}
+  ]}));
+  await page.goto('/#conteudo');
+  const search=page.locator('#creator-search');
+  const titles=page.locator('#creator-feed article h3');
+  await expect(titles).toHaveCount(7);
+  for(const [term,expected] of [
+    ['YouTube jogos','Final do campeonato'],['youtube treino','Treino'],
+    ['tiktok','Bastidores'],['kick','Partida'],['instagram','Viagem'],['twitch','História']
+  ]){
+    await search.fill(term);
+    await expect(titles).toHaveText([expected],{timeout:1200});
+  }
+  await expect(page.locator('#watch-player iframe')).toHaveCount(0);
+});

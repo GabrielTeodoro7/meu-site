@@ -198,6 +198,7 @@ const matches=[...posts.map(p=>({...p,kind:"post"})),...videos().map(v=>({...v,k
     if(!words.length)return true;
     const haystack=searchKey([p.title,p.text,p.description,cats[p.category]||"Resenha"].filter(Boolean).join(" "));
     return words.every(word=>haystack.includes(word)||
+      (Object.hasOwn(allowed,word)&&url(p.url,word))||
       (p.category==="games"&&/^jogos?$/.test(word))||
       (/^videos?$/.test(word)&&isVideo(p)));
   });
