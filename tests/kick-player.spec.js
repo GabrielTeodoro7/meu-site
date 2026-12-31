@@ -302,3 +302,37 @@ test('queda para 2G durante a carga automática deixa a decisão com o visitante
   await button.press('Enter');
   await expect(live.locator('iframe')).toHaveCount(1);
 });
+
+for(const [width,initial] of [[320,true],[390,false],[1280,false]]){
+  test('KICK aguarda a aba visível antes de inserir o player em '+width,async({page})=>{
+    await page.setViewportSize({width,height:800});
+    await page.addInitScript(hidden=>{
+      localStorage.setItem('gt-motion-pref','off');
+      Object.defineProperty(document,'hidden',{get:()=>hidden});
+      window.setHidden=value=>{
+        hidden=value;
+        document.dispatchEvent(new Event('visibilitychange'));
+      };
+    },initial);
+    await page.route('https://player.kick.com/**',r=>r.fulfill({body:'teste'}));
+    let modules=0;
+    await page.route('**/kick-player.js*',async route=>{
+      if(!modules++&&!initial)await page.evaluate(()=>window.setHidden(true));
+      await route.continue();
+    });
+    await page.goto('/#aovivo');
+    const frame=page.locator('#aovivo iframe');
+    await expect(page.locator('#kick-player-status')).toHaveCount(1);
+    if(!initial)await expect.poll(()=>modules).toBe(1);
+    // Ultrapassa a espera de 460 ms do player automático.
+    await page.waitForTimeout(900);
+    expect(modules).toBe(initial?0:1);
+    await expect(frame).toHaveCount(0);
+    await page.evaluate(()=>window.setHidden(false));
+    await expect(frame).toHaveCount(1);
+    await frame.evaluate(el=>el.dataset.original='yes');
+    await page.evaluate(()=>{window.setHidden(true);window.setHidden(false)});
+    await expect(frame).toHaveAttribute('data-original','yes');
+    expect(modules).toBe(1);
+  });
+}
