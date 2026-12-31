@@ -137,3 +137,9 @@
   [data-serra] #redes .hero-actions a:nth-child(even){translate:0 calc(38px * var(--enter,0))}
   [data-serra] .gt-partner-brief{translate:0 calc(32px * var(--enter,0))}
 }
+
+/* Em paisagem, o vídeo usa a largura da seção sem alargar o texto sobre a cena. */
+@media (orientation:landscape) and (max-height:600px){
+  .quarto .creator-main>#aovivo.creator-section>.card{max-width:min(100%,145dvh)}
+  .quarto #aovivo>.card>:not(#kick-player-slot){max-width:min(100%,max(42vw,260px))}
+}
