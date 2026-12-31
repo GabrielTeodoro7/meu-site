@@ -24,7 +24,7 @@ export function mountArcade(){
         document.getElementById("arcade-best").textContent = n + " ms";
     } catch {}
     let loading = false, loaded = false;
-    const load=gameLoader("./arcade-reflex.js?v=8");
+    const load=gameLoader("./arcade-reflex.js?v=9");
     start.addEventListener("keydown", event => {
       if (event.repeat && event.key === "Enter") event.preventDefault();
     });
@@ -52,7 +52,7 @@ export function mountArcade(){
     const controls = memory.querySelectorAll("#memory-quick,#memory-start,#memory-challenge");
     const notice = memory.querySelector("#memory-status");
     let pending, loading = false, loaded = false;
-    const load=gameLoader("./arcade-memory.js?v=6");
+    const load=gameLoader("./arcade-memory.js?v=7");
     async function loadMemory() {
       if (loading || loaded) return;
       loading=true;

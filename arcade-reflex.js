@@ -8,10 +8,14 @@ export function mount(){
   const status = find("#arcade-status"), arena = find(".arcade-arena");
   let phase = "idle", points = null, record = null, timer, shown = 0;
   const recent = [], startLabel = start.textContent;
-  try {
-    const n = Number(localStorage.getItem("gt-reaction-best"));
-    if (Number.isSafeInteger(n) && n > 0) record = n;
-  } catch {}
+  function readBest() {
+    try {
+      const n = Number(localStorage.getItem("gt-reaction-best"));
+      if (Number.isSafeInteger(n) && n > 0) record = Math.min(n, record ?? Infinity);
+      return true;
+    } catch { return false; }
+  }
+  readBest();
 
   function render() {
     score.textContent = points === null ? "—" : points + " ms";
@@ -92,6 +96,7 @@ export function mount(){
     points = Math.max(1, Math.round(performance.now() - shown));
     recent.push(points);
     if (recent.length > 3) recent.shift();
+    const canSave = readBest();
     const delta = record === null ? null : points - record;
     const isRecord = delta === null || delta < 0;
     const result = delta === null ? "Novo recorde pessoal!"
@@ -100,7 +105,7 @@ export function mount(){
       : "Você ficou a " + delta + " ms do seu recorde.";
     if (isRecord) {
       record = points;
-      try { localStorage.setItem("gt-reaction-best", String(record)); } catch {}
+      if (canSave) try { localStorage.setItem("gt-reaction-best", String(record)); } catch {}
     }
     reset(points + " ms. " + result);
     render();
