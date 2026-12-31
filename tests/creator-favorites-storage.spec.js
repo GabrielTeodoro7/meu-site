@@ -19,6 +19,7 @@ test('favoritos avisam quando ficam só na aba',async({page})=>{
   await expect(favorite).toBeFocused();
   await expect(favorite).toHaveAttribute('aria-pressed','true');
   await expect(favorite).toHaveText('★ Salvo nesta aba');
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   const notice=page.locator('#conteudo').getByRole('status');
   await expect(notice).toHaveAttribute('aria-atomic','true');
   await expect(notice).toContainText('só nesta aba');
@@ -125,3 +126,28 @@ for(const width of [320,390,1280]){
     expect(await list()).toEqual(['|Dois']);
   });
 }
+
+for(const width of [320,390,1280])test('Voltar pelo histórico recupera favoritos mesmo sem evento storage em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Primeiro'},{title:'Segundo'}]}));
+  await page.goto('/#conteudo');
+  const first=page.getByRole('button',{name:'Salvar: Primeiro'});
+  const second=page.getByRole('button',{name:'Salvar: Segundo'});
+  await expect(first).toHaveAttribute('aria-pressed','false');
+  // Simula alterações feitas enquanto a página estava congelada.
+  const restore=values=>page.evaluate(keys=>{
+    localStorage.setItem('gt-saved-v1',JSON.stringify(keys));
+    dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+  },values);
+  await restore(['|Primeiro','|Segundo']);
+  await expect(first).toHaveAttribute('aria-pressed','true',{timeout:2000});
+  await page.locator('[data-filter=salvos]').press('Enter');
+  await first.focus();
+  await restore(['|Segundo']);
+  await expect(first).toHaveCount(0);
+  await expect(second).toBeFocused();
+  await restore([]);
+  await expect(page.locator('[data-filter=salvos]')).toBeFocused();
+  await expect(second).toHaveCount(0);
+});
