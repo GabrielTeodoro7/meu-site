@@ -156,3 +156,20 @@ test('a seleção não recupera o foco quando o visitante segue com Tab',async({
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   await expect(page.locator('#next-field')).toBeFocused();
 });
+
+test('salto tardio para o fragmento não quebra o Tab após compartilhar pelo teclado',async({page})=>{
+  await installShareMock(page,'denied');
+  await page.goto("/");
+  await page.locator("#creator-share").scrollIntoViewIfNeeded();
+  await expect(page.locator("html")).toHaveClass(/quarto/);
+  await page.evaluate(()=>history.replaceState(null,"","#redes"));
+  const trigger=page.locator('#creator-share');
+  await trigger.press('Enter');
+  const address=page.locator('#creator-share-status input');
+  await expect(address).toBeVisible();
+  // Simula a perda sem outro alvo observada no WebKit durante a navegação nativa.
+  await trigger.evaluate(button=>button.blur());
+  await expect(trigger).toBeFocused({timeout:1200});
+  await page.keyboard.press('Tab');
+  await expect(address).toBeFocused();
+});
