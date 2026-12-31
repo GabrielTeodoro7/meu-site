@@ -519,13 +519,20 @@ let sharing=false;
 // WebKit pode terminar o salto do fragmento depois de selecionar o link.
 function keepSelection(box){
   const field=box.tagName==="INPUT";
-  if(!window.IntersectionObserver)return;
   const until=performance.now()+1800;
-  const guard=new AbortController(),observer=new IntersectionObserver(([entry])=>{
+  const guard=new AbortController();
+  function ensureVisible(){
+    if(guard.signal.aborted||document.activeElement!==box||!box.isConnected)return;
+    const r=box.getBoundingClientRect();
+    if(r.top<0||r.bottom>innerHeight)box.scrollIntoView({block:"center",behavior:"instant"});
+  }
+  const observer=window.IntersectionObserver?new IntersectionObserver(([entry])=>{
     if(!guard.signal.aborted&&entry.intersectionRatio<.98&&document.activeElement===box)
       box.scrollIntoView({block:"center",behavior:"instant"});
-  },{threshold:.98});
-  const stop=()=>{observer.disconnect();guard.abort()};
+  },{threshold:.98}):null;
+  // Uma cena acima pode crescer sem rolagem ou notificação de interseção.
+  const resize=window.ResizeObserver?new ResizeObserver(ensureVisible):null;
+  const stop=()=>{observer?.disconnect();resize?.disconnect();guard.abort()};
   const options={signal:guard.signal,passive:true};
   for(const event of ["wheel","touchstart","pointerdown","keydown","resize","hashchange"])
     addEventListener(event,stop,options);
@@ -545,7 +552,10 @@ function keepSelection(box){
       }
     });
   },options);
-  observer.observe(box);
+  observer?.observe(box);
+  const hero=document.querySelector(".creator-hero");
+  if(hero)resize?.observe(hero);
+  resize?.observe(document.body);
   setTimeout(stop,5000);
 }
 for(const id of ["creator-share","community-share"])

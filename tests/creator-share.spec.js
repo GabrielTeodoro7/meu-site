@@ -198,3 +198,35 @@ for(const width of [320,390,1280])test('salto de fragmento durante a espera da c
   await expect(field).toBeFocused();
   await expect(field).toBeInViewport({ratio:.98});
 });
+
+for(const width of [320,390,1280])test('mudança de altura sem IntersectionObserver mantém o link visível em '+width,async({page})=>{
+  await page.setViewportSize({width,height:720});
+  await installShareMock(page,'denied');
+  await page.goto('/');
+  await page.locator('#creator-share').scrollIntoViewIfNeeded();
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  await page.evaluate(()=>{
+    delete window.IntersectionObserver;
+    document.documentElement.style.overflowAnchor=document.body.style.overflowAnchor='none';
+  });
+  const trigger=page.locator('#creator-share');
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.press('Enter');
+  const address=page.locator('#creator-share-status input');
+  await expect(address).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(address).toBeFocused();
+  await address.evaluate(el=>{
+    el.scrollIntoView({block:'center',behavior:'instant'});
+    document.querySelector('.creator-hero').style.paddingBottom='900px';
+  });
+  await expect(address).toBeInViewport({ratio:.98,timeout:1200});
+  await expect(address).toBeFocused();
+  await page.evaluate(()=>{
+    window.dispatchEvent(new WheelEvent('wheel',{deltaY:900}));
+    window.scrollBy({top:900,behavior:'instant'});
+    document.querySelector('.creator-hero').style.paddingBottom='960px';
+  });
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  await expect(address).not.toBeInViewport();
+});
