@@ -95,13 +95,19 @@ test('closing the player returns to its opener after the Resenha finishes loadin
   }finally{release()}
 });
 
-for(const [value,seconds] of [['t=1m20s',80],['start=32',32],['t=0',0],['t=999999999999999999',0],['t=-2',0]]){
+for(const [value,seconds,width=1280] of [
+  ['t=1m20s',80],['start=32',32],['t=0',0],['t=999999999999999999',0],['t=-2',0],
+  ['#t=1m23s',83,390],['#t=217',217,320],['t=29#t=20',29],['#t=-3',0]
+]){
   test('Creator normalizes clip start time: '+value,async({page})=>{
+    await page.setViewportSize({width,height:820});
     await page.route('https://**/*',route=>route.abort());
     await page.route('**/creator.json',route=>route.fulfill({json:{videos:[
-      {title:'Clipe de teste',category:'games',url:'https://www.youtube.com/watch?v=abc123DEF45&'+value+'&si=teste'}
+      {title:'Clipe de teste',category:'games',url:'https://www.youtube.com/watch?v=abc123DEF45&si=teste'+(value.startsWith('#')?'':'&')+value}
     ]}}));
     await page.goto('/#conteudo');
+    // WebKit finishes native fragment focus on the next paint after load.
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
     const card=page.locator('.creator-content-card').filter({has:page.getByRole('heading',{name:'Clipe de teste',exact:true})});
     await card.getByRole('button',{name:'Assistir',exact:true}).press('Enter');
     const dialog=page.getByRole('dialog',{name:'Clipe de teste'});
