@@ -99,13 +99,20 @@ export function mount(){
     const canSave = readBest();
     const delta = record === null ? null : points - record;
     const isRecord = delta === null || delta < 0;
-    const result = delta === null ? "Novo recorde pessoal!"
+    let result = delta === null ? "Novo recorde pessoal!"
       : delta < 0 ? "Novo recorde pessoal: " + (-delta) + " ms mais rápido!"
       : delta === 0 ? "Você igualou seu recorde pessoal!"
       : "Você ficou a " + delta + " ms do seu recorde.";
     if (isRecord) {
       record = points;
-      if (canSave) try { localStorage.setItem("gt-reaction-best", String(record)); } catch {}
+      let saved = false;
+      if (canSave) {
+        try {
+          localStorage.setItem("gt-reaction-best", String(record));
+          saved = true;
+        } catch { /* Mantém a marca na sessão. */ }
+      }
+      if (!saved) result = "Melhor tempo só nesta aba. O navegador não conseguiu salvar.";
     }
     reset(points + " ms. " + result);
     render();

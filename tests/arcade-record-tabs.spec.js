@@ -53,20 +53,25 @@ test('Reflexo preserva o melhor tempo de outra aba e ainda aceita uma melhora re
   }
 });
 
-test('quando a leitura falha, os dois jogos preservam os recordes armazenados',async({page})=>{
-  await page.setViewportSize({width:1280,height:800});
-  await page.addInitScript(()=>{
+for(const failure of ['leitura','gravação'])test('falha de '+failure+': os jogos preservam os recordes e avisam que o resultado é temporário',async({page})=>{
+  await page.setViewportSize({width:failure==='leitura'?1280:320,height:800});
+  await page.addInitScript(failure=>{
     Math.random=()=>0.999999;
     const scores=['gt-memory-quick-best','gt-reaction-best'];
-    localStorage.setItem(scores[0],'4');
-    localStorage.setItem(scores[1],'150');
+    localStorage.setItem(scores[0],failure==='leitura'?'4':'7');
+    localStorage.setItem(scores[1],failure==='leitura'?'150':'99999');
     const get=Storage.prototype.getItem;
     window.readScores=()=>scores.map(key=>get.call(localStorage,key));
-    Storage.prototype.getItem=function(key){
+    const set=Storage.prototype.setItem;
+    if(failure==='leitura')Storage.prototype.getItem=function(key){
       if(scores.includes(key))throw new DOMException('','SecurityError');
       return get.call(this,key);
     };
-  });
+    else Storage.prototype.setItem=function(key,value){
+      if(scores.includes(key))throw new DOMException('','QuotaExceededError');
+      return set.call(this,key,value);
+    };
+  },failure);
   await page.goto('/#gt-memory');
   await page.locator('#memory-quick').press('Enter');
   const cards=page.locator('.memory-card');
@@ -83,5 +88,10 @@ test('quando a leitura falha, os dois jogos preservam os recordes armazenados',a
   await expect(target).toHaveText('AGORA!');
   await target.press('Enter');
   await expect(page.locator('#arcade-score')).toContainText('ms');
-  expect(await page.evaluate(()=>window.readScores())).toEqual(['4','150']);
+  expect(await page.evaluate(()=>window.readScores())).toEqual(failure==='leitura'?['4','150']:['7','99999']);
+  for(const id of ['memory-status','arcade-status']){
+    const status=page.locator('#'+id);
+    await expect.soft(status).toContainText('só nesta aba',{timeout:1000});
+    await expect(status).not.toContainText('Novo recorde pessoal');
+  }
 });
