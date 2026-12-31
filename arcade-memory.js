@@ -25,12 +25,15 @@ export function mount(){
   let mode = modes.classic;
   let deck = [], open = [], attempts = 0, matched = 0;
   const records = new Map();
-  for (const option of Object.values(modes)) {
+  function readBest(option) {
     try {
       const saved = Number(localStorage.getItem(option.recordKey));
-      if (Number.isSafeInteger(saved) && saved >= option.pairs.length) records.set(option, saved);
-    } catch {}
+      if (Number.isSafeInteger(saved) && saved >= option.pairs.length)
+        records.set(option, Math.min(saved, records.get(option) ?? Infinity));
+      return true;
+    } catch { return false; }
   }
+  for (const option of Object.values(modes)) readBest(option);
 
   function renderCounter() {
     attemptsOutput.textContent = String(attempts);
@@ -65,11 +68,13 @@ export function mount(){
       matched++;
       status.textContent = 'Par encontrado: ' + selected.name + '. ' + matched + ' de ' + mode.pairs.length + '.';
       if (matched === mode.pairs.length) {
+        // Outra aba pode ter terminado uma partida durante esta rodada.
+        const canSave = readBest(mode);
         const record = records.get(mode);
         const newRecord = record === undefined || attempts < record;
         if (newRecord) {
           records.set(mode, attempts);
-          try { localStorage.setItem(mode.recordKey, String(attempts)); } catch {}
+          if (canSave) try { localStorage.setItem(mode.recordKey, String(attempts)); } catch {}
         }
         const gap = attempts - record;
         const comparison = record === undefined ? ''
