@@ -270,3 +270,17 @@ test('a página volta do histórico sem oferecer calendário de um horário já 
   await expect(calendar).toBeHidden();
   await expect(page.locator('#live-countdown')).toContainText('não confirma');
 });
+
+for(const width of [320,390,1280])test('agenda entra no último minuto sem esperar outro ciclo de 30 segundos em '+width,async({page})=>{
+  await page.setViewportSize({width,height:740});
+  await setAgenda(page,'2026-12-08T18:01:12Z');
+  await page.clock.pauseAt(new Date('2026-12-08T18:00:05Z'));
+  const countdown=page.locator('#live-countdown');
+  await expect(countdown).toContainText('2min');
+  await page.clock.fastForward(14000);
+  await expect(countdown).toHaveText('Falta menos de 1 minuto.',{timeout:1500});
+  await expect(page.locator('#live-calendar')).toBeVisible();
+  await page.clock.fastForward(60000);
+  await expect(page.locator('#live-status')).toHaveText('Horário previsto passou');
+  await expect(page.locator('#live-calendar')).toBeHidden();
+});
