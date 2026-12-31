@@ -132,10 +132,18 @@ function readSaved(){
 saved=readSaved();
 window.addEventListener("storage",event=>{
   if(!savedStore||event.storageArea!==savedStore||(event.key!==savedKey&&event.key!==null))return;
+  refreshSaved();
+});
+window.addEventListener("pageshow",event=>{
+  if(event.persisted&&savedStore)refreshSaved();
+});
+function refreshSaved(){
+  const previous=saved;
   saved=readSaved();
+  if(savedStore&&previous.size===saved.size&&[...saved].every(k=>previous.has(k)))return;
   if(filter==="salvos"){repaint();return}
   syncSaved();
-});
+}
 function syncSaved(){
   limit.remove();
   favorites().forEach(button=>{
