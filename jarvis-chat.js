@@ -1,3 +1,12 @@
+// Validar o dia civil antes de aplicar o fuso: Date normaliza 31/04 para 01/05.
+// Mesma regra em creator.js e jarvis-chat.js, que podem carregar separadamente.
+function agendaTimestamp(raw){
+  if(typeof raw!=="string"||raw.startsWith("0000-")||
+    !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(raw))return NaN;
+  const day=raw.slice(0,10),civil=new Date(day+"T00:00:00Z");
+  if(!Number.isFinite(+civil)||civil.toISOString().slice(0,10)!==day)return NaN;
+  return Date.parse(raw.toUpperCase());
+}
 export default function initChat() {
   const chat = document.getElementById('gt-chat');
   const log = document.getElementById('gt-chat-log');
@@ -262,7 +271,7 @@ export default function initChat() {
           if (!current() || !d || typeof d !== 'object' || Array.isArray(d)) return;
           videos = d.videos;
           const raw = d.nextLive?.date;
-          const at = typeof raw === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/i.test(raw) ? Date.parse(raw) : NaN;
+          const at = agendaTimestamp(raw);
           facts.at=at;
           refreshAgenda();
           facts.channels = Object.entries({tiktok:'TikTok',kick:'Kick',youtube:'YouTube',twitch:'Twitch'})
