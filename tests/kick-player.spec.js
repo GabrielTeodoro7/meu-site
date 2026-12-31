@@ -336,3 +336,30 @@ for(const [width,initial] of [[320,true],[390,false],[1280,false]]){
     expect(modules).toBe(1);
   });
 }
+
+for(const width of [320,390,1280])test('KICK retoma a carga automática após reconexão em '+width,async({page,context})=>{
+  await page.setViewportSize({width,height:800});
+  await still(page);
+  await page.route('https://player.kick.com/**',r=>r.fulfill({body:'teste'}));
+  await page.goto('/');
+  if(width!==390){
+    await page.evaluate(()=>scrollTo(0,40));
+    await expect(page.locator("#kick-player-status")).toHaveCount(1);
+  }
+  const requests=[];
+  page.on('request',r=>{if(r.url().includes('/kick-player.js'))requests.push(r.url())});
+  await context.setOffline(true);
+  await expect.poll(()=>page.evaluate(()=>navigator.onLine)).toBe(false);
+  await page.locator('#aovivo').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  await expect(page.locator('#live-links a[href="https://kick.com/souoth"]')).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(requests).toHaveLength(0);
+  await context.setOffline(false);
+  const frame=page.locator('#aovivo iframe');
+  await expect(frame).toHaveCount(1);
+  await frame.evaluate(el=>el.dataset.original='yes');
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await expect(frame).toHaveAttribute('data-original','yes');
+  expect(requests).toHaveLength(1);
+});

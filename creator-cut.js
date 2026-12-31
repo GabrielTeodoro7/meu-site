@@ -65,6 +65,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
   const limited=()=>navigator.connection?.saveData||["2g","slow-2g"].includes(navigator.connection?.effectiveType);
   async function load(manual=false){
     if(!allowed()||pending)return;
+    if(!manual&&navigator.onLine===false)return;
     if(!manual&&limited())return offer("Carregar player da KICK");
     pending=true;
     if(retry){
@@ -80,6 +81,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       ]);
       const box=deck.getBoundingClientRect();
       const controlFocused=retry&&document.activeElement===retry;
+      if(!manual&&navigator.onLine===false)return;
       if(!allowed()||(!controlFocused&&(box.bottom<=0||box.top>=innerHeight)))return;
       if(!manual&&limited())return offer("Carregar player da KICK");
       const heading=module.mount(live);
@@ -87,6 +89,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       visibility?.disconnect();
       channels.disconnect();
       removeEventListener("scroll",schedule);
+      removeEventListener("online",schedule);
       document.removeEventListener("visibilitychange",schedule);
       if(document.activeElement===retry)heading.focus();
       retry?.remove();
@@ -114,6 +117,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
   const channels=new MutationObserver(schedule);
   channels.observe(stream,{childList:true});
   document.addEventListener("visibilitychange",schedule);
+  addEventListener("online",schedule);
   if(visibility){
     visibility.observe(deck);
     addEventListener("scroll",schedule,{passive:true});
