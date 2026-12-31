@@ -95,3 +95,27 @@ for(const failure of ['leitura','gravação'])test('falha de '+failure+': os jog
     await expect(status).not.toContainText('Novo recorde pessoal');
   }
 });
+
+for(const width of [320,390,1280])test('Arcade exibe novas marcas de outra aba sem reiniciar Memória em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.goto('/#gt-memory');
+  await page.locator('#memory-quick').press('Enter');
+  const card=page.locator('.memory-card').first();
+  await card.press('Enter');
+  const mark=await card.textContent();
+  expect(mark).not.toBe('?');
+  await saveInOtherTab(page,'gt-memory-quick-best','6');
+  await expect(page.locator('#memory-record')).toHaveText('6',{timeout:2500});
+  await saveInOtherTab(page,'gt-reaction-best','245');
+  const best=page.locator('#arcade-best');
+  await expect(best).toHaveText('245 ms');
+  await expect(card).toHaveText(mark);
+  await expect(page.locator('#memory-attempts')).toHaveText('0');
+  await page.locator('#arcade-start').press('Enter');
+  await expect(page.locator('#arcade-target')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await saveInOtherTab(page,'gt-reaction-best','213');
+  await expect(best).toHaveText('213 ms');
+  await expect(page.locator('#arcade-score')).toHaveText('—');
+  await expect(card).toHaveText(mark);
+});
