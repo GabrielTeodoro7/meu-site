@@ -500,6 +500,7 @@ async function share(status,trigger){
     try{await navigator.share({title:"TH | Universo GT",url:href});return}
     catch(e){if(e.name==="AbortError")return}
   }
+  if(trigger&&location.hash&&document.activeElement===trigger)keepSelection(trigger);
   try{
     await navigator.clipboard.writeText(href);
     status.textContent="Link do site copiado.";
@@ -511,7 +512,6 @@ async function share(status,trigger){
     box.onclick=()=>box.select();
     label.append(box);
     status.append(label);
-    if(trigger&&location.hash&&document.activeElement===trigger)keepSelection(trigger);
   }
 }
 let sharing=false;

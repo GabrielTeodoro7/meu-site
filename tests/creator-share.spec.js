@@ -173,3 +173,28 @@ test('salto tardio para o fragmento não quebra o Tab após compartilhar pelo te
   await page.keyboard.press('Tab');
   await expect(address).toBeFocused();
 });
+
+for(const width of [320,390,1280])test('salto de fragmento durante a espera da cópia mantém o Tab em '+width,async({page})=>{
+  await page.setViewportSize({width,height:720});
+  await installShareMock(page,'denied');
+  await page.goto('/');
+  const trigger=page.locator('#creator-share');
+  await trigger.scrollIntoViewIfNeeded();
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  await page.evaluate(()=>{
+    history.replaceState(null,'','#redes');
+    navigator.clipboard.writeText=()=>new Promise((_,reject)=>{
+      window.denyCopy=()=>reject(new DOMException('','NotAllowedError'));
+    });
+  });
+  await trigger.press('Enter');
+  await page.waitForFunction(()=>typeof window.denyCopy==='function');
+  await trigger.evaluate(el=>el.blur());
+  await page.evaluate(()=>window.denyCopy());
+  const field=page.locator('#creator-share-status input');
+  await expect(field).toBeVisible();
+  await expect(trigger).toBeFocused({timeout:1200});
+  await page.keyboard.press('Tab');
+  await expect(field).toBeFocused();
+  await expect(field).toBeInViewport({ratio:.98});
+});
