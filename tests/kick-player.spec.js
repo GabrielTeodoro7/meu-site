@@ -101,12 +101,13 @@ test('um erro ao carregar o player não tira o canal oficial nem exige recarrega
   expect(documents).toBe(1);
 });
 
-test('economia de dados deixa a KICK disponível sem iniciar o player antes do pedido',async({page})=>{
-  await page.setViewportSize({width:390,height:700});
-  await page.addInitScript(()=>{
+for(const [width,connection] of [[390,{saveData:true}],[320,{effectiveType:'slow-2g'}],[1280,{effectiveType:'2g'}]])
+test('economia de dados deixa a KICK disponível sem iniciar o player antes do pedido em '+width,async({page})=>{
+  await page.setViewportSize({width,height:700});
+  await page.addInitScript(network=>{
     localStorage.setItem('gt-motion-pref','off');
-    Object.defineProperty(navigator,'connection',{value:{saveData:true}});
-  });
+    Object.defineProperty(navigator,'connection',{value:network});
+  },connection);
   let modules=0, frames=0;
   await page.route('**/kick-player.js*',route=>{modules++;return route.continue()});
   await page.route('https://player.kick.com/**',route=>{
@@ -115,7 +116,7 @@ test('economia de dados deixa a KICK disponível sem iniciar o player antes do p
   });
   await page.goto('/#aovivo');
   const live=page.locator('#aovivo');
-  const trigger=live.getByRole('button',{name:'Carregar player da KICK'});
+  const trigger=live.getByRole('button',{name:'Carregar player da KICK',exact:true});
   await expect(trigger).toBeVisible();
   await expect(live.getByRole('link',{name:/^Assistir na KICK/})).toHaveAttribute('href','https://kick.com/souoth');
   await expect(live.locator('iframe')).toHaveCount(0);
@@ -143,7 +144,7 @@ test('sem observador de visibilidade, a KICK pode ser carregada manualmente',asy
   await page.goto('/#aovivo');
   const live=page.locator('#aovivo');
   await expect(live.getByRole('link',{name:/^Assistir na KICK/})).toHaveAttribute('href','https://kick.com/souoth');
-  const trigger=live.getByRole('button',{name:'Carregar player da KICK'});
+  const trigger=live.getByRole('button',{name:'Carregar player da KICK',exact:true});
   await expect(trigger).toBeVisible({timeout:3000});
   expect(requests).toHaveLength(0);
   await expect(live.locator('iframe')).toHaveCount(0);
@@ -281,4 +282,23 @@ for(const width of [320,390,1280])test('KICK: desligar interrompe o player até 
   expect(await current.evaluate(el=>el.isConnected)).toBe(true);
   await expect(frame.contentFrame().getByText('Player 2')).toBeVisible();
   expect(requests).toBe(2);
+});
+
+test('queda para 2G durante a carga automática deixa a decisão com o visitante',async({page})=>{
+  await page.addInitScript(()=>{
+    localStorage.setItem('gt-motion-pref','off');
+    Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g'}});
+  });
+  await page.route('https://player.kick.com/**',r=>r.fulfill({body:'teste'}));
+  await page.route('**/kick-player.js*',async route=>{
+    await page.evaluate(()=>navigator.connection.effectiveType='2g');
+    await route.continue();
+  });
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  const button=live.getByRole('button',{name:'Carregar player da KICK',exact:true});
+  await expect(button).toBeVisible({timeout:3500});
+  await expect(live.locator('iframe')).toHaveCount(0);
+  await button.press('Enter');
+  await expect(live.locator('iframe')).toHaveCount(1);
 });

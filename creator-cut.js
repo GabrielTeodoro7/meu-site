@@ -57,13 +57,15 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       retry.className="btn ghost";
       retry.type="button";
       retry.style.cssText="min-height:44px;margin-top:8px";
-      retry.onclick=load;
+      retry.onclick=()=>load(true);
       deck.append(retry);
     }
     if(retry.textContent!==label)retry.textContent=label;
   }
-  async function load(){
+  const limited=()=>navigator.connection?.saveData||["2g","slow-2g"].includes(navigator.connection?.effectiveType);
+  async function load(manual=false){
     if(!allowed()||pending)return;
+    if(!manual&&limited())return offer("Carregar player da KICK");
     pending=true;
     if(retry){
       retry.setAttribute("aria-disabled","true");
@@ -79,6 +81,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       const box=deck.getBoundingClientRect();
       const controlFocused=retry&&document.activeElement===retry;
       if(!allowed()||(!controlFocused&&(box.bottom<=0||box.top>=innerHeight)))return;
+      if(!manual&&limited())return offer("Carregar player da KICK");
       const heading=module.mount(live);
       mounted=true;
       visibility?.disconnect();
@@ -103,7 +106,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
   function schedule(){
     clearTimeout(delay);
     if(!allowed()||retry||pending)return;
-    if(!canObserve||navigator.connection?.saveData)offer("Carregar player da KICK");
+    if(!canObserve||limited())offer("Carregar player da KICK");
     else delay=setTimeout(load,460);
   }
   const visibility=canObserve?new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule()},{threshold:.15}):null;
