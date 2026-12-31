@@ -124,3 +124,26 @@ for(const code of [200,503]){
     }finally{release();}
   });
 }
+
+for(const width of [320,390,1280])test('Ações de leitura e vídeo descrevem o título mesmo após filtrar em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.route('**/posts.json',r=>r.fulfill({json:[
+    {title:'Primeira partida'}, {title:'Segunda partida'}
+  ]}));
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[
+    {title:'Corte da partida',url:'https://youtu.be/abcdefghijk'},
+    {title:'Outro corte',url:'https://www.tiktok.com/@ugabrielteodoro/video/123456789'}
+  ]}}));
+  await page.goto('/#conteudo');
+  const cards=page.locator('#creator-feed article');
+  await expect(cards).toHaveCount(4);
+  const action=title=>cards.filter({hasText:title}).locator('.creator-card-actions').locator('a,button').first();
+  for(const title of ['Primeira partida','Segunda partida','Corte da partida','Outro corte']){
+    await expect(action(title)).toHaveAccessibleDescription(title,{timeout:2000});
+  }
+  await page.locator('#creator-search').fill('segunda');
+  await expect(cards).toHaveCount(1);
+  await expect(action('Segunda partida')).toHaveAccessibleDescription('Segunda partida');
+  await action('Segunda partida').press('Enter');
+  await expect(page.locator('#creator-posts h3').filter({hasText:'Segunda partida'})).toBeFocused();
+});

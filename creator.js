@@ -241,13 +241,15 @@ if(!combined.length){
   }
   root.append(e);return
 }
-combined.forEach(p=>{const e=node("article",null,"card creator-content-card"),href=url(p.url),id=href&&ytId(href),k=key(p);
+combined.forEach((p,index)=>{const e=node("article",null,"card creator-content-card"),href=url(p.url),id=href&&ytId(href),k=key(p);
 e.dataset.contentKey=k;
 if(id){const cover=node("button",null,"creator-video-cover video-thumb");cover.type="button";cover.setAttribute("aria-label","Assistir "+p.title);const provider=node("span","YouTube · player externo","video-provider");provider.setAttribute("aria-hidden","true");cover.append(node("span","▶","play-overlay"),provider);cover.onclick=()=>watchVideo(p,id,href);e.append(cover)}
 else if(href)e.append(node("div","▶","creator-video-cover"));
-e.append(node("p",cats[p.category]||"Resenha","creator-kicker"),node("h3",p.title||"Publicação"),node("p",excerpt(p.description||p.text),"muted"));
+const cardTitle=node("h3",p.title||"Publicação");cardTitle.id="creator-card-title-"+index;
+e.append(node("p",cats[p.category]||"Resenha","creator-kicker"),cardTitle,node("p",excerpt(p.description||p.text),"muted"));
 const actions=actionRow();
 if(id){const play=node("button","Assistir","btn primary");play.type="button";play.onclick=()=>watchVideo(p,id,href);actions.append(play)}else if(href)actions.append(link("Assistir",href));else{const l=node("a","Ler na Resenha ↗","btn ghost");l.href=p.anchor?"#"+p.anchor:"#resenha";actions.append(l)}
+actions.firstElementChild.setAttribute("aria-describedby",cardTitle.id);
 const favorite=node("button",null,"btn ghost");
 favorite.type="button";
 favorite.dataset.saveContent="";
