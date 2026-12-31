@@ -214,8 +214,7 @@ if(!combined.length&&filter==="videos"&&!term){
   const channel=videoChannel("youtube");
   e.append(node("h3",!clipsKnown?"Nenhum vídeo disponível no momento.":channel?"Mais vídeos do TH":"Ainda não há vídeos aqui."));
   if(!clipsKnown&&(profile||channel))e.append(node("p","Parte do catálogo não carregou. Veja os canais oficiais.","muted"));
-  if(channel)actions.append(link("Ver canal TH no YouTube",channel,true));
-  if(profile)actions.append(link("Abrir perfil no TikTok",profile,true));
+  addVideoChannels(actions,channel,profile);
   actions.append(showAllButton());
   e.append(actions);
   root.append(e);return
@@ -231,6 +230,7 @@ if(!combined.length){
     const actions=actionRow();
     actions.append(clear);
     if(filter!=="todos"&&matches.length)actions.append(showAllButton("Buscar em todos os conteúdos"));
+    if(filter==="videos")addVideoChannels(actions,videoChannel("youtube"),tiktokProfile());
     e.append(actions);
   }else if(clipsKnown&&filter==="salvos"){
     const actions=actionRow();
@@ -533,6 +533,10 @@ for(const id of ["creator-share","community-share"])
         status.scrollIntoView({block:"nearest",behavior:"instant"});
     }finally{sharing=false;}
   };
+function addVideoChannels(actions,channel,profile){
+  if(channel)actions.append(link("Ver canal TH no YouTube",channel,true));
+  if(profile)actions.append(link("Abrir perfil no TikTok",profile,true));
+}
 function videoChannel(platform){
   return url(configLoaded?config.channels?.[platform]:
     document.querySelector("#creator-social [data-creator-channel="+platform+"]")?.href,platform);
