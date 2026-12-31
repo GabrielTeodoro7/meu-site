@@ -72,9 +72,16 @@ export function mount(){
         const canSave = readBest(mode);
         const record = records.get(mode);
         const newRecord = record === undefined || attempts < record;
+        let announcement = '';
         if (newRecord) {
           records.set(mode, attempts);
-          if (canSave) try { localStorage.setItem(mode.recordKey, String(attempts)); } catch {}
+          announcement = ' Melhor resultado só nesta aba. O navegador não conseguiu salvar.';
+          if (canSave) {
+            try {
+              localStorage.setItem(mode.recordKey, String(attempts));
+              announcement = ' Novo recorde pessoal!';
+            } catch { /* Mantém a marca na sessão. */ }
+          }
         }
         const gap = attempts - record;
         const comparison = record === undefined ? ''
@@ -82,7 +89,7 @@ export function mount(){
           : ' ' + Math.abs(gap) + (Math.abs(gap) === 1 ? ' jogada' : ' jogadas')
             + (gap < 0 ? ' a menos que o recorde anterior.' : ' a mais que seu recorde.');
         status.textContent = 'Você encontrou todos os pares em ' + attempts + ' jogadas.'
-          + (newRecord ? ' Novo recorde pessoal!' : '') + comparison;
+          + announcement + comparison;
       }
     } else {
       status.textContent = deck[open[0]].name + ' e ' + selected.name + '. Não formam um par.';
