@@ -131,7 +131,7 @@ for(const width of [320,390,1280])test('Voltar pelo histórico recupera favorito
   await page.setViewportSize({width,height:800});
   await page.route('**/creator.json',r=>r.fulfill({json:{channels:{},videos:[]}}));
   await page.route('**/posts.json',r=>r.fulfill({json:[{title:'Primeiro'},{title:'Segundo'}]}));
-  await page.goto('/#conteudo');
+  await page.goto('/#conteudo',{waitUntil:'networkidle'});
   const first=page.getByRole('button',{name:'Salvar: Primeiro'});
   const second=page.getByRole('button',{name:'Salvar: Segundo'});
   await expect(first).toHaveAttribute('aria-pressed','false');
@@ -142,7 +142,11 @@ for(const width of [320,390,1280])test('Voltar pelo histórico recupera favorito
   },values);
   await restore(['|Primeiro','|Segundo']);
   await expect(first).toHaveAttribute('aria-pressed','true',{timeout:2000});
-  await page.locator('[data-filter=salvos]').press('Enter');
+  const savedFilter=page.locator("[data-filter=salvos]");
+  await savedFilter.focus();
+  await expect(savedFilter).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(savedFilter).toHaveAttribute("aria-pressed","true");
   await first.focus();
   await restore(['|Segundo']);
   await expect(first).toHaveCount(0);
