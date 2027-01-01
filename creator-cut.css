@@ -147,6 +147,8 @@
   .quarto .creator-main>#aovivo.creator-section>.card{max-width:min(100%,calc((100dvh - 72px) * 16 / 9))}
 }
 
+/* Títulos longos não devem empurrar o vídeo para fora do diálogo com texto ampliado. */
+#watch-title{max-height:25dvh;overflow:auto}
 /* Em telas baixas, título e ações ficam ao lado do vídeo. */
 @media (orientation:landscape) and (max-height:600px) and (min-width:540px){
   #creator-watch[open]{
@@ -161,7 +163,7 @@
   }
   #watch-player{grid-area:1/2/4/3}
   #creator-watch .watch-head{display:grid;gap:6px}
-  #watch-title{font-size:17px;line-height:1.15;max-height:22dvh;overflow:auto;margin:0}
+  #watch-title{font-size:17px;line-height:1.15;max-height:22dvh;margin:0}
   #watch-alternative{padding:0;margin:0}
   #watch-close{min-height:44px}
   #watch-note{font-size:12px;line-height:1.3;margin:0}

@@ -141,3 +141,35 @@ for(const [width,height] of [[640,320],[844,390],[960,540]])test('clipe em paisa
   await page.keyboard.press('Escape');
   await expect(cover).toBeFocused();
 });
+
+for(const [w,h] of [[320,568],[360,740],[390,844]])test('girar o clipe com texto a 150% mantém o vídeo e o botão Fechar sem recarga '+w,async({page})=>{
+  await page.setViewportSize({width:w,height:h});
+  let loads=0;
+  await page.route('https://**/*',r=>r.abort());
+  await page.route('https://www.youtube-nocookie.com/**',r=>{
+    loads++;
+    return r.fulfill({contentType:'text/html',body:'<main>Player de teste</main>'});
+  });
+  await page.route('**/creator.json',r=>r.fulfill({json:{videos:[
+    {title:'Clipe de teste com título comprido para conferir o espaço disponível quando o vídeo muda de posição',category:'games',url:'https://youtu.be/abc123DEF45'}
+  ]}}));
+  await page.goto('/#conteudo');
+  const cover=page.getByRole('button',{name:/Assistir Clipe de teste/});
+  await cover.click();
+  const dialog=page.locator('#creator-watch'),frame=dialog.locator('iframe');
+  await expect(frame.contentFrame().getByText('Player de teste')).toBeVisible();
+  for(const [width,height] of [[w,h],[h,w],[w,h]]){
+    await page.setViewportSize({width,height});
+    await dialog.evaluate(dialog=>{
+      for(const el of dialog.querySelectorAll("#watch-title,#watch-close,#watch-alternative a,#watch-note")){
+        el.style.fontSize="";
+        el.style.fontSize=1.5*parseFloat(getComputedStyle(el).fontSize)+"px";
+      }
+    });
+    await expect(frame).toBeInViewport({ratio:.99,timeout:2000});
+    await expect(dialog.getByRole('button',{name:'Fechar'})).toBeInViewport({ratio:.99});
+  }
+  expect(loads).toBe(1);
+  await dialog.getByRole('button',{name:'Fechar'}).click();
+  await expect(frame).toHaveCount(0);
+});
