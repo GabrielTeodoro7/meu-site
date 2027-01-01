@@ -1,12 +1,14 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),d=document.documentElement.dataset,
-a=$("gt-accent"),m=$("gt-motion-pref"),b=$("anima"),key="gt-motion-pref",
+color="gt-accent",a=$(color),key="gt-motion-pref",m=$(key),b=$("anima"),
 read=k=>{try{return localStorage.getItem(k)}catch{}},
 save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-a.value=read("gt-accent");
-d.accent=a.value||"blue";
-a.value=d.accent;
-a.onchange=()=>save("gt-accent",d.accent=a.value);
+function tint(){
+  a.value=read(color);
+  d.accent=a.value=a.value||"blue";
+}
+tint();
+a.onchange=()=>save(color,d.accent=a.value);
 const mode=read(key),reduce=matchMedia("(prefers-reduced-motion: reduce)"),net=navigator.connection;
 d.gtMotion=["sempre","off"].includes(mode)?mode:"on";
 function sync(){
@@ -18,7 +20,9 @@ function choose(on){
   sync();
 }
 addEventListener("storage",e=>{
-  if(e.key===key&&e.newValue==="off"&&e.storageArea===localStorage&&read(key)==="off"){d.gtMotion="off";sync()}
+  try{if(e.storageArea!==localStorage)return}catch{return}
+  if(e.key===null||e.key===color)tint();
+  if(e.key===key&&e.newValue==="off"&&read(key)==="off"){d.gtMotion="off";sync()}
 });
 reduce.addEventListener("change",sync);
 net?.addEventListener?.("change",sync);

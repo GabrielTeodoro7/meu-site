@@ -1,17 +1,19 @@
 (() => {
   "use strict";
-  const root = document.documentElement;
-  const panel = document.getElementById("gt-prefs");
-  const accent = panel.querySelector("#gt-accent");
-  const motion = panel.querySelector("#gt-motion-pref");
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement.dataset;
+  const panel = $("gt-prefs");
+  const accent = $("gt-accent");
+  const motion = $("gt-motion-pref");
   function save(key, value) {
     try { localStorage.setItem(key, value); } catch {}
   }
-  try { accent.value = localStorage.getItem("gt-accent") || "amber"; } catch {}
-  if (!accent.value) accent.value = "amber";
-  root.dataset.accent = accent.value;
-  accent.addEventListener("change", () => save("gt-accent", root.dataset.accent = accent.value));
-
+  function syncAccent() {
+    try { accent.value = localStorage.getItem(accent.id); } catch { accent.value="amber"; }
+    root.accent = accent.value = accent.value || "amber";
+  }
+  syncAccent();
+  accent.onchange = () => save(accent.id, root.accent = accent.value);
   let request = 0;
   let pending = null;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -25,13 +27,12 @@
     const current = () => id === request;
     const limited = navigator.connection?.saveData || reduced.matches;
     const mode = !on ? "off" : limited ? "sempre" : "on";
-    // Salva antes de baixar as fotos.
     if (local) save("gt-motion-pref", mode);
     motion.checked = on;
     pending = on;
     const apply = () => {
       if (!current()) return;
-      root.dataset.gtMotion = mode;
+      root.gtMotion = mode;
       motion.checked = on;
     };
     if (gtAnima() === on) {
@@ -41,17 +42,18 @@
     }
     let expired = false;
     const finish = () => { if (current()) { pending = null; syncMotion(); } };
-    // Pausa mesmo que as fotos não respondam.
     const timer = setTimeout(() => { expired = true; apply(); finish(); }, 1000);
     import("./fotos.js?v=7").then(p => p.trocar(apply,on,() => current() && !expired))
       .catch(() => { if (!expired) apply(); })
       .finally(() => { clearTimeout(timer); finish(); });
   }
   addEventListener("storage", e => {
-    if (e.key==="gt-motion-pref" && e.newValue==="off" && e.storageArea===localStorage &&
+    try{if(e.storageArea!==localStorage)return}catch{return}
+    if (e.key === null || e.key === accent.id) syncAccent();
+    if (e.key==="gt-motion-pref" && e.newValue==="off" &&
         localStorage.getItem(e.key)==="off") changeMotion(false,false);
   });
   motion.addEventListener("change", () => changeMotion(motion.checked));
-  document.getElementById("anima").addEventListener("click", () => changeMotion(!(pending ?? gtAnima())));
-  document.getElementById("gt-customize").onclick = () => { syncMotion(); panel.showModal(); };
+  $("anima").addEventListener("click", () => changeMotion(!(pending ?? gtAnima())));
+  $("gt-customize").onclick = () => { syncMotion(); panel.showModal(); };
 })();
