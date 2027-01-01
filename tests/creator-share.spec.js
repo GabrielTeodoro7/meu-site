@@ -265,8 +265,12 @@ for(const width of [320,390,1280])test('cópia tardia respeita a rolagem do visi
   await share.press('Enter');
   await page.waitForFunction(()=>!!window.finishCopy);
   await page.mouse.move(100,320);
-  await page.mouse.wheel(0,-30000);
-  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(2);
+  // Conteúdo carregado durante a subida pode deslocar a página antes da cópia.
+  // Repita o gesto só na preparação; depois de liberar a cópia não role mais.
+  await expect.poll(async()=>{
+    await page.mouse.wheel(0,-30000);
+    return page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(window.scrollY)))));
+  }).toBeLessThanOrEqual(2);
   await expect(share).not.toBeInViewport();
   await expect(share).toBeFocused();
   await page.evaluate(()=>window.finishCopy());
