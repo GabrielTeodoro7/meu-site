@@ -28,10 +28,17 @@ html,body{overflow-x:hidden}
 @keyframes jarvisReveal{from{opacity:0;transform:translateY(26px)} to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.creator-section,.creator-community,.creator-pro,
 .life-card,.live-schedule,.arcade-info{animation:none !important}}
-#resenha .creator-kicker{position:relative;padding-left:14px}
-#resenha .creator-kicker::before{border-radius:50%;--signal-rgb:255,46,166}
-
-
+#resenha .creator-kicker,
+#conteudo .creator-kicker,
+#aovivo .section-head .creator-kicker,
+#fe .faith-banner .creator-kicker,
+#lifestyle .section-head .creator-kicker,
+.creator-arcade .section-head .creator-kicker,
+.creator-community > .creator-kicker,
+.creator-pro > div > .creator-kicker,
+#gt-memory .memory-head .creator-kicker,
+#parcerias .creator-kicker{position:relative;padding-left:14px}
+#resenha .creator-kicker::before{--signal-rgb:255,46,166}
 @keyframes jarvisResenhaLine{from{transform:scaleX(0)} to{transform:scaleX(1)}}
 #creator-posts .post{animation:jarvisPostIn .55s ease backwards}
 #creator-posts .post:nth-child(2){animation-delay:.08s}
@@ -41,7 +48,6 @@ html,body{overflow-x:hidden}
 #creator-posts .post:nth-child(n+6){animation-delay:.4s}
 @keyframes jarvisPostIn{from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none}}
 #creator-posts .post:hover{transform:translateY(-4px);border-color:rgba(0,212,255,.6);box-shadow:0 12px 30px rgba(0,212,255,.18)}
-@media (prefers-reduced-motion:reduce){#resenha .creator-kicker::before,#resenha h2::after,#creator-posts .post{animation:none !important}}
 .memory-grid button,.memory-grid [role="button"]{animation:jarvisMemoryIn .5s ease backwards}
 .memory-grid :nth-child(3n+2){animation-delay:.08s}
 .memory-grid :nth-child(3n){animation-delay:.16s}
@@ -52,47 +58,21 @@ to{opacity:1;translate:0 0}}
 .creator-filters .btn:hover{transform:translateY(-2px)}
 .creator-filters [aria-pressed="true"]{box-shadow:0 0 16px rgba(0,212,255,.25)}
 @media (prefers-reduced-motion:reduce){.creator-filters .btn{transition:none}}
-#conteudo .creator-kicker{position:relative;padding-left:14px}
-#conteudo .creator-kicker::before{border-radius:50%;--signal-rgb:0,212,255}
-
-
-@media (prefers-reduced-motion:reduce){#conteudo .creator-kicker::before,#conteudo h2::after{animation:none !important}}
-#aovivo .section-head .creator-kicker{position:relative;padding-left:14px}
-#aovivo .section-head .creator-kicker::before{border-radius:50%;--signal-rgb:0,212,255}
-
-@media (prefers-reduced-motion:reduce){#aovivo .section-head .creator-kicker::before,#aovivo .section-head h2::after{animation:none !important}}
-#fe .faith-banner .creator-kicker{position:relative;padding-left:14px}
-#fe .faith-banner .creator-kicker::before{border-radius:50%;--signal-rgb:228,207,151}
-
-
-@media (prefers-reduced-motion:reduce){#fe .faith-banner .creator-kicker::before,#fe .faith-banner h2::after{animation:none !important}}
-#lifestyle .section-head .creator-kicker{position:relative;padding-left:14px}
-#lifestyle .section-head .creator-kicker::before{border-radius:50%;--signal-rgb:187,252,119}
-
-
-@media (prefers-reduced-motion:reduce){#lifestyle .section-head .creator-kicker::before,#lifestyle .section-head h2::after{animation:none !important}}
-.creator-arcade .section-head .creator-kicker{position:relative;padding-left:14px}
-.creator-arcade .section-head .creator-kicker::before{border-radius:50%;--signal-rgb:123,92,255}
-
-
-@media (prefers-reduced-motion:reduce){.creator-arcade .section-head .creator-kicker::before,.creator-arcade .section-head h2::after{animation:none !important}}
-.creator-community > .creator-kicker{position:relative;padding-left:14px}
-.creator-community > .creator-kicker::before{border-radius:50%;--signal-rgb:255,138,92}
-
-
-@media (prefers-reduced-motion:reduce){.creator-community > .creator-kicker::before,.creator-community h2::after{animation:none !important}}
-.creator-pro > div > .creator-kicker{position:relative;padding-left:14px}
-.creator-pro > div > .creator-kicker::before{border-radius:50%;--signal-rgb:47,155,255}
-
-
-@media (prefers-reduced-motion:reduce){.creator-pro > div > .creator-kicker::before,.creator-pro h2::after{animation:none !important}}
-#gt-memory .memory-head .creator-kicker{position:relative;padding-left:14px}
-#gt-memory .memory-head .creator-kicker::before{border-radius:2px;--signal-rgb:0,212,255}
-
-@media (prefers-reduced-motion:reduce){#gt-memory .memory-head .creator-kicker::before,#memory-title::after{animation:none !important}}
+#conteudo .creator-kicker::before{--signal-rgb:0,212,255}
+#aovivo .section-head .creator-kicker::before{--signal-rgb:0,212,255}
+#fe .faith-banner .creator-kicker::before{--signal-rgb:228,207,151}
+#lifestyle .section-head .creator-kicker::before{--signal-rgb:187,252,119}
+.creator-arcade .section-head .creator-kicker::before{--signal-rgb:123,92,255}
+.creator-community > .creator-kicker::before{--signal-rgb:255,138,92}
+.creator-pro > div > .creator-kicker::before{--signal-rgb:47,155,255}
+#gt-memory .memory-head .creator-kicker::before{--signal-radius:2px;--signal-rgb:0,212,255}
 html[data-gt-motion="off"] #gt-memory .memory-head .creator-kicker::before,
 html[data-gt-motion="off"] #memory-title::after{animation:none !important}
-#parcerias .creator-kicker{position:relative;padding-left:14px}#parcerias .creator-kicker::before{border-radius:50%;--signal-rgb:255,176,32}@media (prefers-reduced-motion:reduce){#parcerias .creator-kicker::before,#parcerias-title::after{animation:none!important}}html[data-gt-motion="off"] #parcerias .creator-kicker::before,html[data-gt-motion="off"] #parcerias-title::after{animation:none!important}
+#parcerias .creator-kicker::before{--signal-rgb:255,176,32}
+html[data-gt-motion="off"] #parcerias .creator-kicker::before,html[data-gt-motion="off"] #parcerias-title::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  .creator-kicker::before,h2::after,#creator-posts .post{animation:none!important}
+}
 /* R22 */
 html[data-gt-motion="off"] .creator-section,
 html[data-gt-motion="off"] .creator-community,
@@ -162,7 +142,7 @@ html[data-gt-motion="off"] #creator-share-status:not(:empty),html[data-gt-motion
 .creator-community > .creator-kicker::before,
 .creator-pro > div > .creator-kicker::before,
 #gt-memory .memory-head .creator-kicker::before,
-#parcerias .creator-kicker::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;
+#parcerias .creator-kicker::before{border-radius:var(--signal-radius,50%);content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;
   background:rgb(var(--signal-rgb));box-shadow:0 0 0 0 rgba(var(--signal-rgb),.7);
   animation:creatorSignalPulse 1.8s ease-out infinite;
 }

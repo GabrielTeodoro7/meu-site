@@ -35,3 +35,14 @@ test('Creator section indicators preserve color, shape and reduced motion', asyn
     expect(still[i].slice(0,4)).toEqual(['rgb('+rgb+')', radius, '0s', 'none']);
   }
 });
+
+test('Creator signal CSS fits 12 KiB and leaves headings still with reduced motion', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const css = page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/jarvis-signal.css'));
+  await page.goto('/');
+  expect((await (await css).body()).length).toBeLessThanOrEqual(12*1024);
+  const lines = await page.locator('h2').evaluateAll(nodes => nodes.map(el=>getComputedStyle(el,'::after'))
+    .filter(s=>s.height==='4px' && s.width==='72px').map(s=>s.animationName));
+  expect(lines.length).toBeGreaterThan(0);
+  expect(lines.every(name=>name==='none')).toBe(true);
+});
