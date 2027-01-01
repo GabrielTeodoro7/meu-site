@@ -375,3 +375,41 @@ for(const width of [320,390,1280])test('busca por live sem resultados leva à ag
   await expect(page).toHaveURL(/#aovivo$/);
   await expect(input).toHaveValue('live KICK');
 });
+
+for(const width of [320,390,1280])test('busca por formato distingue Shorts, Reels e clipes da KICK em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.route('**/creator.json',r=>r.fulfill({json:{videos:[
+    {title:'Treino curto',url:'https://www.youtube.com/shorts/abc123DEF46?feature=share'},
+    {title:'Treino completo',url:'https://youtu.be/abc123DEF45?next=/shorts/123'},
+    {title:'Treino na rua',url:'https://www.instagram.com/reel/abc123/'},
+    {title:'Final da partida',url:'https://kick.com/souoth/clips/clip_123'},
+    {title:'Outro canal',url:'https://kick.com/shorts/abc'},
+    {title:'Perfil',url:'https://www.instagram.com/reel/'}
+  ]}}));
+  await page.goto('/#conteudo');
+  const search=page.locator('#creator-search'), titles=page.locator('#creator-feed article h3');
+  await expect(titles).toHaveCount(6);
+  for(const [term,expected] of [['SHORTS treino','Treino curto'],['reels','Treino na rua'],['clipes kick','Final da partida'],['clip partida','Final da partida']]){
+    await search.fill(term);
+    await expect(titles).toHaveText([expected],{timeout:1600});
+    await expect(search).toBeFocused();
+  }
+  await expect(page.locator('#watch-player iframe')).toHaveCount(0);
+});
+
+test('formatos sem resultado apontam ao perfil oficial sem transmitir a busca',async({page})=>{
+  await page.setViewportSize({width:320,height:740});
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.goto('/#conteudo');
+  const search=page.locator('#creator-search'), links=page.locator('#creator-feed a');
+  await search.click();
+  await expect(page.locator('#creator-results')).toHaveText('Nenhum conteúdo nesta lista.');
+  for(const [term,href] of [['shorts treino','https://www.youtube.com/@ugabrielteodoro'],['reels','https://www.instagram.com/ugabrielteodoro'],['clipes','https://kick.com/souoth'],['clipes tiktok','https://www.tiktok.com/@ugabrielteodoro']]){
+    await search.fill(term);
+    await expect(links).toHaveCount(1,{timeout:1500});
+    await expect(links).toHaveAttribute('href',href);
+    await expect(links).toHaveAttribute('rel','noopener noreferrer');
+    await expect(search).toBeFocused();
+  }
+});
