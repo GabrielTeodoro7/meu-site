@@ -272,10 +272,11 @@ if(!combined.length){
     const actions=actionRow();
     let requested=false;
     if(filter==="todos"||filter==="videos"){
-      if(filter==="todos"&&/\b(lives?|ao\s+vivo|transmissao|transmissoes)\b/.test(term)){
+      if(/\b(live(stream)?s?|ao\s+vivo|transmissao|transmissoes)\b/.test(term)){
         const agenda=node("a","Agenda e canais","btn ghost");
         agenda.href="#aovivo";
         actions.append(agenda);
+        requested=true;
       }
       const explicit=words.some(w=>Object.hasOwn(allowed,w));
       for(const platform of ["kick","youtube","tiktok","instagram"]){
