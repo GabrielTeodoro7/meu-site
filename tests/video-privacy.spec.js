@@ -173,3 +173,30 @@ for(const [w,h] of [[320,568],[360,740],[390,844]])test('girar o clipe com texto
   await dialog.getByRole('button',{name:'Fechar'}).click();
   await expect(frame).toHaveCount(0);
 });
+
+test('um título longo aceita teclado e volta ao início ao trocar de clipe',async({page})=>{
+  await page.setViewportSize({width:640,height:320});
+  await page.route('https://**/*',r=>r.abort());
+  await page.route('**/creator.json',r=>r.fulfill({json:{videos:[
+    {title:'Primeiro '+ 'trecho da resenha '.repeat(5),category:'games',url:'https://youtu.be/abc123DEF45'},
+    {title:'Segundo '+ 'trecho da resenha '.repeat(5),category:'games',url:'https://youtu.be/abc123DEF46'}
+  ]}}));
+  await page.goto('/#conteudo');
+  const title=page.locator('#watch-title');
+  await page.getByRole('button',{name:/Assistir Primeiro/}).click();
+  await expect(page.locator('#watch-close')).toBeFocused();
+  await expect.poll(()=>title.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
+  await page.keyboard.press('Shift+Tab');
+  await expect(title).toBeFocused({timeout:1500});
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(()=>title.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:/Assistir Segundo/}).click();
+  await expect(title).toHaveText(/^Segundo/);
+  await expect(page.locator('#watch-close')).toBeFocused();
+  expect(await title.evaluate(el=>el.scrollTop)).toBe(0);
+  await page.setViewportSize({width:1440,height:1080});
+  await expect(title).toHaveJSProperty("tabIndex",-1);
+  await page.setViewportSize({width:640,height:320});
+  await expect(title).toHaveJSProperty("tabIndex",0);
+});
