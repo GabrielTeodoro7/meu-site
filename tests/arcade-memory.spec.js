@@ -145,7 +145,9 @@ test('a delayed memory round does not steal keyboard focus after the visitor mov
   const next=page.locator('#memory-challenge');
   const cards=page.locator('.memory-card');
   await quick.press('Enter');
-  await expect(page.locator('#memory-status')).toContainText('Carregando');
+  // Let the Arcade bootstrap finish first. Leaving during that stage can
+  // legitimately cancel the request before the memory module is requested.
+  await expect(page.locator('#memory-status')).toHaveText('Carregando Memória de Sinais…');
   await page.keyboard.press('Tab');
   await expect(next).toBeFocused();
   release();
