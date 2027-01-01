@@ -445,3 +445,32 @@ test('Vídeos não troca um perfil indisponível por outra rede',async({page})=>
   await expect(feed.getByRole('button',{name:'Limpar busca'})).toBeVisible();
   await expect(feed.getByRole('link')).toHaveCount(0);
 });
+
+for(const width of [320,390,1280])test('Vídeos leva à agenda quando a busca por live não encontra clipes em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.route('https://player.kick.com/**',r=>r.fulfill({body:'teste'}));
+  await page.goto('/#conteudo');
+  const input=page.locator('#creator-search'),feed=page.locator('#creator-feed');
+  const videos=page.locator('[data-filter="videos"]');
+  await videos.press('Enter');
+  await expect(feed.getByRole('link')).toHaveCount(2);
+  const agenda=feed.getByRole('link',{name:'Agenda e canais'});
+  await input.fill('livestreamer');
+  await expect(agenda).toHaveCount(0);
+  for(const term of ['live','ao vivo','transmissões','livestream']){
+    await input.fill(term);
+    await expect(agenda).toHaveAttribute('href','#aovivo',{timeout:1500});
+    await expect(feed.getByRole('link')).toHaveCount(1);
+    await expect(input).toBeFocused();
+  }
+  await input.fill('live KICK');
+  await expect(feed.getByRole('link')).toHaveCount(2);
+  await expect(feed.locator('a[href="https://kick.com/souoth"]')).toHaveCount(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  await agenda.press('Enter');
+  await expect(page.locator('#aovivo')).toBeFocused();
+  await expect(page).toHaveURL(/#aovivo$/);
+  await expect(input).toHaveValue('live KICK');
+  await expect(videos).toHaveAttribute('aria-pressed','true');
+});
