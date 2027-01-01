@@ -140,6 +140,9 @@
 
 /* Em paisagem, o vídeo usa a largura da seção sem alargar o texto sobre a cena. */
 @media (orientation:landscape) and (max-height:600px){
-  .quarto .creator-main>#aovivo.creator-section>.card{max-width:min(100%,145dvh)}
+  .quarto .creator-main>#aovivo.creator-section>.card{max-width:min(100%,141dvh)}
   .quarto #aovivo>.card>:not(#kick-player-slot){max-width:min(100%,max(42vw,260px))}
+}
+@media (orientation:landscape) and (min-width:761px) and (max-height:340px){
+  .quarto .creator-main>#aovivo.creator-section>.card{max-width:min(100%,calc((100dvh - 72px) * 16 / 9))}
 }

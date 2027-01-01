@@ -190,7 +190,7 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
     releaseRetry();
     await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
     await expect(live.locator('iframe')).toHaveCount(1);
-    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=5'));
+    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=6'));
     release();
     await released;
     await live.locator('iframe').scrollIntoViewIfNeeded();
