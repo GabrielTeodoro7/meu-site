@@ -109,3 +109,29 @@ test('remover um salvo em outra aba não puxa a rolagem do Creator',async({conte
   await expect(second).toBeFocused();
   expect(await page.evaluate(()=>Math.abs(window.scrollY))).toBeLessThanOrEqual(2);
 });
+
+test('alterar favoritos em outra aba mantém o foco em Limpar busca quando a ação continua disponível',async({context,page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await context.route('https://**/*',r=>r.abort());
+  await context.route('**/creator.json',r=>r.fulfill({json:{videos:[]}}));
+  await context.route('**/posts.json',r=>r.fulfill({json:[{title:'Minha história',category:'resenha'}]}));
+  const other=await context.newPage();
+  await other.goto('/#conteudo');
+  await page.goto('/#conteudo');
+  await page.bringToFront();
+  await page.locator('[data-filter=salvos]').press('Enter');
+  const input=page.locator('#creator-search');
+  await input.fill('inexistente');
+  const clear=page.locator('#creator-feed').getByRole('button',{name:'Limpar busca'});
+  await clear.focus();
+  await page.evaluate(()=>window.addEventListener("storage",e=>{
+    if(e.key==="gt-saved-v1")window.savedChanged=true;
+  }));
+  await other.locator('#creator-feed [data-save-content]').press('Enter');
+  await page.waitForFunction(()=>window.savedChanged===true,null,{timeout:5000});
+  await expect(clear).toBeFocused({timeout:1500});
+  await page.keyboard.press('Enter');
+  await expect(input).toHaveValue('');
+  await expect(input).toBeFocused();
+  await expect(page.locator('#creator-feed article')).toContainText('Minha história');
+});
