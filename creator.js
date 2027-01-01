@@ -775,6 +775,10 @@ function repaint(){
   if(insideFeed){
     const updated=controlIndex<0?null:Array.from(feed.children).find(e=>e.dataset.contentKey===card.dataset.contentKey);
     let control=updated?.querySelectorAll(controls)[controlIndex];
+    // Fora dos cartões, preserve somente a mesma ação do estado vazio.
+    if(!card)control=Array.from(feed.querySelectorAll(controls)).find(el=>
+      !el.closest("[data-content-key]")&&el.tagName===active.tagName&&
+      el.textContent===active.textContent&&el.href===active.href);
     if(!control&&savedPosition>=0){
       const remaining=favorites();
       control=remaining[Math.min(savedPosition,remaining.length-1)]||filterButton("salvos");
