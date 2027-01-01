@@ -104,8 +104,13 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       removeEventListener("scroll",schedule);
       removeEventListener("online",schedule);
       document.removeEventListener("visibilitychange",schedule);
-      if(document.activeElement===retry)heading.focus();
+      const target=retry?.getBoundingClientRect();
+      const reveal=controlFocused||(manual&&document.activeElement===document.body&&target.bottom>0&&target.top<innerHeight);
       retry?.remove();
+      if(reveal){
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start",behavior:"instant"});
+      }
     }catch{
       attempt++;
       if(!manual&&reconnected&&attempt===1){queueMicrotask(schedule);return;}
