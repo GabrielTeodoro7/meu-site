@@ -608,7 +608,7 @@ function keepSelection(box,recover=true){
   box.addEventListener("blur",e=>{
     if(!recover||e.relatedTarget||!location.hash||recoveries>=2||performance.now()>until)return stop();
     // Um quadro pesado pode atrasar o foco até depois da próxima tecla.
-    setTimeout(()=>{
+    queueMicrotask(()=>{
       if(!guard.signal.aborted&&document.hasFocus()&&document.activeElement===document.body&&box.isConnected){
         recoveries++;
         restoringShare=true;
@@ -621,7 +621,8 @@ function keepSelection(box,recover=true){
   const hero=document.querySelector(".creator-hero");
   if(hero)resize?.observe(hero);
   resize?.observe(document.body);
-  setTimeout(stop,5000);
+  // A folha do quarto pode levar até oito segundos. Um gesto ainda cancela de imediato.
+  setTimeout(stop,box.readOnly?10000:5000);
 }
 for(const id of ["creator-share","community-share"]){
   $(id).disabled=false;
