@@ -190,7 +190,7 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
     releaseRetry();
     await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
     await expect(live.locator('iframe')).toHaveCount(1);
-    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=4'));
+    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=5'));
     release();
     await released;
     await live.locator('iframe').scrollIntoViewIfNeeded();
@@ -387,4 +387,39 @@ for(const width of [320,390,1280])test('KICK volta após perder a conexão no me
   await expect(live.locator('iframe')).toHaveCount(1);
   expect(modules).toHaveLength(2);
   expect(modules[1]).not.toBe(modules[0]);
+});
+
+for(const width of [320,390,1280])test('KICK respeita desligamento na mesma aba após atualizar em '+width,async({page})=>{
+  await still(page);
+  await page.setViewportSize({width,height:740});
+  let requests=0;
+  await page.route('https://player.kick.com/**',r=>r.fulfill({contentType:'text/html',body:'Player '+(++requests)}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo'),frame=live.locator('iframe');
+  await frame.scrollIntoViewIfNeeded();
+  await expect.poll(()=>requests).toBe(1);
+  await live.getByRole('button',{name:'Desligar player da KICK'}).press('Enter');
+  await page.reload();
+  const start=live.getByRole('button',{name:'Carregar player da KICK',exact:true});
+  await expect(start).toBeVisible({timeout:2200});
+  await expect(frame).toHaveCount(0);
+  expect(requests).toBe(1);
+  await expect(live.locator('a[href="https://kick.com/souoth"]').first()).toBeVisible();
+  await start.press('Enter');
+  await frame.scrollIntoViewIfNeeded();
+  await expect.poll(()=>requests).toBe(2);
+  await page.reload();
+  await expect(frame).toHaveCount(1);
+});
+
+test('KICK funciona com armazenamento da sessão bloqueado',async({page})=>{
+  await still(page);
+  await page.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw new DOMException('','SecurityError')}}));
+  await page.route('https://player.kick.com/**',r=>r.abort());
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo');
+  await live.getByRole('button',{name:'Desligar player da KICK'}).press('Enter');
+  await expect(live.locator('iframe')).toHaveCount(0);
+  await live.getByRole('button',{name:'Reabrir player da KICK'}).press('Enter');
+  await expect(live.locator('iframe')).toHaveCount(1);
 });

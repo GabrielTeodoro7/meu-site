@@ -62,7 +62,16 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     }
     if(retry.textContent!==label)retry.textContent=label;
   }
-  const limited=()=>navigator.connection?.saveData||["2g","slow-2g"].includes(navigator.connection?.effectiveType);
+  const preference="gt-kick-off";
+  let stopped=false;
+  try{stopped=sessionStorage.getItem(preference)==="1"}catch{}
+  function remember(open){
+    try{
+      if(open)sessionStorage.removeItem(preference);
+      else sessionStorage.setItem(preference,"1");
+    }catch{}
+  }
+  const limited=()=>stopped||navigator.connection?.saveData||["2g","slow-2g"].includes(navigator.connection?.effectiveType);
   async function load(manual=false){
     if(!allowed()||pending)return;
     if(!manual&&navigator.onLine===false)return;
@@ -76,7 +85,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     try{
       // A stalled module must not leave the player pending indefinitely.
       const module=await Promise.race([
-        import("./kick-player.js?v=4"+(attempt?"&retry="+attempt:"")),
+        import("./kick-player.js?v=5"+(attempt?"&retry="+attempt:"")),
         new Promise((_,reject)=>{deadline=setTimeout(reject,8000)})
       ]);
       const box=deck.getBoundingClientRect();
@@ -84,7 +93,8 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       if(!manual&&navigator.onLine===false)return;
       if(!allowed()||(!controlFocused&&(box.bottom<=0||box.top>=innerHeight)))return;
       if(!manual&&limited())return offer("Carregar player da KICK");
-      const heading=module.mount(live);
+      const heading=module.mount(live,remember);
+      if(stopped)remember(true);
       mounted=true;
       visibility?.disconnect();
       channels.disconnect();
