@@ -1,5 +1,5 @@
 // Only the channel authorized for Universo GT; never turn user input into an embed URL.
-export function mount(section){
+export function mount(section,onChange=()=>{}){
   const config="https://player.kick.com/souoth?autoplay=false&muted=true";
   const panel=document.createElement("div");
   panel.className="card";
@@ -56,7 +56,11 @@ export function mount(section){
       retry.remove();
     }
   }
-  toggle.onclick=()=>setOpen(!slot.contains(frame));
+  toggle.onclick=()=>{
+    const open=!slot.contains(frame);
+    setOpen(open);
+    onChange(open);
+  };
   setOpen(true);
   panel.append(title,notice,toggle,slot,actions);
   section.append(panel);
