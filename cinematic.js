@@ -29,5 +29,6 @@ net?.addEventListener?.("change",sync);
 sync();
 m.onchange=()=>choose(m.checked);
 b.onclick=()=>choose(!m.checked);
+b.disabled=$("gt-customize").disabled=false;
 $("gt-customize").onclick=()=>{sync();$("gt-prefs").showModal()};
 })();
