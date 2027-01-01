@@ -343,7 +343,7 @@ function compact(on){
   if(on)ui.before(feed);else if(feed.nextElementSibling===ui)ui.after(feed);
 }
 browse.onclick=()=>search.focus();
-search.onfocus=()=>{if(!browse.hidden){compact(false);search.scrollIntoView({block:"center",behavior:"instant"})}};
+search.onfocus=()=>{if(!browse.hidden){compact(false);keepSelection(search,false)}};
 function select(category){compact(false);filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(link=>{
   link.onclick=event=>{
@@ -352,7 +352,7 @@ document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dat
     event.preventDefault();
     search.value="";
     select(link.dataset.categoryLink);
-    if(link.dataset.categoryLink==="videos"&&clipsKnown&&link.closest(".hero-actions,.pontos"))compact(true);
+    if(link.dataset.categoryLink==="videos"&&link.closest(".hero-actions,.pontos"))compact(true);
     lib.scrollIntoView({behavior:"instant"});
     lib.querySelector("h2").focus({preventScroll:true});
   };
