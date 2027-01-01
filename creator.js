@@ -219,7 +219,7 @@ function isVideo(p){return Boolean(url(p.url))}
 const actionRow=()=>node("div",null,"creator-card-actions");
 function cards(){if(!feedReady)return;const root=$("creator-feed");root.replaceChildren();
 const term=searchKey(search.value);
-const words=term?term.split(/\s+/):[];
+const words=term?term.split(/\s+/).map(w=>w.replace(/^[¿¡“«(]+|[.,!?;:…)”»]+$/gu,"")||w):[];
 const seen=new Set();
 const matches=posts.concat(videos())
   .filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true})
