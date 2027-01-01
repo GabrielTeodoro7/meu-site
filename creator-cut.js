@@ -88,7 +88,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     try{
       // A stalled module must not leave the player pending indefinitely.
       const module=await Promise.race([
-        import("./kick-player.js?v=6"+(attempt?"&retry="+attempt:"")),
+        import("./kick-player.js?v=7"+(attempt?"&retry="+attempt:"")),
         new Promise((_,reject)=>{deadline=setTimeout(reject,8000)})
       ]);
       const box=deck.getBoundingClientRect();
@@ -109,7 +109,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       retry?.remove();
       if(reveal){
         heading.focus({preventScroll:true});
-        if(pointer&&module.revealLandscape(live))return;
+        if(pointer)return module.revealTouch(live);
         heading.scrollIntoView({block:"start",behavior:"instant"});
       }
     }catch{
