@@ -1,76 +1,19 @@
 html{scroll-padding-top:88px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-width:0;max-width:100%;overflow-wrap:break-word}
 main,footer{width:100%;max-width:1280px;padding-inline:clamp(14px,3vw,36px)}
-main>*,.hero-copy,.hero-visual,.brand-text,.motion-layout>*,.motion-step>*,
-.studio-grid>*,.studio-head>*,.repo-grid>*,.about-grid>*,.feed>*{min-width:0;max-width:100%}
-h1,h2,h3,.motion-word,.project-art strong{overflow-wrap:break-word;word-break:normal;hyphens:manual;text-wrap:balance}
-.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,48px);min-height:0;padding:clamp(32px,6vw,80px) 0}
-.hero-copy{container-type:inline-size}
-.hero h1{font-size:clamp(42px,11vw,112px);letter-spacing:-.055em;line-height:1.08;max-width:100%;margin:16px 0}
-@supports(font-size:1cqi){.hero h1{font-size:clamp(32px,18cqi,112px)}}
-.hero h1 span{white-space:normal}
+main>*,
+.studio-grid>*,.studio-head>*,.feed>*{min-width:0;max-width:100%}
+h1,h2,h3{overflow-wrap:break-word;word-break:normal;hyphens:manual;text-wrap:balance}
 .hero-actions>*{min-width:0;max-width:100%;white-space:normal;text-align:center}
-
-
-.topbar{display:grid;grid-template-columns:minmax(180px,1fr) auto auto auto;align-items:center;gap:12px;padding:12px max(18px,calc((100% - 1280px)/2));width:100%}
-.brand{min-width:0;max-width:100%}
-.tabs{display:flex;flex-wrap:wrap;margin:0;gap:4px;min-width:0}
-.tab,.menu-toggle,.admin-link{min-height:44px;line-height:1.35;white-space:normal;text-align:center}
-.topbar>#theme-toggle{font-size:13px;min-width:44px}
-.panel{scroll-margin-top:16px}
-
 .card,.post,.studio-head,.studio-post-row,.contact-block{overflow-wrap:anywhere}
-
-
-
-.motion-step{container-type:inline-size;align-items:stretch;min-height:clamp(260px,58svh,580px)}
-.motion-step h2{max-width:100%;font-size:clamp(28px,4.2vw,58px);line-height:1.15;letter-spacing:-.045em}
-@supports(font-size:1cqi){.motion-step h2{font-size:clamp(25px,10cqi,58px)}}
-.motion-step h2,.motion-word{overflow-wrap:normal;word-break:normal}
-.motion-step p:not(.eyebrow){font-size:clamp(15px,1.3vw,18px);line-height:1.65;max-width:100%}
-.motion-step .btn{align-self:flex-start;white-space:normal;text-align:center}
-.motion-stage{height:clamp(250px,56svh,580px)}
-
-
-.motion-head{flex-wrap:wrap}.motion-head button{max-width:100%;white-space:normal}
 .studio-head h1{font-size:clamp(32px,8vw,76px);line-height:1.12}.studio input,.studio textarea,.studio pre{min-width:0;max-width:100%;font-size:16px}
 button,input,textarea,select{max-width:100%}
-@media(max-width:1200px){
-.topbar{grid-template-columns:minmax(0,1fr) auto auto auto;padding:10px 16px}
-.menu-toggle{display:inline-flex;margin:0;grid-column:2;grid-row:1}
-.topbar>#theme-toggle{grid-column:3;grid-row:1}
-.topbar>.admin-link{grid-column:4;grid-row:1;order:initial}
-.tabs{grid-column:1/-1;grid-row:2;display:none;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
-.tabs.open{display:grid}
-}
 @media(max-width:760px){
 html{scroll-padding-top:72px}
-.topbar{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:8px 12px}
-.brand{grid-column:1;grid-row:1;gap:6px}
-.menu-toggle{grid-column:2}.topbar>#theme-toggle{grid-column:3;font-size:12px;padding:6px 8px}
-.topbar>.admin-link{grid-column:1/-1;grid-row:2;justify-self:start;min-height:32px;padding:4px 8px;font-size:12px}
-.tabs{grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr))}
-.tabs .tab{font-size:14px}
-.hero{grid-template-columns:minmax(0,1fr);gap:20px;padding:28px 0 36px}
-.hero h1{font-size:clamp(36px,12vw,88px);line-height:1.12}
-@supports(font-size:1cqi){.hero h1{font-size:clamp(32px,16cqi,80px)}}
-
-.lede{font-size:16px}.hero-actions{margin:20px 0}.hero-actions .btn{flex:1 1 150px}
-
-.motion-stage{position:relative;top:auto;width:100%;height:clamp(190px,50vw,290px);margin-bottom:12px}
-.motion-step{min-height:0;padding:24px 4px}
-.motion-step h2{font-size:clamp(27px,8vw,44px)}
-@supports(font-size:1cqi){.motion-step h2{font-size:clamp(25px,9cqi,44px)}}
-
-.motion-step p:not(.eyebrow){font-size:16px}
-.motion-ready .motion-step:not(.is-current) h2{transform:none}
-.motion-head{padding:12px}
-
-.panel{scroll-margin-top:32px}
+.hero-actions{margin:20px 0}.hero-actions .btn{flex:1 1 150px}
 }
-@media(max-width:340px){.topbar{padding:8px;gap:4px}.menu-toggle,.topbar>#theme-toggle{font-size:11px;padding:6px}.hero-actions .btn{flex-basis:100%}.card,.post{padding:14px}}
-@media(max-height:500px) and (orientation:landscape){.topbar{position:relative}html{scroll-padding-top:12px}.motion-stage{position:relative;top:auto;height:260px}}
-@media(prefers-reduced-motion:reduce){.motion-stage{position:relative;top:auto}.motion-step{min-height:0}}
+@media(max-width:340px){.hero-actions .btn{flex-basis:100%}.card,.post{padding:14px}}
+@media(max-height:500px) and (orientation:landscape){html{scroll-padding-top:12px}}
 
 .studio .admin .studio-channel-url{min-height:64px;resize:vertical;overflow-wrap:anywhere;line-height:1.4}
 
@@ -80,6 +23,6 @@ html{scroll-padding-top:72px}
 #gt-chat #gt-chat-log{min-height:0;overscroll-behavior:contain}
 #gt-chat #gt-brief[open] ul{max-height:20dvh;overflow:auto;overscroll-behavior:contain}
 .studio .studio-actions>*{flex:1 1 130px;min-height:44px;text-align:center}
-@media(max-width:760px){.topbar>.admin-link{min-height:44px}.creator-header:has(#creator-nav.open){position:relative}.studio .studio-post-row{flex-wrap:wrap}}
+@media(max-width:760px){.creator-header:has(#creator-nav.open){position:relative}.studio .studio-post-row{flex-wrap:wrap}}
 @media(max-width:380px){#creator-nav.open a{flex:0 0 calc(50% - 8px)}}
 @media(max-height:500px) and (orientation:landscape){.creator-header{position:relative}#gt-chat #gt-chat-log{margin-block:5px}#gt-chat .gt-hologram{display:none}}
