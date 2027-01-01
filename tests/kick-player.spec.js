@@ -462,3 +462,23 @@ test('KICK não perde a reconexão anterior ao erro do módulo da seção',async
   await expect(page.locator('#aovivo iframe')).toHaveCount(1);
   expect(attempts).toBe(2);
 });
+
+for(const width of [320,390,1280])test('KICK retoma o player quando a rede volta antes da falha em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await still(page);
+  await page.route('https://player.kick.com/**',r=>r.fulfill({body:'teste'}));
+  let attempts=0;
+  await page.route('**/kick-player.js*',async r=>{
+    if(++attempts!==1)return r.continue();
+    await page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'));
+      window.dispatchEvent(new Event('online'));
+      window.dispatchEvent(new Event('online'));
+    });
+    await r.abort('internetdisconnected');
+  });
+  await page.goto('/#aovivo');
+  await expect(page.locator('#aovivo iframe')).toHaveCount(1,{timeout:4000});
+  expect(attempts).toBe(2);
+  await expect(page.locator('#kick-player-status')).toHaveCount(1);
+});
