@@ -162,3 +162,35 @@ test('Resenha não força retorno ao artigo ao reconectar depois de sair do bot�
   await expect(page.locator('#resenha-relato')).not.toBeFocused();
   expect(await page.evaluate(()=>window.scrollY)).toBeLessThan(50);
 });
+
+for(const width of [320,390,1280])test('reconexão mantém visível o artigo aguardado pelo teclado em '+width,async({page})=>{
+  await page.setViewportSize({width,height:640});
+  let calls=0;
+  await page.route('**/posts.json',r=>++calls===1?r.abort():r.fulfill({json:[
+    ...Array.from({length:10},(_,i)=>({title:'Outro '+i,text:'Texto de teste.'})),{title:'Relato'}
+  ]}));
+  await page.goto('/#resenha-relato');
+  const retry=page.getByRole('button',{name:'Tentar carregar a Resenha novamente'});
+  await expect(retry).toBeFocused();
+  await expect(retry).toBeInViewport();
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  const target=page.locator('#resenha-relato');
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport({ratio:1,timeout:1500});
+});
+
+test('reconexão não arrasta quem rolou para longe sem tirar o foco',async({page})=>{
+  let calls=0;
+  await page.route('**/posts.json',r=>++calls===1?r.abort():r.fulfill({json:[{title:'Relato'}]}));
+  await page.goto('/#resenha-relato');
+  const retry=page.getByRole('button',{name:'Tentar carregar a Resenha novamente'});
+  await expect(retry).toBeFocused();
+  await retry.evaluate(button=>{
+    window.dispatchEvent(new WheelEvent("wheel",{deltaY:-800}));
+    window.scrollTo({top:0,behavior:"instant"});
+    if(document.activeElement!==button||button.getBoundingClientRect().top<innerHeight)throw Error("Pré-condição de rolagem");
+    window.dispatchEvent(new Event("online"));
+  });
+  await expect(page.locator('#resenha-relato')).toBeAttached();
+  expect(await page.evaluate(()=>scrollY)).toBeLessThan(50);
+});

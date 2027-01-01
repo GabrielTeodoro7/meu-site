@@ -757,12 +757,13 @@ function refreshCreatorPosts(){
     postRoot.replaceChildren(node("p","Carregando publicações…","muted"));
     try{
       await loadCreatorPosts();
+      const rect=postRetry.getBoundingClientRect();
       repaint();
       removeEventListener("online",retryPosts);
       renderPosts(!automatic);
       if(document.activeElement===postRetry){
         const bookmark=resenhaBookmarkTarget(postRoot);
-        if(bookmark&&!automatic)focusResenhaTarget(bookmark);
+        if(bookmark&&(!automatic||rect.bottom>0&&rect.top<innerHeight))focusResenhaTarget(bookmark);
         else{
           const target=bookmark||postRoot.querySelector("h3")||postRoot;
           target.tabIndex=-1;
