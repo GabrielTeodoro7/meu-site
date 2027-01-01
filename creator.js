@@ -571,7 +571,7 @@ async function share(status,trigger,signal){
     const label=node("label","Não deu para compartilhar. Copie o link:"),box=node("input",null,"search-field");
     box.readOnly=true;
     box.value=href;
-    box.onfocus=()=>{box.select();keepSelection(box)};
+    box.onfocus=()=>{box.select();if(!restoringShare)keepSelection(box)};
     box.onclick=()=>box.select();
     label.append(box);
     status.append(label);
@@ -581,7 +581,7 @@ let sharing=false;
 // No WebKit o salto pode terminar depois.
 let restoringShare=false;
 function keepSelection(box,recover=true){
-  const field=box.tagName==="INPUT";
+  let recoveries=0;
   const until=performance.now()+1800;
   const guard=new AbortController();
   function ensureVisible(){
@@ -606,10 +606,11 @@ function keepSelection(box,recover=true){
     if(r.top>=innerHeight||r.bottom<=0)box.scrollIntoView({block:"center",behavior:"instant"});
   },options);
   box.addEventListener("blur",e=>{
-    if(!recover||e.relatedTarget||!location.hash||field&&box.dataset.recovered||performance.now()>until)return stop();
-    requestAnimationFrame(()=>{
+    if(!recover||e.relatedTarget||!location.hash||recoveries>=2||performance.now()>until)return stop();
+    // Um quadro pesado pode atrasar o foco até depois da próxima tecla.
+    setTimeout(()=>{
       if(!guard.signal.aborted&&document.hasFocus()&&document.activeElement===document.body&&box.isConnected){
-        stop();if(field)box.dataset.recovered="1";
+        recoveries++;
         restoringShare=true;
         try{box.focus({preventScroll:true})}finally{restoringShare=false}
         if(document.activeElement===box)box.scrollIntoView({block:"center",behavior:"instant"});

@@ -277,3 +277,26 @@ for(const width of [320,390,1280])test('cópia tardia respeita a rolagem do visi
   await expect(page.locator('#community-share-status')).toHaveText('Link do site copiado.');
   expect(await page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(2);
 });
+
+test('dois saltos sem destino preservam botão e link até a próxima ação',async({page,baseURL})=>{
+  await installShareMock(page,'denied');
+  await page.goto('/');
+  const trigger=page.locator('#creator-share'),address=page.locator('#creator-share-status input');
+  await trigger.scrollIntoViewIfNeeded();
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  await page.evaluate(()=>history.replaceState(null,'','#redes'));
+  await trigger.press('Enter');
+  await expect(address).toBeVisible();
+  for(const control of [trigger,address]){
+    if(control===address)await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+    for(let i=0;i<2;i++){
+      await control.evaluate(el=>el.blur());
+      await expect(control).toBeFocused({timeout:700});
+    }
+  }
+  expect(await address.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd))).toBe(new URL('/',baseURL).href);
+  await page.keyboard.press('Shift+Tab');
+  await expect(trigger).toBeFocused();
+  await expect(address).not.toBeFocused();
+});
