@@ -251,3 +251,25 @@ for(const [id,width] of [['creator-share',320],['community-share',390],['creator
     expect(await page.evaluate(()=>window.shareCalls.native.length)).toBe(1);
   });
 }
+
+for(const width of [320,390,1280])test('cópia tardia respeita a rolagem do visitante em '+width,async({page})=>{
+  await page.setViewportSize({width,height:640});
+  await installShareMock(page,'copy');
+  await page.goto('/',{waitUntil:'networkidle'});
+  await page.addStyleTag({content:'html,body{scroll-behavior:auto!important}'});
+  await page.evaluate(()=>{
+    navigator.clipboard.writeText=()=>new Promise(resolve=>{window.finishCopy=resolve});
+  });
+  const share=page.locator('#community-share');
+  await share.scrollIntoViewIfNeeded();
+  await share.press('Enter');
+  await page.waitForFunction(()=>!!window.finishCopy);
+  await page.mouse.move(100,320);
+  await page.mouse.wheel(0,-30000);
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(2);
+  await expect(share).not.toBeInViewport();
+  await expect(share).toBeFocused();
+  await page.evaluate(()=>window.finishCopy());
+  await expect(page.locator('#community-share-status')).toHaveText('Link do site copiado.');
+  expect(await page.evaluate(()=>window.scrollY)).toBeLessThanOrEqual(2);
+});
