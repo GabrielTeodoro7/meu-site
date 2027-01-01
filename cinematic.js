@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),d=document.documentElement.dataset,
-color="gt-accent",a=$(color),key="gt-motion-pref",m=$(key),b=$("anima"),
+color="gt-accent",a=$(color),key="gt-motion-pref",m=$(key),b=$("anima"),auto=$("gt-auto"),
 read=k=>{try{return localStorage.getItem(k)}catch{}},
 save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 function tint(){
@@ -12,6 +12,7 @@ a.onchange=()=>save(color,d.accent=a.value);
 const mode=read(key),reduce=matchMedia("(prefers-reduced-motion: reduce)"),net=navigator.connection;
 d.gtMotion=["sempre","off"].includes(mode)?mode:"on";
 function sync(){
+  auto.setAttribute("aria-pressed",String(d.gtMotion==="on"));
   m.checked=d.gtMotion==="sempre"||d.gtMotion!=="off"&&!reduce.matches&&!net?.saveData;
   b.textContent=b.title=m.checked?"Parar animação":"Ligar animação";
 }
@@ -27,6 +28,11 @@ addEventListener("storage",e=>{
 reduce.addEventListener("change",sync);
 net?.addEventListener?.("change",sync);
 sync();
+auto.onclick=()=>{
+  try{localStorage.removeItem(key)}catch{}
+  d.gtMotion="on";
+  sync();
+};
 m.onchange=()=>choose(m.checked);
 b.onclick=()=>choose(!m.checked);
 b.disabled=$("gt-customize").disabled=false;
