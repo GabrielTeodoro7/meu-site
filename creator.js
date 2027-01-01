@@ -197,6 +197,17 @@ function anchorPosts(items){
   return items;
 }
 function videos(){return (Array.isArray(config.videos)?config.videos:[]).filter(v=>v&&url(v.url)&&typeof v.title==="string")}
+const formatNames={youtube:["short","shorts"],instagram:["reel","reels"],kick:["clip","clips","clipe","clipes"]};
+function formatWords(value){
+  if(!value)return [];
+  const href=url(value);
+  if(!href)return [];
+  const {hostname,pathname}=new URL(href);
+  if(/(^|\.)youtube\.com$/.test(hostname)&&/^\/shorts\/[\w-]{11}\/?$/.test(pathname))return formatNames.youtube;
+  if((hostname.endsWith(".instagram.com")||hostname==="instagram.com")&&/^\/reels?\/[\w-]+\/?$/.test(pathname))return formatNames.instagram;
+  if((hostname.endsWith(".kick.com")||hostname==="kick.com")&&/^\/[\w-]+\/clips\/[\w-]+\/?$/.test(pathname))return formatNames.kick;
+  return [];
+}
 function isVideo(p){return Boolean(url(p.url))}
 const actionRow=()=>node("div",null,"creator-card-actions");
 function cards(){if(!feedReady)return;const root=$("creator-feed");root.replaceChildren();
@@ -208,7 +219,8 @@ const matches=posts.concat(videos())
   .filter(p=>{
     if(!words.length)return true;
     const haystack=searchKey([p.title,p.text,p.description,cats[p.category]||"Resenha"].filter(Boolean).join(" "));
-    return words.every(word=>haystack.includes(word)||
+    const formats=formatWords(p.url);
+    return words.every(word=>haystack.includes(word)||formats.includes(word)||
       (Object.hasOwn(allowed,word)&&url(p.url,word))||
       (p.category==="games"&&/^jogos?$/.test(word))||
       (/^videos?$/.test(word)&&isVideo(p)));
@@ -258,7 +270,7 @@ if(!combined.length){
         actions.append(agenda);
       }
       for(const platform of ["kick","youtube","tiktok","instagram"]){
-        if(!words.includes(platform))continue;
+        if(!words.includes(platform)&&(words.some(w=>Object.hasOwn(allowed,w))||!words.some(w=>formatNames[platform]?.includes(w))))continue;
         const href=platform==="tiktok"?tiktokProfile():videoChannel(platform);
         if(href)actions.append(link("Ver TH "+(platform==="kick"?"na ":"no ")+labels[platform],href,true));
       }
