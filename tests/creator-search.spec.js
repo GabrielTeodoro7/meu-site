@@ -390,7 +390,7 @@ for(const width of [320,390,1280])test('busca por formato distingue Shorts, Reel
   await page.goto('/#conteudo');
   const search=page.locator('#creator-search'), titles=page.locator('#creator-feed article h3');
   await expect(titles).toHaveCount(6);
-  for(const [term,expected] of [['SHORTS treino','Treino curto'],['reels','Treino na rua'],['clipes kick','Final da partida'],['clip partida','Final da partida']]){
+  for(const [term,expected] of [['Clipes, KICK!','Final da partida'],['SHORTS treino','Treino curto'],['reels','Treino na rua'],['clipes kick','Final da partida'],['clip partida','Final da partida']]){
     await search.fill(term);
     await expect(titles).toHaveText([expected],{timeout:1600});
     await expect(search).toBeFocused();
@@ -421,7 +421,7 @@ for(const width of [320,390,1280])test('Vídeos respeita o formato e a rede soli
   const search=page.locator('#creator-search'),feed=page.locator('#creator-feed');
   await page.locator('[data-filter="videos"]').press('Enter');
   await expect(feed.getByRole('link')).toHaveCount(2);
-  for(const [term,href] of [['reels','https://www.instagram.com/ugabrielteodoro'],['clipes','https://kick.com/souoth'],['clipes tiktok','https://www.tiktok.com/@ugabrielteodoro'],['shorts','https://www.youtube.com/@ugabrielteodoro']]){
+  for(const [term,href] of [['KICK?','https://kick.com/souoth'],['reels','https://www.instagram.com/ugabrielteodoro'],['clipes','https://kick.com/souoth'],['clipes tiktok','https://www.tiktok.com/@ugabrielteodoro'],['shorts','https://www.youtube.com/@ugabrielteodoro']]){
     await search.fill(term);
     await expect(feed.getByRole('link')).toHaveCount(1,{timeout:1800});
     await expect(feed.getByRole('link')).toHaveAttribute('href',href);
