@@ -77,6 +77,9 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     if(!manual&&navigator.onLine===false)return;
     if(!manual&&limited())return offer("Carregar player da KICK");
     pending=true;
+    let reconnected=false;
+    const markOnline=()=>{reconnected=true};
+    if(!manual)addEventListener("online",markOnline,{once:true});
     if(retry){
       retry.setAttribute("aria-disabled","true");
       playerStatus.textContent="Carregando o player da KICK.";
@@ -105,6 +108,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       retry?.remove();
     }catch{
       attempt++;
+      if(!manual&&reconnected&&attempt===1){queueMicrotask(schedule);return;}
       // Se a rede caiu durante o import automático, o evento online retoma a carga.
       if(!manual&&navigator.onLine===false)return;
       if(allowed()){
@@ -113,6 +117,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
         playerStatus.textContent="O player da KICK não carregou. Você pode tentar novamente.";
       }
     }finally{
+      removeEventListener("online",markOnline);
       clearTimeout(deadline);
       if(!failed)playerStatus.textContent="";
       pending=false;
