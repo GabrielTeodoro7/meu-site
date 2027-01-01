@@ -525,6 +525,7 @@ async function share(status,trigger){
 }
 let sharing=false;
 // WebKit pode terminar o salto do fragmento depois de selecionar o link.
+let restoringShare=false;
 function keepSelection(box,recover=true){
   const field=box.tagName==="INPUT";
   const until=performance.now()+1800;
@@ -555,7 +556,8 @@ function keepSelection(box,recover=true){
     requestAnimationFrame(()=>{
       if(!guard.signal.aborted&&document.hasFocus()&&document.activeElement===document.body&&box.isConnected){
         stop();if(field)box.dataset.recovered="1";
-        box.focus({preventScroll:true});
+        restoringShare=true;
+        try{box.focus({preventScroll:true})}finally{restoringShare=false}
         if(document.activeElement===box)box.scrollIntoView({block:"center",behavior:"instant"});
       }
     });
@@ -566,7 +568,8 @@ function keepSelection(box,recover=true){
   resize?.observe(document.body);
   setTimeout(stop,5000);
 }
-for(const id of ["creator-share","community-share"])
+for(const id of ["creator-share","community-share"]){
+  $(id).onfocus=()=>{if(!restoringShare&&location.hash&&$(id).matches(":focus-visible"))keepSelection($(id))};
   $(id).onclick=async event=>{
     if(sharing)return;
     sharing=true;
@@ -577,6 +580,7 @@ for(const id of ["creator-share","community-share"])
         status.scrollIntoView({block:"nearest",behavior:"instant"});
     }finally{sharing=false;}
   };
+}
 function addVideoChannels(actions,channel,profile){
   if(channel)actions.append(link("Ver canal TH no YouTube",channel,true));
   if(profile)actions.append(link("Abrir perfil no TikTok",profile,true));

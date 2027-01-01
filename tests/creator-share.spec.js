@@ -230,3 +230,24 @@ for(const width of [320,390,1280])test('mudança de altura sem IntersectionObser
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   await expect(address).not.toBeInViewport();
 });
+
+for(const [id,width] of [['creator-share',320],['community-share',390],['creator-share',1280]]){
+  test('perda de foco antes do Enter não impede compartilhar em '+width,async({page})=>{
+    await page.setViewportSize({width,height:720});
+    await installShareMock(page,'denied');
+    await page.goto('/#redes');
+    await expect(page.locator('html')).toHaveClass(/quarto/);
+    const trigger=page.locator('#'+id);
+    await page.keyboard.press('Tab');
+    // Perda de foco sem destino entre a navegação de teclado e a ativação.
+    await trigger.evaluate(el=>{el.focus();el.blur()});
+    await expect(trigger).toBeFocused({timeout:1200});
+    expect(await page.evaluate(()=>window.shareCalls.native.length)).toBe(0);
+    await page.keyboard.press('Enter');
+    const address=page.locator('#'+id+'-status input');
+    await expect(address).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(address).toBeFocused();
+    expect(await page.evaluate(()=>window.shareCalls.native.length)).toBe(1);
+  });
+}
