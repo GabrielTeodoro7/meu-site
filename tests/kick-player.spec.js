@@ -161,12 +161,13 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
   await page.setViewportSize({width:320,height:700});
   await still(page);
   await page.clock.install();
-  let attempts=0, release, markReleased, releaseRetry;
+  let originalRequest, attempts=0, release, markReleased, releaseRetry;
   const heldRetry=new Promise(resolve=>releaseRetry=resolve);
   const stuck=new Promise(resolve=>release=resolve);
   const released=new Promise(resolve=>markReleased=resolve);
   await page.route('**/kick-player.js?*',async route=>{
     if(++attempts!==1){await heldRetry;return route.continue()}
+    originalRequest=route.request();
     await stuck;
     try{await route.continue()}finally{markReleased()}
   });
@@ -190,7 +191,7 @@ test('um módulo da KICK que não responde oferece nova tentativa sem remontar a
     releaseRetry();
     await expect(live.getByRole('heading',{name:'Assista aqui'})).toBeFocused();
     await expect(live.locator('iframe')).toHaveCount(1);
-    const lateResponse=page.waitForResponse(response=>response.url().endsWith('/kick-player.js?v=7'));
+    const lateResponse=page.waitForResponse(response=>response.request()===originalRequest);
     release();
     await released;
     await live.locator('iframe').scrollIntoViewIfNeeded();

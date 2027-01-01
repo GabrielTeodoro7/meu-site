@@ -85,3 +85,24 @@ for(const leave of [false,true])test('girar a tela depois de carregar a KICK '+(
   }
   expect(loads).toBe(1);
 });
+
+for(const [width,height] of [[640,320],[844,390]])test('recarregar por toque traz o player inteiro de volta em '+width,async({page})=>{
+  await page.setViewportSize({width,height});
+  await page.addInitScript(()=>{
+    localStorage.setItem('gt-motion-pref','off');
+    Object.defineProperty(navigator,'connection',{value:{saveData:true}});
+  });
+  let requests=0;
+  await page.route('https://player.kick.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>Tentativa '+(++requests)+'</p>'}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo'),frame=live.locator('iframe');
+  await live.getByRole('button',{name:'Carregar player da KICK',exact:true}).tap();
+  await expect(frame.contentFrame().getByText('Tentativa 1')).toBeVisible();
+  const reload=live.getByRole('button',{name:'Recarregar player da KICK'});
+  await reload.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await reload.tap();
+  await expect(frame.contentFrame().getByText('Tentativa 2')).toBeVisible();
+  await expect(frame).toBeInViewport({ratio:.98,timeout:1500});
+  expect(requests).toBe(2);
+  await expect(frame).toHaveCount(1);
+});

@@ -56,9 +56,9 @@ function scene(){
   removeEventListener("scroll",scene);
   let back=false;
   const online=()=>{back=true};
-  const retry=()=>import("./creator-cut.js?v=30&retry=1").catch(()=>{});
+  const retry=()=>import("./creator-cut.js?v=31&retry=1").catch(()=>{});
   addEventListener("online",online,{once:true});
-  import("./creator-cut.js?v=30").catch(()=>{
+  import("./creator-cut.js?v=31").catch(()=>{
     if(back&&navigator.onLine!==false)retry();
     else addEventListener("online",retry,{once:true});
   }).finally(()=>removeEventListener("online",online));
