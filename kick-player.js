@@ -60,7 +60,7 @@ export function mount(section,onChange=()=>{}){
     const open=!slot.contains(frame);
     setOpen(open);
     onChange(open);
-    if(open&&event.detail>0)revealLandscape(section);
+    if(open&&event.detail>0&&(event.pointerType==="touch"||innerHeight<=600))revealTouch(section);
   };
   setOpen(true);
   panel.append(title,notice,toggle,slot,actions);
@@ -68,9 +68,36 @@ export function mount(section,onChange=()=>{}){
   return title;
 }
 
-// Keep keyboard focus visible on the triggering control; only align for pointer gestures.
-export function revealLandscape(section){
-  if(!matchMedia("(orientation:landscape) and (max-height:600px)").matches)return false;
-  section.querySelector("#kick-player-slot").scrollIntoView({block:"end",behavior:"instant"});
-  return true;
+// Acompanhar somente quem abriu por toque e continuou no vídeo.
+let tracking;
+export function revealTouch(section){
+  tracking?.abort();
+  const controller=new AbortController();
+  tracking=controller;
+  const {signal}=controller,stop=()=>controller.abort();
+  const slot=section.querySelector("#kick-player-slot");
+  const wide=matchMedia("(orientation:landscape)");
+  let landscape=wide.matches,changing=false;
+  function align(){
+    if(landscape&&innerHeight<=600)slot.scrollIntoView({block:"end",behavior:"instant"});
+    else slot.parentElement.querySelector("h3").scrollIntoView({block:"start",behavior:"instant"});
+  }
+  function check(){
+    if(changing||wide.matches!==landscape)return;
+    const box=slot.getBoundingClientRect();
+    if(box.bottom<=0||box.top>=innerHeight||!slot.firstChild)stop();
+  }
+  align();
+  addEventListener("scroll",check,{passive:true,signal});
+  for(const type of ["keydown","pointerdown","wheel","touchstart","hashchange","pagehide"])
+    addEventListener(type,stop,{passive:true,signal});
+  wide.addEventListener?.("change",()=>{
+    landscape=wide.matches;
+    changing=true;
+    requestAnimationFrame(()=>{
+      if(signal.aborted||!slot.firstChild||document.hidden||document.fullscreenElement)return stop();
+      align();
+      changing=false;
+    });
+  },{signal});
 }

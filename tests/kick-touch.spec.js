@@ -54,3 +54,34 @@ for(const [width,height] of [[640,320],[740,320],[844,320],[844,390]])test('KICK
     if(label==='Carregar')await live.getByRole('button',{name:'Desligar player da KICK'}).tap();
   }
 });
+
+for(const leave of [false,true])test('girar a tela depois de carregar a KICK '+(leave?'respeita saída para outra seção':'mantém a imagem sem reiniciar'),async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(()=>{
+    localStorage.setItem('gt-motion-pref','off');
+    Object.defineProperty(navigator,'connection',{value:{saveData:true}});
+  });
+  let loads=0;
+  await page.route('https://player.kick.com/**',r=>{
+    loads++;
+    return r.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'});
+  });
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo'),frame=live.locator('iframe');
+  await live.getByRole('button',{name:'Carregar player da KICK',exact:true}).tap();
+  await expect(frame.contentFrame().getByText('Player de teste')).toBeVisible();
+  await expect(frame).toBeInViewport({ratio:.95});
+  if(leave){
+    await page.locator('#inicio').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+    await expect(frame).not.toBeInViewport();
+  }
+  await page.setViewportSize({width:844,height:390});
+  await page.waitForTimeout(400);
+  if(leave)await expect(frame).not.toBeInViewport();
+  else{
+    await expect(frame).toBeInViewport({ratio:.98,timeout:1500});
+    await page.setViewportSize({width:390,height:844});
+    await expect(frame).toBeInViewport({ratio:.95});
+  }
+  expect(loads).toBe(1);
+});
