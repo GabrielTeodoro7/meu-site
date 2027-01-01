@@ -29,3 +29,28 @@ for(const width of [320,390,1280]){
     expect(await page.evaluate(()=>localStorage.getItem('gt-theme'))).toBeNull();
   });
 }
+
+for(const width of [320,390,1280])test('cor de destaque entre Creator e Pro em '+width,async({context,page})=>{
+  await context.route('https://**/*',r=>r.abort());
+  const pro=await context.newPage();
+  for(const tab of [page,pro]){
+    await tab.setViewportSize({width,height:800});
+    await tab.goto(tab===page?'/':'/pro.html');
+    await tab.locator('#gt-customize').evaluate(b=>b.click());
+    await tab.locator('#gt-accent').focus();
+  }
+  const check=async(tab,color)=>{
+    await expect(tab.locator('html')).toHaveAttribute('data-accent',color,{timeout:1800});
+    await expect(tab.locator('#gt-accent')).toHaveValue(color);
+    await expect(tab.locator('#gt-accent')).toBeFocused();
+  };
+  await pro.locator('#gt-accent').selectOption('violet');
+  await check(page,'violet');
+  await page.locator('#gt-accent').selectOption('cyan');
+  await check(pro,'cyan');
+  await pro.evaluate(()=>localStorage.removeItem('gt-accent'));
+  await check(page,'blue');
+  await page.evaluate(()=>localStorage.setItem('gt-accent','invalid'));
+  await check(pro,'amber');
+  expect(await page.evaluate(()=>localStorage.getItem('gt-motion-pref'))).toBeNull();
+});
