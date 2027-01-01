@@ -423,3 +423,18 @@ test('KICK funciona com armazenamento da sessão bloqueado',async({page})=>{
   await live.getByRole('button',{name:'Reabrir player da KICK'}).press('Enter');
   await expect(live.locator('iframe')).toHaveCount(1);
 });
+
+for(const width of [320,390,1280])test('KICK recupera o módulo da seção após interrupção inicial em '+width,async({page})=>{
+  await still(page);
+  await page.setViewportSize({width,height:800});
+  let attempts=0;
+  await page.route('https://player.kick.com/**',r=>r.fulfill({body:'teste'}));
+  await page.route('**/creator-cut.js?*',r=>++attempts===1?r.abort():r.continue());
+  await page.goto('/#aovivo');
+  await expect.poll(()=>attempts).toBe(1);
+  await page.locator('#aovivo').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  await page.evaluate(()=>{for(let i=0;i<3;i++)window.dispatchEvent(new Event('online'))});
+  await expect(page.locator('#aovivo iframe')).toHaveCount(1,{timeout:3000});
+  await expect(page.locator('#kick-player-status')).toHaveCount(1);
+  expect(attempts).toBe(2);
+});
