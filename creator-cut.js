@@ -7,7 +7,7 @@ const root=document.documentElement;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const sheet=document.createElement("link");
 sheet.rel="stylesheet";
-sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=11";
+sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=12";
 document.head.append(sheet);
 
 let frame=0;
@@ -57,7 +57,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       retry.className="btn ghost";
       retry.type="button";
       retry.style.cssText="min-height:44px;margin-top:8px";
-      retry.onclick=()=>load(true);
+      retry.onclick=e=>load(true,e.detail>0);
       deck.append(retry);
     }
     if(retry.textContent!==label)retry.textContent=label;
@@ -72,7 +72,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     }catch{}
   }
   const limited=()=>stopped||navigator.connection?.saveData||["2g","slow-2g"].includes(navigator.connection?.effectiveType);
-  async function load(manual=false){
+  async function load(manual=false,pointer=false){
     if(!allowed()||pending)return;
     if(!manual&&navigator.onLine===false)return;
     if(!manual&&limited())return offer("Carregar player da KICK");
@@ -88,7 +88,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     try{
       // A stalled module must not leave the player pending indefinitely.
       const module=await Promise.race([
-        import("./kick-player.js?v=5"+(attempt?"&retry="+attempt:"")),
+        import("./kick-player.js?v=6"+(attempt?"&retry="+attempt:"")),
         new Promise((_,reject)=>{deadline=setTimeout(reject,8000)})
       ]);
       const box=deck.getBoundingClientRect();
@@ -109,6 +109,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       retry?.remove();
       if(reveal){
         heading.focus({preventScroll:true});
+        if(pointer&&module.revealLandscape(live))return;
         heading.scrollIntoView({block:"start",behavior:"instant"});
       }
     }catch{

@@ -34,3 +34,23 @@ test('carregamento manual tardio não rouba o foco de quem voltou aos canais',as
   await expect(channel).toBeFocused();
   await expect(channel).toBeInViewport();
 });
+
+for(const [width,height] of [[640,320],[740,320],[844,320],[844,390]])test('KICK em paisagem: vídeo dentro da tela ao carregar e reabrir em '+width+'x'+height,async({page})=>{
+  await page.setViewportSize({width,height});
+  await page.addInitScript(()=>{
+    localStorage.setItem('gt-motion-pref','off');
+    Object.defineProperty(navigator,'connection',{value:{saveData:true}});
+  });
+  await page.route('https://player.kick.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>Player de teste</p>'}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo'),frame=live.locator('iframe');
+  for(const label of ['Carregar','Reabrir']){
+    await live.getByRole('button',{name:label+' player da KICK',exact:true}).tap();
+    await expect(frame.contentFrame().getByText('Player de teste')).toBeVisible();
+    const header=await page.locator('.creator-header').boundingBox();
+    const box=await frame.boundingBox();
+    await expect(frame).toBeInViewport({ratio:.98,timeout:1200});
+    expect(box.y).toBeGreaterThanOrEqual(header.y+header.height-1);
+    if(label==='Carregar')await live.getByRole('button',{name:'Desligar player da KICK'}).tap();
+  }
+});

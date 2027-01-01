@@ -56,13 +56,21 @@ export function mount(section,onChange=()=>{}){
       retry.remove();
     }
   }
-  toggle.onclick=()=>{
+  toggle.onclick=event=>{
     const open=!slot.contains(frame);
     setOpen(open);
     onChange(open);
+    if(open&&event.detail>0)revealLandscape(section);
   };
   setOpen(true);
   panel.append(title,notice,toggle,slot,actions);
   section.append(panel);
   return title;
+}
+
+// Keep keyboard focus visible on the triggering control; only align for pointer gestures.
+export function revealLandscape(section){
+  if(!matchMedia("(orientation:landscape) and (max-height:600px)").matches)return false;
+  section.querySelector("#kick-player-slot").scrollIntoView({block:"end",behavior:"instant"});
+  return true;
 }
