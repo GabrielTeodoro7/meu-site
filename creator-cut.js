@@ -7,7 +7,16 @@ const root=document.documentElement;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const sheet=document.createElement("link");
 sheet.rel="stylesheet";
-sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=12";
+sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=13";
+// WebKit pode soltar o foco ao concluir o salto inicial para #conteudo.
+const video=document.querySelector("#creator-watch"),closeVideo=document.querySelector("#watch-close");
+function restoreVideoFocus(){
+  if(video.open&&document.hasFocus()&&document.activeElement===document.body)closeVideo.focus({preventScroll:true});
+}
+sheet.addEventListener("load",restoreVideoFocus,{once:true});
+closeVideo.addEventListener("blur",event=>{
+  if(!event.relatedTarget&&video.open&&performance.now()<3000)requestAnimationFrame(restoreVideoFocus);
+});
 document.head.append(sheet);
 
 let frame=0;

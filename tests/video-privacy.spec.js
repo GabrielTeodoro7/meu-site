@@ -117,3 +117,27 @@ for(const [value,seconds,width=1280] of [
       'src','https://www.youtube-nocookie.com/embed/abc123DEF45?autoplay=1&rel=0'+(seconds?'&start='+seconds:''));
   });
 }
+
+for(const [width,height] of [[640,320],[844,390],[960,540]])test('clipe em paisagem sem rolar para ver vídeo ou fechar '+width,async({page})=>{
+  await page.setViewportSize({width,height});
+  await page.route('https://**/*',r=>r.abort());
+  await page.route('https://www.youtube-nocookie.com/**',r=>r.fulfill({contentType:'text/html',body:'<main>Player de teste</main>'}));
+  await page.route('**/creator.json',r=>r.fulfill({json:{videos:[
+    {title:'Clipe de teste com um título extenso que ocupa várias linhas',category:'games',url:'https://youtu.be/abc123DEF45'}
+  ]}}));
+  await page.goto('/#conteudo');
+  const cover=page.getByRole('button',{name:/Assistir Clipe de teste/});
+  await expect(cover).toBeVisible();
+  await cover.scrollIntoViewIfNeeded();
+  await cover.press('Enter');
+  const dialog=page.locator('#creator-watch'),frame=dialog.locator('iframe');
+  await expect(dialog.getByRole('button',{name:'Fechar'})).toBeFocused();
+  await expect(dialog.getByRole("button",{name:"Fechar"})).toBeInViewport();
+  await expect(frame).toBeInViewport({ratio:.99,timeout:1500});
+  expect((await frame.boundingBox()).width).toBeGreaterThan(width*.5);
+  expect(await dialog.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('link',{name:'Abrir no YouTube'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(cover).toBeFocused();
+});
