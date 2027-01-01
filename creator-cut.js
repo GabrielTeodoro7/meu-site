@@ -7,7 +7,7 @@ const root=document.documentElement;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const sheet=document.createElement("link");
 sheet.rel="stylesheet";
-sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=13";
+sheet.href=new URL("./creator-cut.css",import.meta.url).href+"?v=14";
 // WebKit pode soltar o foco ao concluir o salto inicial para #conteudo.
 const video=document.querySelector("#creator-watch"),closeVideo=document.querySelector("#watch-close");
 function restoreVideoFocus(){
