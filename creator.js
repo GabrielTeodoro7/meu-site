@@ -263,21 +263,25 @@ if(!combined.length){
     clear.type="button";
     clear.onclick=()=>{search.value="";cards();search.focus()};
     const actions=actionRow();
-    if(filter==="todos"){
-      if(/\b(lives?|ao\s+vivo|transmissao|transmissoes)\b/.test(term)){
+    let requested=false;
+    if(filter==="todos"||filter==="videos"){
+      if(filter==="todos"&&/\b(lives?|ao\s+vivo|transmissao|transmissoes)\b/.test(term)){
         const agenda=node("a","Agenda e canais","btn ghost");
         agenda.href="#aovivo";
         actions.append(agenda);
       }
+      const explicit=words.some(w=>Object.hasOwn(allowed,w));
       for(const platform of ["kick","youtube","tiktok","instagram"]){
-        if(!words.includes(platform)&&(words.some(w=>Object.hasOwn(allowed,w))||!words.some(w=>formatNames[platform]?.includes(w))))continue;
+        const matchesNetwork=explicit ? words.includes(platform) : words.some(w=>formatNames[platform]?.includes(w));
+        if(!matchesNetwork)continue;
+        requested=true;
         const href=platform==="tiktok"?tiktokProfile():videoChannel(platform);
         if(href)actions.append(link("Ver TH "+(platform==="kick"?"na ":"no ")+labels[platform],href,true));
       }
     }
     actions.append(clear);
     if(filter!=="todos"&&matches.length)actions.append(showAllButton("Buscar em todos os conteúdos"));
-    if(filter==="videos")addVideoChannels(actions,videoChannel("youtube"),tiktokProfile());
+    if(filter==="videos"&&!requested)addVideoChannels(actions,videoChannel("youtube"),tiktokProfile());
     e.append(actions);
   }else if(clipsKnown&&filter==="salvos"){
     const actions=actionRow();

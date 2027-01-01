@@ -413,3 +413,35 @@ test('formatos sem resultado apontam ao perfil oficial sem transmitir a busca',a
     await expect(search).toBeFocused();
   }
 });
+
+for(const width of [320,390,1280])test('Vídeos respeita o formato e a rede solicitada em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.goto('/#conteudo');
+  const search=page.locator('#creator-search'),feed=page.locator('#creator-feed');
+  await page.locator('[data-filter="videos"]').press('Enter');
+  await expect(feed.getByRole('link')).toHaveCount(2);
+  for(const [term,href] of [['reels','https://www.instagram.com/ugabrielteodoro'],['clipes','https://kick.com/souoth'],['clipes tiktok','https://www.tiktok.com/@ugabrielteodoro'],['shorts','https://www.youtube.com/@ugabrielteodoro']]){
+    await search.fill(term);
+    await expect(feed.getByRole('link')).toHaveCount(1,{timeout:1800});
+    await expect(feed.getByRole('link')).toHaveAttribute('href',href);
+    await expect(feed.getByRole('link')).toHaveAttribute('rel','noopener noreferrer');
+    await expect(search).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await feed.getByRole('button',{name:'Limpar busca'}).press('Enter');
+  await expect(search).toBeFocused();
+  await expect(feed.getByRole('link')).toHaveCount(2);
+});
+
+test('Vídeos não troca um perfil indisponível por outra rede',async({page})=>{
+  await page.route('**/creator.json',r=>r.fulfill({json:{channels:{youtube:'https://www.youtube.com/@ugabrielteodoro'},videos:[]}}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.goto('/#conteudo');
+  await page.locator('[data-filter="videos"]').press('Enter');
+  const feed=page.locator('#creator-feed');
+  await expect(feed.getByRole('link')).toHaveCount(1);
+  await page.locator('#creator-search').fill('reels');
+  await expect(feed.getByRole('button',{name:'Limpar busca'})).toBeVisible();
+  await expect(feed.getByRole('link')).toHaveCount(0);
+});
