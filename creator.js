@@ -446,20 +446,23 @@ function schedule(){
     clearTimeout(timer);
     const remaining=+date-Date.now();
     if(remaining<=0){
+      const restoreFocus=document.activeElement===cal;
+      // Se a pessoa já rolou para outra seção, não volte à agenda.
+      const rect=restoreFocus&&cal.getBoundingClientRect();
+      const preventScroll=restoreFocus&&(rect.bottom<=0||rect.top>=innerHeight);
       status.textContent="Horário previsto passou";
       status.dataset.livePhase="expired";
       countdown.textContent="Este site não confirma se a transmissão começou. Confira o canal oficial.";
-      const restoreFocus=document.activeElement===cal;
       cal.hidden=true;
       feedback.hidden=true;
       if(restoreFocus){
         const channel=$("live-links").querySelector("a");
-        if(channel)channel.focus();
+        if(channel)channel.focus({preventScroll});
         else{
           const heading=$("next-live");
           heading.tabIndex=-1;
           heading.addEventListener("blur",()=>heading.removeAttribute("tabindex"),{once:true});
-          heading.focus();
+          heading.focus({preventScroll});
         }
       }
       return;
