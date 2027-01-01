@@ -556,14 +556,14 @@ function channels(available){
   }
   schedule();
 }
-async function share(status,trigger){
+async function share(status,trigger,signal){
   const href=location.origin+location.pathname;
   status.textContent="";
   if(navigator.share){
     try{await navigator.share({title:"TH | Universo GT",url:href});return}
     catch(e){if(e.name==="AbortError")return}
   }
-  if(trigger&&location.hash&&document.activeElement===trigger)keepSelection(trigger);
+  if(!signal.aborted&&trigger&&location.hash&&document.activeElement===trigger)keepSelection(trigger);
   try{
     await navigator.clipboard.writeText(href);
     status.textContent="Link do site copiado.";
@@ -628,12 +628,16 @@ for(const id of ["creator-share","community-share"]){
   $(id).onclick=async event=>{
     if(sharing)return;
     sharing=true;
+    const guard=new AbortController();
+    const stop=()=>guard.abort();
+    for(const type of ["wheel","touchstart","pointerdown","keydown","hashchange"])
+      addEventListener(type,stop,{signal:guard.signal,passive:true});
     try{
       const status=$(id+"-status");
-      await share(status,event.detail===0?event.currentTarget:null);
-      if(status.textContent && document.activeElement===$(id))
+      await share(status,event.detail===0?event.currentTarget:null,guard.signal);
+      if(!guard.signal.aborted && status.textContent && document.activeElement===$(id))
         status.scrollIntoView({block:"nearest",behavior:"instant"});
-    }finally{sharing=false;}
+    }finally{stop();sharing=false;}
   };
 }
 function addVideoChannels(actions,channel,profile){
