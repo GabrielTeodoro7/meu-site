@@ -438,3 +438,27 @@ for(const width of [320,390,1280])test('KICK recupera o módulo da seção após
   await expect(page.locator('#kick-player-status')).toHaveCount(1);
   expect(attempts).toBe(2);
 });
+
+test('KICK não perde a reconexão anterior ao erro do módulo da seção',async({page})=>{
+  await still(page);
+  let attempts=0,release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('https://player.kick.com/**',r=>r.fulfill({body:'teste'}));
+  await page.route('**/creator-cut.js?*',async r=>{
+    if(++attempts!==1)return r.continue();
+    await gate;
+    await r.abort();
+  });
+  try{
+    await page.goto('/#aovivo',{waitUntil:'domcontentloaded'});
+    await expect.poll(()=>attempts).toBe(1);
+    await page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'));
+      window.dispatchEvent(new Event('online'));
+    });
+  }finally{release()}
+  await expect(page.locator('#kick-player-status')).toHaveCount(1,{timeout:3000});
+  await page.locator('#aovivo').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  await expect(page.locator('#aovivo iframe')).toHaveCount(1);
+  expect(attempts).toBe(2);
+});
