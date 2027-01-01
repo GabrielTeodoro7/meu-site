@@ -199,13 +199,12 @@ function anchorPosts(items){
 function videos(){return (Array.isArray(config.videos)?config.videos:[]).filter(v=>v&&url(v.url)&&typeof v.title==="string")}
 const formatNames={youtube:["short","shorts"],instagram:["reel","reels"],kick:["clip","clips","clipe","clipes"]};
 function formatWords(value){
-  if(!value)return [];
-  const href=url(value);
+  const href=value&&url(value);
   if(!href)return [];
   const {hostname,pathname}=new URL(href);
   if(/(^|\.)youtube\.com$/.test(hostname)&&/^\/shorts\/[\w-]{11}\/?$/.test(pathname))return formatNames.youtube;
-  if((hostname.endsWith(".instagram.com")||hostname==="instagram.com")&&/^\/reels?\/[\w-]+\/?$/.test(pathname))return formatNames.instagram;
-  if((hostname.endsWith(".kick.com")||hostname==="kick.com")&&/^\/[\w-]+\/clips\/[\w-]+\/?$/.test(pathname))return formatNames.kick;
+  if(/(^|\.)instagram\.com$/.test(hostname)&&/^\/reels?\/[\w-]+\/?$/.test(pathname))return formatNames.instagram;
+  if(/(^|\.)kick\.com$/.test(hostname)&&/^\/[\w-]+\/clips\/[\w-]+\/?$/.test(pathname))return formatNames.kick;
   return [];
 }
 function isVideo(p){return Boolean(url(p.url))}
@@ -333,7 +332,19 @@ function syncFavorite(button,active){
   button.setAttribute("aria-pressed",String(active));
 }
 const filterButton=id=>document.querySelector('[data-filter="'+id+'"]');
-function select(category){filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
+const lib=$("conteudo"),ui=$("clips-ui"),browse=node("button","Buscar e filtrar","btn ghost");
+browse.type="button";
+browse.hidden=true;
+ui.before(browse);
+function compact(on){
+  lib.classList.toggle("direct",on);
+  browse.hidden=!on;
+  const feed=$("creator-feed");
+  if(on)ui.before(feed);else if(feed.nextElementSibling===ui)ui.after(feed);
+}
+browse.onclick=()=>search.focus();
+search.onfocus=()=>{if(!browse.hidden){compact(false);search.scrollIntoView({block:"center",behavior:"instant"})}};
+function select(category){compact(false);filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(link=>{
   link.onclick=event=>{
     if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -341,9 +352,9 @@ document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dat
     event.preventDefault();
     search.value="";
     select(link.dataset.categoryLink);
-    const section=$("conteudo");
-    section.scrollIntoView({behavior:"instant"});
-    section.querySelector("h2").focus({preventScroll:true});
+    if(link.dataset.categoryLink==="videos"&&clipsKnown&&link.closest(".hero-actions,.pontos"))compact(true);
+    lib.scrollIntoView({behavior:"instant"});
+    lib.querySelector("h2").focus({preventScroll:true});
   };
 });
 function isResenhaPostLink(){return location.hash.startsWith("#resenha-")}
@@ -815,7 +826,7 @@ function refreshCreatorPosts(){
   controls.forEach(button=>button.onclick=retryPosts);
   addEventListener("online",retryPosts,{once:true});
 }
-$("clips-ui")?.removeAttribute("hidden");
+ui.hidden=false;
 loadCreatorPosts().catch(()=>{}).finally(()=>{
   postsPending=false;
   pendingPostJump.abort();
