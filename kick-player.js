@@ -32,9 +32,10 @@ export function mount(section,onChange=()=>{}){
   retry.className="btn ghost";
   retry.textContent="Recarregar player da KICK";
   retry.style.cssText="min-height:44px;white-space:normal";
-  retry.onclick=()=>{
+  retry.onclick=event=>{
     frame.src=config;
     retry.focus({preventScroll:true});
+    if(event.detail>0&&(event.pointerType==="touch"||innerHeight<=600))revealTouch(section);
   };
   actions.append(fallback);
   // Remover o iframe encerra a reprodução, inclusive se o áudio estiver ligado.
