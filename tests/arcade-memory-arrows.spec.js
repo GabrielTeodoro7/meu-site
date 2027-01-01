@@ -26,3 +26,29 @@ test('memory arrow keys follow the visual board when the viewport changes',async
   await expect(cards.nth(7)).toBeFocused();
   await expect(board).toHaveAccessibleDescription(/setas.*Enter/i);
 });
+
+for(const width of [320,390,1280])test('Home e End respeitam os limites de cada linha em '+width,async({page})=>{
+  await page.setViewportSize({width,height:740});
+  await page.goto('/#gt-memory');
+  await page.locator('#memory-challenge').press('Enter');
+  const board=page.getByRole('group',{name:'Cartas de memória'});
+  const cards=board.getByRole('button');
+  await expect(cards).toHaveCount(16);
+  await cards.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(cards.first()).toHaveAttribute('data-state','shown');
+  const rows=await cards.evaluateAll(nodes=>nodes.map(n=>n.offsetTop));
+  await page.keyboard.press('End');
+  await expect(cards.nth(rows.lastIndexOf(rows[0]))).toBeFocused({timeout:1200});
+  await page.keyboard.press('Home');
+  await expect(cards.first()).toBeFocused();
+  await cards.last().focus();
+  await page.keyboard.press('Home');
+  const first=cards.nth(rows.indexOf(rows.at(-1)));
+  await expect(first).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(cards.last()).toBeFocused();
+  await expect(cards.first()).toHaveAttribute('data-state','shown');
+  await expect(page.locator('#memory-attempts')).toHaveText('0');
+  await expect(board).toHaveAccessibleDescription(/Home.*End/);
+});

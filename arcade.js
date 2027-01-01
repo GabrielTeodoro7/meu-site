@@ -60,7 +60,7 @@ export function mountArcade(){
     const controls = memory.querySelectorAll("#memory-quick,#memory-start,#memory-challenge");
     const notice = memory.querySelector("#memory-status");
     let pending, loading = false, loaded = false;
-    const load=gameLoader("./arcade-memory.js?v=9");
+    const load=gameLoader("./arcade-memory.js?v=10");
     async function loadMemory() {
       if (loading || loaded) return;
       loading=true;

@@ -13,7 +13,7 @@ if(games){
     if(loading||ready)return;
     loading=true;
     try{
-      const {mountArcade}=await within(import("./arcade.js?v=19"+(attempt?"&retry="+attempt:"")),8000);
+      const {mountArcade}=await within(import("./arcade.js?v=20"+(attempt?"&retry="+attempt:"")),8000);
       mountArcade();
       ready=true;
     }catch{attempt++}finally{loading=false}
