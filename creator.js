@@ -611,6 +611,7 @@ function keepSelection(box,recover=true){
   setTimeout(stop,5000);
 }
 for(const id of ["creator-share","community-share"]){
+  $(id).disabled=false;
   $(id).onfocus=()=>{if(!restoringShare&&location.hash&&$(id).matches(":focus-visible"))keepSelection($(id))};
   $(id).onclick=async event=>{
     if(sharing)return;
