@@ -352,3 +352,26 @@ for(const width of [320,390,1280])test('busca geral vazia oferece apenas a rede 
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
 });
+
+for(const width of [320,390,1280])test('busca por live sem resultados leva à agenda em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.route('https://player.kick.com/**',r=>r.fulfill({body:'teste'}));
+  await page.goto('/#conteudo');
+  const input=page.locator('#creator-search'),feed=page.locator('#creator-feed');
+  await expect(page.locator('#creator-results')).toHaveText('Nenhum conteúdo nesta lista.');
+  const agenda=feed.getByRole('link',{name:'Agenda e canais'});
+  await input.fill('livestreamer');
+  await expect(agenda).toHaveCount(0);
+  for(const term of ['lives','transmissão','ao   vivo','live KICK']){
+    await input.fill(term);
+    await expect(agenda).toHaveAttribute('href','#aovivo',{timeout:1500});
+    await expect(input).toBeFocused();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await expect(feed.locator('a[href="https://kick.com/souoth"]')).toHaveCount(1);
+  await agenda.press('Enter');
+  await expect(page.locator('#aovivo')).toBeFocused();
+  await expect(page).toHaveURL(/#aovivo$/);
+  await expect(input).toHaveValue('live KICK');
+});

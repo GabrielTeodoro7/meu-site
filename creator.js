@@ -167,7 +167,7 @@ function key(p){return p.url&&url(p.url)?url(p.url):String(p.date||"")+"|"+Strin
 function ytId(value){try{const u=new URL(value),h=u.hostname.replace(/^www\./,"");let id=h==="youtu.be"?u.pathname.slice(1):h==="youtube.com"||h==="m.youtube.com"?(u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]):null;return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null}catch{return null}}
 function youtubeStart(value){
   const {searchParams:params,hash}=new URL(value);
-  // Older clip links put the start time after # instead of in the query.
+  // Clipes antigos usam #t.
   const time=params.get("t")??params.get("start")??new URLSearchParams(hash.slice(1)).get("t")??"";
   if(!time||time.length>18)return 0;
   const parts=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(time);
@@ -252,6 +252,11 @@ if(!combined.length){
     clear.onclick=()=>{search.value="";cards();search.focus()};
     const actions=actionRow();
     if(filter==="todos"){
+      if(/\b(lives?|ao\s+vivo|transmissao|transmissoes)\b/.test(term)){
+        const agenda=node("a","Agenda e canais","btn ghost");
+        agenda.href="#aovivo";
+        actions.append(agenda);
+      }
       for(const platform of ["kick","youtube","tiktok","instagram"]){
         if(!words.includes(platform))continue;
         const href=platform==="tiktok"?tiktokProfile():videoChannel(platform);
@@ -285,7 +290,7 @@ favorite.setAttribute("aria-label","Salvar: "+p.title);
 syncFavorite(favorite,saved.has(k));
 favorite.onclick=()=>{
   limit.remove();
-  // Preserve a intenção do botão mesmo se o evento de outra aba ainda não chegou.
+  // Outra aba pode ter mudado o favorito.
   const remove=favorite.getAttribute("aria-pressed")==="true";
   if(savedStore)saved=readSaved();
   if(remove)saved.delete(k);
@@ -370,8 +375,7 @@ function renderPosts(jump=true){
   const target=resenhaBookmarkTarget(root);
   if(jump&&target&&canFinishPostJump())focusResenhaTarget(target);
 }
-// Validar o dia civil antes de aplicar o fuso: Date normaliza 31/04 para 01/05.
-// Mesma regra em creator.js e jarvis-chat.js, que podem carregar separadamente.
+// Rejeitar 31/04 antes do fuso, como em jarvis-chat.js.
 function agendaTimestamp(raw){
   if(typeof raw!=="string"||raw.startsWith("0000-")||
     !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(raw))return NaN;
@@ -433,7 +437,7 @@ function schedule(){
     const days=Math.floor(mins/1440),hours=Math.floor(mins%1440/60);
     countdown.textContent=remaining<minute?"Falta menos de 1 minuto.":
       (days?days+"d ":"")+(hours?hours+"h ":"")+mins%60+"min";
-    // Alinhar ao próximo minuto da agenda, não à hora em que a página abriu.
+    // Sincronizar com o minuto da agenda.
     const delay=remaining<minute?remaining:remaining===minute?1:(remaining%minute||minute)+1;
     timer=setTimeout(refresh,delay);
   }
@@ -535,7 +539,7 @@ async function share(status,trigger){
   }
 }
 let sharing=false;
-// WebKit pode terminar o salto do fragmento depois de selecionar o link.
+// No WebKit o salto pode terminar depois.
 let restoringShare=false;
 function keepSelection(box,recover=true){
   const field=box.tagName==="INPUT";
