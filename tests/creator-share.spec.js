@@ -137,6 +137,10 @@ for(const width of [320,390,1280]){
     await page.evaluate(()=>{document.documentElement.style.overflowAnchor=document.body.style.overflowAnchor="none";document.querySelector(".creator-hero").style.paddingBottom="540px"});
     await expect(address).toBeInViewport({ratio:.98,timeout:900});
     await expect(address).toBeFocused();
+    await page.clock.fastForward(3000);
+    await page.evaluate(()=>{document.querySelector(".creator-hero").style.paddingBottom="1500px"});
+    await expect(address).toBeInViewport({ratio:.98,timeout:900});
+    await expect(address).toBeFocused();
     await page.evaluate(()=>{window.dispatchEvent(new WheelEvent("wheel",{deltaY:800}));window.scrollBy({top:800,behavior:"instant"})});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     await expect(address).not.toBeInViewport();
@@ -299,4 +303,25 @@ test('dois saltos sem destino preservam botão e link até a próxima ação',as
   await page.keyboard.press('Shift+Tab');
   await expect(trigger).toBeFocused();
   await expect(address).not.toBeFocused();
+});
+
+test('o botão volta antes da próxima tecla mesmo com temporizadores ocupados',async({page})=>{
+  await installShareMock(page,'denied');
+  await page.goto('/');
+  const button=page.locator('#creator-share');
+  await button.scrollIntoViewIfNeeded();
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  await page.keyboard.press('Tab');
+  const ready=await button.evaluate(async el=>{
+    history.replaceState(null,'','#redes');
+    el.focus();
+    el.blur();
+    await Promise.resolve();
+    return document.activeElement===el;
+  });
+  expect(ready).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#creator-share-status input')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#creator-share-status input')).toBeFocused();
 });
