@@ -2,14 +2,14 @@ const {test,expect}=require('@playwright/test');
 const {readFile}=require('node:fs/promises');
 
 const now='2026-12-08T18:00:00Z';
-async function setAgenda(page,date,title='Live de teste') {
+async function setAgenda(page,date,title='Live de teste',path='/#aovivo') {
   await page.clock.install({time:new Date(now)});
   await page.route('**/creator.json',route=>route.fulfill({json:{
     channels:{tiktok:'https://www.tiktok.com/@ugabrielteodoro'},
     nextLive:{date,title},
     videos:[]
   }}));
-  await page.goto('/#aovivo');
+  await page.goto(path);
 }
 
 test('agenda expirando não declara live e remove a opção de calendário',async({page})=>{
@@ -300,4 +300,21 @@ for(const [width,date] of [[320,'2099-02-29T21:00-03:00'],[390,'2099-04-31T10:00
 test('agenda aceita dia bissexto com mudança de data em UTC',async({page})=>{
   await setAgenda(page,'2028-02-29T23:30-03:00');
   await expect(page.locator('#next-live time')).toHaveAttribute('datetime','2028-03-01T02:30:00.000Z');
+});
+
+for(const width of [320,390,1280])test('calendário focado fora da tela não puxa a página ao expirar em '+width,async({page})=>{
+  await page.setViewportSize({width,height:640});
+  await setAgenda(page,'2026-12-08T15:01:00-03:00',undefined,'/');
+  await page.waitForLoadState("networkidle");
+  // Medir o destino, não um quadro intermediário da rolagem suave.
+  await page.addStyleTag({content:"html,body{scroll-behavior:auto!important}"});
+  const button=page.locator('#live-calendar');
+  await button.focus();
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await expect(button).not.toBeInViewport();
+  await expect(button).toBeFocused();
+  await page.clock.fastForward(61000);
+  await expect(button).toBeHidden();
+  await expect(page.locator('#live-links a').first()).toBeFocused();
+  expect(await page.evaluate(()=>Math.abs(window.scrollY))).toBeLessThanOrEqual(2);
 });
