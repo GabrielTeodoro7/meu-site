@@ -175,7 +175,15 @@ function youtubeStart(value){
     Number(parts[1]||0)*3600+Number(parts[2]||0)*60+Number(parts[3]||0):0;
   return Number.isSafeInteger(seconds)&&seconds>0&&seconds<=2147483647?seconds:0;
 }
-function watchVideo(p,id,href){const start=youtubeStart(href);$("watch-title").textContent=p.title||"Vídeo";player.replaceChildren();watchAlternative.replaceChildren(link("Abrir no YouTube","https://www.youtube.com/watch?v="+id+(start?"&t="+start+"s":"")));const frame=node("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0"+(start?"&start="+start:"");frame.title=p.title||"Vídeo do YouTube";frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";player.append(frame);watch.showModal()}
+function watchVideo(p,id,href){const start=youtubeStart(href);$("watch-title").textContent=p.title||"Vídeo";player.replaceChildren();watchAlternative.replaceChildren(link("Abrir no YouTube","https://www.youtube.com/watch?v="+id+(start?"&t="+start+"s":"")));const frame=node("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0"+(start?"&start="+start:"");frame.title=p.title||"Vídeo do YouTube";frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";player.append(frame);watch.showModal();watchTitle.scrollTop=0;syncTitleFocus()}
+const watchTitle=$("watch-title");
+function syncTitleFocus(){
+  if(!watch.open)return;
+  // A tinta de acentos pode ultrapassar a caixa sem o título estar limitado.
+  const limit=parseFloat(getComputedStyle(watchTitle).maxHeight);
+  watchTitle.tabIndex=watchTitle.clientHeight>=Math.floor(limit)&&watchTitle.scrollHeight>watchTitle.clientHeight?0:-1;
+}
+if(window.ResizeObserver)new ResizeObserver(syncTitleFocus).observe(watchTitle);
 let feedDirty=false;
 $("watch-close").onclick=()=>watch.close();watch.addEventListener("close",()=>{
   if(watch.open)return;
