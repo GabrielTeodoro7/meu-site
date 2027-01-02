@@ -58,7 +58,7 @@ function segurar(vai,{tempo=5000,primeiro=false,destino=location.hash}={}){
 // O quarto pode já estar montado quando a pessoa toca num objeto. Nesse caso
 // também precisamos preservar o destino enquanto fotos e outros blocos carregam.
 let soltarSalto;
-const focoConteudo=":is(#live-links + button,#live-links a,#clips-ui button,#creator-search):focus";
+const focoConteudo=":is(#live-links + button,#live-links a,#clips-ui button,#creator-feed a,#creator-feed button,#creator-search):focus";
 function vigiarSalto(salto){
   soltarSalto?.();
   const alinhar=()=>{
