@@ -320,3 +320,28 @@ for(const width of [320,390,1280])test('resposta tardia da agenda respeita rolag
   await expect(page.locator('#live-links a').first()).toBeFocused();
   await expect(community).toBeInViewport({timeout:1200});
 });
+
+for(const width of [320,390,1280])for(const source of ['agenda','vídeos']){
+  test('reconexão automática respeita leitura longe de '+source+' em '+width,async({page})=>{
+    await page.setViewportSize({width,height:600});
+    await page.route('https://**/*',r=>r.abort());
+    let attempts=0;
+    await page.route('**/creator.json',r=>++attempts===1?r.fulfill({status:503}):r.fulfill({json:{
+      channels:{kick:'https://kick.com/souoth'},videos:[]
+    }}));
+    await page.goto('/');
+    const retry=page.locator(source==='agenda'?'#live-links + button':'#creator-results + button');
+    const community=page.locator('#redes');
+    await expect(page.locator('html')).toHaveClass(/quarto/);
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    await retry.focus();
+    await community.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await expect(community).toBeInViewport();
+    await expect(retry).not.toBeInViewport();
+    await expect(retry).toBeFocused();
+    await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await expect(retry).toHaveCount(0);
+    await expect(page.locator(source==='agenda'?'#live-links a':'#creator-search').first()).toBeFocused();
+    await expect(community).toBeInViewport({timeout:1200});
+  });
+}

@@ -17,7 +17,7 @@ export function setup(loadConfig,repaint){
   const videos=button('Tentar carregar vídeos novamente',results);
   const controls=[agenda,videos];
   let pending=false;
-  async function retry(){
+  async function retry(automatic=false){
     if(pending)return;
     pending=true;
     const startY=window.scrollY;
@@ -29,7 +29,7 @@ export function setup(loadConfig,repaint){
       await loadConfig(()=>{
         // A resposta não deve levar de volta quem rolou para outra seção.
         const current=document.activeElement;
-        if(controls.includes(current)&&Math.abs(window.scrollY-startY)>1){
+        if(controls.includes(current)&&(automatic||Math.abs(window.scrollY-startY)>1)){
           const rect=current.getBoundingClientRect();
           movedAway=rect.bottom<=0||rect.top>=window.innerHeight;
         }
@@ -60,6 +60,6 @@ export function setup(loadConfig,repaint){
       pending=false;
     }
   }
-  controls.forEach(control=>control.onclick=retry);
-  return ()=>{if(agenda.isConnected)retry()};
+  controls.forEach(control=>control.onclick=()=>retry());
+  return ()=>{if(agenda.isConnected)retry(true)};
 }
