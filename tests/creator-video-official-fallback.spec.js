@@ -71,3 +71,28 @@ for(const [width,height] of [[568,320],[844,390],[320,640]]){
     await expect(cover).toBeFocused();
   });
 }
+
+for(const width of [320,390])test('cenário atrasado mantém o canal do catálogo visível em '+width,async({page})=>{
+  await page.setViewportSize({width,height:470});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.route('https://**/*',r=>r.abort());
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/serra/quarto.css*',async r=>{await gate;await r.continue()});
+  await page.route('**/creator.json',r=>r.fulfill({status:503}));
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  try{
+    await page.goto('/#conteudo',{waitUntil:'domcontentloaded'});
+    await page.getByRole('button',{name:'Vídeos',exact:true}).press('Enter');
+    const channel=page.locator('#creator-feed').getByRole('link',{name:'Abrir perfil no TikTok'});
+    await channel.focus();
+    await channel.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await expect(channel).toBeInViewport({ratio:1});
+    release();
+    await expect(page.locator('html')).toHaveClass(/quarto/);
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    await expect(channel).toBeFocused();
+    await expect(channel).toBeInViewport({ratio:1,timeout:1200});
+    expect(await channel.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.creator-header').getBoundingClientRect().bottom)).toBe(true);
+  }finally{release()}
+});
