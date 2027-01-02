@@ -259,3 +259,36 @@ for(const width of [320,390])for(const timing of ['antes','depois'])test('cenár
     expect(await target.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector(".creator-header").getBoundingClientRect().bottom)).toBe(true);
   }
 });
+
+for(const width of [320,390])for(const timing of ['antes','depois'])test('cenário atrasado '+timing+' de recuperar vídeos em '+width,async({page})=>{
+  await page.setViewportSize({width,height:470});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.route('https://**/*',r=>r.abort());
+  let release,attempts=0;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/serra/quarto.css*',async r=>{await gate;await r.continue()});
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.route('**/creator.json',r=>++attempts===1?r.fulfill({status:503}):r.fulfill({json:{
+    channels:{},videos:[{title:'Clipe de teste',url:'https://www.tiktok.com/@example/video/1234'}]
+  }}));
+  await page.goto('/#conteudo',{waitUntil:'domcontentloaded'});
+  const retry=page.getByRole('button',{name:'Tentar carregar vídeos novamente'});
+  const search=page.locator('#creator-search');
+  await search.fill('Clipe');
+  await retry.focus();
+  await retry.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  async function mount(control){
+    release();
+    await expect(page.locator('html')).toHaveClass(/quarto/);
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    await expect(control).toBeFocused();
+    await expect(control).toBeInViewport({ratio:1,timeout:1200});
+  }
+  if(timing==='antes')await mount(retry);
+  await page.keyboard.press('Enter');
+  await expect(search).toBeFocused();
+  if(timing==='depois')await mount(search);
+  await expect(search).toHaveValue('Clipe');
+  await expect(search).toBeInViewport({ratio:1});
+  await expect(page.getByRole('heading',{name:'Clipe de teste'})).toBeVisible();
+});
