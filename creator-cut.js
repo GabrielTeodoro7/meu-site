@@ -86,6 +86,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     if(!manual&&navigator.onLine===false)return;
     if(!manual&&limited())return offer("Carregar player da KICK");
     pending=true;
+    const startY=scrollY;
     let reconnected=false;
     const markOnline=()=>{reconnected=true};
     if(!manual)addEventListener("online",markOnline,{once:true});
@@ -118,6 +119,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
       retry?.remove();
       if(reveal){
         heading.focus({preventScroll:true});
+        if(controlFocused&&Math.abs(scrollY-startY)>1&&(target.bottom<=0||target.top>=innerHeight))return;
         if(pointer)return module.revealTouch(live);
         heading.scrollIntoView({block:"start",behavior:"instant"});
       }
