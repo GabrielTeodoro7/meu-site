@@ -223,7 +223,7 @@ for(const width of [320,390,1280])test('reconexão recupera a agenda uma vez sem
   expect(nav).toBe(1);
 });
 
-for(const width of [320,390])test('cenário atrasado respeita o botão de agenda já focado em '+width,async({page})=>{
+for(const width of [320,390])for(const timing of ['antes','depois'])test('cenário atrasado '+timing+' de recuperar a agenda em '+width,async({page})=>{
   await page.setViewportSize({width,height:470});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.route('https://**/*',r=>r.abort());
@@ -238,13 +238,24 @@ for(const width of [320,390])test('cenário atrasado respeita o botão de agenda
   await retry.focus();
   await retry.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await expect(retry).toBeInViewport({ratio:1});
-  release();
-  await expect(page.locator('html')).toHaveClass(/quarto/);
-  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
-  await expect(retry).toBeFocused();
-  await expect(retry).toBeInViewport({ratio:1,timeout:1200});
+  async function mount(){
+    release();
+    await expect(page.locator('html')).toHaveClass(/quarto/);
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  }
+  if(timing==='antes'){
+    await mount();
+    await expect(retry).toBeFocused();
+    await expect(retry).toBeInViewport({ratio:1,timeout:1200});
+  }
   await page.keyboard.press('Enter');
   const target=page.locator('#live-links').getByRole('link',{name:'Assistir na KICK'});
   await expect(target).toBeFocused();
   await expect(target).toBeInViewport({ratio:1});
+  if(timing==='depois'){
+    await mount();
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport({ratio:1,timeout:1200});
+    expect(await target.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector(".creator-header").getBoundingClientRect().bottom)).toBe(true);
+  }
 });
