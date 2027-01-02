@@ -60,7 +60,10 @@ function segurar(vai,{tempo=5000,primeiro=false,destino=location.hash}={}){
 let soltarSalto;
 function vigiarSalto(salto){
   soltarSalto?.();
-  const alinhar=()=>salto.scrollIntoView({behavior:"instant",block:"start"});
+  const alinhar=()=>{
+    const retry=salto.querySelector("#live-links + button:focus");
+    (retry||salto).scrollIntoView({behavior:"instant",block:retry?"center":"start"});
+  };
   if(!emFilme){alinhar();soltarSalto=segurar(alinhar,{primeiro:true});}
 }
 // Mover uma seção no DOM pode apagar :target no WebKit sem mudar o endereço.
@@ -82,7 +85,7 @@ let consumirGesto=()=>null;
 function montagem(usa){
   const saiuDoHash=consumirGesto();
   // O campo selecionado tem prioridade sobre a âncora, mas não sobre a rolagem manual.
-  const campo=saiuDoHash!==location.hash&&!raiz.classList.contains("quarto")&&$(":is(#creator-share,#community-share,[id$=share-status] input):focus");
+  const campo=saiuDoHash!==location.hash&&!raiz.classList.contains("quarto")&&$(":is(#live-links + button,#creator-share,#community-share,[id$=share-status] input):focus");
   consumirGesto=()=>null;
   const montada=raiz.classList.contains("quarto"),salto=!montada&&!campo&&saiuDoHash!==location.hash&&(alvoQuarto()||$(":target")),onde=salto?null:montada&&lido&&performance.now()-lido.hora<1500?lido:lugar();
   const mudouPedido=pedidoAnterior!==vivo();

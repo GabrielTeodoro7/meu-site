@@ -222,3 +222,29 @@ for(const width of [320,390,1280])test('reconexão recupera a agenda uma vez sem
   expect(requests).toBe(2);
   expect(nav).toBe(1);
 });
+
+for(const width of [320,390])test('cenário atrasado respeita o botão de agenda já focado em '+width,async({page})=>{
+  await page.setViewportSize({width,height:470});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.route('https://**/*',r=>r.abort());
+  let release,attempts=0;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/serra/quarto.css*',async r=>{await gate;await r.continue()});
+  await page.route('**/creator.json',r=>++attempts===1?r.fulfill({status:503}):r.fulfill({json:{
+    channels:{kick:'https://kick.com/souoth'},videos:[]
+  }}));
+  await page.goto('/#aovivo',{waitUntil:'domcontentloaded'});
+  const retry=page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'});
+  await retry.focus();
+  await retry.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await expect(retry).toBeInViewport({ratio:1});
+  release();
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  await expect(retry).toBeFocused();
+  await expect(retry).toBeInViewport({ratio:1,timeout:1200});
+  await page.keyboard.press('Enter');
+  const target=page.locator('#live-links').getByRole('link',{name:'Assistir na KICK'});
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport({ratio:1});
+});
