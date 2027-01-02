@@ -317,6 +317,7 @@ for(const width of [320,390,1280])test('busca combina plataforma e tema pelo dom
   const titles=page.locator('#creator-feed article h3');
   await expect(titles).toHaveCount(7);
   for(const [term,expected] of [
+    ['YT jogos','Final do campeonato'],['You Tube treino','Treino'],['Tik Tok?','Bastidores'],['Insta','Viagem'],['@souoth','Partida'],
     ['YouTube jogos','Final do campeonato'],['youtube treino','Treino'],
     ['tiktok','Bastidores'],['kick','Partida'],['instagram','Viagem'],['twitch','História']
   ]){
@@ -473,4 +474,26 @@ for(const width of [320,390,1280])test('Vídeos leva à agenda quando a busca po
   await expect(page).toHaveURL(/#aovivo$/);
   await expect(input).toHaveValue('live KICK');
   await expect(videos).toHaveAttribute('aria-pressed','true');
+});
+
+test('atalhos de rede social na busca só usam termos completos e links oficiais',async({page})=>{
+  await page.setViewportSize({width:320,height:640});
+  await page.route('https://**/*',r=>r.abort());
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.goto('/#conteudo');
+  const search=page.locator('#creator-search'),links=page.locator('#creator-feed a');
+  await expect(page.locator('#creator-results')).toHaveText('Nenhum conteúdo nesta lista.');
+  for(const [term,href] of [
+    ['YT','https://www.youtube.com/@ugabrielteodoro'],['Insta','https://www.instagram.com/ugabrielteodoro'],
+    ['Tik   Tok','https://www.tiktok.com/@ugabrielteodoro'],['souoth','https://kick.com/souoth']
+  ]){
+    const query='assunto privado '+term+'?';
+    await search.fill(query);
+    await expect(links).toHaveCount(1,{timeout:1200});
+    await expect(links).toHaveAttribute('href',href);
+    await expect(search).toHaveValue(query);
+    await expect(search).toBeFocused();
+  }
+  await search.fill('instante ytube souoth2');
+  await expect(links).toHaveCount(0);
 });

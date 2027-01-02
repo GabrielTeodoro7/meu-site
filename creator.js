@@ -219,7 +219,9 @@ function isVideo(p){return Boolean(url(p.url))}
 const actionRow=()=>node("div",null,"creator-card-actions");
 function cards(){if(!feedReady)return;const root=$("creator-feed");root.replaceChildren();
 const term=searchKey(search.value);
-const words=term?term.split(/\s+/).map(w=>w.replace(/^[¿¡“«(]+|[.,!?;:…)”»]+$/gu,"")||w):[];
+const query=term.replace(/\btik\s+tok\b/g,"tiktok").replace(/\byou\s+tube\b/g,"youtube");
+const terms=query?query.split(/\s+/).map(w=>w.replace(/^[¿¡“«(]+|[.,!?;:…)”»]+$/gu,"")||w):[];
+const words=terms.map(w=>w==="yt"?"youtube":w==="insta"?"instagram":/^@?souoth$/.test(w)?"kick":w);
 const seen=new Set();
 const matches=posts.concat(videos())
   .filter(p=>{const k=key(p);if(seen.has(k))return false;seen.add(k);return true})
@@ -227,7 +229,7 @@ const matches=posts.concat(videos())
     if(!words.length)return true;
     const haystack=searchKey([p.title,p.text,p.description,cats[p.category]||"Resenha"].filter(Boolean).join(" "));
     const formats=formatWords(p.url);
-    return words.every(word=>haystack.includes(word)||formats.includes(word)||
+    return words.every((word,i)=>haystack.includes(terms[i])||formats.includes(word)||
       (Object.hasOwn(allowed,word)&&url(p.url,word))||
       (p.category==="games"&&/^jogos?$/.test(word))||
       (/^videos?$/.test(word)&&isVideo(p)));
