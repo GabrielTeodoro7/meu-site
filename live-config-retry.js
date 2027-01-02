@@ -20,6 +20,21 @@ export function setup(loadConfig,repaint){
   async function retry(automatic=false){
     if(pending)return;
     pending=true;
+    // O salto nativo pode terminar antes ou depois da resposta.
+    let protectedLink=null;
+    if(!automatic&&document.activeElement===agenda&&location.hash==='#aovivo'){
+      const guard=new AbortController(),stop=()=>guard.abort();
+      const options={signal:guard.signal,passive:true};
+      for(const type of ['keydown','pointerdown','touchstart','wheel','hashchange','pagehide','blur'])
+        window.addEventListener(type,stop,options);
+      document.addEventListener('focusin',event=>{
+        const owner=protectedLink||agenda;
+        if(event.target===owner)return;
+        if(event.relatedTarget!==owner||event.target.id!=='aovivo'||location.hash!=='#aovivo')return stop();
+        owner.focus({preventScroll:true});
+      },options);
+      setTimeout(stop,1500);
+    }
     const startY=window.scrollY;
     let movedAway=false;
     controls.forEach(control=>control.setAttribute('aria-disabled','true'));
@@ -41,6 +56,7 @@ export function setup(loadConfig,repaint){
       repaint();
       const active=document.activeElement;
       const target=active===agenda?(broadcast.querySelector('a')||date):active===videos?search:null;
+      if(!movedAway&&broadcast.contains(target))protectedLink=target;
       controls.forEach(control=>control.remove());
       if(target){
         if(target===date)date.tabIndex=-1;
