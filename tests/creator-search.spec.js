@@ -519,3 +519,20 @@ for(const width of [320,390,1280])test('perfil compartilhado mostra canais ofici
   await search.fill('@ugabrielteodoro2');
   await expect(links).toHaveCount(0);
 });
+
+test('salto tardio da âncora não interrompe a digitação nem prende o Tab',async({page})=>{
+  await page.setViewportSize({width:1280,height:740});
+  await page.route('https://**/*',r=>r.abort());
+  await page.goto('/#conteudo');
+  const search=page.locator('#creator-search');
+  await search.click();
+  await search.pressSequentially('res');
+  // Reproduz a transferência para a seção feita pelo WebKit após a entrada.
+  await page.locator('#conteudo').evaluate(el=>el.focus());
+  await page.keyboard.type('enha');
+  await expect(search).toHaveValue('resenha',{timeout:1200});
+  await search.press('Tab');
+  await expect(search).not.toBeFocused();
+  await page.locator('#conteudo').evaluate(el=>el.focus());
+  await expect(page.locator('#conteudo')).toBeFocused();
+});
