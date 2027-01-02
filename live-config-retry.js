@@ -20,11 +20,19 @@ export function setup(loadConfig,repaint){
   async function retry(){
     if(pending)return;
     pending=true;
+    const startY=window.scrollY;
+    let movedAway=false;
     controls.forEach(control=>control.setAttribute('aria-disabled','true'));
     status.textContent='Carregando agenda…';
     videos.textContent='Carregando vídeos…';
     try{
       await loadConfig(()=>{
+        // A resposta não deve levar de volta quem rolou para outra seção.
+        const current=document.activeElement;
+        if(controls.includes(current)&&Math.abs(window.scrollY-startY)>1){
+          const rect=current.getBoundingClientRect();
+          movedAway=rect.bottom<=0||rect.top>=window.innerHeight;
+        }
         status.textContent='Agenda a definir';
         status.dataset.livePhase='unknown';
         date.textContent='A definir';
@@ -37,6 +45,7 @@ export function setup(loadConfig,repaint){
       if(target){
         if(target===date)date.tabIndex=-1;
         target.focus({preventScroll:true});
+        if(movedAway)return;
         const bounds=target.getBoundingClientRect();
         // The sticky header can cover a focused link even when it is in the viewport.
         const top=document.querySelector('.creator-header')?.getBoundingClientRect().bottom||0;
