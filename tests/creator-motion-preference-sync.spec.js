@@ -29,3 +29,30 @@ test('Creator: ligar ou parar pela caixa mantém a mesma escolha do botão',asyn
   await expect(root).not.toHaveAttribute('data-serra');
   expect(await page.evaluate(()=>localStorage.getItem('gt-motion-pref'))).toBe('off');
 });
+
+for(const width of [320,390,1280])test('voltar ao movimento do aparelho sem apagar a cor em '+width,async({page})=>{
+  await page.setViewportSize({width,height:720});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await page.locator('#gt-customize').press('Enter');
+  await page.locator('#gt-accent').selectOption('violet');
+  const follow=page.getByRole('button',{name:'Seguir movimento do aparelho'});
+  const motion=page.locator('#gt-motion-pref');
+  await expect(follow).toHaveAttribute('aria-pressed','true',{timeout:1500});
+  await motion.press('Space');
+  await expect(follow).toHaveAttribute('aria-pressed','false');
+  await page.keyboard.press('Tab');
+  await expect(follow).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(follow).toHaveAttribute('aria-pressed','true');
+  await expect(motion).not.toBeChecked();
+  await expect(follow).toBeFocused();
+  expect(await page.locator('#gt-prefs').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+  expect(await page.evaluate(()=>localStorage.getItem('gt-motion-pref'))).toBeNull();
+  await page.reload();
+  await expect(page.locator('#gt-accent')).toHaveValue('violet');
+  await expect(page.locator('#anima')).toHaveText('Ligar animação');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await expect(page.locator('#anima')).toHaveText('Parar animação');
+  await expect(page.locator('html')).toHaveAttribute('data-serra','');
+});

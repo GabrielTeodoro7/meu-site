@@ -13,3 +13,5 @@
 @media (prefers-reduced-motion:reduce){.gt-prefs[open],.gt-prefs[open]::backdrop{animation:none !important}}
 html[data-gt-motion="off"] .gt-prefs[open],
 html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
+
+#gt-auto{margin-bottom:16px;white-space:normal}#gt-auto[aria-pressed=true]{border-color:currentColor}#gt-auto[aria-pressed=true]::before{content:"✓" / ""}
