@@ -497,3 +497,25 @@ test('atalhos de rede social na busca só usam termos completos e links oficiais
   await search.fill('instante ytube souoth2');
   await expect(links).toHaveCount(0);
 });
+
+for(const width of [320,390,1280])test('perfil compartilhado mostra canais oficiais sem desviar a busca em '+width,async({page})=>{
+  await page.setViewportSize({width,height:740});
+  await page.route('https://**/*',r=>r.abort());
+  await page.route('**/posts.json',r=>r.fulfill({json:[]}));
+  await page.goto('/#conteudo');
+  const search=page.locator('#creator-search'),links=page.locator('#creator-feed a');
+  await expect(page.locator('#creator-results')).toHaveText('Nenhum conteúdo nesta lista.');
+  await search.click();
+  await search.fill('@UGabrielTeodoro?');
+  await expect(links).toHaveCount(3,{timeout:1500});
+  expect(await links.evaluateAll(nodes=>nodes.map(a=>a.href).sort())).toEqual([
+    'https://www.instagram.com/ugabrielteodoro','https://www.tiktok.com/@ugabrielteodoro','https://www.youtube.com/@ugabrielteodoro'
+  ]);
+  await expect(search).toBeFocused();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  await search.fill('Insta @ugabrielteodoro');
+  await expect(links).toHaveCount(1);
+  await expect(links).toHaveAttribute('href','https://www.instagram.com/ugabrielteodoro');
+  await search.fill('@ugabrielteodoro2');
+  await expect(links).toHaveCount(0);
+});
