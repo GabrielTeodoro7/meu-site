@@ -56,3 +56,20 @@ for(const width of [320,390,1280])test('voltar ao movimento do aparelho sem apag
   await expect(page.locator('#anima')).toHaveText('Parar animação');
   await expect(page.locator('html')).toHaveAttribute('data-serra','');
 });
+
+for(const [width,height] of [[640,320],[844,390]])test('preferências em paisagem mostram todas as ações sem rolar em '+width,async({browser})=>{
+  const context=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+  try{
+    const page=await context.newPage();
+    await page.goto('/',{waitUntil:'networkidle'});
+    await page.locator('#gt-customize').tap();
+    const panel=page.locator('#gt-prefs');
+    await expect(panel).toBeVisible();
+    for(const control of ['select','input','#gt-auto','form button']){
+      await expect(panel.locator(control)).toBeInViewport({ratio:.98,timeout:1200});
+    }
+    expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight+1)).toBe(true);
+    await panel.getByRole('button',{name:'Concluir'}).tap();
+    await expect(panel).not.toBeVisible();
+  }finally{await context.close()}
+});
