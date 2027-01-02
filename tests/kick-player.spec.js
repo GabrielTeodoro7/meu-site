@@ -483,3 +483,35 @@ for(const width of [320,390,1280])test('KICK retoma o player quando a rede volta
   expect(attempts).toBe(2);
   await expect(page.locator('#kick-player-status')).toHaveCount(1);
 });
+
+for(const width of [320,390,1280])test('Espaço desliga a KICK mesmo com foco tardio da seção em '+width,async({page})=>{
+  await still(page);
+  await page.setViewportSize({width,height:740});
+  await page.route('https://player.kick.com/**',r=>r.fulfill({contentType:'text/html',body:'Player'}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo'),button=live.getByRole('button',{name:'Desligar player da KICK'});
+  await button.focus();
+  await page.keyboard.down('Space');
+  await live.evaluate(section=>section.focus({preventScroll:true}));
+  await page.keyboard.up('Space');
+  await expect(live.locator('iframe')).toHaveCount(0,{timeout:1200});
+  const reopen=live.getByRole('button',{name:'Reabrir player da KICK'});
+  await expect(reopen).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(reopen).not.toBeFocused();
+  expect(await page.evaluate(()=>sessionStorage.getItem('gt-kick-off'))).toBe('1');
+});
+
+test('sair do controle com Tab cancela Espaço sem desligar a KICK',async({page})=>{
+  await still(page);
+  await page.route('https://player.kick.com/**',r=>r.fulfill({contentType:'text/html',body:'Player'}));
+  await page.goto('/#aovivo');
+  const live=page.locator('#aovivo'),button=live.getByRole('button',{name:'Desligar player da KICK'});
+  await button.focus();
+  await page.keyboard.down('Space');
+  await live.evaluate(section=>section.focus({preventScroll:true}));
+  await page.keyboard.press('Tab');
+  await page.keyboard.up('Space');
+  await expect(button).not.toBeFocused();
+  await expect(live.locator('iframe')).toHaveCount(1);
+});

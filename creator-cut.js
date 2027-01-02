@@ -97,7 +97,7 @@ const deck=live.querySelector(".live-stage"),stream=live.querySelector("#live-li
     try{
       // A stalled module must not leave the player pending indefinitely.
       const module=await Promise.race([
-        import("./kick-player.js?v=8"+(attempt?"&retry="+attempt:"")),
+        import("./kick-player.js?v=9"+(attempt?"&retry="+attempt:"")),
         new Promise((_,reject)=>{deadline=setTimeout(reject,8000)})
       ]);
       const box=deck.getBoundingClientRect();

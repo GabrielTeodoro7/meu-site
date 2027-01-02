@@ -46,6 +46,28 @@ export function mount(section,onChange=()=>{}){
   const slot=document.createElement("div");
   slot.id="kick-player-slot";
   toggle.setAttribute("aria-controls",slot.id);
+  // A âncora inicial pode receber foco entre pressionar e soltar Espaço.
+  if(location.hash==="#aovivo"){
+    let held=false,recovered=false;
+    const cancel=()=>{held=recovered=false};
+    toggle.addEventListener("keydown",e=>{
+      if(e.key!==" ")cancel();
+      else if(!e.repeat)held=slot.contains(frame)&&!e.defaultPrevented;
+    });
+    for(const type of ["keyup","pointerdown","hashchange","blur"])addEventListener(type,cancel);
+    section.addEventListener("focus",e=>{
+      if(!held||e.relatedTarget!==toggle||location.hash!=="#aovivo")return cancel();
+      recovered=true;
+      toggle.focus({preventScroll:true});
+    });
+    toggle.addEventListener("keyup",e=>{
+      if(recovered&&slot.contains(frame)&&e.key===" "&&!e.defaultPrevented){
+        e.preventDefault();
+        cancel();
+        toggle.click();
+      }
+    });
+  }
   function setOpen(open){
     toggle.setAttribute("aria-expanded",String(open));
     toggle.textContent=open?"Desligar player da KICK":"Reabrir player da KICK";
