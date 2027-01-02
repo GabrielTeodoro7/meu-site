@@ -515,3 +515,25 @@ test('sair do controle com Tab cancela Espaço sem desligar a KICK',async({page}
   await expect(button).not.toBeFocused();
   await expect(live.locator('iframe')).toHaveCount(1);
 });
+
+for(const width of [320,390,1280])test('pedido da KICK não puxa de volta quem foi ler o topo em '+width,async({page})=>{
+  await still(page);
+  await page.setViewportSize({width,height:470});
+  await page.addInitScript(()=>sessionStorage.setItem('gt-kick-off','1'));
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route('**/kick-player.js*',async r=>{await gate;await r.continue()});
+  await page.route('https://player.kick.com/**',r=>r.fulfill({contentType:'text/html',body:'Player'}));
+  await page.goto('/#aovivo');
+  const deck=page.locator('#aovivo .live-stage');
+  const start=deck.getByRole('button',{name:'Carregar player da KICK'});
+  await start.scrollIntoViewIfNeeded();
+  await start.press('Enter');
+  await expect(start).toHaveAttribute('aria-disabled','true');
+  await deck.evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-innerHeight+150,behavior:'instant'}));
+  await expect(start).not.toBeInViewport();
+  const before=await page.evaluate(()=>scrollY);
+  release();
+  await expect(page.locator('#aovivo iframe')).toHaveCount(1);
+  expect(Math.abs(await page.evaluate(()=>scrollY)-before)).toBeLessThanOrEqual(2);
+});
