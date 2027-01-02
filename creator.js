@@ -355,6 +355,16 @@ function compact(on){
 }
 browse.onclick=()=>search.focus();
 search.onfocus=()=>{if(!browse.hidden){compact(false);keepSelection(search,false)}};
+// O WebKit pode focar a âncora inicial depois da primeira letra.
+if(location.hash==="#conteudo"){
+  let ate=0;
+  search.oninput=()=>ate=performance.now()+1200;
+  lib.onfocus=e=>{
+    if(e.relatedTarget===search&&performance.now()<ate&&location.hash==="#conteudo")search.focus({preventScroll:true});
+    ate=0;
+  };
+  for(const t of ["pointerdown","keydown","hashchange"])addEventListener(t,()=>ate=0);
+}
 function select(category){compact(false);filter=category;document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));cards()}
 document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>select(b.dataset.filter));document.querySelectorAll("[data-category-link]").forEach(link=>{
   link.onclick=event=>{
