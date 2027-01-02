@@ -292,3 +292,31 @@ for(const width of [320,390])for(const timing of ['antes','depois'])test('cenár
   await expect(search).toBeInViewport({ratio:1});
   await expect(page.getByRole('heading',{name:'Clipe de teste'})).toBeVisible();
 });
+
+for(const width of [320,390,1280])test('resposta tardia da agenda respeita rolagem sem mudança de foco em '+width,async({page})=>{
+  await page.setViewportSize({width,height:600});
+  await page.route('https://**/*',r=>r.abort());
+  let attempts=0,release;
+  const gate=new Promise(resolve=>release=resolve);
+  await page.route('**/creator.json',async r=>{
+    if(++attempts===1)return r.fulfill({status:503});
+    await gate;
+    await r.fulfill({json:{channels:{kick:'https://kick.com/souoth'},videos:[]}});
+  });
+  await page.goto('/');
+  const retry=page.locator('#live-links + button');
+  const community=page.locator('#redes');
+  await expect(page.locator('html')).toHaveClass(/quarto/);
+  try{
+    await retry.press('Enter');
+    await expect(retry).toHaveAttribute('aria-disabled','true');
+    await retry.evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
+    await community.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await expect(community).toBeInViewport();
+    await expect(retry).not.toBeInViewport();
+    await expect(retry).toBeFocused();
+  }finally{release()}
+  await expect(retry).toHaveCount(0);
+  await expect(page.locator('#live-links a').first()).toBeFocused();
+  await expect(community).toBeInViewport({timeout:1200});
+});
