@@ -288,3 +288,21 @@ for(const arquivo of ['palco.js','quarto.css']){
     }finally{liberar();await contexto.close();}
   });
 }
+
+for(const width of [320,390,701,768,1024,1280])test('legenda da cruz não fica atrás do cabeçalho em '+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const link=page.locator('.pontos a[href="#fe"]');
+  await link.focus();
+  for(const scale of ['100%','200%']){
+    await page.addStyleTag({content:'html{font-size:'+scale+'!important}'});
+    await expect(link).toBeFocused();
+    const label=link.locator('span');
+    await expect(label).toHaveCSS('opacity','1');
+    expect(await label.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return r.top>=Math.max(el.closest('.pontos').getBoundingClientRect().top,document.querySelector('.creator-header').getBoundingClientRect().bottom)&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;
+    })).toBe(true);
+  }
+});
