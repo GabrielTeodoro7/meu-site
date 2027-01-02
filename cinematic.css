@@ -15,3 +15,13 @@ html[data-gt-motion="off"] .gt-prefs[open],
 html[data-gt-motion="off"] .gt-prefs[open]::backdrop{animation:none !important}
 
 #gt-auto{margin-bottom:16px;white-space:normal}#gt-auto[aria-pressed=true]{border-color:currentColor}#gt-auto[aria-pressed=true]::before{content:"✓" / ""}
+@media(min-width:600px) and (max-height:480px){
+  #gt-prefs[open]{display:grid;width:min(94vw,680px);max-height:94dvh;padding:16px;gap:8px 18px;align-items:center;grid-template-columns:2fr 3fr}
+  #gt-prefs>:is(h2,p){grid-column:1/-1}
+  #gt-prefs>*{margin:0;min-width:0}
+  #gt-prefs h2{font-size:1.4rem}
+  #gt-prefs select{grid-area:4/1}
+  #gt-prefs label{display:flex;align-items:center}
+  #gt-prefs #gt-auto{margin:0;grid-area:4/2}
+  #gt-prefs form{grid-column:2;justify-self:end}
+}
