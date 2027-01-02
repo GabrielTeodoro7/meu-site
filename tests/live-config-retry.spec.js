@@ -345,3 +345,24 @@ for(const width of [320,390,1280])for(const source of ['agenda','vídeos']){
     await expect(community).toBeInViewport({timeout:1200});
   });
 }
+
+for(const width of [320,390,1280])test('salto tardio de Ao vivo após tentar novamente respeita o canal e o Tab em '+width,async({page})=>{
+  await page.setViewportSize({width,height:740});
+  await page.route('https://**/*',r=>r.abort());
+  let attempts=0;
+  await page.route('**/creator.json',r=>++attempts===1?r.fulfill({status:503}):r.fulfill({json:{
+    channels:{kick:'https://kick.com/souoth',youtube:'https://www.youtube.com/@ugabrielteodoro'},videos:[]
+  }}));
+  await page.goto('/#aovivo');
+  await page.getByRole('button',{name:'Tentar carregar agenda e canais novamente'}).press('Enter');
+  const channel=page.locator('#live-links a').first(),section=page.locator('#aovivo');
+  await expect(channel).toBeFocused();
+  await section.evaluate(el=>el.focus({preventScroll:true}));
+  await expect(channel).toBeFocused({timeout:800});
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#live-links a').nth(1)).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(channel).toBeFocused();
+  await section.evaluate(el=>el.focus({preventScroll:true}));
+  await expect(section).toBeFocused();
+});

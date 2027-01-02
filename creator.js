@@ -759,7 +759,7 @@ async function enableConfigRetry(){
   addEventListener("online",()=>{back=true;reconnect?.()},{once:true});
   for(const retry of ["","&retry=1"]){
     try{
-      const m=await within(import("./live-config-retry.js?v=7"+retry),4000);
+      const m=await within(import("./live-config-retry.js?v=8"+retry),4000);
       reconnect=m.setup(loadConfig,repaint);
       if(back)reconnect();
       return;
