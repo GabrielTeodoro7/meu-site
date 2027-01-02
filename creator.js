@@ -283,7 +283,7 @@ if(!combined.length){
       const explicit=words.some(w=>Object.hasOwn(allowed,w));
       for(const platform of ["kick","youtube","tiktok","instagram"]){
         const matchesNetwork=explicit ? words.includes(platform) : words.some(w=>formatNames[platform]?.includes(w));
-        if(!matchesNetwork)continue;
+        if(!matchesNetwork&&!(words.length===1&&/^@?ugabrielteodoro$/.test(words[0])&&platform!=="kick"))continue;
         requested=true;
         const href=platform==="tiktok"?tiktokProfile():videoChannel(platform);
         if(href)actions.append(link("Ver TH "+(platform==="kick"?"na ":"no ")+labels[platform],href,true));
